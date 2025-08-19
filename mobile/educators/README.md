@@ -1,4 +1,4 @@
-# yaspo_mobile_students
+# yaspo_educators
 
 A new Flutter project.
 

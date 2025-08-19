@@ -1,4 +1,4 @@
-package com.example.yaspo_mobile_students
+package com.example.yaspo_educators
 
 import io.flutter.embedding.android.FlutterActivity
 
