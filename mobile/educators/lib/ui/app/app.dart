@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/screens/announcement/announcements.dart';
 
 class App extends StatefulWidget {
@@ -31,52 +30,33 @@ class _App extends State<App> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          pageTitles[selectedIndex],
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: selectedIndex == 2
-                ? colorScheme.primary
-                : colorScheme.onPrimary,
-          ),
-        ),
-        actions: [
-          selectedIndex == 0
-              ? IconButton(
-                  icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
-                  onPressed: () {},
-                )
-              : const SizedBox(),
-        ],
+        title: Text(pageTitles[selectedIndex]),
+        actions: selectedIndex == 0
+            ? [IconButton(icon: const Icon(Icons.add), onPressed: () {})]
+            : null,
       ),
       body: IndexedStack(index: selectedIndex, children: pages),
-      bottomNavigationBar: Container(
-        height: 120,
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colorScheme.outline, width: 1)),
-        ),
-        child: BottomNavigationBar(
-          type: BottomNavigationBarType.fixed,
-          currentIndex: selectedIndex,
-          selectedItemColor: colorScheme.primary,
-          unselectedItemColor: colorScheme.outline,
-          onTap: _onItemTapped,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.chat_bubble_outline),
-              label: 'Announcements',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.check_box_outlined),
-              label: 'Assignments',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.menu_outlined),
-              label: 'More',
-            ),
-          ],
-        ),
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: Colors.white,
+        currentIndex: selectedIndex,
+        selectedItemColor: Colors.red,
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemTapped,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat_bubble_outline),
+            label: 'Announcements',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.check_box_outlined),
+            label: 'Assignments',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.menu_outlined),
+            label: 'More',
+          ),
+        ],
       ),
     );
   }
