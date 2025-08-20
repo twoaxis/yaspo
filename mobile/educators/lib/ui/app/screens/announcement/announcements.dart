@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class AnnouncementsScreen extends StatelessWidget {
-	const AnnouncementsScreen({super.key});
+class AnnouncementScreen extends StatelessWidget {
+	const AnnouncementScreen({super.key});
 
 	@override
 	Widget build(BuildContext context) {

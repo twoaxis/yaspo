@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/screens/announcement/announcements.dart';
 
 class App extends StatefulWidget {
@@ -29,6 +30,7 @@ class _App extends State<App> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: colorScheme.background,
       appBar: AppBar(
         title: Text(pageTitles[selectedIndex]),
         actions: selectedIndex == 0
@@ -38,10 +40,10 @@ class _App extends State<App> {
       body: IndexedStack(index: selectedIndex, children: pages),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.background,
         currentIndex: selectedIndex,
-        selectedItemColor: Colors.red,
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: colorScheme.primary,
+        unselectedItemColor: colorScheme.surface,
         onTap: _onItemTapped,
         items: const [
           BottomNavigationBarItem(
