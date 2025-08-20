@@ -6,7 +6,7 @@ class AnnouncementsScreen extends StatelessWidget {
 	@override
 	Widget build(BuildContext context) {
 		return const Center(
-			child: Text('Hallo'),
+			child: Text('Hi'),
 		);
 	}
 }
