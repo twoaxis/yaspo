@@ -4,26 +4,18 @@ import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-
-// ======================================//
-//  ==============Style==================//
-// ======================================//
 export const SidebarContainer = styled("div")`
-    width: 260px;
+    width: 300px;
     height: 100vh;
     background: #F0F0F0;
     position: fixed;
     left: 0;
     top: 0;
-    display: inline;
     display: flex;
     justify-content: space-evenly;
     flex-flow: column wrap;
     padding: 2px 17px;
     `;
-// --------------------//
-// Sidebar Title
-// --------------------//
 export const SidebarTitle = styled("div")`
     width: 100%;
     height: 5%;
@@ -33,9 +25,6 @@ export const Title = styled("h1")`
     color: #A72222;
     font-size: 30px;
     `;
-// --------------------//
-// Sidebar List
-// --------------------//
 export const SidebarList = styled("div")`
     width: 100%;
     height: 80%;
@@ -91,28 +80,24 @@ export const ItemName = styled("p")`
     font-weight: 100;
     font-size: 13px;
     `;
-// --------------------//
-// Sidebar Profile
-// --------------------//
 export const SidebarProfile = styled("div")`
     width: 100%;
     height: 5%;
     padding: 0 10px 0 5px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
     `;
 export const SidebarProfileDetails = styled("div")`
     width: 50%;
     height: auto;
     display: flex;  
+    flex: 1;
     align-items: center;
-    justify-content: space-between;
     `;
 export const ProfileAvatar = styled(FontAwesomeIcon)`
     width: 35px;
     height: auto;
-    margin: 0 5px 0 0;
+    margin: 0 30px 0 0;
     `;
 export const ProfileName = styled("p")`
     font-size: 12px;
@@ -125,9 +110,6 @@ export const SettingsIcon = styled(FontAwesomeIcon)`
     height: auto;
     `;
 
-// ======================================//
-// ==============Component===============//
-// ======================================//
 export default function Sidebar() {
     const [list, setList] = useState([
         {
