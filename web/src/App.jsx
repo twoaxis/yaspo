@@ -1,12 +1,12 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Layout from "./components/Admin/Layout/Layout";
-import Announcements from "./components/Admin/Pages/Announcements/Announcements";
-import Quizzes from "./components/Admin/Pages/Quizzes/Quizzes";
-import GradeSheets from "./components/Admin/Pages/Grade Sheets/GradeSheets";
-import Assignments from "./components/Admin/Pages/Assignments/Assignments";
-import Students from "./components/Admin/Pages/Students/Students";
-import Settings from "./components/Admin/Pages/Settings/Settings";
-import Notfound from "./components/Admin/Pages/Notfound/Notfound";
+import Layout from "./ui/app/single-class/staff/common/layout/Layout";
+import Announcements from "./ui/app/single-class/staff/announcements/Announcements";
+import Quizzes from "./ui/app/single-class/staff/quizzes/Quizzes";
+import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheets";
+import Assignments from "./ui/app/single-class/staff/assignments/Assignments";
+import Students from "./ui/app/single-class/staff/students/Students";
+import Settings from "./ui/app/single-class/staff/settings/Settings";
+import Notfound from "./ui/app/single-class/staff/notfound/Notfound";
 
 
 export default function App() {
