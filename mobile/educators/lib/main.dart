@@ -1,7 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:yaspo_educators/firebase_options.dart';
-import 'ui/app/main_scaffold.dart';
+import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/app.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
