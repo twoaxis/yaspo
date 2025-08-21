@@ -11,15 +11,17 @@ export const SidebarContainer = styled("div")`
     position: fixed;
     left: 0;
     top: 0;
-    display: flex;
-    justify-content: space-evenly;
-    flex-flow: column wrap;
     padding: 2px 17px;
+    overflow-y: scroll;
+    &::-webkit-scrollbar{
+        display: none;
+    }
     `;
 export const SidebarTitle = styled("div")`
     width: 100%;
-    height: 5%;
+    height: 60px;
     padding: 0 15px;
+    align-content: center;
     `;
 export const Title = styled("h1")`
     color: #A72222;
@@ -27,7 +29,7 @@ export const Title = styled("h1")`
     `;
 export const SidebarList = styled("div")`
     width: 100%;
-    height: 80%;
+    height: calc(100% - 120px);
     background: #FFFFFF;
     border-radius: 20px;
     overflow: hidden;
@@ -35,14 +37,16 @@ export const SidebarList = styled("div")`
 export const SidebarListItems = styled("ul")`
     width: 100%;
     height: 100%;
-    display: flex;
-    flex-flow: column wrap;
     position: relative;
     z-index: 2;
+    overflow-y: scroll;
+    &::-webkit-scrollbar{
+        display: none;
+    }
     `;
 export const ListItem = styled(NavLink)`
     width: 100%;
-    height: 8.5%;
+    height: 45px;
     position: relative;
     align-items: center;
     text-decoration: none;
@@ -82,7 +86,7 @@ export const ItemName = styled("p")`
     `;
 export const SidebarProfile = styled("div")`
     width: 100%;
-    height: 5%;
+    height: 60px;
     padding: 0 10px 0 5px;
     display: flex;
     align-items: center;
