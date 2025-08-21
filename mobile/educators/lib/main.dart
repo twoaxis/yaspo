@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:yaspo_educators/firebase_options.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/app.dart';
+//import 'package:yaspo_educators/ui/app/app.dart';
+import 'package:yaspo_educators/ui/onboarding/login/login_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,8 +22,12 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: colorScheme,
         textTheme: GoogleFonts.senTextTheme(),
+        textSelectionTheme: TextSelectionThemeData(
+          selectionColor: colorScheme.primary.withAlpha(128),
+          selectionHandleColor: colorScheme.primary,
+        ),
       ),
-      home: const App(),
+      home: const LoginPage(),
     );
   }
 }
