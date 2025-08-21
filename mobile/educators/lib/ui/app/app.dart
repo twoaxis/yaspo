@@ -12,7 +12,7 @@ class App extends StatefulWidget {
 class _App extends State<App> {
   int selectedIndex = 0;
 
-  final List<String> pageTitles = ['Announcements', 'Assignments', 'More'];
+  final List<String> pageTitles = ['Announcements', 'Assignments', 'Math 2025'];
 
   final List<Widget> pages = [
     const AnnouncementScreen(),
@@ -30,35 +30,53 @@ class _App extends State<App> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: colorScheme.background,
       appBar: AppBar(
-        title: Text(pageTitles[selectedIndex]),
-        actions: selectedIndex == 0
-            ? [IconButton(icon: const Icon(Icons.add), onPressed: () {})]
-            : null,
+        title: Text(
+          pageTitles[selectedIndex],
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: selectedIndex == 2
+                ? colorScheme.primary
+                : colorScheme.onPrimary,
+          ),
+        ),
+        actions: [
+          selectedIndex == 0
+              ? IconButton(
+                  icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
+                  onPressed: () {},
+                )
+              : const SizedBox(),
+        ],
       ),
       body: IndexedStack(index: selectedIndex, children: pages),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: colorScheme.background,
-        currentIndex: selectedIndex,
-        selectedItemColor: colorScheme.primary,
-        unselectedItemColor: colorScheme.surface,
-        onTap: _onItemTapped,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            label: 'Announcements',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.check_box_outlined),
-            label: 'Assignments',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.menu_outlined),
-            label: 'More',
-          ),
-        ],
+      bottomNavigationBar: Container(
+        height: 120,
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: colorScheme.outline, width: 1)),
+        ),
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          currentIndex: selectedIndex,
+          selectedItemColor: colorScheme.primary,
+          unselectedItemColor: colorScheme.outline,
+          onTap: _onItemTapped,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.chat_bubble_outline),
+              label: 'Announcements',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.check_box_outlined),
+              label: 'Assignments',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.menu_outlined),
+              label: 'More',
+            ),
+          ],
+        ),
       ),
     );
   }
