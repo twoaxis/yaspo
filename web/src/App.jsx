@@ -8,7 +8,6 @@ import Students from "./ui/app/single-class/staff/students/Students";
 import Settings from "./ui/app/single-class/staff/settings/Settings";
 import Notfound from "./ui/app/single-class/staff/notfound/Notfound";
 
-
 export default function App() {
 	const router = createBrowserRouter([
 		{
