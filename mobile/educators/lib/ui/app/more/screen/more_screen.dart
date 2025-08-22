@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/more/widget/custom_container.dart';
+import 'package:yaspo_educators/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -64,9 +66,28 @@ class MoreScreen extends StatelessWidget {
             ),
           ),
           SizedBox(height: 25),
-          CustomContainer(height: 175, width: 358, child: Row(children: [
-
-          ])),
+          CustomContainer(
+            width: 358,
+            child: Column(
+              children: [
+                RowItem(icon: Icons.groups, title: 'Students', onTap: () {}),
+                Divider(color: colorScheme.onSecondary),
+                RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
+                Divider(color: colorScheme.onSecondary),
+                RowItem(
+                  icon: Icons.file_copy_outlined,
+                  title: 'Grade Sheets',
+                  onTap: () {},
+                ),
+                Divider(color: colorScheme.onSecondary),
+                RowItem(
+                  icon: Icons.settings,
+                  title: "Class Settings",
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

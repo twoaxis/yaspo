@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 class CustomContainer extends StatelessWidget {
   const CustomContainer({
     super.key,
-    required this.height,
+    this.height,
     required this.width,
     required this.child,
   });
 
-  final double height;
+  final double? height;
   final double width;
   final Widget child;
 
