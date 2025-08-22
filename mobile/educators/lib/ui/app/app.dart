@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/announcements/screens/announcements.dart';
+import 'package:yaspo_educators/ui/app/announcements/screen/announcements.dart';
+import 'package:yaspo_educators/ui/app/more/screen/more_screen.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -17,7 +18,7 @@ class _App extends State<App> {
   final List<Widget> pages = [
     const AnnouncementScreen(),
     const Center(child: Text('Assignments')),
-    const Center(child: Text('More')),
+    const MoreScreen(),
   ];
 
   void _onItemTapped(int index) {
