@@ -11,23 +11,9 @@ class CustomContainer extends StatelessWidget {
       width: 358,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.onSecondary,
-            width: 1,
-          ),
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSecondary,
-            width: 1,
-          ),
-          right: BorderSide(
-            color: Theme.of(context).colorScheme.onSecondary,
-            width: 1,
-          ),
-          left: BorderSide(
-            color: Theme.of(context).colorScheme.onSecondary,
-            width: 1,
-          ),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.onSecondary,
+          width: 1,
         ),
       ),
       child: child,
