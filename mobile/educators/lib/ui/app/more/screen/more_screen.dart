@@ -202,7 +202,7 @@ class MoreScreen extends StatelessWidget {
                     top: 6,
                   ),
                   child: Text(
-                    "15",
+                    "1",
                     style: TextStyle(
                       color: Theme.of(
                         context,
