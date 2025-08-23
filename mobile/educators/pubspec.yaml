@@ -34,6 +34,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/profile_image.webp
+    - assets/images/Generic avatar.png
 
 

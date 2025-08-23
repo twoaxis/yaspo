@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/more/widget/custom_container.dart';
+import 'package:yaspo_educators/ui/app/more/widget/custom_divider.dart';
+import 'package:yaspo_educators/ui/app/more/widget/custom_padding.dart';
 import 'package:yaspo_educators/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_educators/values/version.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -25,53 +28,54 @@ class MoreScreen extends StatelessWidget {
           ),
           SizedBox(height: 24),
           CustomContainer(
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 16.0, bottom: 14),
-                  child: ClipRRect(
+            child: CustomPadding(
+              child: Row(
+                children: [
+                  ClipRRect(
                     child: Image.asset(
-                      "assets/images/profile_image.webp",
-                      width: 80,
-                      height: 80,
+                      "assets/images/Generic avatar.png",
+                      width: 50,
+                      height: 50,
                       fit: BoxFit.contain,
                     ),
                   ),
-                ),
-
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Mr. Mohamed Eldahtoury',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                      ),
+                  SizedBox(width: 15),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Mr. Mohamed Eldahtoury',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          'Account Settings',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 1),
-                    Text(
-                      'Account Settings',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 12,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: Icon(
-                    Icons.arrow_forward_ios_outlined,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.onPrimary,
                   ),
-                  onPressed: () {},
-                ),
-              ],
+
+                  IconButton(
+                    icon: Icon(
+                      Icons.arrow_forward_ios_outlined,
+                      size: 24,
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                    onPressed: () {},
+                  ),
+                ],
+              ),
             ),
           ),
           SizedBox(height: 25),
@@ -79,15 +83,15 @@ class MoreScreen extends StatelessWidget {
             child: Column(
               children: [
                 RowItem(icon: Icons.groups, title: 'Students', onTap: () {}),
-                Divider(color: colorScheme.onSecondary),
+                CustomDivider(),
                 RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
-                Divider(color: colorScheme.onSecondary),
+                CustomDivider(),
                 RowItem(
                   icon: Icons.file_copy_outlined,
                   title: 'Grade Sheets',
                   onTap: () {},
                 ),
-                Divider(color: colorScheme.onSecondary),
+                CustomDivider(),
                 RowItem(
                   icon: Icons.settings,
                   title: "Class Settings",
@@ -100,31 +104,25 @@ class MoreScreen extends StatelessWidget {
           CustomContainer(
             child: GestureDetector(
               onTap: () {},
-              child: Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: 15.0,
-                      left: 19,
-                      bottom: 14,
-                      right: 8,
-                    ),
-                    child: Icon(
+              child: CustomPadding(
+                child: Row(
+                  children: [
+                    Icon(
                       Icons.logout,
                       size: 20,
                       color: Theme.of(context).colorScheme.primary,
                     ),
-                  ),
-
-                  Text(
-                    'Sign out',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                      color: Theme.of(context).colorScheme.primary,
+                    SizedBox(width: 8),
+                    Text(
+                      'Sign out',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -133,83 +131,78 @@ class MoreScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 20.0, left: 19),
-                  child: Row(
+                CustomPadding(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.build,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.onPrimary,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.build,
+                            size: 20,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'App Version',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
                       Text(
-                        'App Version',
+                        VERSION,
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          color: Theme.of(context).colorScheme.onPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: 30.0,
-                    bottom: 14,
-                    top: 6,
-                  ),
-                  child: Text(
-                    "1.0.0",
-                    style: TextStyle(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onPrimary.withOpacity(0.6),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ),
-                Divider(color: Theme.of(context).colorScheme.onSecondary),
-                Padding(
-                  padding: const EdgeInsets.only(top: 20.0, left: 19),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.build,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Build Number',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
                           color: Theme.of(
                             context,
                           ).colorScheme.onPrimary.withOpacity(0.6),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: 30.0,
-                    bottom: 14,
-                    top: 6,
-                  ),
-                  child: Text(
-                    "1",
-                    style: TextStyle(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onPrimary.withOpacity(0.6),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                    ),
+
+                CustomDivider(),
+                CustomPadding(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.build,
+                            size: 20,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Build Number',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimary.withOpacity(0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        BUILD_NUMBER.toString(),
+                        style: TextStyle(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary.withOpacity(0.6),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

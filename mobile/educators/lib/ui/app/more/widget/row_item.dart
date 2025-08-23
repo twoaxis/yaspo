@@ -17,7 +17,7 @@ class RowItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.only(top: 8, left: 20, right: 20, bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 15.0 , vertical: 12),
         child: Row(
           children: [
             Icon(icon, color: Theme.of(context).colorScheme.onPrimary),
