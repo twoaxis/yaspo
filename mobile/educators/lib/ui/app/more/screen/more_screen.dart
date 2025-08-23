@@ -25,8 +25,6 @@ class MoreScreen extends StatelessWidget {
           ),
           SizedBox(height: 24),
           CustomContainer(
-            height: 80,
-            width: 358,
             child: Row(
               children: [
                 Padding(
@@ -78,7 +76,6 @@ class MoreScreen extends StatelessWidget {
           ),
           SizedBox(height: 25),
           CustomContainer(
-            width: 358,
             child: Column(
               children: [
                 RowItem(icon: Icons.groups, title: 'Students', onTap: () {}),
@@ -95,6 +92,125 @@ class MoreScreen extends StatelessWidget {
                   icon: Icons.settings,
                   title: "Class Settings",
                   onTap: () {},
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 15),
+          CustomContainer(
+            child: GestureDetector(
+              onTap: () {},
+              child: Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: 15.0,
+                      left: 19,
+                      bottom: 14,
+                      right: 8,
+                    ),
+                    child: Icon(
+                      Icons.logout,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+
+                  Text(
+                    'Sign out',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 20),
+          CustomContainer(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 20.0, left: 19),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.build,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'App Version',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 30.0,
+                    bottom: 14,
+                    top: 6,
+                  ),
+                  child: Text(
+                    "1.0.0",
+                    style: TextStyle(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onPrimary.withOpacity(0.6),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+                Divider(color: Theme.of(context).colorScheme.onSecondary),
+                Padding(
+                  padding: const EdgeInsets.only(top: 20.0, left: 19),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.build,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Build Number',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary.withOpacity(0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 30.0,
+                    bottom: 14,
+                    top: 6,
+                  ),
+                  child: Text(
+                    "15",
+                    style: TextStyle(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onPrimary.withOpacity(0.6),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
                 ),
               ],
             ),

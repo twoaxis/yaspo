@@ -1,22 +1,14 @@
 import 'package:flutter/material.dart';
 
 class CustomContainer extends StatelessWidget {
-  const CustomContainer({
-    super.key,
-    this.height,
-    required this.width,
-    required this.child,
-  });
+  const CustomContainer({super.key, required this.child});
 
-  final double? height;
-  final double width;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: height,
-      width: width,
+      width: 358,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border(
