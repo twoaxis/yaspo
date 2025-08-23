@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 export const SidebarContainer = styled("div")`
     width: 300px;
     height: 100vh;
-    background: #F0F0F0;
+    background: var(--gray-one);
     position: fixed;
     left: 0;
     top: 0;
@@ -24,13 +24,13 @@ export const SidebarTitle = styled("div")`
     align-content: center;
     `;
 export const Title = styled("h1")`
-    color: #A72222;
+    color: var(--primary-color);
     font-size: 30px;
     `;
 export const SidebarList = styled("div")`
     width: 100%;
     height: calc(100% - 120px);
-    background: #FFFFFF;
+    background: var(--primary-background);
     border-radius: 20px;
     overflow: hidden;
     `;
@@ -62,12 +62,12 @@ export const ListItem = styled(NavLink)`
         top: 0;
         width: 0;
         height: 100%;
-        background: #A72222;
+        background: var(--primary-color);
         z-index: -1;
         transition: all 0.5s ease;
     }
     &.active{
-        color: #fff;
+        color: var(--primary-background);
     }
     &.active::before{
         width: 100%;

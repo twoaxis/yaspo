@@ -14,31 +14,31 @@ export const TypingArea = styled("div")`
   width: 500px;
   height: 260px;
   margin: auto;
-  border-bottom: solid #EFEFEF 3px;
+  border-bottom: solid var(--border-color) 1px;
   align-content: center;
   position: relative;
   `;
 export const TextArea = styled("textarea")`
   width: 500px;
   height: 140px;
-  background: #EFEFEF;
+  background: var(--gray-two);
   font-size: 15px;
   border: none;
   border-radius: 15px;
   padding: 18px 24px;
   resize: none;
-  caret-color: #A72222;
+  caret-color: var(--primary-color);
   &::placeholder{
     color: #0000005b;
     font-size: 15px;
   }
   &:focus{
-    outline-color: #A72222;
+    outline-color: var(--primary-color);
   }
   `;
 export const Button = styled(Btn)`
   position: absolute;
-  top: 200px;
+  top: 205px;
   right: 0;
 `;
 export const PostsSection = styled("div")`
@@ -53,7 +53,7 @@ export const PostsList = styled("div")`
 export const Posts = styled("div")`
   width: 100%;
   min-height: 100px;
-  border: 1px solid #DEDEDE;
+  border: 1px solid var(--border-color);
   border-radius: 15px;
   padding: 15px 15px 15px 24px;
   margin: 25px 0;

@@ -6,8 +6,8 @@ export const Btn = styled("button")`
     height: 38px;
     font-size: 12px;
     font-weight: 100;
-    color: #fff;
-    background: #A72222;
+    color: var(--primary-background);
+    background: var(--primary-color);
     border: none;
     border-radius: 7px;
 `
