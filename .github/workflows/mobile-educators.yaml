@@ -3,11 +3,14 @@ name: Educators Mobile App
 on: 
   pull_request:
     branches: ["development"]
+    paths: 
+        - "mobile/educators/**"
+        - ".github/workflows/mobile-educators.yaml"
 
 jobs:
   analyze:
     name: Analyze
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults: 
       run:
         working-directory: ./mobile/educators
@@ -15,6 +18,11 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
       - name: Install Dependencies
         run: flutter pub get
@@ -24,7 +32,7 @@ jobs:
 
   build-apk:
     name: Build APK
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults: 
       run:
         working-directory: ./mobile/educators
@@ -32,6 +40,11 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
       - name: Install Dependencies
         run: flutter pub get
@@ -41,7 +54,7 @@ jobs:
 
   build-aab:
     name: Build App Bundle
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults: 
       run:
         working-directory: ./mobile/educators
@@ -49,6 +62,11 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
       - name: Install Dependencies
         run: flutter pub get

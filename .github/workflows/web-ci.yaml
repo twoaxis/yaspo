@@ -3,11 +3,15 @@ name: Web app CI
 on: 
   pull_request:
     branches: ["development"]
+    paths: 
+        - "web/**"
+        - ".github/workflows/mobile-educators.yaml"
+
 
 jobs:
   build: 
     name: Build web app
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults: 
       run:
         working-directory: ./web
