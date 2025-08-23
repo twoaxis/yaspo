@@ -12,7 +12,18 @@ class MoreScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(fullscreenSpacing),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SizedBox(height: 27),
+          Text(
+            "Math 2025",
+            style: TextStyle(
+              fontSize: 24,
+              color: colorScheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 24),
           CustomContainer(
             height: 80,
             width: 358,
