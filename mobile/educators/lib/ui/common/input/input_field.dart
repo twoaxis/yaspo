@@ -63,6 +63,7 @@ class _InputFieldState extends State<InputField> {
                 ),
                 errorBorder: OutlineInputBorder(
                   borderSide: BorderSide(color: colorScheme.primary),
+
                   borderRadius: BorderRadius.circular(8),
                 ),
 
