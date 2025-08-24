@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_educators/values/spaces.dart';
 
 class CustomPadding extends StatelessWidget {
   const CustomPadding({super.key, required this.child});
@@ -8,7 +9,10 @@ class CustomPadding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: horizontalSpacing,
+        vertical: horizontalSpacing,
+      ),
       child: child,
     );
   }

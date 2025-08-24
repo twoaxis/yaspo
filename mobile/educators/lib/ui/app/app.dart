@@ -33,13 +33,13 @@ class _App extends State<App> {
       bottomNavigationBar: Container(
         height: 120,
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colorScheme.outline, width: 1)),
+          border: Border(top: BorderSide(color: colorScheme.outline, width: 2)),
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           currentIndex: selectedIndex,
           selectedItemColor: colorScheme.primary,
-          unselectedItemColor: colorScheme.outline,
+          unselectedItemColor: colorScheme.onPrimary.withOpacity(0.4),
           onTap: _onItemTapped,
           items: const [
             BottomNavigationBarItem(

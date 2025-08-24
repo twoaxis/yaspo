@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_educators/ui/app/more/widget/custom_padding.dart';
 
 class RowItem extends StatelessWidget {
   const RowItem({
@@ -16,8 +17,7 @@ class RowItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0 , vertical: 12),
+      child: CustomPadding(
         child: Row(
           children: [
             Icon(icon, color: Theme.of(context).colorScheme.onPrimary),
