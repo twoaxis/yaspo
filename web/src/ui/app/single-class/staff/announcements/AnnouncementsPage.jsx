@@ -21,7 +21,7 @@ export const TypingArea = styled("div")`
 export const TextArea = styled("textarea")`
 	width: 500px;
 	height: 140px;
-	background: var(--color-border);
+	background: var(--color-background-secondary);
 	font-size: 15px;
 	border: none;
 	border-radius: 15px;
