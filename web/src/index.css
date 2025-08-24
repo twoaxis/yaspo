@@ -1,11 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Sen:wght@400..800&display=swap');
 
 :root {
-	--primary-color: #A72222;
-	--primary-background: #FFFF;
-	--border-color: #C4C4C4;
-	--gray-one: #F0F0F0;
-	--gray-two: #EFEFEF;
+	--color-primary: #A72222;
+	--color-background: #FFFF;
+	--color-background-secondary: #F0F0F0;
+	--color-border: #C4C4C4;
 }
 
 * {
