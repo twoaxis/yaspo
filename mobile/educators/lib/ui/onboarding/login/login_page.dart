@@ -23,7 +23,7 @@ class LoginPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(height: 100),
-                Image.asset('assets/images/Logo.png', scale: 1.7),
+                Image.asset('assets/images/logo.png', scale: 1.7),
                 SizedBox(height: 50),
                 Text(
                   'Get back to learning!',

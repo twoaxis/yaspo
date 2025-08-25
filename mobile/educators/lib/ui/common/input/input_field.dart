@@ -68,7 +68,7 @@ class _InputFieldState extends State<InputField> {
                 ),
 
                 hintStyle: TextStyle(
-                  color: colorScheme.surfaceContainer.withAlpha(128),
+                  color: Color(0xFFAAAAAA),
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                 ),
