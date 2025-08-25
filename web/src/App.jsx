@@ -13,6 +13,9 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
+import Settings from "./ui/app/single-class/staff/settings/Settings";
+import Notfound from "./ui/app/single-class/staff/notfound/Notfound";
+
 export default function App() {
 
 	const [ loading, setLoading ] = useState(true);
