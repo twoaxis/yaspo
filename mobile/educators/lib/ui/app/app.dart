@@ -39,7 +39,7 @@ class _App extends State<App> {
           type: BottomNavigationBarType.fixed,
           currentIndex: selectedIndex,
           selectedItemColor: colorScheme.primary,
-          unselectedItemColor: colorScheme.onPrimary.withOpacity(0.4),
+          unselectedItemColor: colorScheme.onPrimary.withValues(alpha: 0.4),
           onTap: _onItemTapped,
           items: const [
             BottomNavigationBarItem(

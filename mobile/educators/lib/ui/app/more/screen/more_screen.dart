@@ -65,7 +65,7 @@ class MoreScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-        
+
                     IconButton(
                       icon: Icon(
                         Icons.arrow_forward_ios_outlined,
@@ -167,7 +167,8 @@ class MoreScreen extends StatelessWidget {
                           style: TextStyle(
                             color: Theme.of(
                               context,
-                            ).colorScheme.onPrimary.withOpacity(0.6),
+                            ).colorScheme.onPrimary.withValues(alpha: 0.6),
+
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
                           ),
@@ -175,7 +176,7 @@ class MoreScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-        
+
                   Divider(
                     color: Theme.of(context).colorScheme.onSecondary,
                     height: 2,
@@ -199,7 +200,7 @@ class MoreScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w400,
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onPrimary.withOpacity(0.6),
+                                ).colorScheme.onPrimary.withValues(alpha: 0.6),
                               ),
                             ),
                           ],
@@ -209,7 +210,7 @@ class MoreScreen extends StatelessWidget {
                           style: TextStyle(
                             color: Theme.of(
                               context,
-                            ).colorScheme.onPrimary.withOpacity(0.6),
+                            ).colorScheme.onPrimary.withValues(alpha: 0.6),
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
                           ),
