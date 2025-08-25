@@ -106,7 +106,7 @@ export const LayoutClassStyled = styled("div")`
 export const LiStyled = styled("li")`
   color: #a72222;
 `;
-function ChoosePlan() {
+function ChooseTenant() {
   return (
     <LayoutPageStyled>
       <Logo />
@@ -165,4 +165,4 @@ function ChoosePlan() {
     </LayoutPageStyled>
   );
 }
-export default ChoosePlan;
+export default ChooseTenant;
