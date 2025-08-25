@@ -15,6 +15,8 @@ import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
 
+
+
 export default function App() {
 
 	const [ loading, setLoading ] = useState(true);
@@ -105,5 +107,6 @@ export default function App() {
 		<UserContext.Provider value={{ user, setUser }}>
 			<RouterProvider router={router} />
 		</UserContext.Provider>
+
 	);
 }
