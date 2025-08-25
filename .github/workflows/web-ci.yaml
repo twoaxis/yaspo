@@ -5,7 +5,7 @@ on:
     branches: ["development"]
     paths: 
         - "web/**"
-        - ".github/workflows/mobile-educators.yaml"
+        - ".github/workflows/web-ci.yaml"
 
 
 jobs:
