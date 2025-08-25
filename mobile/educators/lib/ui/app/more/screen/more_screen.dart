@@ -198,9 +198,7 @@ class MoreScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w400,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onPrimary.withValues(alpha: 0.6),
+                                color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
                           ],
