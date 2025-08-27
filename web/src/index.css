@@ -1,5 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Sen:wght@400..800&display=swap');
 
+:root {
+	--color-primary: #A72222;
+	--color-background: #FFFF;
+	--color-background-secondary: #F0F0F0;
+	--color-border: #C4C4C4;
+}
+
 * {
 	margin: 0;
 	padding: 0;
