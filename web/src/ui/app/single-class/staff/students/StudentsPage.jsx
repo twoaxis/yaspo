@@ -8,7 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import Inputs from "../common/inputs/Inputs";
 
-export const StudentPage = styled("div")`
+const StudentPage = styled("div")`
   width: calc(100% - 300px);
   height: 100vh;
   position: fixed;
@@ -16,13 +16,13 @@ export const StudentPage = styled("div")`
   top: 0;
   overflow-y: scroll;
 `;
-export const AddContainer = styled.div`
+const AddContainer = styled.div`
   width: 700px;
   height: 650px;
   margin: 50px auto;
 `;
 
-export const BtnAdd = styled.div`
+const BtnAdd = styled.div`
   width: 630px;
   margin: auto;
   padding: 0 30px;
@@ -30,13 +30,13 @@ export const BtnAdd = styled.div`
   align-items: center;
   justify-content: flex-end;
 `;
-export const StudentList = styled.div`
+const StudentList = styled.div`
   width: 630px;
   height: 550px;
   margin: 20px auto;
   overflow-y: auto;
 `;
-export const BtnDiv = styled.button`
+const BtnDiv = styled.button`
   width: 48px;
   height: 48px;
   display: flex;
@@ -46,7 +46,7 @@ export const BtnDiv = styled.button`
   align-items: center;
 `;
 
-export const List = styled.div`
+const List = styled.div`
   width: 600px;
   height: 48px;
   margin: 10px auto;
@@ -54,23 +54,23 @@ export const List = styled.div`
   align-items: center;
   justify-content: space-between;
 `;
-export const Profilediv = styled.div`
+const Profilediv = styled.div`
   width: calc(100%-48px);
   height: 48px;
   display: flex;
   align-items: center;
 `;
-export const Icon = styled(FontAwesomeIcon)`
+const Icon = styled(FontAwesomeIcon)`
   width: 30px;
   height: auto;
   margin-left: 12px;
 `;
-export const Name = styled.p`
+const Name = styled.p`
   font-size: 18px;
   font-weight: 100;
   margin: 0 20px;
 `;
-export const Opacitydiv = styled.div`
+const Opacitydiv = styled.div`
   position: absolute;
   left: 0;
   top: 0;
@@ -79,7 +79,7 @@ export const Opacitydiv = styled.div`
   background: linear-gradient(to right, #000000cd, #000000cd);
   z-index: 1;
 `;
-export const Form = styled.form`
+const Form = styled.form`
   position: absolute;
   left: calc((100% - 500px) / 2);
   top: calc((100% - 500px) / 2);
@@ -90,24 +90,24 @@ export const Form = styled.form`
   border-radius: 15px;
   padding: 20px;
 `;
-export const Formdiv = styled.div`
+const Formdiv = styled.div`
   padding: 5px;
 `;
-export const Text = styled.p`
+const Text = styled.p`
   font-size: 24px;
 `;
-export const CheckBox = styled.input`
+const CheckBox = styled.input`
   accent-color: #a72222;
   width: 15px;
   height: 15px;
   margin-right: 10px;
 `;
-export const CheckDiv = styled.div`
+const CheckDiv = styled.div`
   display: flex;
   align-items: center;
   padding-top: 20px;
 `;
-export const Disabled = styled.div`
+const Disabled = styled.div`
   opacity: 0.2;
 `;
 
