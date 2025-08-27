@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/more/widget/custom_container.dart';
+import 'package:yaspo_educators/ui/app/more/widget/custom_padding.dart';
+import 'package:yaspo_educators/ui/app/more/widget/row_item.dart';
+import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_educators/values/version.dart';
+
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(fullscreenSpacing),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 27),
+            Text(
+              "Math 2025",
+              style: TextStyle(
+                fontSize: 24,
+                color: colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 24),
+            BorderedContainer(
+              child: CustomPadding(
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      child: Image.asset(
+                        "assets/images/profile_picture.png",
+                        width: 50,
+                        height: 50,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    SizedBox(width: 15),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Mr. Mohamed Eldahtoury',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'Account Settings',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 12,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_forward_ios_outlined,
+                        size: 24,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 25),
+            BorderedContainer(
+              child: Column(
+                children: [
+                  RowItem(icon: Icons.groups, title: 'Students', onTap: () {}),
+                  Divider(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    height: 2,
+                  ),
+                  RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
+                  Divider(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    height: 2,
+                  ),
+                  RowItem(
+                    icon: Icons.file_copy_outlined,
+                    title: 'Grade Sheets',
+                    onTap: () {},
+                  ),
+                  Divider(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    height: 2,
+                  ),
+                  RowItem(
+                    icon: Icons.settings,
+                    title: "Class Settings",
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 15),
+            BorderedContainer(
+              child: GestureDetector(
+                onTap: () {},
+                child: CustomPadding(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.logout,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Sign out',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 20),
+            BorderedContainer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomPadding(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.build,
+                              size: 20,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'App Version',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w400,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          VERSION,
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onPrimary.withValues(alpha: 0.6),
+
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Divider(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    height: 2,
+                  ),
+                  CustomPadding(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.build,
+                              size: 20,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Build Number',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w400,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          BUILD_NUMBER.toString(),
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onPrimary.withValues(alpha: 0.6),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
