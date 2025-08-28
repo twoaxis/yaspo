@@ -7,6 +7,7 @@ class InputField extends StatefulWidget {
     required this.labelText,
     required this.hintText,
     required this.validator,
+    required this.controller,
     this.isPasswordField = false,
     this.keyboardType = TextInputType.emailAddress,
   });
@@ -15,6 +16,7 @@ class InputField extends StatefulWidget {
   final bool isPasswordField;
   final FormFieldValidator<String> validator;
   final TextInputType keyboardType;
+  final TextEditingController controller;
 
   @override
   State<InputField> createState() => _InputFieldState();
@@ -41,9 +43,10 @@ class _InputFieldState extends State<InputField> {
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: SizedBox(
             child: TextFormField(
+              controller: widget.controller,
               validator: widget.validator,
               keyboardType: TextInputType.emailAddress,
-              autovalidateMode: AutovalidateMode.always,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               cursorColor: colorScheme.surfaceContainer,
               autofocus: true,
               obscureText: widget.isPasswordField && !isVisible ? true : false,

@@ -4,13 +4,51 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/common/input/input_field.dart';
 import 'package:yaspo_educators/ui/common/input/primary_button.dart';
+import 'package:yaspo_educators/services/auth_service.dart';
+import 'package:yaspo_educators/ui/common/loading/loading_dialog.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
   @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final GlobalKey<FormState> formKey = GlobalKey();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final AuthService authService = AuthService();
+
+  Future<void> login() async {
+    if (!formKey.currentState!.validate()) return;
+    showLoadingDialog(context);
+    try {
+      final user = await authService.signInWithEmail(
+        emailController.text.trim(),
+        passwordController.text.trim(),
+      );
+
+      if (user != null) {
+        log('Logged in as: ${user.email}');
+        if (!mounted) return;
+        // Navigator.pushReplacement(context, MaterialPageRoute(builder: (builder)=>???));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      log(e.toString());
+    } finally {
+      if (mounted) {
+        dismissLoadingDialog(context);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final GlobalKey<FormFieldState> formFieldKey = GlobalKey();
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SizedBox(
@@ -18,7 +56,7 @@ class LoginPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30),
           child: Form(
-            key: formFieldKey,
+            key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -31,7 +69,7 @@ class LoginPage extends StatelessWidget {
                 ),
                 SizedBox(height: 50),
                 InputField(
-                  isPasswordField: false,
+                  controller: emailController,
                   labelText: 'E-mail:',
                   hintText: 'somename@example.edu.eg',
                   validator: (value) {
@@ -49,6 +87,10 @@ class LoginPage extends StatelessWidget {
                 ),
                 SizedBox(height: 10),
                 InputField(
+                  isPasswordField: true,
+                  controller: passwordController,
+                  labelText: 'Password:',
+                  hintText: '•••••••••••',
                   validator: (input) {
                     if (input == "" || input == null) {
                       return "Password is Required";
@@ -58,17 +100,12 @@ class LoginPage extends StatelessWidget {
                       return null;
                     }
                   },
-                  labelText: 'Password:',
-                  hintText: '•••••••••••',
-                  isPasswordField: true,
                 ),
                 Spacer(),
                 PrimaryButton(
                   text: 'Log In',
                   onPressed: () {
-                    if (formFieldKey.currentState!.validate()) {
-                      log('Logged in Successfully');
-                    }
+                    login();
                   },
                 ),
                 SizedBox(height: 20),
