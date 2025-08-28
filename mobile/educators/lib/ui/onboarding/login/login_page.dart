@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/common/input/input_field.dart';
 import 'package:yaspo_educators/ui/common/input/primary_button.dart';
@@ -39,7 +40,12 @@ class _LoginPageState extends State<LoginPage> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(e.toString())));
-      log(e.toString());
+      if (e.toString().contains('tenant')) {
+        const url = 'https://app.yaspo.twoaxis.org/';
+        if (await canLaunchUrl(Uri.parse(url))) {
+          await launchUrl(Uri.parse(url), mode: LaunchMode.inAppWebView);
+        }
+      }
     } finally {
       if (mounted) {
         dismissLoadingDialog(context);

@@ -11,7 +11,24 @@ class AuthService {
         email: email,
         password: password,
       );
-      return credential.user;
+
+      final user = credential.user;
+      if (user == null) return null;
+
+      final idTokenResult = await user.getIdTokenResult(true);
+      final claims = idTokenResult.claims ?? {};
+
+      if (claims['type'] != 'educator') {
+        await signOut();
+        throw 'You don\'t have access.';
+      }
+
+      if (claims['tenant'] == null || claims['tenant'].toString().isEmpty) {
+        await signOut();
+        throw 'Finish creating your tenant on our web application';
+      }
+
+      return user;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'invalid-email':
