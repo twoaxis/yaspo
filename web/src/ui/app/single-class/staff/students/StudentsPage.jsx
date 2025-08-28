@@ -1,76 +1,11 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faAdd,
-  faCircleUser,
-  faEllipsisV,
-} from "@fortawesome/free-solid-svg-icons";
-import Inputs from "../common/inputs/Inputs";
+import Inputs from '../../../../common/input/Inputs'
+import Button from '../../../../common/input/Button'
+import Students from "./Students";
 
-const StudentPage = styled("div")`
-  width: calc(100% - 300px);
-  height: 100vh;
-  position: fixed;
-  right: 0;
-  top: 0;
-  overflow-y: scroll;
-`;
-const AddContainer = styled.div`
-  width: 700px;
-  height: 650px;
-  margin: 50px auto;
-`;
 
-const BtnAdd = styled.div`
-  width: 630px;
-  margin: auto;
-  padding: 0 30px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-`;
-const StudentList = styled.div`
-  width: 630px;
-  height: 550px;
-  margin: 20px auto;
-  overflow-y: auto;
-`;
-const BtnDiv = styled.button`
-  width: 48px;
-  height: 48px;
-  display: flex;
-  background-color: transparent;
-  border: transparent;
-  justify-content: center;
-  align-items: center;
-`;
-
-const List = styled.div`
-  width: 600px;
-  height: 48px;
-  margin: 10px auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-`;
-const Profilediv = styled.div`
-  width: calc(100%-48px);
-  height: 48px;
-  display: flex;
-  align-items: center;
-`;
-const Icon = styled(FontAwesomeIcon)`
-  width: 30px;
-  height: auto;
-  margin-left: 12px;
-`;
-const Name = styled.p`
-  font-size: 18px;
-  font-weight: 100;
-  margin: 0 20px;
-`;
-const Opacitydiv = styled.div`
+export const Opacitydiv = styled.div`
   position: absolute;
   left: 0;
   top: 0;
@@ -79,63 +14,51 @@ const Opacitydiv = styled.div`
   background: linear-gradient(to right, #000000cd, #000000cd);
   z-index: 1;
 `;
-const Form = styled.form`
+export const Form = styled.form`
   position: absolute;
   left: calc((100% - 500px) / 2);
   top: calc((100% - 500px) / 2);
   width: 500px;
-  height: 500px;
   z-index: 2;
   background-color: white;
   border-radius: 15px;
   padding: 20px;
 `;
-const Formdiv = styled.div`
+export const Formdiv = styled.div`
   padding: 5px;
 `;
-const Text = styled.p`
+export const Text = styled.p`
   font-size: 24px;
 `;
-const CheckBox = styled.input`
+export const CheckBox = styled.input`
   accent-color: #a72222;
   width: 15px;
   height: 15px;
   margin-right: 10px;
 `;
-const CheckDiv = styled.div`
+export const CheckDiv = styled.div`
   display: flex;
   align-items: center;
   padding-top: 20px;
 `;
-const Disabled = styled.div`
+export const Disabled = styled.div`
   opacity: 0.2;
 `;
+export const LoginButton = styled(Button)`
+  margin-top: 20px;
+  `
+export const LoginDiv = styled.div`
+  display: flex;
+  justify-content: center;
+  
+`
 
-export default function Students() {
+export default function StudentsPage() {
   const [isopen, setisopen] = useState(false);
   const [ischecked, setischecked] = useState(false);
   return (
     <>
-      <StudentPage>
-        <AddContainer>
-          <BtnAdd>
-            <BtnDiv onClick={() => setisopen(!isopen)}>
-              <FontAwesomeIcon icon={faAdd} size="2xl" />
-            </BtnDiv>
-          </BtnAdd>
-          <StudentList>
-            <List>
-              <Profilediv>
-                <Icon icon={faCircleUser}></Icon>
-                <Name>Rodina HAzem </Name>
-              </Profilediv>
-              <BtnDiv>
-                <FontAwesomeIcon icon={faEllipsisV} size="xl" />
-              </BtnDiv>
-            </List>
-          </StudentList>
-        </AddContainer>
-      </StudentPage>
+      <Students event={() => setisopen(!isopen)}></Students>
       {isopen ? (
         <>
           <Opacitydiv onClick={() => setisopen(!isopen)}></Opacitydiv>
@@ -182,21 +105,29 @@ export default function Students() {
                       Send user instructions on how to login
                     </label>
                   </CheckDiv>
+                  <LoginDiv>
+                    <LoginButton>Create Student</LoginButton>
+                  </LoginDiv>
                 </>
               ) : (
-                <Disabled>
-                  <CheckDiv>
-                    <CheckBox
-                      id="send-instruct"
-                      type="checkbox"
-                      checked
-                      readOnly
-                    ></CheckBox>
-                    <label htmlFor="send-instruct">
-                      Send user instructions via email on how to login
-                    </label>
-                  </CheckDiv>
-                </Disabled>
+                <>
+                  <Disabled>
+                    <CheckDiv>
+                      <CheckBox
+                        id="send-instruct"
+                        type="checkbox"
+                        checked
+                        readOnly
+                      ></CheckBox>
+                      <label htmlFor="send-instruct">
+                        Send user instructions via email on how to login
+                      </label>
+                    </CheckDiv>
+                  </Disabled>
+                  <LoginDiv>
+                    <LoginButton>Create Student</LoginButton>
+                  </LoginDiv>
+                </>
               )}
             </Formdiv>
           </Form>
