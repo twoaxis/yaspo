@@ -24,7 +24,7 @@ android {
     defaultConfig {
         applicationId = "org.twoaxis.yaspo.educators"
 
-        minSdk = flutter.minSdkVersion
+        minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
