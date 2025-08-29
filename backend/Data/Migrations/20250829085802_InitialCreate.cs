@@ -15,7 +15,7 @@ namespace Data.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "tenant",
+                name: "tenants",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "int", nullable: false)
@@ -27,7 +27,7 @@ namespace Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_tenant", x => x.id);
+                    table.PrimaryKey("PK_tenants", x => x.id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -35,15 +35,15 @@ namespace Data.Migrations
                 name: "users",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    id = table.Column<string>(type: "varchar(255)", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
                     name = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     email = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     password = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    TenantId = table.Column<int>(type: "int", nullable: true),
+                    tenant = table.Column<int>(type: "int", nullable: true),
                     type = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
@@ -51,27 +51,56 @@ namespace Data.Migrations
                 {
                     table.PrimaryKey("PK_users", x => x.id);
                     table.ForeignKey(
-                        name: "tenant",
-                        column: x => x.TenantId,
-                        principalTable: "tenant",
+                        name: "FK_users_tenants_tenant",
+                        column: x => x.tenant,
+                        principalTable: "tenants",
                         principalColumn: "id");
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
+            migrationBuilder.CreateTable(
+                name: "refresh_tokens",
+                columns: table => new
+                {
+                    token = table.Column<string>(type: "varchar(255)", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    user = table.Column<string>(type: "varchar(255)", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_refresh_tokens", x => x.token);
+                    table.ForeignKey(
+                        name: "FK_refresh_tokens_users_user",
+                        column: x => x.user,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
             migrationBuilder.CreateIndex(
-                name: "IX_users_TenantId",
+                name: "IX_refresh_tokens_user",
+                table: "refresh_tokens",
+                column: "user");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_users_tenant",
                 table: "users",
-                column: "TenantId");
+                column: "tenant");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "refresh_tokens");
+
+            migrationBuilder.DropTable(
                 name: "users");
 
             migrationBuilder.DropTable(
-                name: "tenant");
+                name: "tenants");
         }
     }
 }

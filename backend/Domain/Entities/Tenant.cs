@@ -1,7 +1,6 @@
 ﻿using Domain.Enums;
 
-namespace Domain.Entities; 
-
+namespace Domain.Entities;
 public class Tenant
 {
     public int Id { get; set; }

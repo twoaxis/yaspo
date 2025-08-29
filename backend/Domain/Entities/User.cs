@@ -4,7 +4,7 @@ using Domain.Enums;
 
 public class User
 {
-    public int Id { get; private set; }
+    public string Id { get; private set; } = null!;
     public string Name { get; private set; } = null!;
     public string Email { get; private set; } = null!;
     public string Password { get; private set; } = null!;
@@ -16,11 +16,13 @@ public class User
 
     private User() { }
 
-    public User(string name, string email, string password, UserType type)
+    public User(string id, string name, string email, string password, UserType type, int? tenantId)
     {
+        Id = id;
         Name = name;
         Email = email;
         Password = password;
         Type = type;
+        TenantId = tenantId;
     }
 }
