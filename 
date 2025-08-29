@@ -1,0 +1,113 @@
+[33mcommit bbef74bd08fa36550517c5f4b9a247d53bd64da1[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mAdd-Student-List[m[33m)[m
+Author: rody2025 <rorododo1303@gmail.com>
+Date:   Thu Aug 28 01:05:06 2025 +0300
+
+    Add-Student-List-UI-only
+
+[33mcommit 9e067d7dfd05bd722e25b3acbdfe5347625a7c42[m[33m ([m[1;31morigin/Add-Student-List[m[33m)[m
+Author: rody2025 <rorododo1303@gmail.com>
+Date:   Sun Aug 24 07:10:03 2025 +0300
+
+    student list added
+
+[33mcommit fe453215b706c1fbc3f7b7fae8283ae56d6b4e7e[m[33m ([m[1;31morigin/development[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;31morigin/16-create-announcements-page-ui-only[m[33m, [m[1;32mdevelopment[m[33m)[m
+Author: m7mud10 <m7mudmorad10@gmail.com>
+Date:   Thu Aug 21 22:22:20 2025 +0300
+
+    Sidebar and Layout (#20)
+    
+    * Sidebar and Layout
+    
+    * Update UI for Sidebar Component
+    
+    * Update files
+    
+    * Update Layout UI
+    
+    * fix UI for Sidebar
+    
+    * fix folders structure
+
+[33mcommit 6b3130494bc77e6a7da1f8e87c481de3343918f4[m[33m ([m[1;31morigin/staging[m[33m)[m
+Author: Ahmed Helmy <125504430+AhmedHelmy18@users.noreply.github.com>
+Date:   Wed Aug 20 06:37:57 2025 +0300
+
+    change the icon of app for android and label. (#17)
+    
+    * change the icon of app for android and label.
+    
+    * feat(ios): add new app icon
+    
+    - Additionally, bumped the minimum iOS version to 15.0 for Firestore
+      support
+    
+    ---------
+    
+    Co-authored-by: Mohamed Eldahtoury <salintofficial@hotmail.com>
+
+[33mcommit 6d488dc1e511cc8a9bffcf58a5b581c66449edb2[m
+Author: Mohamed Eldahtoury <salintofficial@hotmail.com>
+Date:   Wed Aug 20 05:58:53 2025 +0300
+
+    feat: add createSingleClass function and test for it (#19)
+
+[33mcommit eec12e03e5d59a01ccb6f78b999296044701f364[m
+Author: Mohamed Eldahtoury <salintofficial@hotmail.com>
+Date:   Tue Aug 19 15:21:18 2025 +0300
+
+    Mobile setup (educators app) (#11)
+    
+    * feat: remove students app
+    
+    * feat: setup dependencies and project files
+
+[33mcommit 39e94c9998c4257e9696ce110d543f9476687b6f[m
+Author: Mohamed Eldahtoury <salintofficial@hotmail.com>
+Date:   Sun Aug 17 19:56:35 2025 +0300
+
+    Web setup (#7)
+    
+    * feat: update dependencies
+    
+    * misc: update README.md
+    
+    * feat: setup index.html and remove initial files
+    
+    * feat: setup router and add font
+    
+    * feat: setup firebase and connect project
+
+[33mcommit de61438d629b24d7a1a774ee69ba4dcc30682db0[m
+Author: Mohamed Eldahtoury <salintofficial@hotmail.com>
+Date:   Fri Aug 15 12:58:40 2025 +0300
+
+    Environment setup (#6)
+    
+    * feat: setup website folder and vite project
+    
+    * feat: setup mobile directory
+    
+    - student app only
+    
+    * feat: setup firebase project files
+
+[33mcommit 495a3ebbc4185804eb9f051d747a6c9b78e9d661[m
+Merge: d59df87 7edd061
+Author: Mohamed Eldahtoury <salintofficial@hotmail.com>
+Date:   Thu Aug 14 20:49:24 2025 +0300
+
+    Merge pull request #5 from twoaxis/update-readme
+    
+    Update README.md
+
+[33mcommit 7edd061ecd841cbbe96964031f108b880cfbf25d[m
+Author: Mohamed Eldahtoury <salintofficial@hotmail.com>
+Date:   Thu Aug 14 20:48:39 2025 +0300
+
+    Update README.md
+
+[33mcommit d59df87cd4a681d4286386834ff339905e79ddf7[m
+Author: Mohamed Eldahtoury <salintofficial@hotmail.com>
+Date:   Wed Aug 6 18:24:55 2025 +0300
+
+    Create README.md
