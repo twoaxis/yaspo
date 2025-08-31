@@ -22,12 +22,8 @@ public class AuthController(AuthService authService) : ControllerBase
         
         try
         {
-            var token = await _authService.Signup(request.Name, request.Email, request.Password);
-            return Ok(new AuthResponseDTO
-            {
-                AccessToken = token,
-                RefreshToken = "test"
-            });
+            var response = await _authService.Signup(request.Name, request.Email, request.Password);
+            return Ok(response);
         }
         catch(UserExistsException)
         {
