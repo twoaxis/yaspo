@@ -1,4 +1,6 @@
-﻿namespace Domain.Interfaces;
+﻿using Domain.Entities;
+
+namespace Domain.Interfaces;
 
 public interface IRefreshTokenRepository
 {
@@ -6,6 +8,6 @@ public interface IRefreshTokenRepository
 	Task DeleteToken(string token);
 
 
-	Task<bool> DoesTokenExist(string token);
+	Task<RefreshToken?> GetToken(string token);
 
 }

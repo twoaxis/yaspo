@@ -18,4 +18,9 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 		return await _context.Users
 					.FirstOrDefaultAsync(u => u.Email == email);
 	}
+	public async Task<User?> GetUserById(string id)
+	{
+		return await _context.Users
+					.FirstOrDefaultAsync(u => u.Id == id);
+	}
 }

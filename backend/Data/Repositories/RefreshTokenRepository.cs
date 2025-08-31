@@ -20,8 +20,8 @@ public class RefreshTokenRepository(AppDbContext appDbContext) : IRefreshTokenRe
 		await _context.RefreshTokens.Where(rt => rt.Token == token).ExecuteDeleteAsync();
 	}
 
-	public async Task<bool> DoesTokenExist(string token)
+	public async Task<RefreshToken?> GetToken(string token)
 	{
-		return (await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == token)) != null;
+		return await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == token);
 	}
 }

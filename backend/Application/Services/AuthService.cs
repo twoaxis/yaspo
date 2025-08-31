@@ -3,7 +3,9 @@ using Application.DTOs.Auth;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
+using System;
 using System.Security.Cryptography;
+using System.Xml.Linq;
 
 namespace Application.Services;
 
@@ -33,5 +35,31 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 			AccessToken = token,
 			RefreshToken = refreshToken,
 		};
+	}
+	public async Task<AuthResponseDTO> Refresh(string refreshToken)
+	{
+		var token = await _refreshTokenRepository.GetToken(refreshToken);
+		if (token == null)
+			throw new InvalidRefreshTokenException();
+
+		var user = await _userRepository.GetUserById(token.UserId);
+
+		if (user == null)
+			throw new InvalidRefreshTokenException();
+
+		var newRefreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+		await _refreshTokenRepository.DeleteToken(refreshToken);
+		await _refreshTokenRepository.AddToken(newRefreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
+
+		var acccessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type);
+
+		return new AuthResponseDTO
+		{
+			AccessToken = acccessToken,
+			RefreshToken = newRefreshToken,
+		};
+
+
 	}
 }

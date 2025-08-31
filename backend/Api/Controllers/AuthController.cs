@@ -12,25 +12,41 @@ public class AuthController(AuthService authService) : ControllerBase
 {
     public readonly AuthService _authService = authService;
 
-	[HttpPost("signup")]
+    [HttpPost("signup")]
     public async Task<IActionResult> Signup([FromBody] SignupRequestDTO request)
     {
-        if(!ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
-        
+
         try
         {
             var response = await _authService.Signup(request.Name, request.Email, request.Password);
             return Ok(response);
         }
-        catch(UserExistsException)
+        catch (UserExistsException)
         {
             return Conflict();
         }
 
-
-
     }
+	[HttpPost("refresh")]
+	public async Task<IActionResult> Refresh([FromBody] RefreshDTO request)
+    {
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			var response = await _authService.Refresh(request.RefreshToken);
+			return Ok(response);
+		}
+		catch (InvalidRefreshTokenException)
+		{
+			return Unauthorized();
+		}
+	}
 }
