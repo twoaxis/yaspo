@@ -18,6 +18,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, Se
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 {
 	var config = sp.GetRequiredService<IConfiguration>();

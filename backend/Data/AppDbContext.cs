@@ -40,6 +40,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.ToTable("refresh_tokens");
 			action.HasKey(r => r.Token);
 			action.Property(r => r.Token).HasColumnName("token").IsRequired();
+			action.Property(r => r.ExpiresAt).HasColumnName("expires_at").IsRequired().HasDefaultValueSql("CURRENT_TIMESTAMP");
 			action.Property(r => r.UserId).HasColumnName("user");
 			action.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId);
 		});
