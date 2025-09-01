@@ -1,105 +1,180 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/student/widget/custom_text_field.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
-class AddStudentScreen extends StatelessWidget {
+class AddStudentScreen extends StatefulWidget {
   const AddStudentScreen({super.key});
+
+  @override
+  State<AddStudentScreen> createState() => _AddStudentScreenState();
+}
+
+class _AddStudentScreenState extends State<AddStudentScreen> {
+  final formKey = GlobalKey<FormState>();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  bool autoGeneratePassword = false;
+  bool sendInstructions = true;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   title: Text(
-      //     'Student', // Changed name to Student
-      //     style: TextStyle(
-      //       fontSize: 24,
-      //       fontWeight: FontWeight.bold,
-      //       color: Theme.of(context).colorScheme.onPrimary,
-      //     ),
-      //   ),
-      //   actions: [
-      //     IconButton(
-      //       icon: Icon(
-      //         Icons.person, // Changed icon to person
-      //         size: 32,
-      //         color: Theme.of(context).colorScheme.onPrimary,
-      //       ),
-      //       onPressed: () {},
-      //     ),
-      //   ],
-      // ),
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
-        child: Column(
-          children: [
-            ListView.builder(
-              itemCount: 10, //
-              itemBuilder: (context, index) {
-                return StudentListItem(
-                  name: 'Ahmed ُElbelehy',
-                  onTap: () {
-                    //
+        child: SingleChildScrollView(
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 27),
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: Icon(
+                        Icons.arrow_back,
+                        size: 24,
+                        color: colorScheme.onPrimary,
+                      ),
+                    ),
+                    Text(
+                      'New Student',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+
+                // Name Field
+                const Text("Name:"),
+                const SizedBox(height: 5),
+                CustomTextField(
+                  controller: nameController,
+                  obscureText: false,
+                  textInputAction: TextInputAction.next,
+                  hintText: "Ahmed Elbelehy",
+                ),
+                const SizedBox(height: 20),
+
+                // Email Field
+                const Text("Email:", style: TextStyle(color: Colors.black)),
+                const SizedBox(height: 5),
+                CustomTextField(
+                  controller: emailController,
+                  obscureText: false,
+                  textInputAction: TextInputAction.done,
+                  hintText: "ahmedElbelehy@twoaxis.org",
+                ),
+                const SizedBox(height: 20),
+
+                // Autogenerate Password Checkbox
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: colorScheme.primary.withValues(alpha: 0.8),
+                  checkColor: colorScheme.surface,
+                  checkboxScaleFactor: 1.2,
+                  title: Text(
+                    "Autogenerate a password",
+                    style: TextStyle(
+                      color: colorScheme.onPrimary,
+                      fontWeight: FontWeight.w400,
+                      fontSize: 16,
+                    ),
+                  ),
+                  value: autoGeneratePassword,
+                  onChanged: (value) {
+                    setState(() {
+                      autoGeneratePassword = value!;
+                      if (autoGeneratePassword) {
+                        sendInstructions = true;
+                      }
+                    });
                   },
-                );
-              },
+                ),
+
+                // Password Field (if not autogenerated)
+                if (!autoGeneratePassword) ...[
+                  const Text("Password:"),
+                  const SizedBox(height: 5),
+                  CustomTextField(
+                    controller: passwordController,
+                    obscureText: true,
+                    textInputAction: TextInputAction.done,
+                    hintText: "•••••••••••••••••",
+                  ),
+                  const SizedBox(height: 10),
+                ],
+
+                // Send Instructions Checkbox
+                // Send Instructions Checkbox
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: colorScheme.primary.withValues(alpha: 0.8),
+                  checkColor: colorScheme.surface,
+                  checkboxScaleFactor: 1.2,
+                  title: Text(
+                    "Send user instructions on how to login.",
+                    style: TextStyle(
+                      color: autoGeneratePassword
+                          ? colorScheme.surfaceContainer.withValues(alpha: 0.5)
+                          : colorScheme.onPrimary,
+                      fontWeight: FontWeight.w400,
+                      fontSize: 16,
+                    ),
+                  ),
+                  value: sendInstructions,
+                  onChanged: autoGeneratePassword
+                      ? null
+                      : (value) {
+                          setState(() {
+                            sendInstructions = value!;
+                          });
+                        },
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-}
-
-class StudentListItem extends StatelessWidget {
-  final String name;
-  final VoidCallback onTap;
-
-  const StudentListItem({super.key, required this.name, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: Container(
-          padding: const EdgeInsets.all(12.0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                spreadRadius: 1,
-                blurRadius: 5,
-              ),
-            ],
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size(double.infinity, 56),
+            backgroundColor: colorScheme.primary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 25,
-                backgroundColor: Colors.purple,
-                child: Image.asset(
-                  "assets/images/profile_picture.png",
-                  width: 50,
-                  height: 50,
-                  fit: BoxFit.contain,
-                ),
-              ),
-              SizedBox(width: 24),
-              Expanded(
-                child: Text(
-                  name,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-
-                  ),
-                ),
-              ),
-              Icon(Icons.more_vert, color: Colors.black),
-            ],
+          onPressed: () {
+            if (formKey.currentState!.validate()) {}
+          },
+          child: Text(
+            "Add student",
+            style: TextStyle(
+              fontSize: 16,
+              color: colorScheme.surface,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ),
       ),
