@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/announcements/screen/add_announcements.dart';
 import 'package:yaspo_educators/ui/common/border_container.dart';
 import 'package:yaspo_educators/ui/common/custom_padding.dart';
 import 'package:yaspo_educators/values/spaces.dart';
@@ -27,7 +28,12 @@ class AnnouncementScreen extends StatelessWidget {
               ),
               IconButton(
                 icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => AddAnnouncements()),
+                  );
+                },
               ),
             ],
           ),
@@ -56,7 +62,6 @@ class AnnouncementScreen extends StatelessWidget {
                               SizedBox(width: 12),
                               Expanded(
                                 child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
