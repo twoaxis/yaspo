@@ -3,9 +3,7 @@ using Application.DTOs.Auth;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
-using System;
 using System.Security.Cryptography;
-using System.Xml.Linq;
 
 namespace Application.Services;
 
@@ -24,11 +22,34 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 
 		var uuid = Guid.NewGuid().ToString();
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password, 10);
 
-		await _userRepository.CreateUser(uuid, name, email, BCrypt.Net.BCrypt.HashPassword(password), UserType.STAFF, null);
+		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, null);
 		await _refreshTokenRepository.AddToken(refreshToken, uuid, DateTime.UtcNow.AddMonths(1));
 
 		var token = _userJwtProvider.CreateToken(uuid, name, email, null, UserType.STAFF);
+
+		return new AuthResponseDTO
+		{
+			AccessToken = token,
+			RefreshToken = refreshToken,
+		};
+	}
+
+	public async Task<AuthResponseDTO> Login(string email, string password)
+	{
+		var user = await _userRepository.GetUserByEmail(email);
+		if (user == null)
+			throw new InvalidCredentialsException();
+
+		if(!BCrypt.Net.BCrypt.Verify(password, user.Password)) 
+			throw new InvalidCredentialsException();
+
+
+		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
+
+		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Tenant, user.Type);
 
 		return new AuthResponseDTO
 		{

@@ -1,4 +1,3 @@
-using Application.DTOs;
 using Application.DTOs.Auth;
 using Application.Services;
 using Domain.Exceptions;
@@ -31,6 +30,26 @@ public class AuthController(AuthService authService) : ControllerBase
         }
 
     }
+
+	[HttpPost("login")]
+	public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
+	{
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			var response = await _authService.Login(request.Email, request.Password);
+			return Ok(response);
+		}
+		catch (InvalidCredentialsException)
+		{
+			return Unauthorized();
+		}
+
+	}
 	[HttpPost("refresh")]
 	public async Task<IActionResult> Refresh([FromBody] RefreshDTO request)
     {
