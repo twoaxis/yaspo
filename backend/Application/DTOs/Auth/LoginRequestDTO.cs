@@ -1,13 +1,10 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Application.DTOs;
+namespace Application.DTOs.Auth;
 using System.ComponentModel.DataAnnotations;
 
-public class SignupRequestDTO
+public class LoginRequestDTO
 {
-	[Required]
-	[JsonPropertyName("name")]
-	public string Name { get; set; } = string.Empty;
 
 	[Required]
 	[EmailAddress]
