@@ -63,10 +63,19 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		if (token == null)
 			throw new InvalidRefreshTokenException();
 
+		if (DateTime.UtcNow > token.ExpiresAt)
+		{
+			await _refreshTokenRepository.DeleteToken(refreshToken);
+			throw new InvalidRefreshTokenException();
+		}
+
 		var user = await _userRepository.GetUserById(token.UserId);
 
 		if (user == null)
+		{
+			await _refreshTokenRepository.DeleteToken(refreshToken);
 			throw new InvalidRefreshTokenException();
+		}
 
 		var newRefreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
