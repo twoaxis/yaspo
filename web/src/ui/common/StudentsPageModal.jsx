@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import InputField from "../../../../common/input/InputField";
-import Button from "../../../../common/input/Button";
-import Students from "./Students";
+import InputField from "./input/InputField";
+import Button from "./input/Button";
+import Students from "../app/single-class/staff/students/Students";
 
 export const Opacitydiv = styled.div`
 	position: absolute;
@@ -13,6 +13,7 @@ export const Opacitydiv = styled.div`
 	background: linear-gradient(to right, #000000cd, #000000cd);
 	z-index: 1;
 `;
+
 export const Form = styled.form`
 	position: absolute;
 	left: calc((100% - 500px) / 2);
@@ -35,7 +36,6 @@ export const CheckBox = styled.input`
 	width: 15px;
 	height: 15px;
 	margin-right: 10px;
-
 `;
 export const CheckDiv = styled.div`
 	display: flex;
@@ -53,12 +53,12 @@ export const LoginDiv = styled.div`
 	justify-content: center;
 `;
 
-export default function StudentsPage() {
+export default function StudentsPageModal() {
 	const [isopen, setisopen] = useState(false);
 	const [ischecked, setischecked] = useState(false);
 	return (
 		<>
-			<Students event={() => setisopen(!isopen)}></Students>
+			<Students onClick={() => setisopen(!isopen)}></Students>
 			{isopen ? (
 				<>
 					<Opacitydiv onClick={() => setisopen(!isopen)}></Opacitydiv>
