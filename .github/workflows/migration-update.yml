@@ -1,7 +1,7 @@
 name: Build DotNet backend
 on:
   push:
-    branches: ["ci-cd_pipeline"] # will be replaced with staging when ensure it's working fine
+    branches: ["staging"]
 
 env:
   DOTNET_VERSION: '8.0.119'
@@ -20,6 +20,31 @@ jobs:
       - name: Build
         run: |
           cd backend
-          dotnet build Api
+          export PATH=$PATH:"/usr/share/dotnet/"
+          dotnet tool install --global dotnet-ef 2>/dev/null 2>&1 | true
+          export PATH="$PATH:/root/.dotnet/tools"
+          DOTNET_ENVIRONMENT=Production dotnet ef migrations script --idempotent --project Data --startup-project Api -o migration.sql
+          dotnet build Api --configuration Release
+          mkdir -p Api/bin/Release/migrations
+          mv migration.sql Api/bin/Release/migrations
 
-      
+
+      - name: Copy Bins to server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT }}
+          key: ${{ secrets.KEY }}
+          source: "./backend/Api/bin/Release/"
+          target: "~/bins"
+
+      - name: Execute remote SSH commands using SSH key
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.KEY }}
+          script: |
+            bash ~/update_script.sh
+            
