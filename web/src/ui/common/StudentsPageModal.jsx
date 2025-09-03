@@ -5,7 +5,7 @@ import Button from "./input/Button";
 import Students from "../app/single-class/staff/students/Students";
 
 export const Opacitydiv = styled.div`
-	position: absolute;
+	position: fixed;
 	left: 0;
 	top: 0;
 	right: 0;
@@ -15,7 +15,7 @@ export const Opacitydiv = styled.div`
 `;
 
 export const Form = styled.form`
-	position: absolute;
+	position: fixed;
 	left: calc((100% - 500px) / 2);
 	top: calc((100% - 500px) / 2);
 	width: 500px;
@@ -58,8 +58,8 @@ export default function StudentsPageModal() {
 	const [ischecked, setischecked] = useState(false);
 	return (
 		<>
-			<Students onClick={() => setisopen(!isopen)}></Students>
-			{isopen ? (
+
+			{(!isopen) ? (
 				<>
 					<Opacitydiv onClick={() => setisopen(!isopen)}></Opacitydiv>
 					<Form>

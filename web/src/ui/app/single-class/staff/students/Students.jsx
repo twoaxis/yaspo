@@ -1,4 +1,4 @@
-import React from "react";
+import{ React , useState }from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
@@ -6,6 +6,7 @@ import {
 	faEllipsisV,
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
+import StudentsPageModal from "../../../../common/StudentsPageModal";
 
 export const AddContainer = styled.div`
 	width: 700px;
@@ -56,12 +57,14 @@ export const Name = styled.p`
 	font-weight: 100;
 	margin: 0 20px;
 `;
-export default function Students({...props}) {
+export default function Students() {
+	const [show, setshow] = useState(false);
 	return (
 		<>
+			{show? <StudentsPageModal/> :""}
 			<AddContainer>
 				<BtnAdd>
-					<BtnDiv {...props} >
+					<BtnDiv onClick={()=>setshow(!show)}>
 						<FontAwesomeIcon icon={faAdd} size="2xl" />
 					</BtnDiv>
 				</BtnAdd>
