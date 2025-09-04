@@ -17,10 +17,10 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
   @override
   void initState() {
     super.initState();
-    addController.addListener(_checkInput);
+    addController.addListener(checkInput);
   }
 
-  void _checkInput() {
+  void checkInput() {
     setState(() {
       isButtonEnabled = addController.text.trim().isNotEmpty;
     });
@@ -42,13 +42,27 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 27),
-              Text(
-                'New Announcement',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                ),
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: colorScheme.onPrimary,
+                      size: 25,
+                    ),
+                  ),
+                  Text(
+                    'New Announcement',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 33),
               Form(
