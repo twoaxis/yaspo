@@ -39,64 +39,63 @@ class AnnouncementScreen extends StatelessWidget {
           ),
 
           Expanded(
-            child: ListView.builder(
+            child: ListView.separated(
+              separatorBuilder: (context, index) => SizedBox(height: 21),
+              physics: BouncingScrollPhysics(),
               itemCount: 5,
               itemBuilder: (BuildContext context, int index) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 21.0),
-                  child: BorderedContainer(
-                    child: CustomPadding(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              ClipRRect(
-                                child: Image.asset(
-                                  "assets/images/profile_picture.png",
-                                  width: 40,
-                                  height: 40,
-                                  fit: BoxFit.contain,
-                                ),
+                return BorderedContainer(
+                  child: CustomPadding(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            ClipRRect(
+                              child: Image.asset(
+                                "assets/images/profile_picture.png",
+                                width: 40,
+                                height: 40,
+                                fit: BoxFit.contain,
                               ),
-                              SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Mr. Mohamed Eldahtoury',
-                                      style: TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.bold,
-                                        color: colorScheme.onPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              IconButton(
-                                icon: Icon(
-                                  Icons.more_vert,
-                                  size: 24,
-                                  color: colorScheme.onPrimary,
-                                ),
-                                onPressed: () {},
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            'This is the newest announcement. New.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: colorScheme.onPrimary,
                             ),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Mr. Mohamed Eldahtoury',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            IconButton(
+                              icon: Icon(
+                                Icons.more_vert,
+                                size: 24,
+                                color: colorScheme.onPrimary,
+                              ),
+                              onPressed: () {},
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 10),
+                        Text(
+                          'This is the newest announcement. New.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: colorScheme.onPrimary,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 );
