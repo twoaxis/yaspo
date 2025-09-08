@@ -8,9 +8,9 @@ export const LogoStyled = styled("h2")`
   font-family: "Knewave", system-ui;
   font-weight: 400;
   font-style: normal;
-  font-size:35px;
-  margin:auto;
-  margin-top:15px;
+  font-size: 35px;
+  margin: auto;
+  margin-top: 15px;
 `;
 function Logo() {
   return (

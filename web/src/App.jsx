@@ -7,7 +7,11 @@ import Assignments from "./ui/app/single-class/staff/assignments/AssignmentsPage
 import Students from "./ui/app/single-class/staff/students/Students";
 import Settings from "./ui/app/single-class/staff/settings/Settings";
 import Notfound from "./ui/app/single-class/staff/notfound/Notfound";
-import ChooseTenant from "./ui/app/single-class/staff/singleclass/ChooseTenant";
+import ChooseTenant from "./ui/app/single-class/staff/onboarding/singleclass/ChooseTenant";
+import CreateAccount from "./ui/app/single-class/staff/onboarding/CreateAccount";
+import ChoosePlan from "./ui/app/single-class/staff/onboarding/singleclass/ChoosePlan";
+import ChooseClassName from "./ui/app/single-class/staff/onboarding/singleclass/ChooseClassName";
+import Login from "./ui/app/single-class/staff/onboarding/singleclass/Login";
 export default function App() {
   const router = createBrowserRouter([
     {
@@ -48,6 +52,10 @@ export default function App() {
 
   return (
     // <RouterProvider router={router} />
+    // <ChooseTenant />
+    // <CreateAccount />
     <ChoosePlan />
+    // <ChooseClassName />
+    // <Login />
   );
 }

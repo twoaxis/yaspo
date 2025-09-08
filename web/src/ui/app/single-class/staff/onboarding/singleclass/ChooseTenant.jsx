@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import Logo from "./Logo";
+import Logo from "../Logo";
 export const LayoutPageStyled = styled("div")`
   display: flex;
   flex-direction: column;
