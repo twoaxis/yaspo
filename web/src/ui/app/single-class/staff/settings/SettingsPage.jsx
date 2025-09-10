@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
@@ -14,7 +14,7 @@ const PageContainer = styled.div`
   font-family: "Sen", sans-serif;
 `;
 
-const Title = styled.p`
+const Title = styled("p")`
   font-size: 30px;
   margin-bottom: 20px;
 `;
