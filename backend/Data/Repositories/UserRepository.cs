@@ -8,7 +8,7 @@ namespace Data.Repositories;
 public class UserRepository(AppDbContext appDbContext) : IUserRepository
 {
     private readonly AppDbContext _context = appDbContext;
-    public async Task CreateUser(string id, string name, string email, string password, UserType type, int? tenantId)
+    public async Task CreateUser(string id, string name, string email, string password, UserType type, string? tenantId)
     {
         _context.Users.Add(new User(id, name, email, password, type, tenantId));
         await _context.SaveChangesAsync();
@@ -22,5 +22,12 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 	{
 		return await _context.Users
 					.FirstOrDefaultAsync(u => u.Id == id);
+	}
+	public async Task SetUserTenant(string userId, string? tenantId)
+	{
+		await _context.Users
+			.Where(u => u.Id == userId)
+			.ExecuteUpdateAsync(u => u.SetProperty(u => u.TenantId, tenantId));
+
 	}
 }

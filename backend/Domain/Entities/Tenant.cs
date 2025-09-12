@@ -3,15 +3,15 @@
 namespace Domain.Entities;
 public class Tenant
 {
-    public int Id { get; set; }
-    public string Name { get; set; } = null!;
-    public TenantType? Type { get; set; }
+	public string Id { get; set; } = null!;
+	public string Name { get; set; } = null!;
+	public TenantType? Type { get; set; }
+	public Tenant() { }
 
-    private Tenant() { }
-
-    public Tenant(string name, TenantType type)
-    {
-        Name = name;
-        Type = type;
-    }
+	public Tenant(string id, string name, TenantType type)
+	{
+		Id = id;
+		Name = name;
+		Type = type;
+	}
 }

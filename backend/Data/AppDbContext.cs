@@ -8,6 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<User> Users => Set<User>();
 	public DbSet<Tenant> Tenants => Set<Tenant>();
 	public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+	public DbSet<Class> Classes => Set<Class>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -43,6 +45,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(r => r.ExpiresAt).HasColumnName("expires_at").IsRequired().HasDefaultValueSql("CURRENT_TIMESTAMP");
 			action.Property(r => r.UserId).HasColumnName("user");
 			action.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId);
+		});
+
+		modelBuilder.Entity<Class>(action =>
+		{
+			action.ToTable("classes");
+			action.HasKey(r => r.Id);
+			action.Property(u => u.Id).HasColumnName("id");
+			action.Property(u => u.Name).HasColumnName("name");
+			action.Property(u => u.TenantId).HasColumnName("tenant");
+			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(r => r.TenantId);
 		});
     }
 }

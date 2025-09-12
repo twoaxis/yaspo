@@ -9,14 +9,14 @@ public class User
     public string Email { get; private set; } = null!;
     public string Password { get; private set; } = null!;
 
-    public int? TenantId { get; private set; }
+    public string? TenantId { get; private set; }
     public Tenant? Tenant { get; private set; }
 
     public UserType Type { get; private set; }
 
     private User() { }
 
-    public User(string id, string name, string email, string password, UserType type, int? tenantId)
+    public User(string id, string name, string email, string password, UserType type, string? tenantId)
     {
         Id = id;
         Name = name;
