@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:yaspo_educators/firebase_options.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/student/screens/add_student_screen.dart';
+import 'package:yaspo_educators/ui/app/app.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
         colorScheme: colorScheme,
         textTheme: GoogleFonts.senTextTheme(),
       ),
-      home: const AddStudentScreen(),
+      home: const App(),
     );
   }
 }

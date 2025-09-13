@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/more/widget/custom_padding.dart';
+import 'package:yaspo_educators/ui/app/student/screens/add_student_screen.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
 class StudentScreen extends StatelessWidget {
@@ -18,7 +19,9 @@ class StudentScreen extends StatelessWidget {
             Row(
               children: [
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
                   icon: Icon(
                     Icons.arrow_back,
                     size: 24,
@@ -40,45 +43,56 @@ class StudentScreen extends StatelessWidget {
                     size: 32,
                     color: Theme.of(context).colorScheme.onPrimary,
                   ),
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddStudentScreen(),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
-
+            const SizedBox(height: 20),
             Expanded(
-              child: ListView.builder(
-                itemCount: 10,
-                itemBuilder: (context, index) {
-                  return CustomPadding(
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          child: Image.asset(
-                            "assets/images/profile_picture.png",
-                            width: 50,
-                            height: 50,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Text(
-                            'Ahmed Elbelehy',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w400,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: List.generate(20, (index) {
+                    return CustomPadding(
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            child: Image.asset(
+                              "assets/images/profile_picture.png",
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.contain,
                             ),
                           ),
-                        ),
-                        Icon(
-                          Icons.more_vert,
-                          color: colorScheme.onPrimary,
-                          size: 30,
-                        ),
-                      ],
-                    ),
-                  );
-                },
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              'Ahmed Elbelehy',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w400,
+                              ),
+                              softWrap: true,
+                              overflow: TextOverflow.visible,
+                            ),
+                          ),
+
+                          Icon(
+                            Icons.more_vert,
+                            color: colorScheme.onPrimary,
+                            size: 30,
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
               ),
             ),
           ],

@@ -3,6 +3,7 @@ import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/more/widget/custom_container.dart';
 import 'package:yaspo_educators/ui/app/more/widget/custom_padding.dart';
 import 'package:yaspo_educators/ui/app/more/widget/row_item.dart';
+import 'package:yaspo_educators/ui/app/student/screens/student_screen.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 import 'package:yaspo_educators/values/version.dart';
 
@@ -82,7 +83,18 @@ class MoreScreen extends StatelessWidget {
             BorderedContainer(
               child: Column(
                 children: [
-                  RowItem(icon: Icons.groups, title: 'Students', onTap: () {}),
+                  RowItem(
+                    icon: Icons.groups,
+                    title: 'Students',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const StudentScreen(),
+                        ),
+                      );
+                    },
+                  ),
                   Divider(
                     color: Theme.of(context).colorScheme.onSecondary,
                     height: 2,
