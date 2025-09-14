@@ -31,10 +31,17 @@ const Tab = styled.div`
   cursor: pointer;
   font-size: 14px;
   border-bottom: 2px solid
+<<<<<<< HEAD
     ${(props) => (props.active ? "var(--color-primary)" : "none")};
   margin-bottom: -1px;
   color: ${(props) => (props.active ? "var(--color-primary)" : "#333")};
   transition: color 0.3s;
+=======
+    ${(props) => (props.active ? " var(--color-primary)" : "none")};
+  margin-bottom: -1px;
+  color: ${(props) => (props.active ? "var(--color-primary)" : "#333")};
+  transition: color 0.3s, border-color 0.3s;
+>>>>>>> 5dae622 (Fix tab border jumping issue by using transparent border)
 `;
 
 const FormGroup = styled.div`
