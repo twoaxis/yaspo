@@ -24,10 +24,11 @@ const Tab = styled("div")`
   padding: 10px 35px;
   cursor: pointer;
   font-size: 14px;
-  border-bottom: ${(props) =>
-    props.active ? "2px solid var(--color-primary)" : "none"};
+  border-bottom: 2px solid
+    ${(props) => (props.active ? " var(--color-primary)" : "none")};
+  margin-bottom: -1px;
   color: ${(props) => (props.active ? "var(--color-primary)" : "#333")};
-  transition: 0.3s;
+  transition: color 0.3s, border-color 0.3s;
 `;
 
 const FormGroup = styled("div")`
@@ -150,12 +151,10 @@ export default function Settings() {
       {showModal && (
         <ModalOverlay>
           <ModalBox>
-            <ModalTitle>
-              Permanently delete '{className}'?
-            </ModalTitle>
+            <ModalTitle>Permanently delete '{className}'?</ModalTitle>
             <ModalText>
-              All assignments, quizzes, grade sheets and accounts will be deleted.
-              This action cannot be undone.
+              All assignments, quizzes, grade sheets and accounts will be
+              deleted. This action cannot be undone.
             </ModalText>
             <PasswordInput
               type="password"
