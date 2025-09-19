@@ -20,9 +20,9 @@ public class UserJwtProvider(string secret) : IUserJwtProvider
 	{
 		var tenantJson = tenant != null ? JsonSerializer.Serialize(new
 		{
-			tenant.Id,
-			tenant.Name,
-			tenant.Type
+			id = tenant.Id,
+			name = tenant.Name,
+			type = tenant.Type
 		}) : JsonSerializer.Serialize(new { });
 
 		var claims = new[]
@@ -31,7 +31,7 @@ public class UserJwtProvider(string secret) : IUserJwtProvider
 			new Claim(JwtRegisteredClaimNames.Email, email),
 			new Claim(JwtRegisteredClaimNames.Name, name),
 			new Claim("name", name),
-			new Claim("tenant", tenantJson),
+			new Claim("tenant", tenantJson, JsonClaimValueTypes.Json),
 			new Claim("type", type.ToString())
 		};
 
