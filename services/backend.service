@@ -1,0 +1,13 @@
+[Unit]
+Description=Yaspo Backend
+After=network.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/bins/backend/Api/bin/Release/net9.0/
+ExecStart=/home/ubuntu/bins/backend/Api/bin/Release/net9.0/Api
+User=ubuntu
+Restart=always
+Environment=ASPNETCORE_ENVIRONMENT=Production
+
+[Install]
+WantedBy=multi-user.target

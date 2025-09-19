@@ -1,0 +1,88 @@
+name: Deploy Backend to Development Server
+
+on:
+  push:
+    branches: ["staging"]
+
+env:
+  DOTNET_VERSION: '9.0.x'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install EF Tools
+        run: dotnet tool install --global dotnet-ef
+
+      - name: Generate Migration Script
+        working-directory: backend
+        run: |
+          dotnet ef migrations script \
+            --idempotent \
+            --project Data \
+            -o migration.sql
+
+      - name: Build Project
+        working-directory: backend
+        run: dotnet build Api --configuration Release
+
+      - name: Move Migration Script
+        working-directory: backend
+        run: |
+          mkdir -p Api/bin/Release/migrations
+          mv migration.sql Api/bin/Release/migrations
+
+      - name: Copy Binaries to Server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT }}
+          key: ${{ secrets.KEY }}
+          source: "./backend/Api/bin/Release/"
+          target: "~/bins"
+
+      - name: Setup production appsettings
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.KEY }}
+          envs: PRODUCTION_APPSETTINGS
+          script: |
+            cat > ~/bins/backend/Api/bin/Release/net9.0/appsettings.Production.json <<EOF
+            $PRODUCTION_APPSETTINGS
+            EOF
+        env:
+          PRODUCTION_APPSETTINGS: ${{ secrets.PRODUCTION_APPSETTINGS }}
+
+      - name: Apply Database Migrations
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.KEY }}
+          envs: DB_USER,DB_PASSWORD
+          script: |
+            cd ~/bins/backend/Api/bin/Release/migrations
+            mariadb -u $DB_USER -p$DB_PASSWORD --database=yaspo < migration.sql
+        env:
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+
+      - name: Restart Backend Service
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.KEY }}
+          script: |
+            sudo systemctl restart yaspo_backend.service
