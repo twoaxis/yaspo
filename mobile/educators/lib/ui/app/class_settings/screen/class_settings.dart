@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/class_settings/widget/text_data.dart';
+import 'package:yaspo_educators/ui/app/staff/screens/staff_screen.dart';
 import 'package:yaspo_educators/ui/common/border_container.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
@@ -48,7 +49,15 @@ class ClassSettingsScreen extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSecondary,
                     height: 2,
                   ),
-                  TextData(title: "Staff", onTap: () {}),
+                  TextData(
+                    title: "Staff",
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => StaffScreen()),
+                      );
+                    },
+                  ),
                   Divider(
                     color: Theme.of(context).colorScheme.onSecondary,
                     height: 2,
