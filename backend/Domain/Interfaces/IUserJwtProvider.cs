@@ -5,5 +5,5 @@ namespace Domain.Interfaces;
 
 public interface IUserJwtProvider
 {
-	string CreateToken(string id, string name, string email, Tenant? tenant, UserType type);
+	string CreateToken(string id, string name, string email, Tenant? tenant, UserType type, IEnumerable<Permission> permissions);
 }

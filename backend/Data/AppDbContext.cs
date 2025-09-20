@@ -9,9 +9,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Tenant> Tenants => Set<Tenant>();
 	public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 	public DbSet<Class> Classes => Set<Class>();
+	public DbSet<Permission> Permissions => Set<Permission>();
 
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		base.OnModelCreating(modelBuilder);
 
@@ -55,6 +56,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Name).HasColumnName("name");
 			action.Property(u => u.TenantId).HasColumnName("tenant");
 			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(r => r.TenantId);
+		});
+
+		modelBuilder.Entity<Permission>(action =>
+		{
+			action.ToTable("permissions");
+			action.HasKey(p => p.Id);
+			action.Property(p => p.Type).HasColumnName("type").HasConversion<string>();
+			action.Property(p => p.UserId).HasColumnName("user_id");
+			action.HasOne(p => p.User).WithMany(u => u.Permissions).HasForeignKey(p => p.UserId);
 		});
     }
 }

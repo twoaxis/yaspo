@@ -14,9 +14,11 @@ public class User
 
     public UserType Type { get; private set; }
 
+    public ICollection<Permission> Permissions { get; set; } = [];
+
     private User() { }
 
-    public User(string id, string name, string email, string password, UserType type, string? tenantId)
+    public User(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
     {
         Id = id;
         Name = name;
@@ -24,5 +26,6 @@ public class User
         Password = password;
         Type = type;
         TenantId = tenantId;
+        Permissions = permissions;
     }
 }

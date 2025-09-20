@@ -1,5 +1,6 @@
 ﻿
 using Application.DTOs.Auth;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
@@ -24,10 +25,21 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password, 10);
 
-		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, null);
+		List<Permission> permissions =
+		[
+			new() { Type = PermissionType.MANAGE_SELF_PROFILE, UserId = uuid },
+			new() { Type = PermissionType.MANAGE_STUDENTS, UserId = uuid },
+			new() { Type = PermissionType.MANAGE_STAFF, UserId = uuid },
+			new() { Type = PermissionType.MANAGE_BILLING, UserId = uuid },
+			new() { Type = PermissionType.MANAGE_TENANT, UserId = uuid },
+			new() { Type = PermissionType.EDUCATOR, UserId = uuid },
+		];
+
+
+		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, null, permissions);
 		await _refreshTokenRepository.AddToken(refreshToken, uuid, DateTime.UtcNow.AddMonths(1));
 
-		var token = _userJwtProvider.CreateToken(uuid, name, email, null, UserType.STAFF);
+		var token = _userJwtProvider.CreateToken(uuid, name, email, null, UserType.STAFF, permissions);
 
 		return new AuthResponseDTO
 		{
@@ -49,7 +61,9 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
-		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Tenant, user.Type);
+		Console.WriteLine(user.Permissions.Count);
+
+		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Tenant, user.Type, user.Permissions);
 
 		return new AuthResponseDTO
 		{
@@ -82,7 +96,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		await _refreshTokenRepository.DeleteToken(refreshToken);
 		await _refreshTokenRepository.AddToken(newRefreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
-		var acccessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type);
+		var acccessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions);
 
 		return new AuthResponseDTO
 		{
