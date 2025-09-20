@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/more/widget/custom_padding.dart';
 import 'package:yaspo_educators/ui/app/student/screens/add_student_screen.dart';
+import 'package:yaspo_educators/ui/common/custom_padding.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
 class StudentScreen extends StatelessWidget {
