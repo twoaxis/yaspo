@@ -1,5 +1,6 @@
-﻿using Domain.Interfaces;
-using Domain.Entities;
+﻿using Domain.Entities;
+using Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 
 namespace Data.Repositories;
@@ -12,5 +13,12 @@ public class ClassRepository(AppDbContext appDbContext) : IClassRepository
 	{
 		_context.Classes.Add(new Class(id, name, tenantId));
 		await _context.SaveChangesAsync();
+	}
+
+	public async Task DeleteClassesByTenantId(string tenantId)
+	{
+		await _context.Classes
+			.Where(u => u.TenantId == tenantId)
+			.ExecuteDeleteAsync();
 	}
 }

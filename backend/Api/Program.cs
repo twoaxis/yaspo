@@ -1,10 +1,13 @@
 
 
+using Api.Authorization;
 using Application.Services;
 using Data;
 using Data.Repositories;
+using Domain.Enums;
 using Domain.Interfaces;
 using Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -57,6 +60,8 @@ builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 	return new UserJwtProvider(secret!);
 });
 
+builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
+
 builder.Services.AddCors(options =>
 {
 	options.AddPolicy("AllowAll", corsPolicyBuilder => corsPolicyBuilder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
@@ -82,7 +87,8 @@ builder.Services.AddAuthentication("JwtBearer")
 	});
 
 builder.Services.AddAuthorizationBuilder()
-	.AddPolicy("RequireStaff", policy => policy.RequireClaim("type", "STAFF"));
+	.AddPolicy("RequireStaff", policy => policy.RequireClaim("type", "STAFF"))
+	.AddPolicy("RequireManageTenant", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_TENANT)));
 
 var app = builder.Build();
 

@@ -50,18 +50,13 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 
 	public async Task<AuthResponseDTO> Login(string email, string password)
 	{
-		var user = await _userRepository.GetUserByEmail(email);
-		if (user == null)
-			throw new InvalidCredentialsException();
+		var user = await _userRepository.GetUserByEmail(email) ?? throw new InvalidCredentialsException();
 
-		if(!BCrypt.Net.BCrypt.Verify(password, user.Password)) 
+		if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
 			throw new InvalidCredentialsException();
-
 
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
-
-		Console.WriteLine(user.Permissions.Count);
 
 		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Tenant, user.Type, user.Permissions);
 
@@ -73,10 +68,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 	}
 	public async Task<AuthResponseDTO> Refresh(string refreshToken)
 	{
-		var token = await _refreshTokenRepository.GetToken(refreshToken);
-		if (token == null)
-			throw new InvalidRefreshTokenException();
-
+		var token = await _refreshTokenRepository.GetToken(refreshToken) ?? throw new InvalidRefreshTokenException();
 		if (DateTime.UtcNow > token.ExpiresAt)
 		{
 			await _refreshTokenRepository.DeleteToken(refreshToken);

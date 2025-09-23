@@ -1,5 +1,6 @@
 ﻿using Domain.Entities;
 using Domain.Enums;
+using Domain.Exceptions;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,5 +34,12 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.Where(u => u.Id == userId)
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.TenantId, tenantId));
 
+	}
+
+	public async Task DeleteUsersByTenantId(string tenantId)
+	{
+		await _context.Users
+			.Where(u => u.TenantId == tenantId)
+			.ExecuteDeleteAsync();
 	}
 }
