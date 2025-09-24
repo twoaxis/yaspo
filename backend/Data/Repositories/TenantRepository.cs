@@ -30,4 +30,13 @@ public class TenantRepository(AppDbContext appDbContext) : ITenantRepository
 		if (rows == 0) throw new TenantNotFoundException();
 	}
 
+	public async Task SetTenantName(string tenantId, string name)
+	{
+		var rows = await _context.Tenants
+			.Where(u => u.Id == tenantId)
+			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
+
+		if(rows == 0) throw new TenantNotFoundException();
+	}
+
 }

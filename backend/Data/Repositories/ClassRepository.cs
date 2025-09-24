@@ -21,4 +21,11 @@ public class ClassRepository(AppDbContext appDbContext) : IClassRepository
 			.Where(u => u.TenantId == tenantId)
 			.ExecuteDeleteAsync();
 	}
+
+	public async Task UpdateClassesNameByTenantId(string tenantId, string name)
+	{
+		await _context.Classes
+			.Where(u => u.TenantId == tenantId)
+			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
+	}
 }

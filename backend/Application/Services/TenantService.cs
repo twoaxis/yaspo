@@ -38,6 +38,11 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 
 		// TODO: Organization.
 	}
+	public async Task UpdateTenant(string tenantId, string name)
+	{
+		await _tenantRepository.SetTenantName(tenantId, name);
+		await _classRepository.UpdateClassesNameByTenantId(tenantId, name);
+	}
 
 	private async Task DeleteSingleClass(Tenant tenant)
 	{
@@ -47,4 +52,5 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 
 		// TODO: Delete all resources for tenant.
 	}
+	
 }

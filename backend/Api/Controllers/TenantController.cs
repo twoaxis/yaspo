@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.Tenant;
 using Application.Services;
+using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
@@ -61,7 +62,34 @@ public class TenantController(TenantService tenantService) : ControllerBase
 		{
 			return Unauthorized();
 		}
-		catch (Exception e)
+		catch
+		{
+			return Forbid();
+		}
+	}
+
+	[HttpPost()]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageTenant")]
+	public async Task<IActionResult> UpdateTenant([FromBody] TenantUpdateDTO request)
+	{
+		var tenantClaim = User.FindFirst("tenant")?.Value;
+		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
+
+		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim);
+
+		if (!ModelState.IsValid) 
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _tenantService.UpdateTenant(tenant!.Id, request.Name);
+
+			return Ok();
+		}
+		catch(TenantNotFoundException)
 		{
 			return Forbid();
 		}
