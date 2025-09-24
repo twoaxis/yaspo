@@ -1,4 +1,6 @@
-﻿using Domain.Enums;
+﻿using Domain.Entities;
+using Domain.Enums;
+using Domain.Exceptions;
 using Domain.Interfaces;
 
 namespace Application.Services;
@@ -20,4 +22,35 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		await _userRepository.SetUserTenant(userId, tenantId);
 
 	}
+
+	public async Task DeleteTenant(string userId, string tenantId, string password)
+	{
+		var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();
+		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
+
+		if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
+			throw new InvalidCredentialsException();
+
+		if (tenant.Type == TenantType.SINGLE_CLASS)
+		{
+			await DeleteSingleClass(tenant);
+		}
+
+		// TODO: Organization.
+	}
+	public async Task UpdateTenant(string tenantId, string name)
+	{
+		await _tenantRepository.SetTenantName(tenantId, name);
+		await _classRepository.UpdateClassesNameByTenantId(tenantId, name);
+	}
+
+	private async Task DeleteSingleClass(Tenant tenant)
+	{
+		await _classRepository.DeleteClassesByTenantId(tenant.Id);
+		await _userRepository.DeleteUsersByTenantId(tenant.Id);
+		await _tenantRepository.DeleteTenant(tenant.Id);
+
+		// TODO: Delete all resources for tenant.
+	}
+	
 }
