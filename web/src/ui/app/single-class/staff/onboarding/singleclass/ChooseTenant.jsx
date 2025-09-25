@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import Logo from "../Logo";
+import { useNavigate } from "react-router-dom";
 export const LayoutPageStyled = styled("div")`
   display: flex;
   flex-direction: column;
@@ -10,8 +11,8 @@ export const LayoutPageStyled = styled("div")`
 `;
 export const LayoutHeaderStyled = styled("div")`
   max-width: 656px;
-  margin-top:20px;
-  margin-bottom:18px;
+  margin-top: 20px;
+  margin-bottom: 18px;
 `;
 export const HeaderStyled = styled("p")`
   font-family: "Sen", sans-serif;
@@ -19,7 +20,7 @@ export const HeaderStyled = styled("p")`
   font-weight: 400;
   font-style: normal;
   color: #000000;
-  margin-bottom:20px;
+  margin-bottom: 20px;
 `;
 export const LayoutChoosingClassStyled = styled("div")`
   max-width: 898px;
@@ -50,7 +51,7 @@ export const HeadingStyled = styled("p")`
 `;
 export const LayoutArticleStyled = styled("div")`
   max-width: 348px;
-  align-self:center;
+  align-self: center;
 `;
 export const ArticleStyled = styled("p")`
   font-family: "Sen", sans-serif;
@@ -67,13 +68,13 @@ export const ListStyled = styled("ul")`
   color: #000000;
   margin-top: 25px;
   margin-bottom: 35px;
-  padding-left:25px;
+  padding-left: 25px;
 `;
 export const LayoutButtonStyled = styled("div")`
   width: 300px;
   height: 52px;
-  margin-top:25px;
-  margin-bottom:15px;
+  margin-top: 25px;
+  margin-bottom: 15px;
 `;
 export const ButtonStyled = styled("button")`
   border-radius: 10px;
@@ -107,6 +108,7 @@ export const LiStyled = styled("li")`
   color: #a72222;
 `;
 function ChooseTenant() {
+  const naviagte = useNavigate();
   return (
     <LayoutPageStyled>
       <Logo />
@@ -134,7 +136,9 @@ function ChooseTenant() {
             </ListStyled>
           </div>
           <LayoutButtonStyled>
-            <ButtonStyled>Create a single class</ButtonStyled>
+            <ButtonStyled onClick={() => naviagte("/ChoosePlan")}>
+              Create a single class
+            </ButtonStyled>
           </LayoutButtonStyled>
         </LayoutClassStyled>
 

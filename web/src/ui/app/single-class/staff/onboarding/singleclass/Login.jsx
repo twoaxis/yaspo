@@ -11,7 +11,7 @@ const Card = styled.div`
   background: white;
   padding: 40px;
   border-radius: 10px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 2px 2px 5px gray;
   width: 430px;
   border-width: 1px;
   text-align: center;
@@ -35,21 +35,18 @@ const Form = styled.form`
 const Label = styled.label`
   font-size: 14px;
   font-weight: 500;
-  color: rgba(167, 34, 34, 1);
+  color: var(--color-primary);
 `;
 
 const Input = styled.input`
   padding: 10px;
   border-radius: 5px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   outline: none;
   margin-top: -7px;
-
- 
 `;
-
 const LoginButton = styled.button`
-  background: #a01c1c;
+  background: var(--color-primary);
   color: white;
   padding: 10px;
   border-radius: 5px;
@@ -57,9 +54,9 @@ const LoginButton = styled.button`
   margin-top: 10px;
   cursor: pointer;
   font-weight: 500;
-
+  transition: 0.2s;
   &:hover {
-    background: #7f1414;
+    background-color: #8b1c1c;
   }
 `;
 
@@ -95,7 +92,7 @@ export default function Login() {
         </Form>
 
         <FooterText>
-          By logging, you are agreeing to our 
+          By logging, you are agreeing to our
           <Link href="#">
             Terms <br />
             of Service

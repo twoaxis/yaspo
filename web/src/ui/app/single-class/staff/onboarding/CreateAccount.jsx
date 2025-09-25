@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
 import Logo from "./Logo";
-
+import InputField from "../../../../common/input/InputField";
+import Button from "../../../../common/input/Button";
+import { useNavigate } from "react-router-dom";
 const Main = styled.div`
   display: flex;
   height: 100vh;
@@ -42,7 +44,8 @@ const LogoWrapper = styled.div`
 
 const Form = styled.form`
   width: 100%;
-  max-width: 360px;
+  max-width: 445px;
+  // max-width: 360px;
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -59,27 +62,29 @@ const Title = styled.h2`
   margin-bottom: 16px;
 `;
 const Label = styled.label`
-  color: rgba(167, 34, 34, 1);
+  color: var(--color-primary);
 `;
 const Input = styled.input`
   width: 100%;
   padding: 12px;
-  border: 1px solid #c4c4c4;
-  border-radius: 6px;
+  border: 1px solid black;
+  border-radius: 10px;
   font-size: 14px;
 `;
 
-const Button = styled.button`
-  padding: 14px;
-  background: rgba(167, 34, 34, 1);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+const CreateButton = styled(Button)`
+  height: 52px;
   font-size: 16px;
+  font-weight: 400;
+  border-radius: 10px;
   margin-top: 19px;
+  transition: 0.2s;
+  width: 100%;
+  max-width: 445px;
   cursor: pointer;
+  transition: 0.2s;
   &:hover {
-    background: rgba(167, 34, 34, 0.93);
+    background-color: #8b1c1c;
   }
 `;
 
@@ -96,27 +101,80 @@ const Terms = styled.p`
 `;
 
 export default function CreateAccount() {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const naviagte = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch(
+        "https://api.yaspo.twoaxis.org/auth/signup",
+
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: fullName,
+            email: email,
+            password: password,
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (response.ok) {
+        localStorage.setItem("access_token", data.access_token);
+        naviagte("/ChooseTenant");
+      } else {
+        alert(data.message || "Something wrong");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
   return (
     <Main>
       <LogoWrapper>
         <Logo />
       </LogoWrapper>
       <LeftSection>
-        <Form>
+        <Form onSubmit={handleSubmit}>
           <Title>Create an account</Title>
           <div>
             <Label>Full Name:</Label>
-            <Input type="text" placeholder="John Smith" />
+            <Input
+              name="fullname"
+              type="text"
+              placeholder="John Smith"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
           </div>
           <div>
             <Label>E-mail:</Label>
-            <Input type="email" placeholder="johnsmith@example.edu.eg" />
+            <Input
+              name="email"
+              type="email"
+              placeholder="johnsmith@example.edu.eg"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           <div>
             <Label>Password:</Label>
-            <Input type="password" placeholder="********" />
+            <Input
+              name="password"
+              type="password"
+              placeholder=".............."
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
-          <Button type="submit">Create your account</Button>
+
+          <CreateButton type="submit">Create your account</CreateButton>
           <Terms>
             By creating an account, you are agreeing to our <br />
             <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
@@ -125,7 +183,7 @@ export default function CreateAccount() {
       </LeftSection>
       <ImgContainer>
         <OverLay />
-        <Img src="" alt="backgorund"/>
+        <Img src="" alt="backgorund" />
       </ImgContainer>
     </Main>
   );

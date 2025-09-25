@@ -3,6 +3,8 @@ import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import Logo from "../Logo";
+import Button from "../../../../../common/input/Button";
+import { useNavigate } from "react-router-dom";
 export const Main = styled.div`
   background: rgba(255, 255, 255, 1);
   position: relative;
@@ -90,31 +92,35 @@ const Features = styled.ul`
   }
 `;
 
-const Button = styled.button`
-  background: rgba(167, 34, 34, 1);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+const ChooseButton = styled(Button)`
   padding: 12px;
   width: 100%;
   font-size: 16px;
-  font-weight: 500;
+  height: 52px;
+  font-weight: 400;
   cursor: pointer;
   top: -8px;
   position: relative;
+  transition: 0.2s;
   &:hover {
-    background: #8b1c1c;
+    background-color: #8b1c1c;
   }
 `;
 
 export default function ChoosePlan() {
+  const handleChoose = (plan) => {
+    localStorage.setItem("selectedPlan", plan);
+    navigate("/ChooseClassName"); 
+  };
+
+  const navigate = useNavigate();
   return (
     <Main>
       <Header>
-        <BackArrow>
+        <BackArrow onClick={() => navigate(-1)}>
           <FontAwesomeIcon icon={faArrowLeft} />
         </BackArrow>
-          <Logo />
+        <Logo />
       </Header>
       <Title>Choose your Single-Class plan.</Title>
       <CardContainer>
@@ -130,7 +136,7 @@ export default function ChoosePlan() {
               <li>30 students.</li>
             </Features>
           </div>
-          <Button>Choose</Button>
+          <ChooseButton onClick={()=>handleChoose("basic")}>Choose</ChooseButton>
         </Card>
 
         <Card>
@@ -145,7 +151,7 @@ export default function ChoosePlan() {
               <li>Add up to 100 students.</li>
             </Features>
           </div>
-          <Button>Choose</Button>
+          <ChooseButton  onClick={()=>handleChoose("pro")}>Choose</ChooseButton>
         </Card>
 
         <Card>
@@ -160,7 +166,7 @@ export default function ChoosePlan() {
               <li>Add up to 300 students.</li>
             </Features>
           </div>
-          <Button>Choose</Button>
+          <ChooseButton onClick={()=>handleChoose("premium")}>Choose</ChooseButton>
         </Card>
       </CardContainer>
     </Main>
