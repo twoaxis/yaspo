@@ -19,13 +19,12 @@ class _LoginPageState extends State<LoginPage> {
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final AuthService authService = AuthService();
 
   Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
     showLoadingDialog(context);
     try {
-      final user = await authService.signInWithEmail(
+      final user = await AuthService.login(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
@@ -33,7 +32,7 @@ class _LoginPageState extends State<LoginPage> {
       if (user != null) {
         log('Logged in as: ${user.email}');
         if (!mounted) return;
-        // Navigator.pushReplacement(context, MaterialPageRoute(builder: (builder)=>???));
+        // Navigator.pushReplacement(context, MaterialPageRoute(builder: (builder)=> ??? ));
       }
     } catch (e) {
       if (!mounted) return;
