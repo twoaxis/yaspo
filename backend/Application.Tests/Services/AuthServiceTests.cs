@@ -10,12 +10,25 @@ namespace Application.Tests.Services;
 
 public class AuthServiceTests
 {
-    [Fact]
+	private readonly Mock<IUserRepository> _mockUserRepo = new();
+	private readonly Mock<IRefreshTokenRepository> _mockRefreshRepo = new();
+	private readonly Mock<IUserJwtProvider> _mockJwtProvider = new();
+
+	private readonly AuthService _authService;
+
+
+	public AuthServiceTests()
+	{
+		_authService = new AuthService(
+			_mockUserRepo.Object,
+			_mockRefreshRepo.Object,
+			_mockJwtProvider.Object
+		);
+	}
+
+	[Fact]
 	public async Task Signup_ShouldReturnTokensOnSuccess()
 	{
-		var mockUserRepo = new Mock<IUserRepository>();
-		var mockRefreshTokenRepo = new Mock<IRefreshTokenRepository>();
-		var mockJwtProvider = new Mock<IUserJwtProvider>();
 
 		string testEmail = "test@twoaxis.org";
 		string testName = "Test User";
@@ -31,13 +44,13 @@ public class AuthServiceTests
 			new() { Type = PermissionType.EDUCATOR, UserId = testUuid },
 		];
 
-		mockUserRepo.Setup(r => r.GetUserByEmail(testEmail)).ReturnsAsync((User?) null);
+		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail)).ReturnsAsync((User?) null);
 
-		mockJwtProvider
+		_mockJwtProvider
 			.Setup(p => p.CreateToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null, UserType.STAFF, It.IsAny<IEnumerable<Permission>>()))
 			.Returns("dummy.jwt.token");
 
-		var authService = new AuthService(mockUserRepo.Object, mockRefreshTokenRepo.Object, mockJwtProvider.Object);
+		var authService = new AuthService(_mockUserRepo.Object, _mockRefreshRepo.Object, _mockJwtProvider.Object);
 
 		var result = await authService.Signup(testName, testEmail, testPassword);
 
@@ -45,7 +58,7 @@ public class AuthServiceTests
 		Assert.Equal("dummy.jwt.token", result.AccessToken);
 		Assert.NotNull(result.RefreshToken);
 
-		mockUserRepo.Verify(r => r.CreateUser(
+		_mockUserRepo.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
 			testEmail,
@@ -58,7 +71,7 @@ public class AuthServiceTests
 			)),
 			Times.Once);
 
-		mockRefreshTokenRepo.Verify(r => r.AddToken(
+		_mockRefreshRepo.Verify(r => r.AddToken(
 			It.IsAny<string>(),
 			It.IsAny<string>(),
 			It.IsAny<DateTime>()),
@@ -68,20 +81,82 @@ public class AuthServiceTests
 	[Fact]
 	public async Task Signup_ShouldThrowExceptionIfUserExists()
 	{
-		var mockUserRepo = new Mock<IUserRepository>();
-		var mockRefreshTokenRepo = new Mock<IRefreshTokenRepository>();
-		var mockJwtProvider = new Mock<IUserJwtProvider>();
-
 		string testEmail = "existing@twoaxis.org";
 
-		mockUserRepo.Setup(r => r.GetUserByEmail(testEmail))
+		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail))
 			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
 
-		var authService = new AuthService(mockUserRepo.Object, mockRefreshTokenRepo.Object, mockJwtProvider.Object);
+		var authService = new AuthService(_mockUserRepo.Object, _mockRefreshRepo.Object, _mockJwtProvider.Object);
 
 		await Assert.ThrowsAsync<UserExistsException>(() => authService.Signup("Test", testEmail, "password123"));
-		
-		mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<ICollection<Permission>>()), Times.Never);
-		mockRefreshTokenRepo.Verify(r => r.AddToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+
+		_mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<ICollection<Permission>>()), Times.Never);
+		_mockRefreshRepo.Verify(r => r.AddToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+	}
+
+	[Fact]
+	public async Task Login_Successful()
+	{
+		var email = "test@twoaxis.org";
+		var password = "password";
+		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password);
+
+		var user = new User(
+			id: Guid.NewGuid().ToString(),
+			name: "Test User",
+			email: email,
+			password: hashedPassword,
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email))
+					 .ReturnsAsync(user);
+
+		_mockJwtProvider.Setup(j => j.CreateToken(
+				user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions))
+			.Returns("jwt_token");
+
+		var result = await _authService.Login(email, password);
+
+		Assert.NotNull(result);
+		Assert.Equal("jwt_token", result.AccessToken);
+		Assert.NotNull(result.RefreshToken);
+
+		_mockRefreshRepo.Verify(r => r.AddToken(
+			It.IsAny<string>(), user.Id, It.IsAny<DateTime>()), Times.Once);
+	}
+
+	[Fact]
+	public async Task Login_ShouldThrowAnExceptionWhenUserNotFound()
+	{
+		var email = "test@twoaxis.org";
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email))
+					 .ReturnsAsync((User?)null);
+
+		await Assert.ThrowsAsync<InvalidCredentialsException>(
+			() => _authService.Login(email, "any_password"));
+	}
+
+	[Fact]
+	public async Task Login_ShouldThrowAnExceptionWhenIncorrectPassword()
+	{
+		var email = "test@twoaxis.org";
+		var user = new User(
+			id: Guid.NewGuid().ToString(),
+			name: "Test User",
+			email: email,
+			password: BCrypt.Net.BCrypt.HashPassword("correct_password"),
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email))
+					 .ReturnsAsync(user);
+
+		await Assert.ThrowsAsync<InvalidCredentialsException>(
+			() => _authService.Login(email, "wrong_password"));
 	}
 }
