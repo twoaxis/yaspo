@@ -1,0 +1,39 @@
+name: Build flutter app
+on:
+  pull_request:
+    branches: ["mobile-ci"]
+  push:
+    branches: ["mobile-ci"]
+
+jobs:
+  build-apk:
+    name: APK build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          apt update
+          apt install -y git curl unzip xz-utils zip libglu1-mesa
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.2'
+          channel: stable
+
+      - name: install libs and build.
+        working-directory: ./mobile/educators
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v2
+        with:
+          name: Releases
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
