@@ -16,8 +16,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          apt update
-          apt install -y git curl unzip xz-utils zip libglu1-mesa
+          sudo pt update
+          sudo apt install -y git curl unzip xz-utils zip libglu1-mesa
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
