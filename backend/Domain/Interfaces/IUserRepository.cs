@@ -5,10 +5,9 @@ namespace Domain.Interfaces;
 
 public interface IUserRepository
 {
-    Task CreateUser(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions);
+    Task CreateUser(User user);
     Task<User?> GetUserByEmail(string email);
     Task<User?> GetUserById(string id);
     Task SetUserTenant(string userId, string tenantId);
     Task DeleteUsersByTenantId(string tenantId);
-
 }

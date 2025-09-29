@@ -59,6 +59,8 @@ builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 	var secret = config["Jwt:Secret"];
 	return new UserJwtProvider(secret!);
 });
+builder.Services.AddScoped<StudentService>();
+
 
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
 
