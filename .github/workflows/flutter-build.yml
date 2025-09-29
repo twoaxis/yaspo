@@ -43,4 +43,4 @@ jobs:
         with:
           name: Releases
           path: |
-            build/app/outputs/flutter-apk/app-release.apk
+            ./mobile/educators/build/app/outputs/flutter-apk/app-release.apk
