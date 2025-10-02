@@ -8,6 +8,8 @@ namespace Domain.Interfaces
 {
     public interface IStudentService
     {
-        Task<AddStudentResponseDTO> AddStudentAsync(AddStudentRequestDTO request, Guid tenantId, Guid currentUserId);
+        Task AddStudentAsync(string Name, string Email, bool AutogeneratePassword, string Password);
+
+        Task DeleteStudentAsync(string StudentId);
     }
 }
