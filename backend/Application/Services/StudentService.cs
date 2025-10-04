@@ -1,5 +1,4 @@
 ﻿using Application.DTOs.Student;
-<<<<<<< HEAD
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
@@ -10,20 +9,20 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
-=======
+
 using Domain.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
->>>>>>> a24be44106637f5a30a450a37c51c8a3220880c3
+
 
 namespace Application.Services
 {
     public class StudentService : IStudentService
     {
-<<<<<<< HEAD
+
         private readonly ITenantRepository _tenantRepository;
         private readonly IUserRepository _userRepository;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
@@ -136,13 +135,3 @@ namespace Application.Services
     }
 }
 
-
-=======
-
-        public Task<AddStudentResponseDTO> AddStudentAsync(AddStudentRequestDTO request, Guid tenantId, Guid currentUserId)
-        {
-            throw new NotImplementedException();
-        }
-    }
-}
->>>>>>> a24be44106637f5a30a450a37c51c8a3220880c3
