@@ -19,6 +19,9 @@ dependencies:
   google_fonts: ^6.3.2
   url_launcher: ^6.3.0
   dio: ^5.9.0
+  jwt_decoder: ^2.0.1
+  hive: ^2.2.3
+  path_provider: ^2.1.5
 
 
 dev_dependencies:
@@ -34,3 +37,6 @@ flutter:
 
   assets:
     - assets/images/profile_picture.png
+    - assets/images/yaspo_logo.png
+
+

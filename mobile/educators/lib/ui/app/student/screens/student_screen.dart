@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
-<<<<<<< HEAD
-=======
-//import 'package:yaspo_educators/ui/app/more/widget/custom_padding.dart';
->>>>>>> 3f62dc7 (add auth api)
 import 'package:yaspo_educators/ui/app/student/screens/add_student_screen.dart';
 import 'package:yaspo_educators/ui/common/custom_padding.dart';
 import 'package:yaspo_educators/values/spaces.dart';
@@ -63,38 +59,37 @@ class StudentScreen extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: List.generate(20, (index) {
-                    return
-                    //   CustomPadding( child:
-                    Row(
-                      children: [
-                        ClipRRect(
-                          child: Image.asset(
-                            "assets/images/profile_picture.png",
-                            width: 50,
-                            height: 50,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Text(
-                            'Ahmed Elbelehy',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w400,
+                    return CustomPadding(
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            child: Image.asset(
+                              "assets/images/profile_picture.png",
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.contain,
                             ),
-                            softWrap: true,
-                            overflow: TextOverflow.visible,
                           ),
-                        ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              'Ahmed Elbelehy',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w400,
+                              ),
+                              softWrap: true,
+                              overflow: TextOverflow.visible,
+                            ),
+                          ),
 
-                        Icon(
-                          Icons.more_vert,
-                          color: colorScheme.onPrimary,
-                          size: 30,
-                        ),
-                      ],
-                      //   ),
+                          Icon(
+                            Icons.more_vert,
+                            color: colorScheme.onPrimary,
+                            size: 30,
+                          ),
+                        ],
+                      ),
                     );
                   }),
                 ),

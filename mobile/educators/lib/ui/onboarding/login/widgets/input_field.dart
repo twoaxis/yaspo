@@ -46,7 +46,7 @@ class _InputFieldState extends State<InputField> {
               controller: widget.controller,
               validator: widget.validator,
               keyboardType: TextInputType.emailAddress,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
+              autovalidateMode: AutovalidateMode.disabled,
               cursorColor: colorScheme.surfaceContainer,
               autofocus: true,
               obscureText: widget.isPasswordField && !isVisible ? true : false,
