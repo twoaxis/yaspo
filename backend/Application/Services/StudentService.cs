@@ -68,17 +68,9 @@ namespace Application.Services
 
             var uuid = Guid.NewGuid().ToString();
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password, 10);
-            var user = new User(
-                id: userId,
-                name: Name,
-                email: Email,
-                password: BCrypt.Net.BCrypt.HashPassword(password),
-                type: UserType.STUDENT,
-                tenantId: tenantId.ToString(),
-                permissions: new List<Permission>()  
-            );
+         
 
-            await _userRepository.CreateUser(uuid, Name, Email, hashedPassword, UserType.STAFF, null, []);
+            await _userRepository.CreateUser(uuid, Name, Email, hashedPassword, UserType.STUDENT, tenantId.ToString(), []);
 
             // TODO: Send email instructions 
 
