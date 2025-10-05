@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
@@ -49,7 +50,7 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
   }) async {
-    final tokenBox = await Hive.openBox('token' );
+    final tokenBox = await Hive.openBox('token');
     String? accessToken = tokenBox.get('access_token');
     String? refreshToken = tokenBox.get('refresh_token');
 
@@ -70,8 +71,8 @@ class ApiClient {
     } on DioException catch (e) {
       if (e.response?.statusCode == 401 && refreshToken != null) {
         try {
-          print('Access token expired. Trying to refresh...');
-          print('Refresh token: $refreshToken');
+          log('Access token expired. Trying to refresh...');
+          log('Refresh token: $refreshToken');
 
           final refreshUrl = Uri.parse('$baseUrl/v1/auth/refresh').toString();
 
@@ -89,8 +90,8 @@ class ApiClient {
           final newAccessToken = refreshResponse.data['access_token'];
           final newRefreshToken = refreshResponse.data['refresh_token'];
 
-          print('New access token: $newAccessToken');
-          print('New refresh token: $newRefreshToken');
+          log('New access token: $newAccessToken');
+          log('New refresh token: $newRefreshToken');
 
           await tokenBox.put('access_token', newAccessToken);
           await tokenBox.put('refresh_token', newRefreshToken);
@@ -109,7 +110,7 @@ class ApiClient {
           );
           return retryResponse;
         } catch (refreshError) {
-          print('Refresh token failed: $refreshError');
+          log('Refresh token failed: $refreshError');
 
           await tokenBox.delete('access_token');
           await tokenBox.delete('refresh_token');
