@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/class_settings/screen/class_settings.dart';
 import 'package:yaspo_educators/ui/common/border_container.dart';
 import 'package:yaspo_educators/ui/common/custom_padding.dart';
 import 'package:yaspo_educators/ui/app/more/widget/row_item.dart';
@@ -116,7 +117,14 @@ class MoreScreen extends StatelessWidget {
                   RowItem(
                     icon: Icons.settings,
                     title: "Class Settings",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ClassSettingsScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
