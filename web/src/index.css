@@ -5,8 +5,8 @@
 	--color-background: #FFFF;
 	--color-background-secondary: #F0F0F0;
 	--color-border: #C4C4C4;
-	--color-text: #000;
 }
+
 * {
 	margin: 0;
 	padding: 0;

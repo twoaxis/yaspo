@@ -1,5 +1,6 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom';
+import axios from 'axios';
+import React, { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import styled from 'styled-components'
 
 const LoginContainer = styled("div")`
@@ -10,7 +11,7 @@ const LoginContainer = styled("div")`
 	justify-content: center;
 	align-items: center;
 `;
-const Yaspo = styled("svg")`
+const Yaspo = styled("img")`
 	width: 80px;
 	position: absolute;
 	top: 75px;
@@ -19,6 +20,7 @@ const LoginForm = styled("form")`
 	width: 450px;
 	height: 440px;
 	padding: 60px 70px;
+	border-radius: 10px;
 	position: absolute;
 	top: 150px;
 	border: none;
@@ -49,6 +51,9 @@ const Input = styled("input")`
 		color: #0000005b;
 		font-size: 15px;
 	}
+	&:invalid{
+		outline-color: red;
+	}
 `;
 const Button = styled("button")`
 	width: 100%;
@@ -59,6 +64,13 @@ const Button = styled("button")`
     background: var(--color-primary);
     border: none;
     border-radius: 7px;
+	transition: all 200ms ease-in-out;
+	&:hover{
+		transform: scale(1.02);
+	}
+	&:active{
+		transform: scale(0.98);
+	}
 `;
 const Para = styled("p")`
 	font-size: 12px;
@@ -72,25 +84,121 @@ const Span = styled(NavLink)`
 	cursor: pointer;
 	color: var(--color-text);
 `;
+const Message = styled("span")`
+	display: block;
+	transform: translateY(-5px);
+	font-size: 14px;
+	color: red;
+`;
+const Msg = styled("div")`
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 2;
+	background: #00000075;
+	backdrop-filter: blur(5px);
+`;
+
 export default function Login() {
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	// const [errors, setErrors] = useState({});
+	const [emailError, setEmailError] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+    const [apiError, setApiError] = useState("");
+	const navigate = useNavigate();
+	function validateForm (){
+		let valid = true;
+		setEmailError("");
+		setPasswordError("");
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+		if (email === "" || email === null) {
+			setEmailError("Email required !");
+			valid = false;
+		}
+		else if (!emailRegex.test(email)) {
+			setEmailError("Please enter a valid email address.");
+			valid = false;
+		}
+		if (password === ""|| password === null) {
+			setPasswordError("Password required !");
+			valid = false;
+		}
+		else if (password.length < 8) {
+			setPasswordError("Password must be at least 8 characters.");
+			valid = false;
+		}
+		return valid;
+	};
+
+	
+	async function Submit(e){
+		e.preventDefault();
+		setApiError("");
+		try {
+			if (validateForm()) {
+				let result = await axios.get("http://127.0.0.1:8000/api/instractor", { email, password });
+				localStorage.setItem("user", JSON.stringify(result.data.user));
+				localStorage.setItem("token", result.data.data.token);
+				result.data.data.map((user) => {
+					if (user.email === email) {
+						if (user.password === password) {
+							navigate("/");
+						} else {
+							setPasswordError("Invalid Email or Password");
+						}
+					} else if (email !== "") {
+						setPasswordError("Invalid Email or Password");
+					}
+				})
+			}
+		} catch (err) {
+			const msg =
+				err.response?.data?.message ||
+				err.response?.data?.error ||
+				"Login failed. Please check your credentials.";
+			setApiError(msg);
+		}
+		console.log(emailError)
+		console.log(passwordError)
+		
+	};
 	return (
 		<>
-			<LoginContainer>
-				<Yaspo width="106" height="33" viewBox="0 0 106 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path d="M5.32 15.356C4.912 11.876 4.744 9.044 4.816 6.86C4.768 5.828 5.188 4.844 6.076 3.908C6.916 3.02 7.792 2.528 8.704 2.432C9.712 2.36 10.36 2.924 10.648 4.124C10.84 4.796 11.08 5.576 11.368 6.464C11.656 7.352 11.932 8.288 12.196 9.272C12.46 8.912 12.88 8.276 13.456 7.364C14.032 6.452 14.572 5.636 15.076 4.916C16.3 3.164 17.38 1.94 18.316 1.244C19.228 0.883999 20.008 0.787999 20.656 0.955998C21.328 1.1 21.808 1.34 22.096 1.676C22.408 2.012 22.528 2.504 22.456 3.152C22.408 4.664 21.256 7.04 19 10.28C18.472 11.024 17.932 11.888 17.38 12.872C16.852 13.856 16.228 14.96 15.508 16.184C14.812 17.384 14.14 18.584 13.492 19.784C12.004 22.496 10.84 25.076 10 27.524C10.024 27.476 10.12 27.536 10.288 27.704C10.456 27.848 10.612 28.064 10.756 28.352C11.14 29.072 11.104 29.672 10.648 30.152C9.496 31.352 8.068 32.024 6.364 32.168C4.804 32.288 3.46 32 2.332 31.304C1.204 30.656 0.832 29.852 1.216 28.892H1.108C1.636 27.524 2.236 26.24 2.908 25.04C3.58 23.816 4.276 22.556 4.996 21.26L6.616 18.38C6.208 18.476 5.872 18.188 5.608 17.516C5.416 16.964 5.32 16.244 5.32 15.356ZM38.5916 4.592C39.4076 5.024 39.9236 5.66 40.1396 6.5C39.6596 9.188 39.2276 11.864 38.8436 14.528C38.4596 17.168 38.0876 19.388 37.7276 21.188C37.3676 22.964 37.1156 24.296 36.9716 25.184C36.8516 26.072 36.7076 26.96 36.5396 27.848L36.3236 28.604C36.2756 28.868 36.2276 29.108 36.1796 29.324C36.1316 29.564 36.0836 29.816 36.0356 30.08C35.3636 30.848 34.4516 31.232 33.2996 31.232C32.0756 31.232 31.1036 30.92 30.3836 30.296C29.9516 29.96 29.8796 29.252 30.1676 28.172C30.2876 27.74 30.3596 27.188 30.3836 26.516C30.4316 25.82 30.4796 25.244 30.5276 24.788V24.716C29.8076 24.98 29.1596 25.328 28.5836 25.76C28.0076 26.168 27.6476 26.432 27.5036 26.552C27.3596 26.648 27.1676 26.732 26.9276 26.804C26.6876 26.852 26.4716 26.888 26.2796 26.912C25.8236 26.936 25.5116 27.008 25.3436 27.128C23.9516 29.624 22.7036 31.016 21.5996 31.304C20.9036 31.52 20.2076 31.568 19.5116 31.448C18.8156 31.352 18.2636 30.944 17.8556 30.224C17.0876 29.504 17.2796 27.536 18.4316 24.32C19.0556 22.616 19.9436 20.576 21.0956 18.2C22.2716 15.8 23.3996 13.712 24.4796 11.936C26.8076 8.12 29.3636 4.904 32.1476 2.288C32.6036 2.096 33.0956 1.88 33.6236 1.64C34.1516 1.376 34.6676 1.232 35.1716 1.208C35.6996 1.184 36.2396 1.244 36.7916 1.388C37.3436 1.532 37.8116 1.748 38.1956 2.036C39.0836 2.708 39.2156 3.56 38.5916 4.592ZM30.8876 14.06C30.3836 15.5 29.8796 16.832 29.3756 18.056C28.8716 19.256 28.4396 20.312 28.0796 21.224L30.9236 21.116C31.1156 19.58 31.3316 18.056 31.5716 16.544C31.8116 15.032 32.0396 13.52 32.2556 12.008L30.8876 14.06ZM29.9156 21.26C30.2516 21.26 30.5876 21.236 30.9236 21.188V21.152C30.6116 21.176 30.3236 21.2 30.0596 21.224C29.7956 21.248 29.7476 21.26 29.9156 21.26ZM44.9799 31.088C43.7559 31.136 42.6279 30.98 41.5959 30.62C40.5879 30.284 39.7599 29.816 39.1119 29.216C38.4879 28.616 38.0919 27.92 37.9239 27.128C37.7559 26.312 37.8999 25.484 38.3559 24.644C38.9799 23.636 40.2279 23.336 42.0999 23.744C43.5159 24.032 44.4879 24.188 45.0159 24.212C45.5679 24.236 46.0359 24.164 46.4199 23.996C48.1719 23.42 49.1559 22.796 49.3719 22.124C49.5159 21.62 49.2039 21.032 48.4359 20.36C48.1239 20.072 47.7759 19.784 47.3919 19.496C47.0079 19.208 46.6839 18.92 46.4199 18.632C45.2199 17.744 44.2719 16.724 43.5759 15.572C42.9039 14.396 42.6279 13.124 42.7479 11.756C42.8679 10.388 43.0959 9.26 43.4319 8.372C43.7679 7.46 44.1879 6.656 44.6919 5.96C45.5799 4.736 46.7319 3.74 48.1479 2.972C49.7799 2.132 51.0879 1.592 52.0719 1.352C54.0159 0.92 55.9839 0.883999 57.9759 1.244C58.6479 1.364 59.2239 1.592 59.7039 1.928C60.1839 2.264 60.6639 2.612 61.1439 2.972C61.9839 3.812 62.1879 4.664 61.7559 5.528C61.5879 5.912 61.3239 6.224 60.9639 6.464C60.6039 6.704 60.2199 6.836 59.8119 6.86C59.8599 7.508 59.7399 7.988 59.4519 8.3C58.8999 8.852 57.9399 9.212 56.5719 9.38C54.6039 9.236 53.2719 9.344 52.5759 9.704C51.7599 10.136 51.4599 11.072 51.6759 12.512C51.7239 12.824 51.9159 13.148 52.2519 13.484C52.6119 13.82 53.0199 14.18 53.4759 14.564C53.9559 14.948 54.4479 15.38 54.9519 15.86C55.4799 16.34 55.9359 16.892 56.3199 17.516C57.6639 19.724 57.5559 22.304 55.9959 25.256C54.8439 27.464 52.8759 29.12 50.0919 30.224C48.6519 30.8 46.9479 31.088 44.9799 31.088ZM77.3352 21.296C76.3752 22.016 75.3672 22.544 74.3112 22.88C73.2792 23.192 72.2472 23.276 71.2152 23.132C70.1832 22.988 69.2952 22.544 68.5512 21.8C67.8792 23.936 67.4232 26.048 67.1832 28.136C67.0872 28.52 66.9192 28.868 66.6792 29.18C66.2472 30.452 65.2992 31.304 63.8352 31.736C62.3952 32.144 61.0512 32.072 59.8032 31.52C59.2272 31.256 58.7472 30.872 58.3632 30.368C57.9792 29.864 57.7872 29.252 57.7872 28.532C59.4432 22.796 61.0392 18.092 62.5752 14.42C62.9112 13.652 63.1752 13.028 63.3672 12.548C63.5832 12.068 63.7752 11.66 63.9432 11.324C64.1112 10.988 64.2552 10.7 64.3752 10.46C64.5192 10.196 64.6872 9.908 64.8792 9.596C65.3112 8.876 65.8032 8.036 66.3552 7.076C66.9312 6.092 67.4112 5.36 67.7952 4.88C68.2032 4.4 68.6232 3.992 69.0552 3.656C69.5112 3.296 70.0032 2.96 70.5312 2.648C71.0832 2.336 71.7672 1.928 72.5832 1.424C73.3992 0.919998 74.2632 0.619998 75.1752 0.524C76.1112 0.403998 76.9992 0.475998 77.8392 0.739999C79.6152 1.292 80.9232 2.528 81.7632 4.448C82.4832 6.224 82.6032 8.612 82.1232 11.612C81.3792 16.196 79.7832 19.424 77.3352 21.296ZM69.8112 18.092C71.7792 17.66 73.1472 16.376 73.9152 14.24C74.5632 12.44 74.6952 10.4 74.3112 8.12C73.7592 9.056 73.2552 10.028 72.7992 11.036C72.3672 12.044 71.9712 12.944 71.6112 13.736C70.8192 15.512 70.2192 16.964 69.8112 18.092ZM88.0072 5.168C89.5192 3.44 91.1992 2.36 93.0472 1.928C94.3192 1.616 95.5192 1.664 96.6472 2.072C97.5352 1.136 98.6872 0.799998 100.103 1.064C101.399 1.304 102.503 2.036 103.415 3.26C103.463 3.428 103.559 3.68 103.703 4.016C103.871 4.352 104.027 4.724 104.171 5.132C105.227 7.58 105.311 10.796 104.423 14.78C103.319 19.724 101.363 23.912 98.5552 27.344C97.6912 28.4 96.7192 29.276 95.6392 29.972C93.9112 31.292 91.8472 31.88 89.4472 31.736C87.9592 31.664 86.7112 31.292 85.7032 30.62C81.6952 28.628 80.3872 24.476 81.7792 18.164C82.9312 12.98 85.0072 8.648 88.0072 5.168ZM88.4392 24.284L88.4032 24.5L88.4752 24.896C88.6192 25.64 88.8592 26.216 89.1952 26.624C89.5312 27.008 89.8072 27.248 90.0232 27.344C90.2632 27.152 90.5032 26.972 90.7432 26.804C90.9832 26.636 91.1992 26.432 91.3912 26.192C93.0232 24.176 94.2952 21.536 95.2072 18.272C96.1192 15.008 96.4552 11.984 96.2152 9.2C95.2792 10.4 94.2952 11.78 93.2632 13.34C92.2312 14.9 91.4152 16.232 90.8152 17.336C89.4472 19.904 88.6552 22.22 88.4392 24.284Z" fill="#A72222"/>
-				</Yaspo>
-				<LoginForm>
-					<Header>Get back to learning!</Header>
-					<Inputs>
-						<Label htmlFor="email">E-mail:</Label>
-						<Input id='email' type='email' placeholder='mahmoudmorad@example.edu.eg'/>
-						<Label htmlFor="pass">Password:</Label>
-						<Input id='pass' type='password' placeholder='•••••••••••' />
-					</Inputs>
-					<Button>Log In</Button>
-					<Para>By logging, you are agreeing to our <Span>Terms of Service</Span> and <Span>Privacy Policy</Span></Para>
-				</LoginForm>
-			</LoginContainer>
+		<LoginContainer>
+			<Yaspo src="../public/logo.svg" />
+			{apiError && <p style={{ color: "red" }}>{apiError}</p>}
+			<LoginForm onSubmit={Submit}>
+			<Header>Get back to learning!</Header>
+			<Inputs>
+				<Label htmlFor="email">E-mail:</Label>
+				<Input
+					id="email"
+					type="text"
+					placeholder="mahmoudmorad@example.edu.eg"
+					value={email}
+					onChange={(param) => setEmail(param.target.value)}
+					/>
+				{emailError && <Message>{emailError}</Message>}
+				<Label htmlFor="pass">Password:</Label>
+				<Input
+					id="pass"
+					type="password"
+					placeholder="•••••••••••"
+					value={password}
+					onChange={(param) => setPassword(param.target.value)}
+					/>
+				{passwordError && <Message>{passwordError}</Message>}
+			</Inputs>
+			<Button type="submit">Log In</Button>
+			<Para>
+				By logging, you are agreeing to our <Span>Terms of Service</Span>
+				and <Span>Privacy Policy</Span>
+			</Para>
+			</LoginForm>
+		</LoginContainer>
 		</>
-	)
+	);
 }
