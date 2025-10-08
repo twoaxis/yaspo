@@ -63,6 +63,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '296905451129',
     projectId: 'twoaxis-yaspo',
     storageBucket: 'twoaxis-yaspo.firebasestorage.app',
-    iosBundleId: 'org.twoaxis.yaspo.educators',
+    iosBundleId: 'org.twoaxis.yaspo.staff',
   );
 }

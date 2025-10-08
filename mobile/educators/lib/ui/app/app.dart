@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/announcements/screen/announcements.dart';
-import 'package:yaspo_educators/ui/app/more/screen/more_screen.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/announcements/screen/announcements.dart';
+import 'package:yaspo_staff/ui/app/more/screen/more_screen.dart';
 
 class App extends StatefulWidget {
   const App({super.key});

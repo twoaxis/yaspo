@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class CustomPadding extends StatelessWidget {
   const CustomPadding({super.key, required this.child});

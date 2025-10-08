@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/staff/screens/add_staff_screen.dart';
-import 'package:yaspo_educators/ui/common/custom_padding.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/staff/screens/add_staff_screen.dart';
+import 'package:yaspo_staff/ui/common/custom_padding.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class StaffScreen extends StatelessWidget {
   const StaffScreen({super.key});

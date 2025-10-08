@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/ui/common/custom_padding.dart';
+import 'package:yaspo_staff/ui/common/custom_padding.dart';
 
 class TextData extends StatelessWidget {
   const TextData({super.key, required this.title, required this.onTap});

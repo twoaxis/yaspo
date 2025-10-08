@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/ui/common/custom_padding.dart';
+import 'package:yaspo_staff/ui/common/custom_padding.dart';
 
 class RowItem extends StatelessWidget {
   const RowItem({

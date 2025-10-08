@@ -1,1 +1,30 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"twoaxis-yaspo","appId":"1:296905451129:android:4225fec02e230737b4d6a8","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"twoaxis-yaspo","appId":"1:296905451129:ios:5fc7c6e36937a291b4d6a8","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"twoaxis-yaspo","configurations":{"android":"1:296905451129:android:4225fec02e230737b4d6a8","ios":"1:296905451129:ios:5fc7c6e36937a291b4d6a8"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "twoaxis-yaspo",
+          "appId": "1:296905451129:android:4225fec02e230737b4d6a8",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "twoaxis-yaspo",
+          "appId": "1:296905451129:ios:5fc7c6e36937a291b4d6a8",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "twoaxis-yaspo",
+          "configurations": {
+            "android": "1:296905451129:android:4225fec02e230737b4d6a8",
+            "ios": "1:296905451129:ios:5fc7c6e36937a291b4d6a8"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class AddAnnouncements extends StatefulWidget {
   const AddAnnouncements({super.key});
