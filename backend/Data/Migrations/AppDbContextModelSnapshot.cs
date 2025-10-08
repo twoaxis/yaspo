@@ -151,6 +151,21 @@ namespace Data.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("user_classes", b =>
+                {
+                    b.Property<string>("user_id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("class_id")
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("user_id", "class_id");
+
+                    b.HasIndex("class_id");
+
+                    b.ToTable("user_classes", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Class", b =>
                 {
                     b.HasOne("Domain.Entities.Tenant", "Tenant")
@@ -191,6 +206,21 @@ namespace Data.Migrations
                         .HasForeignKey("TenantId");
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("user_classes", b =>
+                {
+                    b.HasOne("Domain.Entities.Class", null)
+                        .WithMany()
+                        .HasForeignKey("class_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("user_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>

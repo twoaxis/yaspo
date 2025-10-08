@@ -42,4 +42,26 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.Where(u => u.TenantId == tenantId)
 			.ExecuteDeleteAsync();
 	}
+
+	public async Task AddUserToClass(string userId, string classId)
+	{
+		var user = await _context.Users
+			.Include(u => u.Classes)
+			.FirstOrDefaultAsync(u => u.Id == userId) ?? throw new UserNotFoundException();
+
+		var classEntity = user.Classes.FirstOrDefault(c => c.Id == classId);
+
+		if (classEntity != null)
+		{
+			user.Classes.Remove(classEntity);
+			await _context.SaveChangesAsync();
+		}
+	}
+	public async Task DeleteUser(string id)
+	{
+		await _context.Users
+			.Where(u => u.Id == id)
+			.ExecuteDeleteAsync();
+	}
+
 }

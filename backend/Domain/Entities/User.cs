@@ -8,13 +8,14 @@ public class User
     public string Name { get; private set; } = null!;
     public string Email { get; private set; } = null!;
     public string Password { get; private set; } = null!;
-
     public string? TenantId { get; private set; }
     public Tenant? Tenant { get; private set; }
 
     public UserType Type { get; private set; }
 
     public ICollection<Permission> Permissions { get; set; } = [];
+
+    public ICollection<Class> Classes { get; set; } = [];
 
     private User() { }
 

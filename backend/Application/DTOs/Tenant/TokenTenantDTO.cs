@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using Domain.Enums;
+using System.Text.Json.Serialization;
 
 namespace Application.DTOs.Tenant;
 
@@ -11,6 +12,6 @@ public class TokenTenantDTO
 	public string Name { get; set; } = string.Empty;
 
 	[JsonPropertyName("type")]
-	public string Type { get; set; } = string.Empty;
+	public TenantType Type { get; set; }
 
 }
