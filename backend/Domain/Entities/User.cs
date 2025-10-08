@@ -15,6 +15,8 @@ public class User
 
     public ICollection<Permission> Permissions { get; set; } = [];
 
+    public ICollection<Class> Classes { get; set; } = [];
+
     private User() { }
 
     public User(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)

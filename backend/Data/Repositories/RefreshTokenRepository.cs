@@ -25,8 +25,9 @@ public class RefreshTokenRepository(AppDbContext appDbContext) : IRefreshTokenRe
 		return await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == token);
 	}
 
-    public async Task<List<RefreshToken>?> GetTokensByUserId(string userId)
-    {
-        return await _context.RefreshTokens.Where(rt => rt.UserId == userId).ToListAsync();
-    }
+	public async Task DeleteTokensByUserId(string userId)
+	{
+		await _context.RefreshTokens.Where(rt => rt.UserId == userId).ExecuteDeleteAsync();
+	}
+
 }

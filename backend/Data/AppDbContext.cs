@@ -27,6 +27,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
             action.Property(u => u.TenantId).HasColumnName("tenant");
 			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(u => u.TenantId);
+			action.HasMany(u => u.Classes).WithMany(c => c.Users).UsingEntity<Dictionary<string, object>>(
+				"user_classes", j => j
+				  .HasOne<Class>()
+				  .WithMany()
+				  .HasForeignKey("class_id")
+				  .OnDelete(DeleteBehavior.Cascade),
+			  j => j
+				  .HasOne<User>()
+				  .WithMany()
+				  .HasForeignKey("user_id")
+				  .OnDelete(DeleteBehavior.Cascade),
+			  j =>
+			  {
+				  j.ToTable("user_classes");
+				  j.HasKey("user_id", "class_id");
+			  });
         });
 
         modelBuilder.Entity<Tenant>(action =>

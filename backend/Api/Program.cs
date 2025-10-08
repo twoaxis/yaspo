@@ -41,7 +41,7 @@ builder.Services.AddSwaggerGen(options =>
 					Id = "Bearer"
 				}
 			},
-			new string[] {}
+			Array.Empty<string>()
 		}
 	});
 });
@@ -49,17 +49,26 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, Se
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
+builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
 builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 {
 	var config = sp.GetRequiredService<IConfiguration>();
 	var secret = config["Jwt:Secret"];
 	return new UserJwtProvider(secret!);
 });
-builder.Services.AddScoped<StudentService>();
+
+// TODO: Update in production to E-mail
+builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
+{
+	var config = sp.GetRequiredService<IConfiguration>();
+	var url = config["DiscordWebhook"];
+	return new DiscordWebhookProvider(url!);
+});
 
 
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();

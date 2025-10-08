@@ -1,71 +1,87 @@
 ﻿using Application.DTOs.Student;
+using Application.DTOs.Tenant;
 using Application.Services;
 using Domain.Enums;
-using Domain.Interfaces;
+using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
-namespace Api.Controllers
+namespace Api.Controllers;
+
+[Route("students")]
+[ApiController]
+
+public class StudentController(StudentService studentService) : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    
-    public class StudentController : ControllerBase
+    private readonly StudentService _studentService = studentService;
+
+	[HttpPut]
+    [Authorize(Policy = "RequireStaff")]
+    [Authorize(Policy = "RequireManageStudents")]
+    public async Task<IActionResult> AddStudent([FromBody] AddStudentRequestDTO request)
     {
-        private readonly StudentService _studentService;
-        public StudentController(StudentService studentService)
+		var tenantClaim = User.FindFirst("tenant")?.Value;
+		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
+		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim, new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } });
+
+		if (!ModelState.IsValid)
         {
-            _studentService = studentService;
+            return BadRequest(ModelState);
         }
 
-        [HttpPut]
-        [Authorize(Policy = "RequireStaff")]
-        [Authorize(Policy = "RequireManageStudents")]
-        public async Task<IActionResult> AddStudent([FromBody] AddStudentRequestDTO request)
-        { 
-                var currentUserId = User.FindFirst("uid")?.Value;
-                var userTypeClaim = User.FindFirst("user_type")?.Value;
-                var tenantIdClaim = User.FindFirst("tenant_id")?.Value;
-
-                if (string.IsNullOrEmpty(currentUserId) ||
-                    string.IsNullOrEmpty(userTypeClaim) ||
-                    string.IsNullOrEmpty(tenantIdClaim))
-                {
-                    return Unauthorized("Invalid token claims");
-                }
-
-                if (!ModelState.IsValid)
-                {
-                    return BadRequest(ModelState);
-                }
-
-                await _studentService.AddStudentAsync(request.Name, request.Email, request.AutogeneratePassword, request.Password);
-
-                return Ok();
-        }
-        [HttpDelete]
-        [Authorize(Policy = "RequireStaff")]
-        [Authorize(Policy = "RequireManageStudents")]
-        public async Task<IActionResult> DeleteStudent(string StudentId)
+        try
         {
-            var currentUserId = User.FindFirst("uid")?.Value;
-            var userTypeClaim = User.FindFirst("user_type")?.Value;
-            var tenantIdClaim = User.FindFirst("tenant_id")?.Value;
-            if (string.IsNullOrEmpty(currentUserId) ||
-                string.IsNullOrEmpty(userTypeClaim) ||
-                string.IsNullOrEmpty(tenantIdClaim))
-            {
-                return Unauthorized("Invalid token claims");
-            }
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            await _studentService.DeleteStudentAsync(StudentId);
-            return Ok();
-        }
+			var studentId = await _studentService.AddStudent(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
 
+			return Ok(new
+			{
+				student_id = studentId,
+			});
+		}
+        catch (UserExistsException)
+        {
+            return Conflict();
+        }
+        catch (InvalidCredentialsException)
+        {
+            return BadRequest();
+        }
     }
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "RequireStaff")]
+    [Authorize(Policy = "RequireManageStudents")]
+    public async Task<IActionResult> DeleteStudent([FromRoute] string id)
+    {
+		var tenantClaim = User.FindFirst("tenant")?.Value;
+		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
+
+		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim, new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } });
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _studentService.DeleteStudent(tenant!.Id, id);
+
+			return Ok();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return Forbid();
+		}
+	}
+
 }
