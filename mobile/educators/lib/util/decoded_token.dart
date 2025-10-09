@@ -2,16 +2,6 @@ import 'dart:developer';
 import 'package:hive/hive.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
-Future<String?> getUserNameFromToken(String accessToken) async {
-  try {
-    final decoded = JwtDecoder.decode(accessToken);
-    return decoded["name"];
-  } catch (e) {
-    log('❌ Failed to decode NAME from token: $e');
-    return null;
-  }
-}
-
 Future<Map<String, dynamic>?> getTenantFromToken(String accessToken) async {
   try {
     final decoded = JwtDecoder.decode(accessToken);
@@ -26,7 +16,7 @@ Future<String?> getUserTypeFromToken(String accessToken) async {
   try {
     final decoded = JwtDecoder.decode(accessToken);
     if (decoded['type'] == 'STAFF') {
-      log('Successfully loged in as a Staff');
+      log('Successfully logged in as a Staff');
       return decoded["type"];
     } else {
       log('Type isn\'t staff, Logging out...');
@@ -38,11 +28,11 @@ Future<String?> getUserTypeFromToken(String accessToken) async {
   }
 }
 
-Future<void> saveAccessToken(String accessToken) async {
-  final tokenBox = await Hive.openBox('token');
-  await tokenBox.put('access_token', accessToken);
-  log('✅ Access token saved.');
-}
+// Future<void> saveAccessToken(String accessToken) async {
+//   final tokenBox = await Hive.openBox('token');
+//   await tokenBox.put('access_token', accessToken);
+//   log('✅ Access token saved.');
+// }
 
 Future<Map<String, dynamic>?> getDecodedAccessToken() async {
   final tokenBox = await Hive.openBox('token');

@@ -1,22 +1,32 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hive/hive.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_educators/firebase_options.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/app.dart';
 import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  final appDocumentDirectory = await getApplicationDocumentsDirectory();
-  Hive.init(appDocumentDirectory.path);
+  await Hive.initFlutter();
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
+  Future<bool> checkAccessToken() async {
+    final tokenBox = await Hive.openBox('token');
+    final accessToken = tokenBox.get('access_token');
+
+    if (accessToken != null && accessToken != '') {
+      return true;
+    } else {
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +40,17 @@ class MyApp extends StatelessWidget {
           selectionHandleColor: colorScheme.primary,
         ),
       ),
-      home: const LoginPage(),
+      home: LoginPage(),
+      // FutureBuilder(
+      //   future: checkAccessToken(),
+      //   builder: (context, snapshot) {
+      //     if (!snapshot.hasData) {
+      //       showLoadingDialog(context);
+      //     }
+      //     final hasToken = snapshot.data!;
+      //     return hasToken ? App() : LoginPage();
+      //   },
+      // ),
     );
   }
 }
