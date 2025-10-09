@@ -21,7 +21,7 @@ class ApiClient {
     String endpoint, {
     Map<String, dynamic>? data,
     Map<String, dynamic>? queryParameters,
-    Map<String, String>? headers,
+    Map<String, String>? headers, 
   }) async {
     try {
       final response = await dio.post(
@@ -74,7 +74,7 @@ class ApiClient {
           log('Access token expired. Trying to refresh...');
           log('Refresh token: $refreshToken');
 
-          final refreshUrl = Uri.parse('$baseUrl/v1/auth/refresh').toString();
+          final refreshUrl = Uri.parse('$baseUrl/auth/refresh').toString();
 
           final refreshResponse = await dio.post(
             refreshUrl,

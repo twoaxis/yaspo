@@ -1,15 +1,17 @@
 import 'dart:developer';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:yaspo_educators/model/auth_response_model.dart';
+import 'package:hive/hive.dart';
+import 'package:yaspo_educators/core/api_network.dart';
+import 'package:yaspo_educators/exceptions/auth_exception.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/app.dart';
+import 'package:yaspo_educators/services/auth_service.dart';
+import 'package:yaspo_educators/ui/common/input/primary_button.dart';
+import 'package:yaspo_educators/util/auth_validators.dart';
 import 'package:yaspo_educators/ui/onboarding/login/widgets/exception_container.dart';
 import 'package:yaspo_educators/ui/onboarding/login/widgets/input_field.dart';
-import 'package:yaspo_educators/ui/common/input/primary_button.dart';
-import 'package:yaspo_educators/services/auth_service.dart';
-import 'package:yaspo_educators/ui/common/loading/loading_dialog.dart';
-import 'package:yaspo_educators/util/auth_validators.dart';
+import 'package:yaspo_educators/ui/onboarding/login/widgets/tenant_error_widget.dart';
 import 'package:yaspo_educators/util/decoded_token.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
@@ -26,68 +28,70 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController passwordController = TextEditingController();
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
-  bool showLoginException = false;
-  String loginException = '';
+  bool showApiError = false;
+  String errorException = '';
+  bool loading = false;
 
   Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
-    showLoadingDialog(context);
+
+    setState(() {
+      loading = true;
+    });
+
     try {
-      AuthResponseModel authResponseModel = await AuthService.loginService(
-        emailController.text.trim(),
-        passwordController.text.trim(),
+      final response = await AuthService(apiClient: ApiClient()).loginService(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
       );
 
-      String accessToken = authResponseModel.accessToken;
-      String refreshToken = authResponseModel.refreshToken;
+      final tokenAuth = await Hive.openBox('token');
 
-      log(refreshToken);
+      await tokenAuth.put('access_token', response.accessToken);
+      await tokenAuth.put('refresh_token', response.refreshToken);
 
-      if (accessToken.isNotEmpty) {
-        saveAccessToken(accessToken);
-      } else {
-        authResponseModel = await AuthService.refreshTokenService(refreshToken);
-        accessToken = authResponseModel.accessToken;
-        refreshToken = authResponseModel.refreshToken;
-      }
+      final accessToken = await tokenAuth.get('access_token');
 
-      final userType = getUserTypeFromToken(accessToken);
+      final userType = await getUserTypeFromToken(accessToken);
 
-      if (await userType != 'STAFF') {
-        throw 'Only staff members are allowed to log in this app.';
+      if (userType != 'STAFF') {
+        throw NotStaffException();
         // !!! Log Out !!!
-      }
+      } else {
+        final tenant = await getTenantFromToken(accessToken);
 
-      final tenant = getTenantFromToken(accessToken);
+        log(tenant.toString());
 
-      if (await tenant == null || await tenant == {}) {
-        const url = 'https://app.yaspo.twoaxis.org/';
-        if (await canLaunchUrl(Uri.parse(url))) {
-          await launchUrl(Uri.parse(url), mode: LaunchMode.inAppWebView);
-        }
-        throw 'Tenant is missing or empty.';
-      }
+        if (tenant == null || tenant.isEmpty) {
+          if (mounted) {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) => TenantErrorDialog(),
+            );
+          }
 
-      // Navigator.pushReplacement(context, MaterialPageRoute(builder: (builder)=> ??? ));
-    } catch (e) {
-      log(e.toString());
-
-      setState(() {
-        showLoginException = true;
-        loginException = e.toString();
-      });
-
-      if (showLoginException) {
-        Future.delayed(Duration(milliseconds: 4500), () {
           setState(() {
-            showLoginException = false;
+            loading = false;
           });
-        });
+        } else {
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => App()),
+            );
+          }
+        }
       }
-    } finally {
-      if (mounted) {
-        dismissLoadingDialog(context);
-      }
+    } on InvalidCredentialException {
+      setState(() {
+        errorException = 'Invalid email or password.';
+        loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorException = 'Something went wrong.';
+        loading = false;
+      });
     }
   }
 
@@ -98,12 +102,14 @@ class _LoginPageState extends State<LoginPage> {
     emailController.addListener(() {
       if (emailSubmitted) {
         setState(() => emailSubmitted = false);
+        showApiError = false;
         formKey.currentState?.validate();
       }
     });
     passwordController.addListener(() {
       if (passwordSubmitted) {
         setState(() => passwordSubmitted = false);
+        showApiError = false;
         formKey.currentState?.validate();
       }
     });
@@ -153,16 +159,17 @@ class _LoginPageState extends State<LoginPage> {
                     AuthValidators.passwordValidators(input, passwordSubmitted),
               ),
               SizedBox(height: 20),
-              ExceptionContainer(
-                showLoginException: showLoginException,
-                loginException: loginException,
-              ),
+              showApiError
+                  ? ExceptionContainer(loginException: errorException)
+                  : Container(),
               Spacer(),
+
               PrimaryButton(
-                text: 'Log In',
+                text: loading ? 'Loading...' : 'Log In',
+                enabled: loading ? false : true,
                 onPressed: () {
                   setState(() {
-                    emailSubmitted = passwordSubmitted = true;
+                    showApiError = emailSubmitted = passwordSubmitted = true;
                   });
                   login();
                 },
