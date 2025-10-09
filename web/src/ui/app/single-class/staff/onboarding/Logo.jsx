@@ -1,7 +1,7 @@
 import styled from "styled-components";
 
 export const LogoStyled = styled("h2")`
-  width: 103px;
+  width: 100px;
   height: 56px;
   text-align: center;
   color: #a72222;

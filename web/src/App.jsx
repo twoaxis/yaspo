@@ -47,7 +47,7 @@ export default function App() {
         },
       ],
     },
-    { path: "CreateAccount", element: <CreateAccount /> },
+    { path: "signup", element: <CreateAccount /> },
     { path: "ChooseTenant", element: <ChooseTenant /> },
     { path: "ChoosePlan", element: <ChoosePlan /> },
     { path: "ChooseClassName", element: <ChooseClassName /> },
