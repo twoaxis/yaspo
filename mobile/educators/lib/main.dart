@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_educators/firebase_options.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/app.dart';
 import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
 
 void main() async {
