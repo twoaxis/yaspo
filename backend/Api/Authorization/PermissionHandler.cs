@@ -1,7 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using System.Linq;
-using System.Security.Claims;
-using System.Text.Json;
 
 namespace Api.Authorization;
 
