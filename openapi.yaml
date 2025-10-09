@@ -1,0 +1,213 @@
+openapi: 3.0.1
+info: 
+  title: TwoAxis YASPO
+  version: Development - Unversioned
+  
+servers:
+  - url: https://api.yaspo.twoaxis.org
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /auth/signup:
+    post: 
+      tags: 
+        - Authentication
+      summary: Create a new account.
+      description: Create a new account which will be used to create a tenant later on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              properties:
+                name:
+                  type: string
+                email: 
+                  type: string
+                password: 
+                  type: string
+              example:
+                name: string
+                email: string@example.com
+                password: string
+      responses: 
+        "400":
+          description: Invalid or missing fields
+        "409": 
+          description: User already exists.
+        "200":
+          description: Account created.
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  access_token: 
+                    type: string
+                  refresh_token:
+                    type: string
+  
+  /auth/login:
+    post: 
+      tags: 
+        - Authentication
+      summary: Login to your account.
+      description: Login to your account (staff and students)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              properties:
+                email: 
+                  type: string
+                password: 
+                  type: string
+              example:
+                email: string@example.com
+                password: string
+      responses: 
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid Email or Password
+        "200":
+          description: Login successful.
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  access_token: 
+                    type: string
+                  refresh_token:
+                    type: string
+        
+  /auth/refresh:
+    post: 
+      tags: 
+        - Authentication
+      summary: Refresh token
+      description: Refresh access and refresh tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              properties:
+                refresh_token: 
+                  type: string
+      responses: 
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid token
+        "200":
+          description: Refresh successful
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  access_token: 
+                    type: string
+                  refresh_token:
+                    type: string
+                    
+  /tenant/single:
+    put: 
+      tags: 
+        - Tenant Management
+      summary: Create single class
+      description: Create single class if you don't already have a tenant.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content: 
+          application/json: 
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                plan: 
+                  type: string
+            examples:
+              basic:
+                summary: Basic plan
+                value: 
+                  plan: "basic"
+                  name: "Tenant name"
+              pro:
+                summary: Pro plan
+                value: 
+                  plan: "pro"
+                  name: "Tenant name"
+              premium:
+                summary: Premium plan
+                value: 
+                  plan: "premium"
+                  name: "Tenant name"
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+  /tenant:
+    delete: 
+      tags: 
+        - Tenant Management
+      summary: Delete tenant
+      description: Delete tenant
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content: 
+          application/json: 
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing permission to delete tenant.
+        "400":
+          description: Invalid or missing fields
+        "200":
+          description: Deleted tenant successfully.
+  
+    post: 
+      tags: 
+        - Tenant Management
+      summary: Update tenant
+      description: Update tenant
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content: 
+          application/json: 
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses: 
+        "403": 
+          description: Missing permission to delete tenant.
+        "400":
+          description: Invalid or missing fields
+        "200":
+          description: Updated tenant successfully.

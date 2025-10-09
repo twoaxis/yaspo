@@ -1,0 +1,70 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Domain.Entities;
+
+namespace Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+	public DbSet<User> Users => Set<User>();
+	public DbSet<Tenant> Tenants => Set<Tenant>();
+	public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+	public DbSet<Class> Classes => Set<Class>();
+	public DbSet<Permission> Permissions => Set<Permission>();
+
+
+	protected override void OnModelCreating(ModelBuilder modelBuilder)
+	{
+		base.OnModelCreating(modelBuilder);
+
+		modelBuilder.Entity<User>(action =>
+		{
+			action.ToTable("users");
+			action.HasKey(u => u.Id);
+			action.Property(u => u.Id).HasColumnName("id");
+			action.Property(u => u.Name).HasColumnName("name").IsRequired();
+			action.Property(u => u.Email).HasColumnName("email").IsRequired();
+            action.Property(u => u.Password).HasColumnName("password").IsRequired();
+			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
+            action.Property(u => u.TenantId).HasColumnName("tenant");
+			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(u => u.TenantId);
+        });
+
+        modelBuilder.Entity<Tenant>(action =>
+        {
+            action.ToTable("tenants");
+            action.HasKey(u => u.Id);
+            action.Property(u => u.Id).HasColumnName("id");
+            action.Property(u => u.Name).HasColumnName("name").IsRequired();
+			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
+        });
+
+		modelBuilder.Entity<RefreshToken>(action =>
+		{
+			action.ToTable("refresh_tokens");
+			action.HasKey(r => r.Token);
+			action.Property(r => r.Token).HasColumnName("token").IsRequired();
+			action.Property(r => r.ExpiresAt).HasColumnName("expires_at").IsRequired().HasDefaultValueSql("CURRENT_TIMESTAMP");
+			action.Property(r => r.UserId).HasColumnName("user");
+			action.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId);
+		});
+
+		modelBuilder.Entity<Class>(action =>
+		{
+			action.ToTable("classes");
+			action.HasKey(r => r.Id);
+			action.Property(u => u.Id).HasColumnName("id");
+			action.Property(u => u.Name).HasColumnName("name");
+			action.Property(u => u.TenantId).HasColumnName("tenant");
+			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(r => r.TenantId);
+		});
+
+		modelBuilder.Entity<Permission>(action =>
+		{
+			action.ToTable("permissions");
+			action.HasKey(p => p.Id);
+			action.Property(p => p.Type).HasColumnName("type").HasConversion<string>();
+			action.Property(p => p.UserId).HasColumnName("user_id");
+			action.HasOne(p => p.User).WithMany(u => u.Permissions).HasForeignKey(p => p.UserId);
+		});
+    }
+}

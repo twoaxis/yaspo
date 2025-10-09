@@ -1,0 +1,45 @@
+﻿using Domain.Entities;
+using Domain.Enums;
+using Domain.Exceptions;
+using Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace Data.Repositories;
+
+public class UserRepository(AppDbContext appDbContext) : IUserRepository
+{
+    private readonly AppDbContext _context = appDbContext;
+    public async Task CreateUser(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
+    {
+        _context.Users.Add(new User(id, name, email, password, type, tenantId, permissions));
+        await _context.SaveChangesAsync();
+    }
+	public async Task<User?> GetUserByEmail(string email)
+	{
+		return await _context.Users
+					.Include(u => u.Permissions)
+					.Include(u => u.Tenant)
+					.FirstOrDefaultAsync(u => u.Email == email);
+	}
+	public async Task<User?> GetUserById(string id)
+	{
+		return await _context.Users
+					.Include(u => u.Permissions)
+					.Include(u => u.Tenant)
+					.FirstOrDefaultAsync(u => u.Id == id);
+	}
+	public async Task SetUserTenant(string userId, string? tenantId)
+	{
+		await _context.Users
+			.Where(u => u.Id == userId)
+			.ExecuteUpdateAsync(u => u.SetProperty(u => u.TenantId, tenantId));
+
+	}
+
+	public async Task DeleteUsersByTenantId(string tenantId)
+	{
+		await _context.Users
+			.Where(u => u.TenantId == tenantId)
+			.ExecuteDeleteAsync();
+	}
+}
