@@ -10,13 +10,16 @@ class InputField extends StatefulWidget {
     required this.controller,
     this.isPasswordField = false,
     this.keyboardType = TextInputType.emailAddress,
+    required this.textInputAction,
   });
+
   final String labelText;
   final String hintText;
   final bool isPasswordField;
   final FormFieldValidator<String> validator;
   final TextInputType keyboardType;
   final TextEditingController controller;
+  final TextInputAction textInputAction;
 
   @override
   State<InputField> createState() => _InputFieldState();
@@ -24,6 +27,7 @@ class InputField extends StatefulWidget {
 
 class _InputFieldState extends State<InputField> {
   bool isVisible = false;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -48,6 +52,7 @@ class _InputFieldState extends State<InputField> {
               keyboardType: TextInputType.emailAddress,
               autovalidateMode: AutovalidateMode.disabled,
               cursorColor: colorScheme.surfaceContainer,
+              textInputAction: widget.textInputAction,
               autofocus: true,
               obscureText: widget.isPasswordField && !isVisible ? true : false,
               decoration: InputDecoration(

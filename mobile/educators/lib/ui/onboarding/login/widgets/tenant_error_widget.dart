@@ -38,7 +38,7 @@ class _TenantErrorDialogState extends State<TenantErrorDialog> {
         children: [
           ExceptionContainer(
             color: colorScheme.onPrimary,
-            loginException: "You haven't finished regestration.",
+            loginException: "You haven't finished registration.",
           ),
           const SizedBox(height: 24),
           SizedBox(

@@ -33,8 +33,12 @@ class _LoginPageState extends State<LoginPage> {
   bool loading = false;
 
   Future<void> login() async {
+    setState(() {
+      emailSubmitted = true;
+      passwordSubmitted = true;
+      showApiError = false;
+    });
     if (!formKey.currentState!.validate()) return;
-
     setState(() {
       loading = true;
     });
@@ -55,8 +59,8 @@ class _LoginPageState extends State<LoginPage> {
       final userType = await getUserTypeFromToken(accessToken);
 
       if (userType != 'STAFF') {
-        throw NotStaffException();
-        // !!! Log Out !!!
+        await tokenAuth.delete('access_token');
+        await tokenAuth.delete('refresh_token');
       } else {
         final tenant = await getTenantFromToken(accessToken);
 
@@ -69,7 +73,6 @@ class _LoginPageState extends State<LoginPage> {
               builder: (BuildContext context) => TenantErrorDialog(),
             );
           }
-
           setState(() {
             loading = false;
           });
@@ -86,11 +89,13 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         errorException = 'Invalid email or password.';
         loading = false;
+        showApiError = true;
       });
     } catch (e) {
       setState(() {
-        errorException = 'Something went wrong.';
+        errorException = 'Something went wrong,try again.';
         loading = false;
+        showApiError = true;
       });
     }
   }
@@ -101,16 +106,20 @@ class _LoginPageState extends State<LoginPage> {
 
     emailController.addListener(() {
       if (emailSubmitted) {
-        setState(() => emailSubmitted = false);
-        showApiError = false;
         formKey.currentState?.validate();
+      }
+
+      if (showApiError) {
+        setState(() => showApiError = false);
       }
     });
     passwordController.addListener(() {
       if (passwordSubmitted) {
-        setState(() => passwordSubmitted = false);
-        showApiError = false;
         formKey.currentState?.validate();
+      }
+
+      if (showApiError) {
+        setState(() => showApiError = false);
       }
     });
   }
@@ -146,6 +155,7 @@ class _LoginPageState extends State<LoginPage> {
                 controller: emailController,
                 labelText: 'E-mail:',
                 hintText: 'somename@example.edu.eg',
+                textInputAction: TextInputAction.next,
                 validator: (input) =>
                     AuthValidators.emailValidators(input, emailSubmitted),
               ),
@@ -154,6 +164,7 @@ class _LoginPageState extends State<LoginPage> {
                 isPasswordField: true,
                 controller: passwordController,
                 labelText: 'Password:',
+                textInputAction: TextInputAction.done,
                 hintText: '•••••••••••',
                 validator: (input) =>
                     AuthValidators.passwordValidators(input, passwordSubmitted),
@@ -163,16 +174,10 @@ class _LoginPageState extends State<LoginPage> {
                   ? ExceptionContainer(loginException: errorException)
                   : Container(),
               Spacer(),
-
               PrimaryButton(
                 text: loading ? 'Loading...' : 'Log In',
                 enabled: loading ? false : true,
-                onPressed: () {
-                  setState(() {
-                    showApiError = emailSubmitted = passwordSubmitted = true;
-                  });
-                  login();
-                },
+                onPressed: login,
               ),
               SizedBox(height: 20),
               RichText(
