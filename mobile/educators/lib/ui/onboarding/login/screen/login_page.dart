@@ -106,6 +106,7 @@ class _LoginPageState extends State<LoginPage> {
 
     emailController.addListener(() {
       if (emailSubmitted) {
+        emailSubmitted = false;
         formKey.currentState?.validate();
       }
 
@@ -115,6 +116,7 @@ class _LoginPageState extends State<LoginPage> {
     });
     passwordController.addListener(() {
       if (passwordSubmitted) {
+        passwordSubmitted = false;
         formKey.currentState?.validate();
       }
 

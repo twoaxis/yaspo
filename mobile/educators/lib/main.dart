@@ -6,6 +6,7 @@ import 'package:yaspo_educators/firebase_options.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/app.dart';
 import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_educators/util/decoded_token.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,8 +21,12 @@ class MyApp extends StatelessWidget {
   Future<bool> checkAccessToken() async {
     final tokenBox = await Hive.openBox('token');
     final accessToken = tokenBox.get('access_token');
+    final tenant = await getTenantFromToken(accessToken);
 
-    if (accessToken != null && accessToken != '') {
+    if (accessToken != null &&
+        accessToken != '' &&
+        tenant != null &&
+        tenant.isNotEmpty) {
       return true;
     } else {
       return false;
