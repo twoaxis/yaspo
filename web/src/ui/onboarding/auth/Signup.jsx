@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import styled from "styled-components";
-import Button from "../../../../../common/input/Button";
+import Button from "../../common/input/Button";
 import { useNavigate } from "react-router-dom";
-import InputField from "../../../../../common/input/InputField";
-import AuthService from "../../../../../../services/auth.service";
-import { UserExistsError } from "../../../../../../errors/auth.errors";
-import ErrorAlert from "../../../../../common/alerts/Error";
+import InputField from "../../common/input/InputField";
+import AuthService from "../../../services/auth.service";
+import { UserExistsError } from "../../../errors/auth.errors";
+import ErrorAlert from "../../common/alerts/Error";
+import UserContext from "../../../context/UserContext";
+import { decodeToken } from "../../../util/token.util";
 
 const Container = styled.div`
 	display: flex;
@@ -58,8 +60,10 @@ const Terms = styled.p`
 	}
 `;
 
-export default function CreateAccount() {
+export default function Signup() {
 	const authService = new AuthService();
+
+	const userContext = useContext(UserContext);
 
 	const [ pending, setPending ] = useState(false);
 	const [ error, setError ] = useState();
@@ -83,15 +87,14 @@ export default function CreateAccount() {
 			localStorage.setItem("access_token", data["access_token"]);
 			localStorage.setItem("refresh_token", data["refresh_token"]);
 
-			navigate("/onboarding");
+			userContext.setUser(decodeToken(data["access_token"]));
 
-			alert("success!");
-			console.log(data);
+			navigate("/onboarding");
 	
 		} 
 		catch (error) {
 			if(error instanceof UserExistsError) {
-				setError("E-mail is already in use.");
+				setError("E-mail is already in use.");	
 			}
 			else {
 				setError("An unknown error has occured.");

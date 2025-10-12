@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import { decodeToken } from "./util/token.util";
 
-
-import Layout from "./ui/app/single-class/staff/common/layout/Layout";
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
 import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
 import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheetsPage";
@@ -10,58 +9,94 @@ import Assignments from "./ui/app/single-class/staff/assignments/AssignmentsPage
 import Students from "./ui/app/single-class/staff/students/Students";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
-import ChooseTenant from "./ui/app/single-class/staff/onboarding/singleclass/ChooseTenant";
-import CreateAccount from "./ui/app/single-class/staff/onboarding/auth/CreateAccount";
-import ChoosePlan from "./ui/app/single-class/staff/onboarding/singleclass/ChoosePlan";
-import ChooseClassName from "./ui/app/single-class/staff/onboarding/singleclass/ChooseClassName";
+import UserContext from "./context/UserContext";
+import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
+import Signup from "./ui/onboarding/auth/Signup";
 
 export default function App() {
 
+	const [ loading, setLoading ] = useState(true);
 	const [ user, setUser ] = useState(null);
+
+	useEffect(() => {
+
+		// TODO: Refresh token on app startup.
+		setUser(decodeToken(localStorage.getItem("access_token")));
+		setLoading(false);
+
+	}, []);
 
 	const router = createBrowserRouter([
 		{
 			path: "/",
-			element: <Layout />,
+			element: user ? (user.type === "STUDENT" ? <Navigate to="/student/" /> : (Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <Navigate to="/staff" />)) : <Navigate to="/auth/login" />
+		},
+		{
+			path: "/staff",
+			element: <StaffLayout />,
 			children: [
-			{
-				index: true,
-				element: <Announcements />,
-			},
-			{
-				path: "Quizzes",
-				element: <Quizzes />,
-			},
-			{
-				path: "GradeSheets",
-				element: <GradeSheets />,
-			},
-			{
-				path: "Assignments",
-				element: <Assignments />,
-			},
-			{
-				path: "Students",
-				element: <Students />,
-			},
-			{
-				path: "Settings",
-				element: <Settings />,
-			},
-			{
-				path: "*",
-				element: <Notfound />,
-			},
+				{
+					index: true,
+					element: <Announcements />,
+				},
+				{
+					path: "Quizzes",
+					element: <Quizzes />,
+				},
+				{
+					path: "GradeSheets",
+					element: <GradeSheets />,
+				},
+				{
+					path: "Assignments",
+					element: <Assignments />,
+				},
+				{
+					path: "Students",
+					element: <Students />,
+				},
+				{
+					path: "Settings",
+					element: <Settings />,
+				},
+				{
+					path: "*",
+					element: <Notfound />,
+				},
 			],
 		},
-		{ 
-			path: "/auth/signup", 
-			element: <CreateAccount /> 
+		{
+			path: "/auth",
+			children: [
+				{
+					index: true,
+					element: user ? <Navigate to="/" /> : <Navigate to="/auth/login" />
+				},
+				{
+					path: "/auth/login",
+					element: user ? <Navigate to="/" /> : <h1>Login</h1>
+				},
+				{
+					path: "/auth/signup",
+					element: user ? <Navigate to="/" /> : <Signup />
+				},
+			]
 		},
-		{ path: "ChooseTenant", element: <ChooseTenant /> },
-		{ path: "ChoosePlan", element: <ChoosePlan /> },
-		{ path: "ChooseClassName", element: <ChooseClassName /> },
+		{
+			path: "/onboarding",
+			element: <h1>Onboarding</h1>
+		}
 	]);
 
-	return <RouterProvider router={router} />;
+	if(loading) {
+		return (
+			<h1>Loading.</h1>
+		)
+	}
+
+	return (
+		<UserContext.Provider value={{ user, setUser }}>
+			<RouterProvider router={router} />
+		</UserContext.Provider>
+	);
 }
