@@ -12,6 +12,7 @@ import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
 import UserContext from "./context/UserContext";
 import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
+import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 
 export default function App() {
 
@@ -21,7 +22,8 @@ export default function App() {
 	useEffect(() => {
 
 		// TODO: Refresh token on app startup.
-		setUser(decodeToken(localStorage.getItem("access_token")));
+		const token = localStorage.getItem("access_token");
+		if(token) setUser(decodeToken(token));
 		setLoading(false);
 
 	}, []);
@@ -84,7 +86,7 @@ export default function App() {
 		},
 		{
 			path: "/onboarding",
-			element: <h1>Onboarding</h1>
+			element: <OnboardingFlow />
 		}
 	]);
 

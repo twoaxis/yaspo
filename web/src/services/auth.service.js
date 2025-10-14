@@ -22,6 +22,34 @@ class AuthService {
 		}
 
 	}
+
+	async forceRefresh() {
+
+		try {
+			const response = await axios(`${import.meta.env.VITE_API}/auth/refresh`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+  				data: { "refresh_token": localStorage.getItem("refresh_token") }
+			});
+
+			localStorage.setItem("access_token", response.data["access_token"]);
+			localStorage.setItem("refresh_token", response.data["refresh_token"]);
+
+			return response.data["access_token"];
+		}
+		catch(error) {
+			if(error instanceof AxiosError && error.response.status === 401) {
+
+				localStorage.removeItem("access_token");
+				localStorage.removeItem("refresh_token");
+
+				// TODO: Redirect to login.
+			}
+			else throw error;
+		}
+	}
 }
 
 export default AuthService;

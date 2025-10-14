@@ -1,11 +1,5 @@
-import React from "react";
-import Logo from "../Logo";
 import { Main } from "./ChoosePlan";
 import styled from "styled-components";
-const LogoWrapper = styled.div`
-  margin-top: 85px;
-  margin-bottom: 30px;
-`;
 
 const Card = styled.div`
   background: white;
@@ -75,9 +69,6 @@ const Link = styled.a`
 export default function Login() {
   return (
     <Main>
-      <LogoWrapper>
-        <Logo />
-      </LogoWrapper>
       <Card>
         <Title>Get back to learning!</Title>
 
