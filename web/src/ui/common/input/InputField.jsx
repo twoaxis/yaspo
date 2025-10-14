@@ -7,7 +7,7 @@ export const InputFields = styled.input`
 	display: block;
 	border: 1px solid black;
 	border-radius: 10px;
-	padding-left: 10px;
+	padding: 10px;
 `;
 export const StyledDiv = styled.div`
 	padding-block: 15px;
@@ -16,7 +16,7 @@ export default function InputField({ ...props }) {
 	return (
 		<>
 			<StyledDiv>
-				<label htmlFor={props.name}>{props.Name}</label>
+				<label htmlFor={props.name}>{props.label}:</label>
 				<InputFields {...props}></InputFields>
 			</StyledDiv>
 		</>

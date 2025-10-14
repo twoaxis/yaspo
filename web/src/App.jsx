@@ -1,5 +1,7 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Layout from "./ui/app/single-class/staff/common/layout/Layout";
+import { useEffect, useState } from "react";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import { decodeToken } from "./util/token.util";
+
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
 import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
 import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheetsPage";
@@ -7,12 +9,33 @@ import Assignments from "./ui/app/single-class/staff/assignments/AssignmentsPage
 import Students from "./ui/app/single-class/staff/students/Students";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
+import UserContext from "./context/UserContext";
+import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
+import Signup from "./ui/onboarding/auth/Signup";
+import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 
 export default function App() {
+
+	const [ loading, setLoading ] = useState(true);
+	const [ user, setUser ] = useState(null);
+
+	useEffect(() => {
+
+		// TODO: Refresh token on app startup.
+		const token = localStorage.getItem("access_token");
+		if(token) setUser(decodeToken(token));
+		setLoading(false);
+
+	}, []);
+
 	const router = createBrowserRouter([
 		{
 			path: "/",
-			element: <Layout />,
+			element: user ? (user.type === "STUDENT" ? <Navigate to="/student/" /> : (Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <Navigate to="/staff" />)) : <Navigate to="/auth/login" />
+		},
+		{
+			path: "/staff",
+			element: <StaffLayout />,
 			children: [
 				{
 					index: true,
@@ -44,7 +67,38 @@ export default function App() {
 				},
 			],
 		},
+		{
+			path: "/auth",
+			children: [
+				{
+					index: true,
+					element: user ? <Navigate to="/" /> : <Navigate to="/auth/login" />
+				},
+				{
+					path: "/auth/login",
+					element: user ? <Navigate to="/" /> : <h1>Login</h1>
+				},
+				{
+					path: "/auth/signup",
+					element: user ? <Navigate to="/" /> : <Signup />
+				},
+			]
+		},
+		{
+			path: "/onboarding",
+			element: <OnboardingFlow />
+		}
 	]);
 
-	return <RouterProvider router={router} />;
+	if(loading) {
+		return (
+			<h1>Loading.</h1>
+		)
+	}
+
+	return (
+		<UserContext.Provider value={{ user, setUser }}>
+			<RouterProvider router={router} />
+		</UserContext.Provider>
+	);
 }
