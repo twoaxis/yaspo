@@ -49,12 +49,13 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, Se
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
+builder.Services.AddScoped<AnnouncementService>();
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-
+builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
 builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 {
 	var config = sp.GetRequiredService<IConfiguration>();
@@ -101,6 +102,7 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireStaff", policy => policy.RequireClaim("type", "STAFF"))
 	.AddPolicy("RequireManageTenant", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_TENANT)))
 	.AddPolicy("RequireManageStudents", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STUDENTS)));
+    .AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)));
 
 var app = builder.Build();
 
