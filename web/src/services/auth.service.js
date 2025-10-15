@@ -9,13 +9,33 @@ class AuthService {
 				headers: {
 					"Content-Type": "application/json"
 				},
-  				data: { name, email, password }
+				data: { name, email, password }
 			});
 
 			return response.data;
 		}
 		catch(error) {
 			if(error instanceof AxiosError && error.response.status === 409) {
+				throw new UserExistsError();
+			}
+			else throw error;
+		}
+
+	}
+	async login( email, password) {
+		try {
+			const response = await axios(`${import.meta.env.VITE_API}/auth/login`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				data: { email, password }
+			});
+
+			return response.data;
+		}
+		catch(error) {
+			if(error instanceof AxiosError && error.response.status === 401) {
 				throw new UserExistsError();
 			}
 			else throw error;

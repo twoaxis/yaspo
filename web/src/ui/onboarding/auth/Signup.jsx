@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import InputField from "../../common/input/InputField";
 import AuthService from "../../../services/auth.service";
 import { UserExistsError } from "../../../errors/auth.errors";
-import ErrorAlert from "../../common/alerts/Error";
+import Alert from "../../common/alerts/Alert";
 import UserContext from "../../../context/UserContext";
 import { decodeToken } from "../../../util/token.util";
 
@@ -115,7 +115,7 @@ export default function Signup() {
 	return (
 		<Container>
 			<LeftSection>
-				{error && <ErrorAlert>{error}</ErrorAlert>}
+				{error && <Alert para={error}></Alert>}
 				<Logo src="/logo-word.svg" />
 				<Form onSubmit={handleSubmit}>
 					<Title>Create an account</Title>
