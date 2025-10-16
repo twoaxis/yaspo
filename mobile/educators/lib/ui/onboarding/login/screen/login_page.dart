@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
@@ -26,17 +25,17 @@ class _LoginPageState extends State<LoginPage> {
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
-  bool showApiError = false;
-  String errorException = '';
+  String? errorException;
   bool loading = false;
 
   Future<void> login() async {
     setState(() {
       emailSubmitted = true;
       passwordSubmitted = true;
-      showApiError = false;
+      errorException = null;
     });
     if (!formKey.currentState!.validate()) return;
     setState(() {
@@ -44,27 +43,29 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await AuthService(apiClient: ApiClient()).loginService(
+      final response = await AuthService(apiClient: ApiClient()).login(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
 
-      final tokenAuth = await Hive.openBox('token');
+      final tokenBox = await Hive.openBox('token');
 
-      await tokenAuth.put('access_token', response.accessToken);
-      await tokenAuth.put('refresh_token', response.refreshToken);
+      var userData = TokenUtil.decodeToken(response.accessToken);
 
-      final accessToken = await tokenAuth.get('access_token');
+      if (userData["type"] != 'STAFF') {
+        await tokenBox.delete('access_token');
+        await tokenBox.delete('refresh_token');
 
-      final userType = await getUserTypeFromToken(accessToken);
+        setState(() {
+          errorException = "This app is for staff only.";
+        });
 
-      if (userType != 'STAFF') {
-        await tokenAuth.delete('access_token');
-        await tokenAuth.delete('refresh_token');
       } else {
-        final tenant = await getTenantFromToken(accessToken);
 
-        log(tenant.toString());
+        await tokenBox.put('access_token', response.accessToken);
+        await tokenBox.put('refresh_token', response.refreshToken);
+
+        final tenant = userData["tenant"];
 
         if (tenant == null || tenant.isEmpty) {
           if (mounted) {
@@ -73,9 +74,7 @@ class _LoginPageState extends State<LoginPage> {
               builder: (BuildContext context) => TenantErrorDialog(),
             );
           }
-          setState(() {
-            loading = false;
-          });
+
         } else {
           if (mounted) {
             Navigator.pushReplacement(
@@ -88,14 +87,14 @@ class _LoginPageState extends State<LoginPage> {
     } on InvalidCredentialException {
       setState(() {
         errorException = 'Invalid email or password.';
-        loading = false;
-        showApiError = true;
       });
     } catch (e) {
       setState(() {
         errorException = 'Something went wrong,try again.';
+      });
+    } finally {
+      setState(() {
         loading = false;
-        showApiError = true;
       });
     }
   }
@@ -110,8 +109,8 @@ class _LoginPageState extends State<LoginPage> {
         formKey.currentState?.validate();
       }
 
-      if (showApiError) {
-        setState(() => showApiError = false);
+      if (errorException != null) {
+        setState(() => errorException = null);
       }
     });
     passwordController.addListener(() {
@@ -120,8 +119,8 @@ class _LoginPageState extends State<LoginPage> {
         formKey.currentState?.validate();
       }
 
-      if (showApiError) {
-        setState(() => showApiError = false);
+      if (errorException != null) {
+        setState(() => errorException = null);
       }
     });
   }
@@ -172,13 +171,13 @@ class _LoginPageState extends State<LoginPage> {
                     AuthValidators.passwordValidators(input, passwordSubmitted),
               ),
               SizedBox(height: 20),
-              showApiError
-                  ? ExceptionContainer(loginException: errorException)
+              errorException != null
+                  ? ExceptionContainer(loginException: errorException!)
                   : Container(),
               Spacer(),
               PrimaryButton(
                 text: loading ? 'Loading...' : 'Log In',
-                enabled: loading ? false : true,
+                enabled: !loading,
                 onPressed: login,
               ),
               SizedBox(height: 20),

@@ -6,7 +6,6 @@ import 'package:yaspo_educators/firebase_options.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/app.dart';
 import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
-import 'package:yaspo_educators/util/decoded_token.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,22 +14,31 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  Future<bool> checkAccessToken() async {
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+
+  bool loggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    checkAccessToken();
+  }
+
+  Future checkAccessToken() async {
     final tokenBox = await Hive.openBox('token');
     final accessToken = tokenBox.get('access_token');
-    final tenant = await getTenantFromToken(accessToken);
 
-    if (accessToken != null &&
-        accessToken != '' &&
-        tenant != null &&
-        tenant.isNotEmpty) {
-      return true;
-    } else {
-      return false;
-    }
+    setState(() {
+      loggedIn = accessToken != null;
+    });
   }
 
   @override
@@ -45,18 +53,7 @@ class MyApp extends StatelessWidget {
           selectionHandleColor: colorScheme.primary,
         ),
       ),
-      home: FutureBuilder(
-        future: checkAccessToken(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-          final hasToken = snapshot.data!;
-          return hasToken ? App() : LoginPage();
-        },
-      ),
+      home: loggedIn ? App() : LoginPage()
     );
   }
 }

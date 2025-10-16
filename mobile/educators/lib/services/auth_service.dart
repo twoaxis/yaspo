@@ -5,9 +5,11 @@ import 'package:yaspo_educators/exceptions/auth_exception.dart';
 import 'package:yaspo_educators/model/auth_response_model.dart';
 
 class AuthService {
+
   AuthService({required this.apiClient});
   ApiClient apiClient;
-  Future<AuthResponseModel> loginService({
+
+  Future<AuthResponseModel> login({
     required String email,
     required String password,
   }) async {
