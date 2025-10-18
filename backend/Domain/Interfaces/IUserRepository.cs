@@ -15,4 +15,5 @@ public interface IUserRepository
     Task AddUserToClass(string userId, string classId);
 
 	Task DeleteUser(string id);
+    Task UpdateUser(User user);
 }

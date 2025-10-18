@@ -64,6 +64,7 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.ExecuteDeleteAsync();
 	}
 
+<<<<<<< HEAD
 	public async Task<List<User>> GetAllStudentsByTenantId(string tenantId)
 	{
 		return await _context.Users
@@ -71,5 +72,12 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.Where(u => u.Type == UserType.STUDENT)
 			.ToListAsync();
 	}
+=======
+    public Task UpdateUser(User user)
+    {
+        _context.Users.Update(user);
+        return _context.SaveChangesAsync();
+    }
+>>>>>>> Adding Verfication Email
 }
  

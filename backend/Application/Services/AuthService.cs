@@ -39,6 +39,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, null, permissions);
 		await _refreshTokenRepository.AddToken(refreshToken, uuid, DateTime.UtcNow.AddMonths(1));
 
+
 		var token = _userJwtProvider.CreateToken(uuid, name, email, null, UserType.STAFF, permissions);
 
 		return new AuthResponseDTO

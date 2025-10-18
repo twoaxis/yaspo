@@ -51,12 +51,22 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, Se
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<StudentService>();
+<<<<<<< HEAD
 builder.Services.AddScoped<AnnouncementService>();
+=======
+builder.Services.AddScoped<VerificationService>();	
+>>>>>>> Adding Verfication Email
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+<<<<<<< HEAD
 builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
+=======
+//builder.Services.AddScoped<IVerificationService, VerificationService>();
+builder.Services.AddScoped<IVerificationTokenRepository, VerificationTokenRepository>();
+
+>>>>>>> Adding Verfication Email
 
 builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 {
@@ -64,6 +74,8 @@ builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 	var secret = config["Jwt:Secret"];
 	return new UserJwtProvider(secret!);
 });
+
+builder.Services.AddHttpClient();
 
 // TODO: Update in production to E-mail
 builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>

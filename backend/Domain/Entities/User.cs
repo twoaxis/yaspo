@@ -7,6 +7,7 @@ public class User
     public string Id { get; private set; } = null!;
     public string Name { get; private set; } = null!;
     public string Email { get; private set; } = null!;
+    public bool EmailVerified { get; set; } = false;
     public string Password { get; private set; } = null!;
     public string? TenantId { get; private set; }
     public Tenant? Tenant { get; private set; }
