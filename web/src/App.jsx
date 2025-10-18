@@ -13,7 +13,7 @@ import UserContext from "./context/UserContext";
 import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
-import Login from "./ui/onboarding/single-class/Login";
+import Login from "./ui/onboarding/auth/Login";
 
 export default function App() {
 

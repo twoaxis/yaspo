@@ -1,4 +1,3 @@
-import React from "react";
 import styled from "styled-components";
 
 export const InputFields = styled.input`
@@ -11,6 +10,7 @@ export const InputFields = styled.input`
 	margin-block: 5px 10px;
 	caret-color: var(--color-primary);
 	outline-color: var(--color-primary);
+	
 	&::placeholder{
 		color: #0000005b;
 		font-size: 15px;
@@ -23,7 +23,7 @@ export default function InputField({ ...props }) {
 	return (
 		<>
 			<StyledDiv>
-				<label htmlFor={props.name}>{props.Name}</label>
+				<label htmlFor={props.name}>{props.label}:</label>
 				<InputFields {...props}></InputFields>
 			</StyledDiv>
 		</>
