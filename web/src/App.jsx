@@ -13,6 +13,7 @@ import UserContext from "./context/UserContext";
 import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
+import Login from "./ui/onboarding/auth/Login";
 
 export default function App() {
 
@@ -76,7 +77,7 @@ export default function App() {
 				},
 				{
 					path: "/auth/login",
-					element: user ? <Navigate to="/" /> : <h1>Login</h1>
+					element: user ? <Navigate to="/" /> : <Login/>
 				},
 				{
 					path: "/auth/signup",
