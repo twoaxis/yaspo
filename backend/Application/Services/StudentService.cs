@@ -1,4 +1,5 @@
-﻿using Domain.Enums;
+﻿using Application.DTOs.Student;
+using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using System.Security.Cryptography;
@@ -12,6 +13,22 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 	private readonly IClassRepository _classRepository = classRepository;
 	private readonly IEmailProvider _emailProvider = emailProvider;
 
+	public async Task<List<StudentDTO>> GetStudents(string tenantId)
+	{
+		var students = await _userRepository.GetAllStudentsByTenantId(tenantId);
+
+		List<StudentDTO> list = [];
+
+		foreach (var student in students)
+		{
+			list.Add(new StudentDTO() { 
+				Id = student.Id,
+				Name = student.Name,
+			});
+		}
+
+		return list;
+	}
 	public async Task<string> AddStudent(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions)
 	{
 		var existingStudent = await _userRepository.GetUserByEmail(email);

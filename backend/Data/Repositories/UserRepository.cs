@@ -64,4 +64,12 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.ExecuteDeleteAsync();
 	}
 
+	public async Task<List<User>> GetAllStudentsByTenantId(string tenantId)
+	{
+		return await _context.Users
+			.Where(u => u.TenantId == tenantId)
+			.Where(u => u.Type == UserType.STUDENT)
+			.ToListAsync();
+	}
 }
+ 
