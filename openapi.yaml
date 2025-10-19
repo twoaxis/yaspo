@@ -122,7 +122,102 @@ paths:
                     type: string
                   refresh_token:
                     type: string
-                    
+  
+  /students:
+    get: 
+      tags:
+        - Students Management
+      description: Fetch all students.
+      security:
+        - bearerAuth: []
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "200":
+          description: Return all students
+          content:
+            application/json:
+              schema: 
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  example:
+                    - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                      name: "John Smith"
+                    - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                      name: "Bill Gates"
+    put:
+      tags: 
+        - Students Management
+      description: Add a new student
+      security: 
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json: 
+            examples:
+              autogen:
+                summary: Autogenerate password
+                description: Creates a student with an auto generate password and force send with E-mail.
+                value:
+                  name: "John Smith"
+                  email: johnsmith@test.edu.eg
+                  autogeneratePassword: true
+              no-autogen:
+                summary: Manual password
+                description: Creates a student with a custom password and optionally send with E-mail.
+                value:
+                  name: "John Smith"
+                  email: johnsmith@test.edu.eg
+                  autogeneratePassword: false
+                  password: "myPassword123"
+                  sendInstructions: true
+                  
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid or missing authorization
+        "200":
+          description: Added user successfully
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  student_id: 
+                    type: string
+         
+  /students/{id}:
+    delete: 
+      tags: 
+        - Students Management
+      description: Add a new student
+      security: 
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user Id to be deleted
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid or missing authorization
+        "200":
+          description: Deleted user successfully
+          
   /tenant/single:
     put: 
       tags: 
