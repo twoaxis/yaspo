@@ -4,7 +4,6 @@ using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using Moq;
-using System;
 
 namespace Application.Tests.Services;
 
@@ -15,7 +14,6 @@ public class AuthServiceTests
 	private readonly Mock<IUserJwtProvider> _mockJwtProvider = new();
 
 	private readonly AuthService _authService;
-
 
 	public AuthServiceTests()
 	{
