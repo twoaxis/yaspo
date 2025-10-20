@@ -1,7 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
 import 'package:yaspo_educators/core/api_network.dart';
+import 'package:yaspo_educators/cubit/user/user_cubit.dart';
+import 'package:yaspo_educators/enums/user_type.dart';
 import 'package:yaspo_educators/exceptions/auth_exception.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/app.dart';
@@ -52,29 +55,30 @@ class _LoginPageState extends State<LoginPage> {
 
       var userData = TokenUtil.decodeToken(response.accessToken);
 
-      if (userData["type"] != 'STAFF') {
+      if (userData.type != UserType.STAFF) {
         await tokenBox.delete('access_token');
         await tokenBox.delete('refresh_token');
 
         setState(() {
           errorException = "This app is for staff only.";
         });
-
       } else {
-
         await tokenBox.put('access_token', response.accessToken);
         await tokenBox.put('refresh_token', response.refreshToken);
+        if (mounted) {
+          context.read<UserCubit>().setUserModel(userData);
+          print("the data $userData");
+        }
 
-        final tenant = userData["tenant"];
+        final tenant = userData.tenant;
 
-        if (tenant == null || tenant.isEmpty) {
+        if (tenant == null) {
           if (mounted) {
             showDialog(
               context: context,
-              builder: (BuildContext context) => TenantErrorDialog(),
+              builder: (BuildContext context) => const TenantErrorDialog(),
             );
           }
-
         } else {
           if (mounted) {
             Navigator.pushReplacement(
