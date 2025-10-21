@@ -2,26 +2,28 @@
 using Application.DTOs.Announcement;
 using Data.Repositories;
 using Domain.Entities;
+using Domain.Interfaces;
 using System.Diagnostics;
 
 namespace Application.Services
 {
-    public class AnnouncementService (IAnnouncementRepository announcementRepository)
+    public class AnnouncementService (IAnnouncementRepository announcementRepository ,IClassRepository classRepository)
     {
         private readonly IAnnouncementRepository _announcementRepository = announcementRepository;
+        private readonly IClassRepository _classRepository = classRepository ;
 
-        public async Task<IEnumerable<Announcement>> GetAnnouncementsByClass(string classId)
-        {
-            var announcements = await _announcementRepository.GetAnnouncementByClass(classId);
-            return announcements.Select(a => new Announcement
-            {
-                Id = a.Id,
-                Content = a.Content,
-                ClassId = a.ClassId,
-                UserId = a.UserId,
-                CreatedAt = a.CreatedAt
-            }).ToList();
-        }
+        //public async Task<IEnumerable<Announcement>> GetAnnouncementsByClass(string classId)
+        //{
+        //    var announcements = await _announcementRepository.GetAnnouncementByClass(classId);
+        //    return announcements.Select(a => new Announcement
+        //    {
+        //        Id = a.Id,
+        //        Content = a.Content,
+        //        ClassId = a.ClassId,
+        //        UserId = a.UserId,
+        //        CreatedAt = a.CreatedAt
+        //    }).ToList();
+        //}
 
         public async Task<Announcement?> GetAnnouncementById(int id)
         {
@@ -42,7 +44,8 @@ namespace Application.Services
             if (string.IsNullOrWhiteSpace(dto.Content)) throw new ArgumentException("Content required");
 
             // Check if the class exists
-            var cls = await _announcementRepository.GetAnnouncementByClass(dto.ClassId);
+            //var cls = await _announcementRepository.GetAnnouncementByClass(dto.ClassId);
+            var cls = await _classRepository.GetAllClassesByTenantId(dto.UserId);
             if (cls == null) throw new KeyNotFoundException("Class not found");
 
             var announcement = new Announcement

@@ -7,19 +7,19 @@ using System.Text.Json;
 
 namespace Api.Controllers
 {
-    [Route("Announcement")]
+    [Route("announcements")]
     [ApiController]
     public class AnnouncementController(AnnouncementService announcementService) : ControllerBase
     {
         public readonly AnnouncementService _announcementService = announcementService;
        
-        [HttpGet("classes/{classId}/announcements")]
-        public async Task<IActionResult> GetAnnouncementsByClass(string classId)
-        {
-            var announcements = await _announcementService.GetAnnouncementsByClass(classId);
-            return Ok(announcements);
-        }
-        [HttpGet("announcements/{id}")]
+        //[HttpGet("class/{classId}")]
+        //public async Task<IActionResult> GetAnnouncementsByClass(string classId)
+        //{
+        //    var announcements = await _announcementService.GetAnnouncementsByClass(classId);
+        //    return Ok(announcements);
+        //}
+        [HttpGet()]
         [Authorize]
         public async Task<IActionResult> GetAnnouncementById(int id)
         {
@@ -27,7 +27,7 @@ namespace Api.Controllers
             if (announcement == null) return NotFound();
             return Ok(announcement);
         }
-        [HttpPost("announcements")]
+        [HttpPut()]
         [Authorize(Policy = "RequireStaff")]
         [Authorize(Policy = "RequireEducator")]
         public async Task<IActionResult> CreateAnnouncement([FromBody] CreateAnnouncementDto dto)
@@ -44,7 +44,7 @@ namespace Api.Controllers
             var announcement = await _announcementService.CreateAnnouncement(dto);
             return CreatedAtAction(nameof(GetAnnouncementById), new { id = announcement.Id }, announcement);
         }
-        [HttpDelete("announcements/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteAnnouncement(int id, [FromQuery] string userId)
         {
             try

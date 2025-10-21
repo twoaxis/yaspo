@@ -11,13 +11,13 @@ namespace Data.Repositories
         {
             _context = context;
         }
-        public async Task<IEnumerable<Announcement>> GetAnnouncementByClass(string ClassId)
-        {
-            return await _context.announcements
-                .Where(a => a.ClassId == ClassId )
-                .OrderByDescending(a => a.CreatedAt)
-                .ToListAsync();
-        }
+        //public async Task<IEnumerable<Announcement>> GetAnnouncementByClass(string ClassId)
+        //{
+        //    return await _context.announcements
+        //        .Where(a => a.ClassId == ClassId )
+        //        .OrderByDescending(a => a.CreatedAt)
+        //        .ToListAsync();
+        //}
         public async Task<Announcement> GetAnnouncementById(int id)
         {
             return await _context.announcements

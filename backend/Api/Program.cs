@@ -101,7 +101,7 @@ builder.Services.AddAuthentication("JwtBearer")
 builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireStaff", policy => policy.RequireClaim("type", "STAFF"))
 	.AddPolicy("RequireManageTenant", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_TENANT)))
-	.AddPolicy("RequireManageStudents", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STUDENTS)));
+	.AddPolicy("RequireManageStudents", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STUDENTS)))
     .AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)));
 
 var app = builder.Build();
