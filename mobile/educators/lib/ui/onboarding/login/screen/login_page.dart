@@ -67,7 +67,6 @@ class _LoginPageState extends State<LoginPage> {
         await tokenBox.put('refresh_token', response.refreshToken);
         if (mounted) {
           context.read<UserCubit>().setUserModel(userData);
-          print("the data $userData");
         }
 
         final tenant = userData.tenant;
