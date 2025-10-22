@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:296905451129:android:1c17944a75fbf37bb4d6a8",
+        "mobilesdk_app_id": "1:296905451129:android:4225fec02e230737b4d6a8",
         "android_client_info": {
-          "package_name": "com.example.students"
+          "package_name": "org.twoaxis.yaspo.educators"
         }
       },
       "oauth_client": [],
@@ -26,9 +26,9 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:296905451129:android:4225fec02e230737b4d6a8",
+        "mobilesdk_app_id": "1:296905451129:android:eb86a35b841d3b00b4d6a8",
         "android_client_info": {
-          "package_name": "org.twoaxis.yaspo.educators"
+          "package_name": "org.twoaxis.yaspo.students"
         }
       },
       "oauth_client": [],
