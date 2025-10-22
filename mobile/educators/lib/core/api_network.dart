@@ -17,32 +17,6 @@ class ApiClient {
     dio.options.sendTimeout = const Duration(seconds: 0);
   }
 
-  Future<Response> post(
-    String endpoint, {
-    Map<String, dynamic>? data,
-    Map<String, dynamic>? queryParameters,
-    Map<String, String>? headers, 
-  }) async {
-    try {
-      final response = await dio.post(
-        endpoint,
-        data: data,
-        queryParameters: queryParameters,
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            ...?headers,
-          },
-          validateStatus: (status) => true,
-        ),
-      );
-      return response;
-    } on DioException catch (e) {
-      throw (e.toString());
-    }
-  }
-
   Future<Response> sendAuthorizedRequest({
     required String method,
     required String url,
