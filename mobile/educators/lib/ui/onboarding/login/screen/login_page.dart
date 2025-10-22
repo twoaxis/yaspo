@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
-import 'package:yaspo_educators/core/api_network.dart';
 import 'package:yaspo_educators/cubit/user/user_cubit.dart';
 import 'package:yaspo_educators/enums/user_type.dart';
 import 'package:yaspo_educators/exceptions/auth_exception.dart';
@@ -14,7 +13,7 @@ import 'package:yaspo_educators/util/auth_validators.dart';
 import 'package:yaspo_educators/ui/onboarding/login/widgets/exception_container.dart';
 import 'package:yaspo_educators/ui/onboarding/login/widgets/input_field.dart';
 import 'package:yaspo_educators/ui/onboarding/login/widgets/tenant_error_widget.dart';
-import 'package:yaspo_educators/util/decoded_token.dart';
+import 'package:yaspo_educators/util/token_util.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
 class LoginPage extends StatefulWidget {
@@ -46,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await AuthService(apiClient: ApiClient()).login(
+      final response = await AuthService().login(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
@@ -65,6 +64,7 @@ class _LoginPageState extends State<LoginPage> {
       } else {
         await tokenBox.put('access_token', response.accessToken);
         await tokenBox.put('refresh_token', response.refreshToken);
+
         if (mounted) {
           context.read<UserCubit>().setUserModel(userData);
         }

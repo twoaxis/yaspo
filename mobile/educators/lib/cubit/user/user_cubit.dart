@@ -1,10 +1,10 @@
-import 'package:yaspo_educators/model/user/user_model.dart';
+import 'package:yaspo_educators/model/user/user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class UserCubit extends Cubit<UserModel?> {
+class UserCubit extends Cubit<User?> {
   UserCubit() : super(null);
 
-  void setUserModel(UserModel? userModel) {
+  void setUserModel(User? userModel) {
     emit(userModel);
   }
 }

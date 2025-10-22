@@ -1,42 +1,40 @@
 import 'package:yaspo_educators/enums/permission.dart';
 import 'package:yaspo_educators/enums/user_type.dart';
-import 'package:yaspo_educators/model/user/tenant.dart';
+import 'package:yaspo_educators/model/tenant/tenant.dart';
 
-class UserModel {
-  final TenantModel? tenant;
+class User {
+  final Tenant? tenant;
   final String name;
   final String email;
   final UserType type;
   final String id;
-  final Permission permission;
+  final List<Permission> permissions;
 
-  UserModel({
+  User({
     required this.tenant,
     required this.name,
     required this.email,
     required this.type,
     required this.id,
-    required this.permission,
+    required this.permissions,
   });
 
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    return UserModel(
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
       tenant: json['tenant'] != null && json['tenant'] is Map<String, dynamic>
-          ? TenantModel.fromJson(json['tenant'])
+          ? Tenant.fromJson(json['tenant'])
           : null,
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       id: json['sub'] ?? '',
       type: UserType.values.firstWhere(
         (e) => e.name.toUpperCase() == json['type'].toString().toUpperCase(),
-        orElse: () => UserType.STAFF,
       ),
-      permission: Permission.values.firstWhere(
+      permissions: Permission.values.where(
         (e) =>
             e.name.toUpperCase() ==
             json['permissions'].toString().toUpperCase(),
-        orElse: () => Permission.MANAGE_STAFF,
-      ),
+      ).toList(),
     );
   }
 }

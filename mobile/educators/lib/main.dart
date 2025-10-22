@@ -3,21 +3,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:yaspo_educators/cubit/user/user_cubit.dart';
+import 'package:yaspo_educators/exceptions/auth_exception.dart';
 import 'package:yaspo_educators/firebase_options.dart';
-import 'package:yaspo_educators/model/user/user_model.dart';
+import 'package:yaspo_educators/model/user/user.dart';
+import 'package:yaspo_educators/services/auth_service.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/app.dart';
 import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
-import 'package:yaspo_educators/util/decoded_token.dart';
+import 'package:yaspo_educators/util/token_util.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
 
-  runApp(BlocProvider(create: (context) => UserCubit(), child: const MyApp()));
+  final userCubit = UserCubit();
+
+  final tokenBox = await Hive.openBox('token');
+  final accessToken = tokenBox.get('access_token');
+
+  if (accessToken != null && accessToken.isNotEmpty) {
+   userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
+  }
+
+  runApp(BlocProvider(create: (context) => userCubit, child: const MyApp()));
 }
 
 class MyApp extends StatefulWidget {
@@ -28,40 +38,43 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  bool pending = true;
 
   @override
   void initState() {
     super.initState();
-    checkUserLoggedInState();
+    refreshUserToken();
   }
 
-  Future<void> checkUserLoggedInState() async {
+  Future<void> refreshUserToken() async {
+
     final tokenBox = await Hive.openBox('token');
-    final accessToken = tokenBox.get('access_token');
+    final refreshToken = tokenBox.get('refresh_token');
 
-    if (accessToken != null && accessToken.isNotEmpty) {
-      final isExpired = JwtDecoder.isExpired(accessToken);
-      if (!isExpired) {
-        final user = TokenUtil.decodeToken(accessToken);
-        if (mounted) {
-          context.read<UserCubit>().setUserModel(user);
-        }
-      } else {
-        await tokenBox.delete('access_token');
-      }
-    }
+    try {
+      var response = await AuthService().refresh(refreshToken: refreshToken);
 
-    if (mounted) {
-      setState(() => pending = false);
+      await tokenBox.putAll({
+        "access_token": response.accessToken,
+        "refresh_token": response.refreshToken,
+      });
+
+      if(mounted) context.read<UserCubit>().setUserModel(TokenUtil.decodeToken(response.accessToken));
+
+    } on InvalidCredentialException {
+      await tokenBox.delete('access_token');
+      await tokenBox.delete('refresh_token');
+
+      if(mounted) context.read<UserCubit>().setUserModel(null);
+
     }
+    catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Yaspo Educators',
+      title: 'YASPO Educators',
       theme: ThemeData(
         colorScheme: colorScheme,
         textTheme: GoogleFonts.senTextTheme(),
@@ -70,13 +83,11 @@ class _MyAppState extends State<MyApp> {
           selectionHandleColor: colorScheme.primary,
         ),
       ),
-      home: pending
-          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-          : BlocBuilder<UserCubit, UserModel?>(
-              builder: (context, user) {
-                return user == null ? const LoginPage() : const App();
-              },
-            ),
+      home: BlocBuilder<UserCubit, User?>(
+        builder: (context, user) {
+          return user == null ? const LoginPage() : const App();
+        },
+      ),
     );
   }
 }
