@@ -114,7 +114,7 @@ export default function Login() {
 
 	return (
 		<>
-			<Image src="../public/logo.svg" />
+			<Image src="/logo.svg" />
 			<LoginForm onSubmit={Submit}>
 				<Header>Get back to learning!</Header>
 				{error && <StyledError>{error}</StyledError>}
