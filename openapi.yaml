@@ -146,11 +146,11 @@ paths:
                       type: string
                     name:
                       type: string
-                  example:
-                    - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
-                      name: "John Smith"
-                    - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
-                      name: "Bill Gates"
+                example:
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    name: "John Smith"
+                  - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                    name: "Bill Gates"
     put:
       tags: 
         - Students Management
@@ -300,9 +300,114 @@ paths:
                 name:
                   type: string
       responses: 
+        "401":
+          description: Invalid or missing authorization.
         "403": 
           description: Missing permission to delete tenant.
         "400":
           description: Invalid or missing fields
         "200":
           description: Updated tenant successfully.
+          
+  
+  /announcements:
+    get:
+      tags: 
+        - Announcements
+      summary: Get latest announcements from a single class.
+      description: Get latest announcements - Single class only.
+      security:
+        - bearerAuth: []
+        
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "200": 
+          description: Success
+          content:
+            application/json:
+              schema: 
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    content:
+                      type: string
+                    author_name:
+                      type: string
+                    created_at:
+                      type: string
+                example:
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    content: "Here is the latest news"
+                    author_name: "Bill Gates"
+                    created_at: "2025-10-23T02:39:06.128345"
+                  - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                    content: "Here is the latest news!"
+                    author_name: "Mohamed Eldahtoury"
+                    created_at: "2025-10-23T02:39:06.128345"
+    put:
+      tags: 
+        - Announcements
+      summary: Publish an announcement to a single class
+      description: Publish an announcement - Single class only.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema: 
+              type: object
+              properties:
+                content:
+                  type: string
+                  example: "Latest news"
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing permission to publish an announcement
+        "400":
+          description: Invalid or missing fields
+        "201": 
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: "715a0fbe-3780-40e8-a1c9-8d35eea7d77c"
+  /announcements/{id}:
+    delete: 
+      tags: 
+        - Announcements
+      summary: Delete an announcement
+      description: Delete tenant
+      security:
+        - bearerAuth: []
+        
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user Id to be deleted
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing permission to delete tenant.
+        "400":
+          description: Invalid or missing fields
+        "204":
+          description: Deleted announcement successfully.
+      
+      
