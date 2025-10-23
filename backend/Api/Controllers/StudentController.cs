@@ -1,7 +1,6 @@
 ﻿using Application.DTOs.Student;
 using Application.DTOs.Tenant;
 using Application.Services;
-using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

@@ -10,7 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 	public DbSet<Class> Classes => Set<Class>();
 	public DbSet<Permission> Permissions => Set<Permission>();
-
+	public DbSet<Announcement> Announcements => Set<Announcement>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -81,6 +81,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(p => p.Type).HasColumnName("type").HasConversion<string>();
 			action.Property(p => p.UserId).HasColumnName("user_id");
 			action.HasOne(p => p.User).WithMany(u => u.Permissions).HasForeignKey(p => p.UserId);
+		});
+
+		modelBuilder.Entity<Announcement>(action => 
+		{
+			action.ToTable("announcements");
+			action.HasKey(a => a.Id);
+			action.Property(a => a.Id).HasColumnName("id").IsRequired();
+			action.Property(a => a.Content).HasColumnName("content").IsRequired();
+			action.Property(a => a.ClassId).HasColumnName("class_id").IsRequired();
+			action.Property(a => a.AuthorId).HasColumnName("author_id").IsRequired();
+			action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId);
+			action.HasOne(a => a.Class).WithMany().HasForeignKey(a =>a.ClassId);
 		});
     }
 }
