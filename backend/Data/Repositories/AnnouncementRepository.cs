@@ -14,6 +14,7 @@ public class AnnouncementRepository(AppDbContext appDbContext) : IAnnouncementRe
 		return await _context.Announcements
 			.Where(a => a.ClassId == classId)
 			.Include(a => a.Author)
+			.OrderByDescending(a => a.CreatedAt)
 			.ToListAsync();
 	}
 	public async Task CreateAnnouncement(string announcementId, string classId, string content, string authorId, DateTime createdAt)
