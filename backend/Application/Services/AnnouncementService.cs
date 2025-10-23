@@ -34,7 +34,8 @@ public class AnnouncementService(IAnnouncementRepository announcementRepository,
 			{
 				Id = announcement.Id,
 				Content = announcement.Content,
-				AuthorName = announcement.Author.Name
+				AuthorName = announcement.Author.Name,
+				CreatedAt = announcement.CreatedAt
 			});
 		}
 

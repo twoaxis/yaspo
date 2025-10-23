@@ -13,4 +13,7 @@ public class AnnouncementDTO
 
 	[JsonPropertyName("author")]
 	public string AuthorName { get; set; } = string.Empty;
+
+	[JsonPropertyName("created_at")]
+	public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
