@@ -1,0 +1,45 @@
+name: Deploy Web App to Development Server
+
+on:
+  push:
+    branches: ["staging"]
+
+env:
+  DOTNET_VERSION: '9.0.x'
+
+jobs:
+  Deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use node.js 22.0.0
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+          
+      - name: Build web app.
+        working-directory: ./web
+        run: |
+            npm install
+            npm run build
+      
+      - name: Copy Build to Server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT }}
+          key: ${{ secrets.KEY }}
+          source: "./web/dist"
+          target: "~/web"
+
+      - name: Move build to production folder
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.KEY }}
+          script: |
+            sudo rm -rf /var/www/html/*
+            sudo mv -f ~/web/web/dist/* /var/www/html/
