@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_educators/services/announcement_service.dart';
+import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/values/spaces.dart';
 
 class AddAnnouncements extends StatefulWidget {
   const AddAnnouncements({super.key});
@@ -13,6 +14,7 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
   final TextEditingController addController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   bool isButtonEnabled = false;
+  bool isSubmitting = false;
 
   @override
   void initState() {
@@ -30,6 +32,32 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
   void dispose() {
     addController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitAnnouncement() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => isSubmitting = true);
+
+    try {
+      await AnnouncementServices().addAnnouncement(
+        content: addController.text.trim(),
+      );
+
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to add announcement'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => isSubmitting = false);
+    }
   }
 
   @override
@@ -122,12 +150,8 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
         child: ElevatedButton(
-          onPressed: isButtonEnabled
-              ? () {
-                  if (formKey.currentState!.validate()) {
-                    // ✅ Submit logic
-                  }
-                }
+          onPressed: isButtonEnabled && !isSubmitting
+              ? _submitAnnouncement
               : null,
           style: ElevatedButton.styleFrom(
             backgroundColor: isButtonEnabled
@@ -138,14 +162,23 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-          child: Text(
-            'Post Announcement',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              color: colorScheme.surface,
-            ),
-          ),
+          child: isSubmitting
+              ? const SizedBox(
+                  height: 24,
+                  width: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                )
+              : Text(
+                  'Post Announcement',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: colorScheme.surface,
+                  ),
+                ),
         ),
       ),
     );

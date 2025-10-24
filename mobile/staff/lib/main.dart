@@ -27,7 +27,7 @@ void main() async {
   final accessToken = tokenBox.get('access_token');
 
   if (accessToken != null && accessToken.isNotEmpty) {
-   userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
+    userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
   }
 
   runApp(BlocProvider(create: (context) => userCubit, child: const MyApp()));
@@ -41,7 +41,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-
   @override
   void initState() {
     super.initState();
@@ -49,7 +48,6 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-
     final tokenBox = await Hive.openBox('token');
     final refreshToken = tokenBox.get('refresh_token');
 
@@ -61,16 +59,17 @@ class _MyAppState extends State<MyApp> {
         "refresh_token": response.refreshToken,
       });
 
-      if(mounted) context.read<UserCubit>().setUserModel(TokenUtil.decodeToken(response.accessToken));
-
+      if (mounted) {
+        context.read<UserCubit>().setUserModel(
+          TokenUtil.decodeToken(response.accessToken),
+        );
+      }
     } on InvalidCredentialException {
       await tokenBox.delete('access_token');
       await tokenBox.delete('refresh_token');
 
-      if(mounted) context.read<UserCubit>().setUserModel(null);
-
-    }
-    catch (_) {}
+      if (mounted) context.read<UserCubit>().setUserModel(null);
+    } catch (_) {}
   }
 
   @override
