@@ -1,11 +1,11 @@
-﻿using Application.DTOs.Tenant;
+﻿using Api.Filters;
+using Application.DTOs.Tenant;
 using Application.Services;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Authentication;
 using System.Security.Claims;
-using System.Text.Json;
 
 namespace Api.Controllers;
 
@@ -13,17 +13,13 @@ namespace Api.Controllers;
 [ApiController]
 public class TenantController(TenantService tenantService) : ControllerBase
 {
-
 	public readonly TenantService _tenantService = tenantService;
-
 
 	[Authorize(Policy = "RequireStaff")]
 	[HttpPut("single")]
 	public async Task<IActionResult> CreateSingleClass([FromBody] SingleClassCreationDTO request)
 	{
-		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (!string.IsNullOrEmpty(tenantClaim) && tenantClaim.Trim() != "{}")  
-			return Forbid();
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		if (!ModelState.IsValid)
 		{
@@ -37,14 +33,12 @@ public class TenantController(TenantService tenantService) : ControllerBase
 	}
 
 	[HttpDelete]
+	[ServiceFilter(typeof(TenantFilter))]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireManageTenant")]
 	public async Task<IActionResult> DeleteTenant([FromBody] TenantDeletionDTO request)
 	{
-		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
-
-		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim);
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		if (!ModelState.IsValid)
 		{
@@ -68,14 +62,12 @@ public class TenantController(TenantService tenantService) : ControllerBase
 	}
 
 	[HttpPost()]
+	[ServiceFilter(typeof(TenantFilter))]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireManageTenant")]
 	public async Task<IActionResult> UpdateTenant([FromBody] TenantUpdateDTO request)
 	{
-		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
-
-		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim);
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		if (!ModelState.IsValid) 
 		{
