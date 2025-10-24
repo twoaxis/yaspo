@@ -5,11 +5,10 @@ using Domain.Exceptions;
 
 namespace Application.Services;
 
-public class AnnouncementService(IAnnouncementRepository announcementRepository, IClassRepository classRepository, IUserRepository userRepository)
+public class AnnouncementService(IAnnouncementRepository announcementRepository, IClassRepository classRepository)
 {
 	private readonly IAnnouncementRepository _announcementRepository = announcementRepository;
 	private readonly IClassRepository _classRepository = classRepository;
-	private readonly IUserRepository _userRepository = userRepository;
 
 	public async Task<string> CreateSingleClassAnnouncement(string tenantId, string content, string authorId)
 	{
