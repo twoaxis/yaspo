@@ -4,8 +4,8 @@ on:
   pull_request:
     branches: ["development"]
     paths: 
-        - "mobile/educators/**"
-        - ".github/workflows/mobile-educators.yaml"
+        - "mobile/staff/**"
+        - ".github/workflows/mobile-staff.yaml"
 
 jobs:
   analyze:
@@ -23,11 +23,11 @@ jobs:
 
       - name: Install Dependencies
         run: flutter pub get
-        working-directory: ./mobile/educators
+        working-directory: ./mobile/staff
   
       - name: Analyze Code
         run: flutter analyze
-        working-directory: ./mobile/educators
+        working-directory: ./mobile/staff
 
   # build-apk:
   #   name: Build APK
