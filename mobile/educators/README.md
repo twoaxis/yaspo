@@ -1,4 +1,4 @@
-# yaspo_educators
+# yaspo_staff
 
 A new Flutter project.
 

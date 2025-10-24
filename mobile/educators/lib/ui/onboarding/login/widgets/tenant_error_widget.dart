@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/onboarding/login/widgets/exception_container.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/onboarding/login/widgets/exception_container.dart';
 
 class TenantErrorDialog extends StatefulWidget {
   const TenantErrorDialog({super.key});

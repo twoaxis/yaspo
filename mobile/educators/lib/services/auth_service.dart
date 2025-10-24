@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:yaspo_educators/core/api_url.dart';
-import 'package:yaspo_educators/exceptions/auth_exception.dart';
-import 'package:yaspo_educators/model/auth/auth_response_model.dart';
+import 'package:yaspo_staff/core/api_url.dart';
+import 'package:yaspo_staff/exceptions/auth_exception.dart';
+import 'package:yaspo_staff/model/auth/auth_response_model.dart';
 
 class AuthService {
 

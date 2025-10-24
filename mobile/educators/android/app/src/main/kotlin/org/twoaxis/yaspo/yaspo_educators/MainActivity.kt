@@ -1,4 +1,4 @@
-package org.twoaxis.yaspo.yaspo_educators
+package org.twoaxis.yaspo.yaspo_staff
 
 import io.flutter.embedding.android.FlutterActivity
 

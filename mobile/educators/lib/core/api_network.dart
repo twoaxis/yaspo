@@ -2,9 +2,9 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
-import 'package:yaspo_educators/core/api_url.dart';
-import 'package:yaspo_educators/services/navigation_service.dart';
-import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_staff/core/api_url.dart';
+import 'package:yaspo_staff/services/navigation_service.dart';
+import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 
 class ApiClient {
   late Dio dio;

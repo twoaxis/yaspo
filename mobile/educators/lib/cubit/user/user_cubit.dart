@@ -1,4 +1,4 @@
-import 'package:yaspo_educators/model/user/user.dart';
+import 'package:yaspo_staff/model/user/user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class UserCubit extends Cubit<User?> {

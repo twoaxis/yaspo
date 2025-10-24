@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
 
 class InputField extends StatefulWidget {
   const InputField({
