@@ -1,4 +1,5 @@
-﻿using Application.DTOs.Student;
+﻿using Api.Filters;
+using Application.DTOs.Student;
 using Application.DTOs.Tenant;
 using Application.Services;
 using Domain.Exceptions;
@@ -11,7 +12,7 @@ namespace Api.Controllers;
 
 [Route("students")]
 [ApiController]
-
+[ServiceFilter(typeof(TenantFilter))]
 public class StudentController(StudentService studentService) : ControllerBase
 {
     private readonly StudentService _studentService = studentService;
@@ -20,9 +21,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireStaff")]
 	public async Task<IActionResult> GetStudents()
 	{
-		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
-		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim, new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } });
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		if (!ModelState.IsValid)
 		{
@@ -49,9 +48,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> AddStudent([FromBody] AddStudentRequestDTO request)
 	{
-		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
-		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim, new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } });
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		if (!ModelState.IsValid)
 		{
@@ -81,10 +78,7 @@ public class StudentController(StudentService studentService) : ControllerBase
     [Authorize(Policy = "RequireManageStudents")]
     public async Task<IActionResult> DeleteStudent([FromRoute] string id)
     {
-		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (string.IsNullOrEmpty(tenantClaim) && tenantClaim!.Trim() == "{}") return Forbid();
-
-		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim, new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } });
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		if (!ModelState.IsValid)
 		{

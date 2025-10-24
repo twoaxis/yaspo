@@ -1,6 +1,7 @@
 
 
 using Api.Authorization;
+using Api.Filters;
 using Application.Services;
 using Data;
 using Data.Repositories;
@@ -72,6 +73,7 @@ builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
 	return new DiscordWebhookProvider(url!);
 });
 
+builder.Services.AddScoped<TenantFilter>();
 
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
 
