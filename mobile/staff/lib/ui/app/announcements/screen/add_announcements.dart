@@ -4,7 +4,9 @@ import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
 class AddAnnouncements extends StatefulWidget {
-  const AddAnnouncements({super.key});
+  const AddAnnouncements({super.key, required this.name});
+
+  final String name;
 
   @override
   State<AddAnnouncements> createState() => _AddAnnouncementsState();
@@ -24,7 +26,9 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
 
   void checkInput() {
     setState(() {
-      isButtonEnabled = addController.text.trim().isNotEmpty;
+      isButtonEnabled = addController.text
+          .trim()
+          .isNotEmpty;
     });
   }
 
@@ -34,23 +38,24 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
     super.dispose();
   }
 
-  Future<void> _submitAnnouncement() async {
+  Future<void> submitAnnouncement() async {
     if (!formKey.currentState!.validate()) return;
 
     setState(() => isSubmitting = true);
 
     try {
-      await AnnouncementServices().addAnnouncement(
+      final newAnnouncement = await AnnouncementServices().addAnnouncement(
         content: addController.text.trim(),
+        authorName: widget.name,
       );
 
       if (!mounted) return;
-      Navigator.pop(context, true);
+      Navigator.pop(context, newAnnouncement);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Failed to add announcement'),
+          content: Text('sorry: Failed to add announcement'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -87,7 +92,10 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onPrimary,
+                      color: Theme
+                          .of(context)
+                          .colorScheme
+                          .onPrimary,
                     ),
                   ),
                 ],
@@ -151,7 +159,7 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
         padding: const EdgeInsets.all(fullscreenSpacing),
         child: ElevatedButton(
           onPressed: isButtonEnabled && !isSubmitting
-              ? _submitAnnouncement
+              ? submitAnnouncement
               : null,
           style: ElevatedButton.styleFrom(
             backgroundColor: isButtonEnabled
@@ -164,21 +172,21 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
           ),
           child: isSubmitting
               ? const SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                )
+            height: 24,
+            width: 24,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
+          )
               : Text(
-                  'Post Announcement',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                    color: colorScheme.surface,
-                  ),
-                ),
+            'Post Announcement',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: colorScheme.surface,
+            ),
+          ),
         ),
       ),
     );
