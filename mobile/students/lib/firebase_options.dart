@@ -65,4 +65,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'twoaxis-yaspo.firebasestorage.app',
     iosBundleId: 'org.twoaxis.yaspo.students',
   );
+
 }
