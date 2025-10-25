@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/model/announcement/announcement.dart';
-import 'package:yaspo_educators/services/announcement_service.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/announcements/screen/add_announcements.dart';
-import 'package:yaspo_educators/ui/common/border_container.dart';
-import 'package:yaspo_educators/ui/common/custom_padding.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/model/announcement/announcement.dart';
+import 'package:yaspo_staff/services/announcement_service.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/announcements/screen/add_announcements.dart';
+import 'package:yaspo_staff/ui/common/border_container.dart';
+import 'package:yaspo_staff/ui/common/custom_padding.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {
   const AnnouncementScreen({super.key});
@@ -99,9 +99,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
               ),
               const SizedBox(height: 28),
               SizedBox(
-                height:
-                    MediaQuery.of(context).size.height *
-                    0.6,
+                height: MediaQuery.of(context).size.height * 0.6,
                 child: loading
                     ? const Center(child: CircularProgressIndicator())
                     : error

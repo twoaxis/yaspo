@@ -1,6 +1,6 @@
 import 'dart:developer';
-import 'package:yaspo_educators/core/api_network.dart';
-import 'package:yaspo_educators/model/announcement/announcement.dart';
+import 'package:yaspo_staff/core/api_network.dart';
+import 'package:yaspo_staff/model/announcement/announcement.dart';
 
 class AnnouncementServices {
   final ApiClient apiClient = ApiClient();
@@ -47,9 +47,7 @@ class AnnouncementServices {
       method: "DELETE",
       url: "/announcements/$announcementId",
     );
-    if (response.statusCode != 200 &&
-        response.statusCode != 204 &&
-        response.statusCode != 202) {
+    if (response.statusCode != 204) {
       throw Exception('Failed to delete announcement');
     }
   }
