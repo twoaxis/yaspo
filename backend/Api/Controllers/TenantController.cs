@@ -19,8 +19,7 @@ public class TenantController(TenantService tenantService) : ControllerBase
 	[HttpPut("single")]
 	public async Task<IActionResult> CreateSingleClass([FromBody] SingleClassCreationDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
+		if (HttpContext.Items["Tenant"] is not TokenTenantDTO) return Forbid();
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
