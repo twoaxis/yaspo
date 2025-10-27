@@ -3,16 +3,16 @@ import 'package:yaspo_staff/services/announcement_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
-class AddAnnouncements extends StatefulWidget {
-  const AddAnnouncements({super.key, required this.name});
+class AddAnnouncement extends StatefulWidget {
+  const AddAnnouncement({super.key, required this.name});
 
   final String name;
 
   @override
-  State<AddAnnouncements> createState() => _AddAnnouncementsState();
+  State<AddAnnouncement> createState() => _AddAnnouncementState();
 }
 
-class _AddAnnouncementsState extends State<AddAnnouncements> {
+class _AddAnnouncementState extends State<AddAnnouncement> {
   final TextEditingController addController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   bool isButtonEnabled = false;
@@ -44,24 +44,24 @@ class _AddAnnouncementsState extends State<AddAnnouncements> {
     setState(() => isSubmitting = true);
 
     try {
-      final newAnnouncement = await AnnouncementServices().addAnnouncement(
+      final newAnnouncement = await AnnouncementService().addAnnouncement(
         content: addController.text.trim(),
         authorName: widget.name,
       );
 
-      if (!mounted) return;
-      Navigator.pop(context, newAnnouncement);
+      if (mounted) Navigator.pop(context, newAnnouncement);
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('sorry: Failed to add announcement'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('sorry: Failed to add announcement'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } finally {
-      if (mounted) setState(() => isSubmitting = false);
+      setState(() => isSubmitting = false);
     }
   }
 

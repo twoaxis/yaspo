@@ -2,10 +2,10 @@ import 'dart:developer';
 import 'package:yaspo_staff/core/api_network.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
 
-class AnnouncementServices {
+class AnnouncementService {
   final ApiClient apiClient = ApiClient();
 
-  Future<List<Announcements>?> getAnnouncements() async {
+  Future<List<Announcement>> getAnnouncements() async {
     final response = await apiClient.sendAuthorizedRequest(
       method: "GET",
       url: "/announcements",
@@ -13,12 +13,12 @@ class AnnouncementServices {
     if (response.statusCode == 200) {
       final List<dynamic> data = response.data;
       log(data.toString());
-      return data.map((e) => Announcements.fromJson(e)).toList();
+      return data.map((e) => Announcement.fromJson(e)).toList();
     }
     return [];
   }
 
-  Future<Announcements> addAnnouncement({
+  Future<Announcement> addAnnouncement({
     required String content,
     required String authorName,
   }) async {
@@ -31,7 +31,7 @@ class AnnouncementServices {
     if (response.statusCode == 200 || response.statusCode == 201) {
       final data = response.data;
 
-      return Announcements(
+      return Announcement(
         id: data['id'],
         content: content,
         authorName: authorName,

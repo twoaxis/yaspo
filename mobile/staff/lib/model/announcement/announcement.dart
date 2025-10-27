@@ -1,18 +1,18 @@
-class Announcements {
+class Announcement {
   final String id;
   final String content;
   final String authorName;
   final String createdAt;
 
-  Announcements({
+  Announcement({
     required this.id,
     required this.content,
     required this.authorName,
     required this.createdAt,
   });
 
-  factory Announcements.fromJson(Map<String, dynamic> json) {
-    return Announcements(
+  factory Announcement.fromJson(Map<String, dynamic> json) {
+    return Announcement(
       id: json['id'] ?? '',
       content: json['content'] ?? '',
       authorName: json['author'] ?? 'Unknown Author',

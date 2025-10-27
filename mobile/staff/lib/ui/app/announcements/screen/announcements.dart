@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
 import 'package:yaspo_staff/services/announcement_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/announcements/screen/add_announcements.dart';
+import 'package:yaspo_staff/ui/app/announcements/screen/add_announcement.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/values/spaces.dart';
@@ -17,7 +17,7 @@ class AnnouncementScreen extends StatefulWidget {
 class _AnnouncementScreenState extends State<AnnouncementScreen> {
   bool loading = false;
   bool error = false;
-  List<Announcements> announcements = [];
+  List<Announcement> announcements = [];
 
   @override
   void initState() {
@@ -31,18 +31,17 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
       error = false;
     });
 
-    AnnouncementServices()
-        .getAnnouncements()
-        .then((results) {
-          setState(() {
-            announcements = results!;
-            error = false;
-          });
-        })
-        .catchError((_) {
-          setState(() => error = true);
-        })
-        .whenComplete(() => setState(() => loading = false));
+    try {
+      var data = await AnnouncementService().getAnnouncements();
+
+      setState(() {
+        announcements = data;
+      });
+    } catch (_) {
+      setState(() => error = true);
+    } finally {
+      setState(() => loading = false);
+    }
   }
 
   @override
@@ -84,7 +83,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              AddAnnouncements(name: authorName),
+                              AddAnnouncement(name: authorName),
                         ),
                       );
 
@@ -204,7 +203,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
 
                                               if (confirm == true) {
                                                 try {
-                                                  await AnnouncementServices()
+                                                  await AnnouncementService()
                                                       .deleteAnnouncement(
                                                         announcementId:
                                                             announcement.id,
