@@ -23,4 +23,10 @@ public class DiscordWebhookProvider(string url): IEmailProvider
 
 		await httpClient.PostAsync(Url, content);
 	}
+
+    public void ConfirmEmail(string to, string token)
+    {
+        SendEmail(to, "Confirm your email", $"Please confirm your email by clicking the following link: https://example.com/confirm?token={token}");
+    }
+
 }

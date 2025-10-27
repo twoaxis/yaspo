@@ -10,13 +10,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 	public DbSet<Class> Classes => Set<Class>();
 	public DbSet<Permission> Permissions => Set<Permission>();
-<<<<<<< HEAD
 	public DbSet<Announcement> Announcements => Set<Announcement>();
-=======
 
 	public DbSet<VerificationToken> VerificationTokens => Set<VerificationToken>();
 
->>>>>>> Adding Verfication Email
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{

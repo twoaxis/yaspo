@@ -51,22 +51,16 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, Se
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<StudentService>();
-<<<<<<< HEAD
 builder.Services.AddScoped<AnnouncementService>();
-=======
 builder.Services.AddScoped<VerificationService>();	
->>>>>>> Adding Verfication Email
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-<<<<<<< HEAD
-builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
-=======
-//builder.Services.AddScoped<IVerificationService, VerificationService>();
+builder.Services.AddScoped<IVerificationService, VerificationService>();
 builder.Services.AddScoped<IVerificationTokenRepository, VerificationTokenRepository>();
+builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
 
->>>>>>> Adding Verfication Email
 
 builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 {
