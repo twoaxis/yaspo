@@ -62,5 +62,32 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		}
 
 	}
+	[HttpPost("{id}/visible")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> SetGradeSheetVisibility([FromRoute] string id, [FromBody] SetGradeSheetVisibilityDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _gradeSheetService.SetSingleClassGradeSheetVisibility(id, tenant!.Id, request.IsVisible);
+
+			return Ok();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+
+	}
 }

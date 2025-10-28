@@ -105,4 +105,64 @@ public class GradeSheetServiceTests
 
 	}
 
+	[Fact]
+	public async Task SetSingleClassGradeSheetVisibility_ShouldThrowExceptionWhenNotFound()
+	{
+		string testId = "Test sheet id";
+		string testClassId = "Test class Id";
+		string testClassName = "Test class name";
+		string testTenantId = "Test Tenant Id";
+
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class(testClassId, testClassName, testTenantId)
+		]);
+		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync((GradeSheet?)null);
+
+		await Assert.ThrowsAsync<GradeSheetNotFoundException>(() => gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true));
+
+	}
+
+	[Fact]
+	public async Task SetSingleClassGradeSheetVisibility_ShouldThrowExceptionWhenInvalidClass()
+	{
+		string testId = "Test sheet id";
+		string testName = "Test sheet name";
+		string testClassId = "Test class Id";
+		string testClassName = "Test class name";
+		string testTenantId = "Test Tenant Id";
+
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class("wrong class id", testClassName, testTenantId)
+		]);
+		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync(
+			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
+
+		await Assert.ThrowsAsync<InvalidTenantException>(() => gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true));
+
+	}
+
+	[Fact]
+	public async Task SetSingleClassGradeSheetVisibility_Success()
+	{
+		string testId = "Test sheet id";
+		string testName = "Test sheet name";
+		string testClassId = "Test class Id";
+		string testClassName = "Test class name";
+		string testTenantId = "Test Tenant Id";
+
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class(testClassId, testClassName, testTenantId)
+		]);
+		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync(
+			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
+
+		await gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true);
+
+		_mockGradeSheetRepository.Verify(r => r.SetGradeSheetVisibility(
+			testId,
+			true
+			), Times.Once);
+
+	}
+
 }

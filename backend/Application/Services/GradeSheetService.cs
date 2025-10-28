@@ -27,4 +27,15 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IClas
 
 		await _gradeSheetRepository.DeleteGradeSheet(id);
 	}
+
+	public async Task SetSingleClassGradeSheetVisibility(string id, string tenantId, bool visible)
+	{
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		var sheet = await _gradeSheetRepository.GetGradeSheet(id) ?? throw new GradeSheetNotFoundException();
+
+		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
+
+		await _gradeSheetRepository.SetGradeSheetVisibility(id, visible);
+	}
 }

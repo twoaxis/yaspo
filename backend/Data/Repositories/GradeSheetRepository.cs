@@ -1,6 +1,8 @@
 ﻿using Domain.Entities;
+using Domain.Exceptions;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Xml.Linq;
 
 namespace Data.Repositories;
 
@@ -22,5 +24,14 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 	public async Task<GradeSheet?> GetGradeSheet(string id)
 	{
 		return await _context.GradeSheets.FirstOrDefaultAsync(u => u.Id == id);
+	}
+
+	public async Task SetGradeSheetVisibility(string id, bool visible)
+	{
+		var rows = await _context.GradeSheets
+			.Where(s => s.Id == id)
+			.ExecuteUpdateAsync(s => s.SetProperty(s => s.IsVisible, visible));
+
+		if (rows == 0) throw new GradeSheetNotFoundException();
 	}
 }
