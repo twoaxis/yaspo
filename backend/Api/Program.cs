@@ -51,10 +51,12 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, Se
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<StudentService>();
+builder.Services.AddScoped<GradeSheetService>();
 builder.Services.AddScoped<AnnouncementService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
+builder.Services.AddScoped<IGradeSheetRepository, GradeSheetRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
 
