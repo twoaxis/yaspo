@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/class_settings/screen/class_info.dart';
-import 'package:yaspo_educators/ui/app/class_settings/widget/text_data.dart';
-import 'package:yaspo_educators/ui/app/staff/screens/staff_screen.dart';
-import 'package:yaspo_educators/ui/common/border_container.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/class_settings/screen/class_info.dart';
+import 'package:yaspo_staff/ui/app/class_settings/widget/text_data.dart';
+import 'package:yaspo_staff/ui/app/staff/screens/staff_screen.dart';
+import 'package:yaspo_staff/ui/common/border_container.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class ClassSettingsScreen extends StatelessWidget {
   const ClassSettingsScreen({super.key});

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/class_settings/screen/delete_class.dart';
-import 'package:yaspo_educators/ui/app/student/widget/custom_text_field.dart';
-import 'package:yaspo_educators/ui/common/input/primary_button.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
+import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class ClassInfo extends StatelessWidget {
   const ClassInfo({super.key});
@@ -42,7 +42,7 @@ class ClassInfo extends StatelessWidget {
             ),
             SizedBox(height: 27),
             CustomTextField(
-              labelText: "Name:",
+              //   labelText: "Name:",
               controller: textFieldController,
               obscureText: false,
               textInputAction: TextInputAction.next,

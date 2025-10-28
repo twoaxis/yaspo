@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/student/widget/custom_text_field.dart';
-import 'package:yaspo_educators/ui/common/input/primary_button.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class DeleteClass extends StatelessWidget {
   const DeleteClass({super.key});
@@ -48,7 +48,7 @@ class DeleteClass extends StatelessWidget {
             ),
             SizedBox(height: 48),
             CustomTextField(
-              labelText: "Password:",
+              //    labelText: "Password:",
               controller: textFieldController,
               obscureText: true,
               textInputAction: TextInputAction.next,
