@@ -8,4 +8,5 @@ public interface IGradeSheetRepository
 	Task DeleteGradeSheet(string id);
 	Task<GradeSheet?> GetGradeSheet(string id);
 	Task SetGradeSheetVisibility(string id, bool visible);
+	Task<List<GradeSheet>> GetGradeSheetsByClassId(string classId);
 }

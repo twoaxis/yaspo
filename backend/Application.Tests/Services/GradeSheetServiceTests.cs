@@ -1,5 +1,7 @@
-﻿using Application.Services;
+﻿using Application.DTOs.Student;
+using Application.Services;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using Moq;
@@ -11,14 +13,42 @@ public class GradeSheetServiceTests
 	private readonly Mock<IGradeSheetRepository> _mockGradeSheetRepository = new();
 	private readonly Mock<IClassRepository> _mockClassRepository = new();
 
-	private readonly GradeSheetService gradeSheetService;
+	private readonly GradeSheetService _gradeSheetService;
 
 	public GradeSheetServiceTests()
 	{
-		gradeSheetService = new GradeSheetService(
+		_gradeSheetService = new GradeSheetService(
 			_mockGradeSheetRepository.Object,
 			_mockClassRepository.Object
 		);
+	}
+
+	[Fact]
+	public async Task GetGradeSheetsTest()
+	{
+		string testTenantId = "tenant id";
+		string testClassId = "class id";
+		string testClassName = "Test class name";
+
+		var gradeSheets = new List<GradeSheet>
+		{
+			new("test id 1", "Sheet 1", true, testClassId, DateTime.UtcNow, []),
+			new("test id 1", "Sheet 1", true, testClassId, DateTime.UtcNow, []),
+			new("test id 1", "Sheet 1", true, testClassId, DateTime.UtcNow, []),
+		};
+
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class(testClassId, testClassName, testTenantId)
+		]);
+		_mockGradeSheetRepository.Setup(r => r.GetGradeSheetsByClassId(testClassId)).ReturnsAsync(gradeSheets);
+
+		var sheets = await _gradeSheetService.GetSingleClassGradeSheets(testTenantId);
+
+		_mockGradeSheetRepository.Verify(r => r.GetGradeSheetsByClassId(testClassId), Times.Once);
+
+		Assert.NotNull(sheets);
+		Assert.IsType<List<GradeSheetDTO>>(sheets);
+		Assert.Equal(3, sheets.Count);
 	}
 
 	[Fact]
@@ -33,7 +63,7 @@ public class GradeSheetServiceTests
 			new Class(testClassId, testClassName, testTenantId)
 		]);
 
-		var uuid = await gradeSheetService.CreateSingleClassGradeSheet(testName, testTenantId, true);
+		var uuid = await _gradeSheetService.CreateSingleClassGradeSheet(testName, testTenantId, true);
 
 		_mockGradeSheetRepository.Verify(r => r.CreateGradeSheet(
 			It.IsAny<string>(),
@@ -59,7 +89,7 @@ public class GradeSheetServiceTests
 		]);
 		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync((GradeSheet?)null);
 
-		await Assert.ThrowsAsync<GradeSheetNotFoundException>(() => gradeSheetService.DeleteSingleClassGradeSheet(testId, testTenantId));
+		await Assert.ThrowsAsync<GradeSheetNotFoundException>(() => _gradeSheetService.DeleteSingleClassGradeSheet(testId, testTenantId));
 
 	}
 
@@ -78,7 +108,7 @@ public class GradeSheetServiceTests
 		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync(
 			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
 
-		await Assert.ThrowsAsync<InvalidTenantException>(() => gradeSheetService.DeleteSingleClassGradeSheet(testId, testTenantId));
+		await Assert.ThrowsAsync<InvalidTenantException>(() => _gradeSheetService.DeleteSingleClassGradeSheet(testId, testTenantId));
 
 	}
 
@@ -97,7 +127,7 @@ public class GradeSheetServiceTests
 		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync(
 			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
 
-		await gradeSheetService.DeleteSingleClassGradeSheet(testId, testTenantId);
+		await _gradeSheetService.DeleteSingleClassGradeSheet(testId, testTenantId);
 
 		_mockGradeSheetRepository.Verify(r => r.DeleteGradeSheet(
 			testId
@@ -118,7 +148,7 @@ public class GradeSheetServiceTests
 		]);
 		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync((GradeSheet?)null);
 
-		await Assert.ThrowsAsync<GradeSheetNotFoundException>(() => gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true));
+		await Assert.ThrowsAsync<GradeSheetNotFoundException>(() => _gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true));
 
 	}
 
@@ -137,7 +167,7 @@ public class GradeSheetServiceTests
 		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync(
 			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
 
-		await Assert.ThrowsAsync<InvalidTenantException>(() => gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true));
+		await Assert.ThrowsAsync<InvalidTenantException>(() => _gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true));
 
 	}
 
@@ -156,7 +186,7 @@ public class GradeSheetServiceTests
 		_mockGradeSheetRepository.Setup(r => r.GetGradeSheet(testId)).ReturnsAsync(
 			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
 
-		await gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true);
+		await _gradeSheetService.SetSingleClassGradeSheetVisibility(testId, testTenantId, true);
 
 		_mockGradeSheetRepository.Verify(r => r.SetGradeSheetVisibility(
 			testId,

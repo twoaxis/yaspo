@@ -26,6 +26,14 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 		return await _context.GradeSheets.FirstOrDefaultAsync(u => u.Id == id);
 	}
 
+	public async Task<List<GradeSheet>> GetGradeSheetsByClassId(string classId)
+	{
+		return await _context.GradeSheets
+			.Where(a => a.ClassId == classId)
+			.OrderByDescending(a => a.CreatedAt)
+			.ToListAsync();
+	}
+
 	public async Task SetGradeSheetVisibility(string id, bool visible)
 	{
 		var rows = await _context.GradeSheets
