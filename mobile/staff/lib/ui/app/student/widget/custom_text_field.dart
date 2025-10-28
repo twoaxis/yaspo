@@ -39,6 +39,14 @@ class CustomTextField extends StatelessWidget {
               borderSide: BorderSide(color: colorScheme.surfaceContainer),
               borderRadius: BorderRadius.circular(10),
             ),
+            errorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: colorScheme.primary),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: colorScheme.primary),
+              borderRadius: BorderRadius.circular(8),
+            ),
             hintText: hintText,
             hintStyle: TextStyle(
               fontSize: 16,
