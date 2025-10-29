@@ -19,6 +19,26 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   bool autoGeneratePassword = false;
   bool sendInstructions = true;
 
+  bool isButtonEnabled = false;
+  bool isSubmitting = false;
+
+  void checkInput() {
+    setState(() {
+      isButtonEnabled =
+          (staffNameController.text.trim().isNotEmpty &&
+          staffEmailController.text.trim().isNotEmpty &&
+          staffPasswordController.text.trim().isNotEmpty);
+    });
+  }
+
+  @override
+  void initState() {
+    staffNameController.addListener(checkInput);
+    staffEmailController.addListener(checkInput);
+    staffPasswordController.addListener(checkInput);
+    super.initState();
+  }
+
   @override
   void dispose() {
     staffNameController.dispose();
@@ -62,9 +82,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
 
                 const SizedBox(height: 30),
 
-                const Text("Name:"),
-                const SizedBox(height: 5),
                 CustomTextField(
+                  labelText: 'Name:',
                   controller: staffNameController,
                   obscureText: false,
                   textInputAction: TextInputAction.next,
@@ -72,9 +91,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                const Text("Email:", style: TextStyle(color: Colors.black)),
-                const SizedBox(height: 5),
                 CustomTextField(
+                  labelText: 'Email:',
                   controller: staffEmailController,
                   obscureText: false,
                   textInputAction: TextInputAction.done,
@@ -108,9 +126,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 ),
 
                 if (!autoGeneratePassword) ...[
-                  const Text("Password:"),
-                  const SizedBox(height: 5),
                   CustomTextField(
+                    labelText: 'Password:',
                     controller: staffPasswordController,
                     obscureText: true,
                     textInputAction: TextInputAction.done,
@@ -139,10 +156,10 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onChanged: autoGeneratePassword
                       ? null
                       : (value) {
-                    setState(() {
-                      sendInstructions = value!;
-                    });
-                  },
+                          setState(() {
+                            sendInstructions = value!;
+                          });
+                        },
                 ),
               ],
             ),

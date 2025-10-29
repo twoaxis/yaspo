@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/student/widget/custom_text_field.dart';
-import 'package:yaspo_educators/ui/common/input/primary_button.dart';
-import 'package:yaspo_educators/ui/onboarding/login/widgets/exception_container.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:hive/hive.dart';
+import 'package:yaspo_staff/exceptions/auth_exception.dart';
+import 'package:yaspo_staff/services/tenant_service.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class DeleteClass extends StatefulWidget {
   const DeleteClass({super.key});
@@ -16,11 +19,76 @@ class _DeleteClassState extends State<DeleteClass> {
   TextEditingController textFieldController = TextEditingController();
 
   GlobalKey<FormState> formKey = GlobalKey();
-  String? errorException;
+  bool isButtonEnabled = false;
+  bool isSubmitting = false;
+
+  void checkInput() {
+    setState(() {
+      isButtonEnabled = textFieldController.text.trim().isNotEmpty;
+    });
+  }
+
+  @override
+  void initState() {
+    textFieldController.addListener(checkInput);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    textFieldController.dispose();
+    super.dispose();
+  }
 
   Future<void> deleteTenant() async {
-    if (!formKey.currentState!.validate()) {
-      return;
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => isSubmitting = true);
+
+    try {
+      await TenantService().deleteTenant(
+        password: textFieldController.text.trim(),
+      );
+
+      final tokenBox = await Hive.openBox('token');
+      await tokenBox.delete('access_token');
+      await tokenBox.delete('refresh_token');
+
+      SnackBar(
+        content: Text('Successfully Deleted Tenant'),
+        backgroundColor: colorScheme.primaryContainer,
+        behavior: SnackBarBehavior.floating,
+      );
+
+      if (mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => LoginPage()),
+          (Route<dynamic> route) => false,
+        );
+      }
+    } on InvalidCredentialException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Invalid Password.'),
+            backgroundColor: colorScheme.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to delete tenant.'),
+            backgroundColor: colorScheme.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      setState(() => isSubmitting = false);
     }
   }
 
@@ -61,7 +129,7 @@ class _DeleteClassState extends State<DeleteClass> {
               Center(
                 child: Text(
                   'All assignments, quizzes, grade sheets and\naccounts will be deleted.\nThis action cannot be undone. ',
-                  style: TextStyle(color: colorScheme.onPrimary, fontSize: 17),
+                  style: TextStyle(color: colorScheme.onPrimary, fontSize: 18),
                 ),
               ),
               SizedBox(height: 48),
@@ -78,23 +146,17 @@ class _DeleteClassState extends State<DeleteClass> {
                   return null;
                 },
               ),
-              SizedBox(height: 20),
-              errorException != null
-                  ? ExceptionContainer(loginException: errorException!)
-                  : Container(),
-              Spacer(),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.all(fullscreenSpacing),
-        child: PrimaryButton(
-          text: 'Delete Class',
-          onPressed: () {
-            deleteTenant();
-          },
-        ),
+      bottomNavigationBar: PrimaryButton(
+        isButtonEnabled: isButtonEnabled,
+        isSubmitting: isSubmitting,
+        text: 'Delete Class',
+        onPressed: () {
+          deleteTenant();
+        },
       ),
     );
   }

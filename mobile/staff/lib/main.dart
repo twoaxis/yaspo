@@ -3,19 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:yaspo_educators/cubit/user/user_cubit.dart';
-import 'package:yaspo_educators/exceptions/auth_exceptions.dart';
-import 'package:yaspo_educators/firebase_options.dart';
-import 'package:yaspo_educators/model/user/user.dart';
-import 'package:yaspo_educators/services/auth/auth_service.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/announcements/screen/add_announcements.dart';
-import 'package:yaspo_educators/ui/app/announcements/screen/announcements.dart';
-import 'package:yaspo_educators/ui/app/app.dart';
-import 'package:yaspo_educators/ui/app/class_settings/screen/class_info.dart';
-import 'package:yaspo_educators/ui/app/class_settings/screen/class_settings.dart';
-import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
-import 'package:yaspo_educators/util/token_util.dart';
+import 'package:yaspo_staff/cubit/user/user_cubit.dart';
+import 'package:yaspo_staff/exceptions/auth_exception.dart';
+import 'package:yaspo_staff/firebase_options.dart';
+import 'package:yaspo_staff/model/user/user.dart';
+import 'package:yaspo_staff/services/auth_service.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/app.dart';
+import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_staff/util/token_util.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -88,8 +84,7 @@ class _MyAppState extends State<MyApp> {
       ),
       home: BlocBuilder<UserCubit, User?>(
         builder: (context, user) {
-          // return user == null ? const LoginPage() : const App();
-          return ClassSettingsScreen();
+          return user == null ? const LoginPage() : const App();
         },
       ),
     );

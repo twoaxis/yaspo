@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_educators/exceptions/tenant_exceptions.dart';
-import 'package:yaspo_educators/services/tenant/tenant_service.dart';
-import 'package:yaspo_educators/theme/color_scheme.dart';
-import 'package:yaspo_educators/ui/app/class_settings/screen/delete_class.dart';
-import 'package:yaspo_educators/ui/app/student/widget/custom_text_field.dart';
-import 'package:yaspo_educators/ui/common/input/primary_button.dart';
-import 'package:yaspo_educators/ui/onboarding/login/widgets/exception_container.dart';
-import 'package:yaspo_educators/values/spaces.dart';
+import 'package:yaspo_staff/services/tenant_service.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
+import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class ClassInfo extends StatefulWidget {
   const ClassInfo({super.key});
@@ -18,19 +16,59 @@ class ClassInfo extends StatefulWidget {
 class _ClassInfoState extends State<ClassInfo> {
   GlobalKey<FormState> formKey = GlobalKey();
   TextEditingController textFieldController = TextEditingController();
-  String? errorException;
+
+  bool isButtonEnabled = false;
+  bool isSubmitting = false;
+
+  void checkInput() {
+    setState(() {
+      isButtonEnabled = textFieldController.text.trim().isNotEmpty;
+    });
+  }
 
   Future<void> updateTenant() async {
     if (!formKey.currentState!.validate()) return;
+
+    setState(() => isSubmitting = true);
+
     try {
-      TenantService().updateTenant(
-        className: textFieldController.value.text.trim(),
+      await TenantService().updateTenant(
+        className: textFieldController.text.trim(),
       );
-    } on MissingPermissionException {
-      setState(() {
-        errorException = 'Missing permission.';
-      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Updated tenant successfully'),
+            backgroundColor: colorScheme.primaryContainer,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Sorry, failed to update tenant'),
+            backgroundColor: colorScheme.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      setState(() => isSubmitting = false);
     }
+  }
+
+  @override
+  void initState() {
+    textFieldController.addListener(checkInput);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    textFieldController.dispose();
+    super.dispose();
   }
 
   @override
@@ -80,11 +118,7 @@ class _ClassInfoState extends State<ClassInfo> {
                   return null;
                 },
               ),
-              SizedBox(height: 20),
-              errorException != null
-                  ? ExceptionContainer(loginException: errorException!)
-                  : Container(),
-              SizedBox(height: 39),
+              SizedBox(height: 59),
               Center(
                 child: TextButton(
                   onPressed: () {
@@ -104,14 +138,13 @@ class _ClassInfoState extends State<ClassInfo> {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.all(fullscreenSpacing),
-        child: PrimaryButton(
-          text: 'Save Changes',
-          onPressed: () {
-            updateTenant();
-          },
-        ),
+      bottomNavigationBar: PrimaryButton(
+        isButtonEnabled: isButtonEnabled,
+        isSubmitting: isSubmitting,
+        text: 'Save Changes',
+        onPressed: () {
+          updateTenant();
+        },
       ),
     );
   }

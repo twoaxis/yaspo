@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 
-class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({
+class LoginButton extends StatelessWidget {
+  const LoginButton({
     super.key,
     required this.text,
     required this.onPressed,

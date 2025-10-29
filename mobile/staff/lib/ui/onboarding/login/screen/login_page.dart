@@ -5,10 +5,10 @@ import 'package:hive/hive.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
+import 'package:yaspo_staff/services/auth_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
-import 'package:yaspo_staff/services/auth_service.dart';
-import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/onboarding/login/widgets/login_button.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/exception_container.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
@@ -178,7 +178,7 @@ class _LoginPageState extends State<LoginPage> {
                   ? ExceptionContainer(loginException: errorException!)
                   : Container(),
               Spacer(),
-              PrimaryButton(
+              LoginButton(
                 text: loading ? 'Loading...' : 'Log In',
                 enabled: !loading,
                 onPressed: login,

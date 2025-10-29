@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/services/announcement_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddAnnouncement extends StatefulWidget {
@@ -26,9 +27,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
 
   void checkInput() {
     setState(() {
-      isButtonEnabled = addController.text
-          .trim()
-          .isNotEmpty;
+      isButtonEnabled = addController.text.trim().isNotEmpty;
     });
   }
 
@@ -53,9 +52,9 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('sorry: Failed to add announcement'),
-            backgroundColor: Colors.red,
+          SnackBar(
+            content: const Text('sorry: Failed to add announcement'),
+            backgroundColor: colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -92,10 +91,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Theme
-                          .of(context)
-                          .colorScheme
-                          .onPrimary,
+                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
                 ],
@@ -155,39 +151,11 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: ElevatedButton(
-          onPressed: isButtonEnabled && !isSubmitting
-              ? submitAnnouncement
-              : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: isButtonEnabled
-                ? colorScheme.primary
-                : colorScheme.onPrimary.withValues(alpha: 0.3),
-            minimumSize: const Size(double.infinity, 56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          child: isSubmitting
-              ? const SizedBox(
-            height: 24,
-            width: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-            ),
-          )
-              : Text(
-            'Post Announcement',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              color: colorScheme.surface,
-            ),
-          ),
-        ),
+      bottomNavigationBar: PrimaryButton(
+        text: 'Post Announcement',
+        onPressed: isButtonEnabled && !isSubmitting ? submitAnnouncement : null,
+        isButtonEnabled: isButtonEnabled,
+        isSubmitting: isSubmitting,
       ),
     );
   }

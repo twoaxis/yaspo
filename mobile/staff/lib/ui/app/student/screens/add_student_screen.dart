@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddStudentScreen extends StatefulWidget {
@@ -18,6 +19,26 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
   bool autoGeneratePassword = false;
   bool sendInstructions = true;
+
+  bool isButtonEnabled = false;
+  bool isSubmitting = false;
+
+  void checkInput() {
+    setState(() {
+      isButtonEnabled =
+          (nameController.text.trim().isNotEmpty &&
+          emailController.text.trim().isNotEmpty &&
+          passwordController.text.trim().isNotEmpty);
+    });
+  }
+
+  @override
+  void initState() {
+    nameController.addListener(checkInput);
+    emailController.addListener(checkInput);
+    passwordController.addListener(checkInput);
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -62,9 +83,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
                 const SizedBox(height: 30),
 
-                const Text("Name:"),
-                const SizedBox(height: 5),
                 CustomTextField(
+                  labelText: 'Name:',
                   controller: nameController,
                   obscureText: false,
                   textInputAction: TextInputAction.next,
@@ -72,9 +92,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                const Text("Email:", style: TextStyle(color: Colors.black)),
-                const SizedBox(height: 5),
                 CustomTextField(
+                  labelText: 'Email:',
                   controller: emailController,
                   obscureText: false,
                   textInputAction: TextInputAction.done,
@@ -108,9 +127,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 ),
 
                 if (!autoGeneratePassword) ...[
-                  const Text("Password:"),
-                  const SizedBox(height: 5),
                   CustomTextField(
+                    labelText: 'Password:',
                     controller: passwordController,
                     obscureText: true,
                     textInputAction: TextInputAction.done,
@@ -149,28 +167,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(24),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 56),
-            backgroundColor: colorScheme.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          onPressed: () {
-            if (formKey.currentState!.validate()) {}
-          },
-          child: Text(
-            "Add student",
-            style: TextStyle(
-              fontSize: 16,
-              color: colorScheme.surface,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ),
+      bottomNavigationBar: PrimaryButton(
+        text: 'Add Student',
+        onPressed: () {
+          if (formKey.currentState!.validate()) {}
+        },
+        isButtonEnabled: isButtonEnabled,
+        isSubmitting: isSubmitting,
       ),
     );
   }
