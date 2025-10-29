@@ -20,9 +20,9 @@ public class TenantController(TenantService tenantService) : ControllerBase
 	public async Task<IActionResult> CreateSingleClass([FromBody] SingleClassCreationDTO request)
 	{
 		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (!string.IsNullOrEmpty(tenantClaim) || tenantClaim!.Trim() != "{}") return Forbid();
-		var tenant = JsonSerializer.Deserialize<TokenTenantDTO>(tenantClaim, new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } });
-		
+		if (!string.IsNullOrEmpty(tenantClaim) && tenantClaim.Trim() != "{}")  
+			return Forbid();
+			
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
