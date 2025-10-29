@@ -4,6 +4,7 @@ import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
 import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/onboarding/login/widgets/exception_container.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class ClassInfo extends StatefulWidget {
@@ -73,6 +74,7 @@ class _ClassInfoState extends State<ClassInfo> {
 
   @override
   Widget build(BuildContext context) {
+    var errorException;
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -118,7 +120,11 @@ class _ClassInfoState extends State<ClassInfo> {
                   return null;
                 },
               ),
-              SizedBox(height: 59),
+              SizedBox(height: 20),
+              errorException != null
+                  ? ExceptionContainer(loginException: errorException!)
+                  : Container(),
+              SizedBox(height: 39),
               Center(
                 child: TextButton(
                   onPressed: () {
