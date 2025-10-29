@@ -10,6 +10,12 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 {
 	private readonly AppDbContext _context = appDbContext;
 
+	public async Task AddStudentRecord(string id, string gradeSheetId, string studentId, string grade)
+	{
+		_context.GradeRecords.Add(new GradeRecord(id, gradeSheetId, studentId, grade));
+		await _context.SaveChangesAsync();
+	}
+
 	public async Task CreateGradeSheet(string id, string name, string classId, bool isVisible)
 	{
 		_context.GradeSheets.Add(new GradeSheet(id, name, isVisible, classId, DateTime.UtcNow, []));
@@ -21,9 +27,16 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 		await _context.GradeSheets.Where(a => a.Id == id).ExecuteDeleteAsync();
 	}
 
+	public async Task DeleteStudentRecord(string id)
+	{
+		await _context.GradeRecords.Where(a => a.Id == id).ExecuteDeleteAsync();
+	}
+
 	public async Task<GradeSheet?> GetGradeSheet(string id)
 	{
-		return await _context.GradeSheets.FirstOrDefaultAsync(u => u.Id == id);
+		return await _context.GradeSheets
+			.Include(s => s.Grades)
+			.FirstOrDefaultAsync(u => u.Id == id);
 	}
 
 	public async Task<List<GradeSheet>> GetGradeSheetsByClassId(string classId)
@@ -34,6 +47,20 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 			.ToListAsync();
 	}
 
+	public async Task<GradeRecord?> GetStudentRecordByRecordId(string id)
+	{
+		return await _context.GradeRecords
+			.FirstOrDefaultAsync(u => u.Id == id);
+	}
+
+	public async Task<GradeRecord?> GetStudentRecordByStudentId(string gradeSheetId, string studentId)
+	{
+		return await _context.GradeRecords
+			.Where(a => a.GradeSheetId == gradeSheetId)
+			.Where(a => a.StudentId == studentId)
+			.FirstOrDefaultAsync();
+	}
+
 	public async Task SetGradeSheetVisibility(string id, bool visible)
 	{
 		var rows = await _context.GradeSheets
@@ -41,5 +68,12 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 			.ExecuteUpdateAsync(s => s.SetProperty(s => s.IsVisible, visible));
 
 		if (rows == 0) throw new GradeSheetNotFoundException();
+	}
+
+	public async Task UpdateStudentRecord(string id, string grade)
+	{
+		var rows = await _context.GradeRecords
+			.Where(u => u.Id == id)
+			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Grade, grade));
 	}
 }

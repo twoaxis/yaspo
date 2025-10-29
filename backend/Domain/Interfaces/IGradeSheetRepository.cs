@@ -9,4 +9,9 @@ public interface IGradeSheetRepository
 	Task<GradeSheet?> GetGradeSheet(string id);
 	Task SetGradeSheetVisibility(string id, bool visible);
 	Task<List<GradeSheet>> GetGradeSheetsByClassId(string classId);
+	Task<GradeRecord?> GetStudentRecordByStudentId(string gradeSheetId, string studentId);
+	Task<GradeRecord?> GetStudentRecordByRecordId(string id);
+	Task DeleteStudentRecord(string id);
+	Task UpdateStudentRecord(string id, string grade);
+	Task AddStudentRecord(string id, string gradeSheetId, string studentId, string grade);
 }

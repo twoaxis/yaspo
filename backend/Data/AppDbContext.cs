@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Permission> Permissions => Set<Permission>();
 	public DbSet<Announcement> Announcements => Set<Announcement>();
 	public DbSet<GradeSheet> GradeSheets => Set<GradeSheet>();
+	public DbSet<GradeRecord> GradeRecords => Set<GradeRecord>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
