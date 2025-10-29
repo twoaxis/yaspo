@@ -1,13 +1,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
-import 'package:yaspo_staff/services/auth_service.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/exception_container.dart';
@@ -15,6 +15,8 @@ import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/tenant_error_widget.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:yaspo_staff/values/spaces.dart';
+
+import '../../../../abstract/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -45,7 +47,7 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await AuthService().login(
+      final response = await GetIt.I<AuthService>().login(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
