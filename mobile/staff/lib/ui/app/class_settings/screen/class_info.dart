@@ -5,6 +5,7 @@ import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/class_settings/screen/delete_class.dart';
 import 'package:yaspo_educators/ui/app/student/widget/custom_text_field.dart';
 import 'package:yaspo_educators/ui/common/input/primary_button.dart';
+import 'package:yaspo_educators/ui/onboarding/login/widgets/exception_container.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
 class ClassInfo extends StatefulWidget {
@@ -17,6 +18,7 @@ class ClassInfo extends StatefulWidget {
 class _ClassInfoState extends State<ClassInfo> {
   GlobalKey<FormState> formKey = GlobalKey();
   TextEditingController textFieldController = TextEditingController();
+  String? errorException;
 
   Future<void> updateTenant() async {
     if (!formKey.currentState!.validate()) return;
@@ -24,7 +26,11 @@ class _ClassInfoState extends State<ClassInfo> {
       TenantService().updateTenant(
         className: textFieldController.value.text.trim(),
       );
-    } on MissingPermissionException {throw '';}
+    } on MissingPermissionException {
+      setState(() {
+        errorException = 'Missing permission.';
+      });
+    }
   }
 
   @override
@@ -74,7 +80,11 @@ class _ClassInfoState extends State<ClassInfo> {
                   return null;
                 },
               ),
-              SizedBox(height: 59),
+              SizedBox(height: 20),
+              errorException != null
+                  ? ExceptionContainer(loginException: errorException!)
+                  : Container(),
+              SizedBox(height: 39),
               Center(
                 child: TextButton(
                   onPressed: () {

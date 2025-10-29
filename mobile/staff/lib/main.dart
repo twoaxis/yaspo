@@ -9,8 +9,11 @@ import 'package:yaspo_educators/firebase_options.dart';
 import 'package:yaspo_educators/model/user/user.dart';
 import 'package:yaspo_educators/services/auth/auth_service.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
+import 'package:yaspo_educators/ui/app/announcements/screen/add_announcements.dart';
+import 'package:yaspo_educators/ui/app/announcements/screen/announcements.dart';
 import 'package:yaspo_educators/ui/app/app.dart';
 import 'package:yaspo_educators/ui/app/class_settings/screen/class_info.dart';
+import 'package:yaspo_educators/ui/app/class_settings/screen/class_settings.dart';
 import 'package:yaspo_educators/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_educators/util/token_util.dart';
 
@@ -85,8 +88,8 @@ class _MyAppState extends State<MyApp> {
       ),
       home: BlocBuilder<UserCubit, User?>(
         builder: (context, user) {
-         // return user == null ? const LoginPage() : const App();
-         return ClassInfo();
+          // return user == null ? const LoginPage() : const App();
+          return ClassSettingsScreen();
         },
       ),
     );

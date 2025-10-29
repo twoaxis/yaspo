@@ -19,7 +19,7 @@ class TenantService {
     try {
       await Dio().delete('$baseUrl/tenant', data: {'password': password});
     } on DioException catch (e) {
-      if (e.response!.statusCode == 401) {
+      if (e.response!.statusCode == 403) {
         throw MissingAuthException();
       }
     } catch (e) {

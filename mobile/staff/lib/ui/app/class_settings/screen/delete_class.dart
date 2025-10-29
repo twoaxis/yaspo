@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_educators/theme/color_scheme.dart';
 import 'package:yaspo_educators/ui/app/student/widget/custom_text_field.dart';
 import 'package:yaspo_educators/ui/common/input/primary_button.dart';
+import 'package:yaspo_educators/ui/onboarding/login/widgets/exception_container.dart';
 import 'package:yaspo_educators/values/spaces.dart';
 
 class DeleteClass extends StatefulWidget {
@@ -15,8 +16,9 @@ class _DeleteClassState extends State<DeleteClass> {
   TextEditingController textFieldController = TextEditingController();
 
   GlobalKey<FormState> formKey = GlobalKey();
+  String? errorException;
 
-  deleteTenant() async {
+  Future<void> deleteTenant() async {
     if (!formKey.currentState!.validate()) {
       return;
     }
@@ -76,7 +78,10 @@ class _DeleteClassState extends State<DeleteClass> {
                   return null;
                 },
               ),
-              SizedBox(height: 59),
+              SizedBox(height: 20),
+              errorException != null
+                  ? ExceptionContainer(loginException: errorException!)
+                  : Container(),
               Spacer(),
             ],
           ),
