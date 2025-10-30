@@ -1,47 +1,50 @@
-import React, { useState } from "react";
+import React, { useState,useContext } from "react";
+import { useNavigate } from "react-router-dom"; 
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
+import TenantService from "../../../../../services/tenant.service";
+import { InvalidFieldsError } from "../../../../../errors/tenant.errors";
+import UserContext from "../../../../../context/UserContext";
 
-
-const PageContainer = styled("div")`
+const PageContainer = styled.div`
   margin-left: 20px;
   padding: 40px;
   font-family: "Sen", sans-serif;
 `;
 
-const Title = styled("p")`
+const Title = styled.p`
   font-size: 30px;
   margin-bottom: 20px;
 `;
 
-const Tabs = styled("div")`
+const Tabs = styled.div`
   width: 300px;
   display: flex;
   border-bottom: 1px solid #ccc;
   margin-bottom: 20px;
 `;
 
-const Tab = styled("div")`
+const Tab = styled.div`
   padding: 10px 35px;
   cursor: pointer;
   font-size: 14px;
   border-bottom: 2px solid
-    ${(props) => (props.active ? " var(--color-primary)" : "none")};
+    ${(props) => (props.active ? "var(--color-primary)" : "none")};
   margin-bottom: -1px;
   color: ${(props) => (props.active ? "var(--color-primary)" : "#333")};
   transition: color 0.3s;
 `;
 
-const FormGroup = styled("div")`
+const FormGroup = styled.div`
   margin-bottom: 20px;
 `;
 
-const Label = styled("span")`
+const Label = styled.span`
   display: block;
   margin-bottom: 15px;
 `;
 
-const Input = styled("input")`
+const Input = styled.input`
   width: 300px;
   height: 35px;
   padding: 10px;
@@ -50,7 +53,7 @@ const Input = styled("input")`
   border-radius: 5px;
 `;
 
-const DeleteText = styled("p")`
+const DeleteText = styled.p`
   margin-top: 60px;
   color: red;
   cursor: pointer;
@@ -60,7 +63,7 @@ const DeleteText = styled("p")`
   }
 `;
 
-const ModalOverlay = styled("div")`
+const ModalOverlay = styled.div`
   position: fixed;
   top: 0;
   left: 0;
@@ -72,7 +75,7 @@ const ModalOverlay = styled("div")`
   align-items: center;
 `;
 
-const ModalBox = styled("div")`
+const ModalBox = styled.div`
   background: white;
   padding: 30px;
   border-radius: 12px;
@@ -80,17 +83,17 @@ const ModalBox = styled("div")`
   text-align: center;
 `;
 
-const ModalTitle = styled("h3")`
+const ModalTitle = styled.h3`
   font-size: 18px;
   margin-bottom: 15px;
 `;
 
-const ModalText = styled("p")`
+const ModalText = styled.p`
   font-size: 13px;
   margin-bottom: 20px;
 `;
 
-const PasswordInput = styled("input")`
+const PasswordInput = styled.input`
   width: 100%;
   padding: 10px;
   margin-bottom: 20px;
@@ -101,9 +104,47 @@ const PasswordInput = styled("input")`
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState("Info");
-  const [className, setClassName] = useState("Math 2025");
+  const [className, setClassName] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [password, setPassword] = useState("");
+  const { setUser } = useContext(UserContext);
+  const tenantService = new TenantService();
+
+  const navigate = useNavigate();
+
+  const handleSaveChanges = async () => {
+    try {
+      await tenantService.updateClassName(className);
+      alert("Class name updated successfully!");
+    } catch (error) {
+      if (error instanceof InvalidFieldsError) {
+        alert("Invalid or missing fields.");
+      } else {
+        alert(error.message || error);
+      }
+    }
+  };
+
+  const handleDeleteTenant = async () => {
+    try {
+      await tenantService.deleteTenant(password);
+      setPassword("");
+      setShowModal(false);
+
+      setUser(null);
+      localStorage.removeItem("access_token");
+
+      navigate("/auth/signup");
+    } catch (error) {
+      if (error instanceof InvalidFieldsError) {
+        alert(
+          "Failed to delete class. Please check your password or try again later."
+        );
+      } else {
+        alert(error.message || error);
+      }
+    }
+  };
 
   return (
     <PageContainer>
@@ -135,10 +176,11 @@ export default function Settings() {
               type="text"
               value={className}
               onChange={(e) => setClassName(e.target.value)}
+              placeholder="Math 2025"
             />
           </FormGroup>
 
-          <Button>Save Changes</Button>
+          <Button onClick={handleSaveChanges}>Save Changes</Button>
 
           <DeleteText onClick={() => setShowModal(true)}>
             Delete class permanently.
@@ -150,8 +192,8 @@ export default function Settings() {
       {activeTab === "Billing" && <p>Billing settings content...</p>}
 
       {showModal && (
-        <ModalOverlay>
-          <ModalBox>
+        <ModalOverlay onClick={() => setShowModal(false)}>
+          <ModalBox onClick={(e) => e.stopPropagation()}>
             <ModalTitle>Permanently delete '{className}'?</ModalTitle>
             <ModalText>
               All assignments, quizzes, grade sheets and accounts will be
@@ -163,14 +205,7 @@ export default function Settings() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <Button
-              onClick={() => {
-                console.log("Deleting with password:", password);
-                setShowModal(false);
-              }}
-            >
-              Confirm Deletion
-            </Button>
+            <Button onClick={handleDeleteTenant}>Confirm Deletion</Button>
           </ModalBox>
         </ModalOverlay>
       )}
