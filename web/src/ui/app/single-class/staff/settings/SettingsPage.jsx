@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 
+
 const PageContainer = styled("div")`
   margin-left: 20px;
   padding: 40px;
@@ -28,7 +29,7 @@ const Tab = styled("div")`
     ${(props) => (props.active ? " var(--color-primary)" : "none")};
   margin-bottom: -1px;
   color: ${(props) => (props.active ? "var(--color-primary)" : "#333")};
-  transition: color 0.3s, border-color 0.3s;
+  transition: color 0.3s;
 `;
 
 const FormGroup = styled("div")`
