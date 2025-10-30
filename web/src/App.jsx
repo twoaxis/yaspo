@@ -7,7 +7,6 @@ import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
 import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheetsPage";
 import Assignments from "./ui/app/single-class/staff/assignments/AssignmentsPage";
 import Students from "./ui/app/single-class/staff/students/Students";
-<<<<<<< HEAD
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
 import UserContext from "./context/UserContext";
@@ -15,14 +14,7 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
-
-
-
-=======
-import Settings from "./ui/app/single-class/staff/settings/Settings";
-import Notfound from "./ui/app/single-class/staff/notfound/Notfound";
 import ChooseTenant from "./ui/app/single-class/staff/singleclass/ChooseTenant";
->>>>>>> 704e214 (Change name of function from ChoosePlan to ChooseTenant)
 export default function App() {
 
 	const [ loading, setLoading ] = useState(true);
@@ -110,14 +102,9 @@ export default function App() {
 	}
 
 	return (
-<<<<<<< HEAD
 		<UserContext.Provider value={{ user, setUser }}>
 			<RouterProvider router={router} />
 		</UserContext.Provider>
 
-=======
-		// <RouterProvider router={router} />
-		<ChooseTenant />
->>>>>>> 704e214 (Change name of function from ChoosePlan to ChooseTenant)
 	);
 }

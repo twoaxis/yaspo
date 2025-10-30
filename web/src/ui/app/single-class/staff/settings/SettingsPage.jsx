@@ -1,9 +1,179 @@
-import React from 'react'
+import React, { useState } from "react";
+import styled from "styled-components";
+import Button from "../../../../common/input/Button";
+
+const PageContainer = styled("div")`
+  margin-left: 20px;
+  padding: 40px;
+  font-family: "Sen", sans-serif;
+`;
+
+const Title = styled("p")`
+  font-size: 30px;
+  margin-bottom: 20px;
+`;
+
+const Tabs = styled("div")`
+  width: 300px;
+  display: flex;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 20px;
+`;
+
+const Tab = styled("div")`
+  padding: 10px 35px;
+  cursor: pointer;
+  font-size: 14px;
+  border-bottom: ${(props) =>
+    props.active ? "2px solid var(--color-primary)" : "none"};
+  color: ${(props) => (props.active ? "var(--color-primary)" : "#333")};
+  transition: 0.3s;
+`;
+
+const FormGroup = styled("div")`
+  margin-bottom: 20px;
+`;
+
+const Label = styled("span")`
+  display: block;
+  margin-bottom: 15px;
+`;
+
+const Input = styled("input")`
+  width: 300px;
+  height: 35px;
+  padding: 10px;
+  font-size: 14px;
+  border: 1px solid black;
+  border-radius: 5px;
+`;
+
+const DeleteText = styled("p")`
+  margin-top: 60px;
+  color: red;
+  cursor: pointer;
+  font-size: 14px;
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
+const ModalOverlay = styled("div")`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
+
+const ModalBox = styled("div")`
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  width: 400px;
+  text-align: center;
+`;
+
+const ModalTitle = styled("h3")`
+  font-size: 18px;
+  margin-bottom: 15px;
+`;
+
+const ModalText = styled("p")`
+  font-size: 13px;
+  margin-bottom: 20px;
+`;
+
+const PasswordInput = styled("input")`
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+`;
 
 export default function Settings() {
-	return (
-		<>
-			<h2>Settings</h2>
-		</>
-	)
+  const [activeTab, setActiveTab] = useState("Info");
+  const [className, setClassName] = useState("Math 2025");
+  const [showModal, setShowModal] = useState(false);
+  const [password, setPassword] = useState("");
+
+  return (
+    <PageContainer>
+      <Title>Class Settings</Title>
+
+      <Tabs>
+        <Tab active={activeTab === "Info"} onClick={() => setActiveTab("Info")}>
+          Info
+        </Tab>
+        <Tab
+          active={activeTab === "Staff"}
+          onClick={() => setActiveTab("Staff")}
+        >
+          Staff
+        </Tab>
+        <Tab
+          active={activeTab === "Billing"}
+          onClick={() => setActiveTab("Billing")}
+        >
+          Billing
+        </Tab>
+      </Tabs>
+
+      {activeTab === "Info" && (
+        <>
+          <FormGroup>
+            <Label>Class Name:</Label>
+            <Input
+              type="text"
+              value={className}
+              onChange={(e) => setClassName(e.target.value)}
+            />
+          </FormGroup>
+
+          <Button>Save Changes</Button>
+
+          <DeleteText onClick={() => setShowModal(true)}>
+            Delete class permanently.
+          </DeleteText>
+        </>
+      )}
+
+      {activeTab === "Staff" && <p>Staff settings content...</p>}
+      {activeTab === "Billing" && <p>Billing settings content...</p>}
+
+      {showModal && (
+        <ModalOverlay>
+          <ModalBox>
+            <ModalTitle>
+              Permanently delete '{className}'?
+            </ModalTitle>
+            <ModalText>
+              All assignments, quizzes, grade sheets and accounts will be deleted.
+              This action cannot be undone.
+            </ModalText>
+            <PasswordInput
+              type="password"
+              placeholder="Your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <Button
+              onClick={() => {
+                console.log("Deleting with password:", password);
+                setShowModal(false);
+              }}
+            >
+              Confirm Deletion
+            </Button>
+          </ModalBox>
+        </ModalOverlay>
+      )}
+    </PageContainer>
+  );
 }

@@ -10,5 +10,6 @@ const Button = styled("button")`
 	border: none;
 	border-radius: 7px;
 	padding: 0 20px;
+	cursor: pointer;
 `;
 export default Button;
