@@ -7,14 +7,21 @@ class InputField extends StatefulWidget {
     required this.labelText,
     required this.hintText,
     required this.validator,
+    required this.controller,
     this.isPasswordField = false,
     this.keyboardType = TextInputType.emailAddress,
+    required this.textInputAction,
+    this.testKey = "",
   });
+
   final String labelText;
   final String hintText;
   final bool isPasswordField;
   final FormFieldValidator<String> validator;
   final TextInputType keyboardType;
+  final TextEditingController controller;
+  final TextInputAction textInputAction;
+  final String testKey;
 
   @override
   State<InputField> createState() => _InputFieldState();
@@ -22,6 +29,7 @@ class InputField extends StatefulWidget {
 
 class _InputFieldState extends State<InputField> {
   bool isVisible = false;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -41,10 +49,13 @@ class _InputFieldState extends State<InputField> {
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: SizedBox(
             child: TextFormField(
+              controller: widget.controller,
               validator: widget.validator,
+              key: Key(widget.testKey),
               keyboardType: TextInputType.emailAddress,
-              autovalidateMode: AutovalidateMode.always,
+              autovalidateMode: AutovalidateMode.disabled,
               cursorColor: colorScheme.surfaceContainer,
+              textInputAction: widget.textInputAction,
               autofocus: true,
               obscureText: widget.isPasswordField && !isVisible ? true : false,
               decoration: InputDecoration(
@@ -66,7 +77,6 @@ class _InputFieldState extends State<InputField> {
 
                   borderRadius: BorderRadius.circular(8),
                 ),
-
                 hintStyle: TextStyle(
                   color: Color(0xFFAAAAAA),
                   fontSize: 16,
