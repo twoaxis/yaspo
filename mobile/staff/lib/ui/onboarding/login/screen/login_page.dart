@@ -65,21 +65,21 @@ class _LoginPageState extends State<LoginPage> {
         await tokenBox.put('access_token', response.accessToken);
         await tokenBox.put('refresh_token', response.refreshToken);
 
-        if (mounted) {
-          context.read<UserCubit>().setUserModel(userData);
-        }
-
         final tenant = userData.tenant;
 
-        if (tenant == null) {
+        if (tenant == null ||
+            tenant.id.trim().isEmpty ||
+            tenant.name.trim().isEmpty) {
           if (mounted) {
-            showDialog(
+            await showDialog(
               context: context,
               builder: (BuildContext context) => const TenantErrorDialog(),
             );
           }
+          return;
         } else {
           if (mounted) {
+            context.read<UserCubit>().setUserModel(userData);
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (context) => App()),
