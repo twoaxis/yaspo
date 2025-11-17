@@ -29,6 +29,32 @@ jobs:
         run: flutter analyze
         working-directory: ./mobile/staff
 
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install Dependencies
+        run: flutter pub get
+        working-directory: ./mobile/staff
+  
+      - name: Generate mocks
+        run: dart run build_runner build
+        working-directory: ./mobile/staff
+
+      - name: Run tests
+        run: flutter test
+        working-directory: ./mobile/staff
+
+
   # build-apk:
   #   name: Build APK
   #   runs-on: ubuntu-latest
