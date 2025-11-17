@@ -1,20 +1,22 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive/hive.dart';
+import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
-import 'package:yaspo_staff/services/auth_service.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/exception_container.dart';
-import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
+import 'package:yaspo_staff/ui/common/input/input_field.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/tenant_error_widget.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:yaspo_staff/values/spaces.dart';
+
+import '../../../../abstract/auth_service.dart';
+import '../../../../abstract/token_storage_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -45,25 +47,20 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await AuthService().login(
+      final response = await GetIt.I<AuthService>().login(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
 
-      final tokenBox = await Hive.openBox('token');
-
       var userData = TokenUtil.decodeToken(response.accessToken);
 
       if (userData.type != UserType.STAFF) {
-        await tokenBox.delete('access_token');
-        await tokenBox.delete('refresh_token');
 
         setState(() {
           errorException = "This app is for staff only.";
         });
       } else {
-        await tokenBox.put('access_token', response.accessToken);
-        await tokenBox.put('refresh_token', response.refreshToken);
+        await GetIt.I<TokenStorageService>().setTokens(accessToken: response.accessToken, refreshToken: response.refreshToken);
 
         if (mounted) {
           context.read<UserCubit>().setUserModel(userData);
@@ -131,85 +128,89 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(height: 80),
-              Image.asset(
-                'assets/images/yaspo_logo.png',
-                width: 103,
-                height: 56,
-              ),
-              SizedBox(height: 41),
-              Text(
-                'Get back to learning!',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w400,
-                  color: colorScheme.onPrimary,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(fullscreenSpacing),
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(height: 80),
+                Image.asset(
+                  'assets/images/yaspo_logo.png',
+                  width: 103,
+                  height: 56,
                 ),
-              ),
-              SizedBox(height: 48),
-              InputField(
-                controller: emailController,
-                labelText: 'E-mail:',
-                hintText: 'somename@example.edu.eg',
-                textInputAction: TextInputAction.next,
-                validator: (input) =>
-                    AuthValidators.emailValidators(input, emailSubmitted),
-              ),
-              SizedBox(height: 10),
-              InputField(
-                isPasswordField: true,
-                controller: passwordController,
-                labelText: 'Password:',
-                textInputAction: TextInputAction.done,
-                hintText: '•••••••••••',
-                validator: (input) =>
-                    AuthValidators.passwordValidators(input, passwordSubmitted),
-              ),
-              SizedBox(height: 20),
-              errorException != null
-                  ? ExceptionContainer(loginException: errorException!)
-                  : Container(),
-              Spacer(),
-              PrimaryButton(
-                text: loading ? 'Loading...' : 'Log In',
-                enabled: !loading,
-                onPressed: login,
-              ),
-              SizedBox(height: 20),
-              RichText(
-                textAlign: TextAlign.center,
-                text: TextSpan(
+                SizedBox(height: 41),
+                Text(
+                  'Get back to learning!',
                   style: TextStyle(
-                    color: colorScheme.onPrimary,
-                    fontSize: 16,
+                    fontSize: 24,
                     fontWeight: FontWeight.w400,
+                    color: colorScheme.onPrimary,
                   ),
-                  children: [
-                    TextSpan(text: 'By logging, you are agreeing to our '),
-                    TextSpan(
-                      text: 'Terms of\nService',
-                      style: TextStyle(decoration: TextDecoration.underline),
-                      recognizer: TapGestureRecognizer()..onTap = () {},
-                    ),
-                    TextSpan(text: ' and '),
-                    TextSpan(
-                      text: 'Privacy Policy.',
-                      style: TextStyle(decoration: TextDecoration.underline),
-                      recognizer: TapGestureRecognizer()..onTap = () {},
-                    ),
-                  ],
                 ),
-              ),
-              SizedBox(height: 15),
-            ],
+                SizedBox(height: 48),
+                InputField(
+                  controller: emailController,
+                  labelText: 'E-mail:',
+                  hintText: 'somename@example.edu.eg',
+                  testKey: "email",
+                  textInputAction: TextInputAction.next,
+                  validator: (input) =>
+                      AuthValidators.emailValidators(input, emailSubmitted),
+                ),
+                SizedBox(height: 10),
+                InputField(
+                  isPasswordField: true,
+                  controller: passwordController,
+                  labelText: 'Password:',
+                  testKey: "password",
+                  textInputAction: TextInputAction.done,
+                  hintText: '•••••••••••',
+                  validator: (input) =>
+                      AuthValidators.passwordValidators(input, passwordSubmitted),
+                ),
+                SizedBox(height: 20),
+                errorException != null
+                    ? ExceptionContainer(loginException: errorException!)
+                    : Container(),
+                PrimaryButton(
+                  text: loading ? 'Loading...' : 'Log In',
+                  enabled: !loading,
+                  onPressed: login,
+                  testKey: "login_button"
+                ),
+                SizedBox(height: 20),
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: TextStyle(
+                      color: colorScheme.onPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    children: [
+                      TextSpan(text: 'By logging, you are agreeing to our '),
+                      TextSpan(
+                        text: 'Terms of\nService',
+                        style: TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = () {},
+                      ),
+                      TextSpan(text: ' and '),
+                      TextSpan(
+                        text: 'Privacy Policy.',
+                        style: TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = () {},
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 15),
+              ],
+            ),
           ),
         ),
       ),

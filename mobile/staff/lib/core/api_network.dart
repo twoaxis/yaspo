@@ -1,10 +1,12 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
+import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/core/api_url.dart';
-import 'package:yaspo_staff/services/navigation_service.dart';
+import 'package:yaspo_staff/helpers/global_navigator_key.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
+
+import '../abstract/token_storage_service.dart';
 
 class ApiClient {
   late Dio dio;
@@ -24,9 +26,8 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
   }) async {
-    final tokenBox = await Hive.openBox('token');
-    String? accessToken = tokenBox.get('access_token');
-    String? refreshToken = tokenBox.get('refresh_token');
+    String? accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
+    String? refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
 
     try {
       final response = await dio.request(
@@ -67,8 +68,7 @@ class ApiClient {
           log('New access token: $newAccessToken');
           log('New refresh token: $newRefreshToken');
 
-          await tokenBox.put('access_token', newAccessToken);
-          await tokenBox.put('refresh_token', newRefreshToken);
+          await GetIt.I<TokenStorageService>().setTokens(accessToken: newAccessToken, refreshToken: newRefreshToken);
 
           final retryResponse = await dio.request(
             url,
@@ -86,8 +86,7 @@ class ApiClient {
         } catch (refreshError) {
           log('Refresh token failed: $refreshError');
 
-          await tokenBox.delete('access_token');
-          await tokenBox.delete('refresh_token');
+          await GetIt.I<TokenStorageService>().clearTokens();
 
           final currentState = navigatorKey.currentState;
           if (currentState != null) {

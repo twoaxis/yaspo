@@ -7,10 +7,12 @@ class PrimaryButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.enabled = true,
+    this.testKey = "",
   });
   final VoidCallback? onPressed;
   final String text;
   final bool enabled;
+  final String testKey;
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +20,7 @@ class PrimaryButton extends StatelessWidget {
       height: 50,
       width: double.infinity,
       child: ElevatedButton(
+        key: Key(testKey),
         style: ElevatedButton.styleFrom(
           backgroundColor: enabled
               ? colorScheme.primary

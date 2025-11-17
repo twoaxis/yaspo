@@ -3,10 +3,11 @@ import 'package:yaspo_staff/core/api_url.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/model/auth/auth_response_model.dart';
 
-class AuthService {
+import '../abstract/auth_service.dart';
 
-  AuthService();
+class RemoteAuthService extends AuthService {
 
+  @override
   Future<AuthResponse> login({
     required String email,
     required String password,
@@ -32,6 +33,7 @@ class AuthService {
     return AuthResponse.empty();
 
   }
+  @override
   Future<AuthResponse> refresh({
     required String refreshToken,
   }) async {

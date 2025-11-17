@@ -3,17 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:yaspo_staff/abstract/announcement_service.dart';
+import 'package:yaspo_staff/abstract/auth_service.dart';
+import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/firebase_options.dart';
 import 'package:yaspo_staff/model/user/user.dart';
-import 'package:yaspo_staff/services/auth_service.dart';
+import 'package:yaspo_staff/services/hive_token_storage_service.dart';
+import 'package:yaspo_staff/services/remote_announcement_service.dart';
+import 'package:yaspo_staff/services/remote_auth_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/util/token_util.dart';
-
-
+import 'package:get_it/get_it.dart';
 
 
 void main() async {
@@ -23,12 +27,16 @@ void main() async {
 
   final userCubit = UserCubit();
 
-  final tokenBox = await Hive.openBox('token');
-  final accessToken = tokenBox.get('access_token');
+  GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
+  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
+  GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
+
+  final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 
   if (accessToken != null && accessToken.isNotEmpty) {
     userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
   }
+
 
   runApp(BlocProvider(create: (context) => userCubit, child: const MyApp()));
 }
@@ -48,16 +56,14 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-    final tokenBox = await Hive.openBox('token');
-    final refreshToken = tokenBox.get('refresh_token');
+
+    final refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+    if(refreshToken == null) return;
 
     try {
-      var response = await AuthService().refresh(refreshToken: refreshToken);
+      var response = await GetIt.I<AuthService>().refresh(refreshToken: refreshToken);
 
-      await tokenBox.putAll({
-        "access_token": response.accessToken,
-        "refresh_token": response.refreshToken,
-      });
+      await GetIt.I<TokenStorageService>().setTokens(accessToken: response.accessToken, refreshToken: response.refreshToken);
 
       if (mounted) {
         context.read<UserCubit>().setUserModel(
@@ -65,8 +71,7 @@ class _MyAppState extends State<MyApp> {
         );
       }
     } on InvalidCredentialException {
-      await tokenBox.delete('access_token');
-      await tokenBox.delete('refresh_token');
+      await GetIt.I<TokenStorageService>().clearTokens();
 
       if (mounted) context.read<UserCubit>().setUserModel(null);
     } catch (_) {}
