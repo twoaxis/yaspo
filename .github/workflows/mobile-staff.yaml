@@ -24,7 +24,11 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
         working-directory: ./mobile/staff
-  
+
+      - name: Generate mocks
+        run: dart run build_runner build
+        working-directory: ./mobile/staff
+ 
       - name: Analyze Code
         run: flutter analyze
         working-directory: ./mobile/staff
