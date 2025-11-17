@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_staff/services/announcement_service.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
@@ -44,7 +45,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
     setState(() => isSubmitting = true);
 
     try {
-      final newAnnouncement = await AnnouncementService().addAnnouncement(
+      final newAnnouncement = await GetIt.I<AnnouncementService>().addAnnouncement(
         content: addController.text.trim(),
         authorName: widget.name,
       );

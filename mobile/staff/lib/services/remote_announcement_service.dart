@@ -2,9 +2,12 @@ import 'dart:developer';
 import 'package:yaspo_staff/core/api_network.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
 
-class AnnouncementService {
+import '../abstract/announcement_service.dart';
+
+class RemoteAnnouncementService extends AnnouncementService {
   final ApiClient apiClient = ApiClient();
 
+  @override
   Future<List<Announcement>> getAnnouncements() async {
     final response = await apiClient.sendAuthorizedRequest(
       method: "GET",
@@ -18,6 +21,7 @@ class AnnouncementService {
     return [];
   }
 
+  @override
   Future<Announcement> addAnnouncement({
     required String content,
     required String authorName,
@@ -42,6 +46,7 @@ class AnnouncementService {
     }
   }
 
+  @override
   Future<void> deleteAnnouncement({required String announcementId}) async {
     final response = await apiClient.sendAuthorizedRequest(
       method: "DELETE",

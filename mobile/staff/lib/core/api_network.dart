@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/core/api_url.dart';
-import 'package:yaspo_staff/services/navigation_service.dart';
+import 'package:yaspo_staff/helpers/global_navigator_key.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 
 import '../abstract/token_storage_service.dart';

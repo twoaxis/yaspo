@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/permission.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
 import 'package:yaspo_staff/model/user/user.dart';
-import 'package:yaspo_staff/services/announcement_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/announcements/screen/add_announcement.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
@@ -36,7 +37,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     });
 
     try {
-      var data = await AnnouncementService().getAnnouncements();
+      var data = await GetIt.I<AnnouncementService>().getAnnouncements();
 
       setState(() {
         announcements = data;
@@ -217,7 +218,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
 
                                                     if (confirm == true) {
                                                       try {
-                                                        await AnnouncementService()
+                                                        await GetIt.I<AnnouncementService>()
                                                             .deleteAnnouncement(
                                                           announcementId:
                                                           announcement.id,

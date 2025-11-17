@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
@@ -10,6 +11,7 @@ import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/firebase_options.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/services/hive_token_storage_service.dart';
+import 'package:yaspo_staff/services/remote_announcement_service.dart';
 import 'package:yaspo_staff/services/remote_auth_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
@@ -26,6 +28,7 @@ void main() async {
   final userCubit = UserCubit();
 
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
+  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
 
   final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
