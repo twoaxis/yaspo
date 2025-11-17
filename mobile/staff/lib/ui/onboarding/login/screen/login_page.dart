@@ -55,7 +55,6 @@ class _LoginPageState extends State<LoginPage> {
       var userData = TokenUtil.decodeToken(response.accessToken);
 
       if (userData.type != UserType.STAFF) {
-        await GetIt.I<TokenStorageService>().clearTokens();
 
         setState(() {
           errorException = "This app is for staff only.";
@@ -90,7 +89,6 @@ class _LoginPageState extends State<LoginPage> {
         errorException = 'Invalid email or password.';
       });
     } catch (e) {
-      print(e);
       setState(() {
         errorException = 'Something went wrong,try again.';
       });
