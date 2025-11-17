@@ -117,6 +117,5 @@ void main() {
 
     expect(find.byType(LoginPage), findsOne);
     expect(find.text("Invalid email or password."), findsOne);
-
   });
 }
