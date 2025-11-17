@@ -40,4 +40,14 @@ class User {
           [],
     );
   }
+  Map<String, dynamic> toJson() {
+    return {
+      'tenant': tenant?.toJson(),
+      'name': name,
+      'email': email,
+      'sub': id, // keep consistent with fromJson
+      'type': type.name,
+      'permissions': permissions.map((p) => p.name).toList(),
+    };
+  }
 }
