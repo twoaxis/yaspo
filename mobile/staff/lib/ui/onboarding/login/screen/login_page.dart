@@ -181,6 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                     : Container(),
                 //   Spacer(),
                 LoginButton(
+                  key: const Key('login_button'),
                   text: loading ? 'Loading...' : 'Log In',
                   enabled: !loading,
                   onPressed: login,
