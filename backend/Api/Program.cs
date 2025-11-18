@@ -1,5 +1,3 @@
-
-
 using Api.Authorization;
 using Api.Filters;
 using Application.Services;
@@ -52,7 +50,9 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<GradeSheetService>();
+builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<AnnouncementService>();
+
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
@@ -94,8 +94,8 @@ builder.Services.AddAuthentication("JwtBearer")
 
 			ValidateAudience = true,
 			ValidAudience = "yaspo.twoaxis.org",
-
-			ValidateLifetime = true,
+			//ClockSkew = TimeSpan.FromMinutes(5),
+            ValidateLifetime = true,
 			ValidateIssuerSigningKey = true,
 			IssuerSigningKey = new SymmetricSecurityKey(
 				Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"]!)
@@ -107,6 +107,7 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireStaff", policy => policy.RequireClaim("type", "STAFF"))
 	.AddPolicy("RequireManageTenant", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_TENANT)))
 	.AddPolicy("RequireManageStudents", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STUDENTS)))
+	.AddPolicy("RequireManageStaff", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STAFF)))
 	.AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)));
 
 var app = builder.Build();
