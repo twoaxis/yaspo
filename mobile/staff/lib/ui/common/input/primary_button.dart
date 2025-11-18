@@ -1,41 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
-class PrimaryButton extends StatelessWidget {
+class PrimaryButton extends StatefulWidget {
   const PrimaryButton({
     super.key,
     required this.text,
     required this.onPressed,
-    this.enabled = true,
-    this.testKey = "",
+    required this.isButtonEnabled,
+    required this.isSubmitting,
+    this.padding = fullscreenSpacing,
   });
   final VoidCallback? onPressed;
   final String text;
-  final bool enabled;
-  final String testKey;
+  final bool isButtonEnabled;
+  final bool isSubmitting;
+  final double padding;
+
+  @override
+  State<PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<PrimaryButton> {
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 50,
-      width: double.infinity,
+    return Padding(
+      padding: EdgeInsets.all(widget.padding),
       child: ElevatedButton(
-        key: Key(testKey),
+        onPressed: widget.isButtonEnabled && !widget.isSubmitting
+            ? widget.onPressed
+            : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: enabled
+          backgroundColor: widget.isButtonEnabled
               ? colorScheme.primary
-              : colorScheme.surfaceContainer,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        onPressed: enabled ? onPressed : null,
-        child: Text(
-          text,
-          style: TextStyle(
-            color: enabled ? colorScheme.surface : colorScheme.surfaceContainer,
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
+              : colorScheme.onPrimary.withValues(alpha: 0.3),
+          minimumSize: const Size(double.infinity, 56),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
+        child: widget.isSubmitting
+            ? const SizedBox(
+                height: 24,
+                width: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
+            : Text(
+                widget.text,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  color: colorScheme.surface,
+                ),
+              ),
       ),
     );
   }

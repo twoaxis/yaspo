@@ -7,7 +7,7 @@ import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
-import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/onboarding/login/widgets/login_button.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/exception_container.dart';
 import 'package:yaspo_staff/ui/common/input/input_field.dart';
@@ -55,16 +55,14 @@ class _LoginPageState extends State<LoginPage> {
       var userData = TokenUtil.decodeToken(response.accessToken);
 
       if (userData.type != UserType.STAFF) {
-
         setState(() {
           errorException = "This app is for staff only.";
         });
       } else {
-        await GetIt.I<TokenStorageService>().setTokens(accessToken: response.accessToken, refreshToken: response.refreshToken);
-
-        if (mounted) {
-          context.read<UserCubit>().setUserModel(userData);
-        }
+        await GetIt.I<TokenStorageService>().setTokens(
+          accessToken: response.accessToken,
+          refreshToken: response.refreshToken,
+        );
 
         final tenant = userData.tenant;
 
@@ -75,8 +73,10 @@ class _LoginPageState extends State<LoginPage> {
               builder: (BuildContext context) => const TenantErrorDialog(),
             );
           }
+          return;
         } else {
           if (mounted) {
+            context.read<UserCubit>().setUserModel(userData);
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (context) => App()),
@@ -90,7 +90,7 @@ class _LoginPageState extends State<LoginPage> {
       });
     } catch (e) {
       setState(() {
-        errorException = 'Something went wrong,try again.';
+        errorException = 'Something went wrong, try again.';
       });
     } finally {
       setState(() {
@@ -170,18 +170,20 @@ class _LoginPageState extends State<LoginPage> {
                   testKey: "password",
                   textInputAction: TextInputAction.done,
                   hintText: '•••••••••••',
-                  validator: (input) =>
-                      AuthValidators.passwordValidators(input, passwordSubmitted),
+                  validator: (input) => AuthValidators.passwordValidators(
+                    input,
+                    passwordSubmitted,
+                  ),
                 ),
                 SizedBox(height: 20),
                 errorException != null
                     ? ExceptionContainer(loginException: errorException!)
                     : Container(),
-                PrimaryButton(
+                //   Spacer(),
+                LoginButton(
                   text: loading ? 'Loading...' : 'Log In',
                   enabled: !loading,
                   onPressed: login,
-                  testKey: "login_button"
                 ),
                 SizedBox(height: 20),
                 RichText(
