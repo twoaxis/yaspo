@@ -15,7 +15,7 @@ class RowItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
       child: CustomPadding(
         child: Row(
