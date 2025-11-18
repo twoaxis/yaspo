@@ -14,7 +14,21 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
         _context.Users.Add(new User(id, name, email, password, type, tenantId, permissions));
         await _context.SaveChangesAsync();
     }
-	public async Task<User?> GetUserByEmail(string email)
+
+    public async Task UpdateUser(string id, string name, string email, string password)
+    {
+
+		await _context.Users
+            .Where(u => u.Id == id)
+            .ExecuteUpdateAsync(u => u
+                .SetProperty(u => u.Name, name)
+                .SetProperty(u => u.Email, email)
+                .SetProperty(u => u.Password, password)
+            );
+       
+    }
+
+    public async Task<User?> GetUserByEmail(string email)
 	{
 		return await _context.Users
 					.Include(u => u.Permissions)
