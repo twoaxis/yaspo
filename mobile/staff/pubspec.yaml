@@ -13,9 +13,9 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  firebase_core: ^4.2.0
-  firebase_analytics: ^12.0.3
-  get_it: ^8.2.0
+  firebase_core: ^4.2.1
+  firebase_analytics: ^12.0.4
+  get_it: ^9.0.5
   google_fonts: ^6.3.2
   url_launcher: ^6.3.2
   dio: ^5.9.0
@@ -23,6 +23,7 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   flutter_bloc: ^9.1.1
+  intl: ^0.20.2
 
 
 dev_dependencies:
@@ -30,8 +31,8 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   mockito: ^5.5.1
-  build_runner: ^2.10.0
-  dart_jsonwebtoken: ^2.8.2
+  build_runner: ^2.10.4
+  dart_jsonwebtoken: ^3.3.1
 
 flutter:
 
