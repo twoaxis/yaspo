@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 
 String formatTimeAgo({required String createdAt}) {
-  DateTime date = DateTime.parse(createdAt);
+  DateTime date = DateTime.parse(createdAt).toLocal();
   Duration diff = DateTime.now().difference(date);
 
   if (diff.inSeconds < 60) {
