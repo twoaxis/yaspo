@@ -10,6 +10,7 @@ import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/announcements/screen/add_announcement.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
+import 'package:yaspo_staff/util/time_format.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {
@@ -31,6 +32,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
   }
 
   Future<void> fetchAnnouncements() async {
+    if (!mounted) return;
     setState(() {
       loading = true;
       error = false;
@@ -39,13 +41,17 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     try {
       var data = await GetIt.I<AnnouncementService>().getAnnouncements();
 
+      if (!mounted) return;
       setState(() {
         announcements = data;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() => error = true);
     } finally {
-      setState(() => loading = false);
+      if (!mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 
@@ -56,7 +62,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
       child: RefreshIndicator(
         onRefresh: fetchAnnouncements,
         color: colorScheme.primary,
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -75,33 +81,33 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                   ),
                   BlocBuilder<UserCubit, User?>(
                     builder: (BuildContext context, User? user) {
-                      if(user!.permissions.contains(Permission.EDUCATOR)) {
-                          return IconButton(
-                            icon: Icon(
-                              Icons.add,
-                              size: 32,
-                              color: colorScheme.onPrimary,
-                            ),
-                            onPressed: () async {
-                              final authorName = announcements.isNotEmpty
-                                  ? announcements.first.authorName
-                                  : "You";
+                      if (user!.permissions.contains(Permission.EDUCATOR)) {
+                        return IconButton(
+                          icon: Icon(
+                            Icons.add,
+                            size: 32,
+                            color: colorScheme.onPrimary,
+                          ),
+                          onPressed: () async {
+                            final authorName = announcements.isNotEmpty
+                                ? announcements.first.authorName
+                                : "You";
 
-                              final newAnnouncement = await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      AddAnnouncement(name: authorName),
-                                ),
-                              );
+                            final newAnnouncement = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    AddAnnouncement(name: authorName),
+                              ),
+                            );
 
-                              if (newAnnouncement != null) {
-                                setState(() {
-                                  announcements.insert(0, newAnnouncement);
-                                });
-                              }
-                            },
-                          );
+                            if (newAnnouncement != null) {
+                              setState(() {
+                                announcements.insert(0, newAnnouncement);
+                              });
+                            }
+                          },
+                        );
                       }
                       return SizedBox();
                     },
@@ -160,18 +166,33 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(
-                                          child: Text(
-                                            announcement.authorName,
-                                            style: TextStyle(
-                                              fontSize: 17,
-                                              fontWeight: FontWeight.bold,
-                                              color: colorScheme.onPrimary,
+                                          child: ListTile(
+                                            title: Text(
+                                              announcement.authorName,
+                                              style: TextStyle(
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.bold,
+                                                color: colorScheme.onPrimary,
+                                              ),
+                                            ),
+                                            subtitle: Text(
+                                              formatTimeAgo(
+                                                createdAt:
+                                                    announcement.createdAt,
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w400,
+                                                color: colorScheme.onPrimary,
+                                              ),
                                             ),
                                           ),
                                         ),
                                         BlocBuilder<UserCubit, User?>(
                                           builder: (BuildContext context, User? user) {
-                                            if(user!.permissions.contains(Permission.EDUCATOR)) {
+                                            if (user!.permissions.contains(
+                                              Permission.EDUCATOR,
+                                            )) {
                                               return PopupMenuButton<String>(
                                                 icon: Icon(
                                                   Icons.more_vert,
@@ -179,7 +200,8 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                                                   color: colorScheme.onPrimary,
                                                 ),
                                                 color: Colors.white,
-                                                position: PopupMenuPosition.under,
+                                                position:
+                                                    PopupMenuPosition.under,
                                                 onSelected: (value) async {
                                                   if (value == 'delete') {
                                                     final confirm = await showDialog<bool>(
@@ -218,18 +240,23 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
 
                                                     if (confirm == true) {
                                                       try {
-                                                        await GetIt.I<AnnouncementService>()
+                                                        await GetIt.I<
+                                                              AnnouncementService
+                                                            >()
                                                             .deleteAnnouncement(
-                                                          announcementId:
-                                                          announcement.id,
-                                                        );
+                                                              announcementId:
+                                                                  announcement
+                                                                      .id,
+                                                            );
 
                                                         setState(() {
-                                                          announcements.removeWhere(
+                                                          announcements
+                                                              .removeWhere(
                                                                 (a) =>
-                                                            a.id ==
-                                                                announcement.id,
-                                                          );
+                                                                    a.id ==
+                                                                    announcement
+                                                                        .id,
+                                                              );
                                                         });
 
                                                         if (context.mounted) {
@@ -241,10 +268,10 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                                                                 'Announcement deleted successfully',
                                                               ),
                                                               backgroundColor:
-                                                              Colors.green,
+                                                                  Colors.green,
                                                               behavior:
-                                                              SnackBarBehavior
-                                                                  .floating,
+                                                                  SnackBarBehavior
+                                                                      .floating,
                                                             ),
                                                           );
                                                         }
@@ -258,10 +285,11 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                                                                 'Sorry: Failed to delete announcement',
                                                               ),
                                                               backgroundColor:
-                                                              colorScheme.primary,
+                                                                  colorScheme
+                                                                      .primary,
                                                               behavior:
-                                                              SnackBarBehavior
-                                                                  .floating,
+                                                                  SnackBarBehavior
+                                                                      .floating,
                                                             ),
                                                           );
                                                         }
@@ -275,9 +303,11 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                                                     child: Text(
                                                       'Delete',
                                                       style: TextStyle(
-                                                        color: colorScheme.onPrimary,
+                                                        color: colorScheme
+                                                            .onPrimary,
                                                         fontSize: 16,
-                                                        fontWeight: FontWeight.w400,
+                                                        fontWeight:
+                                                            FontWeight.w400,
                                                       ),
                                                     ),
                                                   ),
@@ -286,7 +316,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                                             }
                                             return SizedBox();
                                           },
-                                        )
+                                        ),
                                       ],
                                     ),
                                     const SizedBox(height: 10),
