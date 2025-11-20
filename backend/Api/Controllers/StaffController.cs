@@ -8,13 +8,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
 {
-    [Route("Staff")]
+    [Route("staff")]
     [ApiController]
+    [ServiceFilter(typeof(Filters.TenantFilter))]
     public class StaffController(StaffService staffService) : ControllerBase
     {
         private readonly StaffService _staffService = staffService;
 
-        [HttpPut("AddStaff")]
+        [HttpPut]
         public async Task<IActionResult> AddStaff([FromBody] AddStaffRequestDTO request)
         {
             var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
@@ -37,10 +38,10 @@ namespace Api.Controllers
             }
         }
 
-        [HttpPost("UpdateStaff/{staffId}")]
+        [HttpPost("{id}")]
         [Authorize(Policy = "RequireManageStaff")]
 
-        public async Task<IActionResult> UpdateStaff([FromRoute] string staffId, [FromBody] UpdateStaffRequestDTO request)
+        public async Task<IActionResult> UpdateStaff([FromRoute] string id, [FromBody] UpdateStaffRequestDTO request)
         {
             var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
             if (!ModelState.IsValid)
@@ -49,7 +50,7 @@ namespace Api.Controllers
             }
             try
             {
-                await _staffService.UpdateStaff(staffId, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.RegeneratePassword, request.Password);
+                await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.RegeneratePassword, request.Password, []);
                 return Ok();
             }
             catch (UserNotFoundException)
@@ -66,9 +67,9 @@ namespace Api.Controllers
             }
         }
 
-        [HttpDelete("DeleteStaff/{staffId}")]
+        [HttpDelete("{id}")]
         [Authorize(Policy = "RequireManageStaff")]
-        public async Task<IActionResult> DeleteStaff([FromRoute] string staffId)
+        public async Task<IActionResult> DeleteStaff([FromRoute] string id)
         {
             var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
             if (!ModelState.IsValid)
@@ -77,7 +78,7 @@ namespace Api.Controllers
             }
             try
             {
-                await _staffService.DeleteStaff(tenant!.Id, staffId);
+                await _staffService.DeleteStaff(id, tenant!.Id);
                 return Ok();
             }
             catch (UserNotFoundException)

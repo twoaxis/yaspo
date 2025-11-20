@@ -1,5 +1,3 @@
-
-
 using Api.Authorization;
 using Api.Filters;
 using Application.Services;
@@ -93,8 +91,8 @@ builder.Services.AddAuthentication("JwtBearer")
 
 			ValidateAudience = true,
 			ValidAudience = "yaspo.twoaxis.org",
-
-			ValidateLifetime = true,
+			//ClockSkew = TimeSpan.FromMinutes(5),
+            ValidateLifetime = true,
 			ValidateIssuerSigningKey = true,
 			IssuerSigningKey = new SymmetricSecurityKey(
 				Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"]!)
@@ -107,7 +105,7 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireManageTenant", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_TENANT)))
 	.AddPolicy("RequireManageStudents", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STUDENTS)))
 	.AddPolicy("RequireManageStaff", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STAFF)))
-    .AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)));
+	.AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)));
 
 var app = builder.Build();
 

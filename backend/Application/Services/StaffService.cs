@@ -1,4 +1,6 @@
-﻿using Domain.Enums;
+﻿using Application.DTOs.Staff;
+using Domain.Entities;
+using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using System;
@@ -52,13 +54,10 @@ namespace Application.Services
 
         }
 
-        public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string email, bool regeneratePassword, string password)
+        public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string email, bool regeneratePassword, string password ,ICollection<string> permissions)
         {
-            var existingStaff = await _userRepository.GetUserById(staffId);
-            if (existingStaff == null)
-            {
-                throw new UserNotFoundException();
-            }
+            var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
+           
             if (existingStaff.TenantId != tenantId)
             {
                 throw new InvalidTenantException();
@@ -110,8 +109,18 @@ namespace Application.Services
             {
                 name = existingStaff.Name;
             }
-
-            await _userRepository.UpdateUser(staffId, name, email, hashedPassword);
+            List<Permission> Permissions = new List<Permission>();
+            
+            foreach (var permission in permissions)
+            {
+                if (!Permissions.Any(p => p.Type.ToString() == permission))
+                {
+                    Permissions.Add(new Permission { Type = Enum.Parse<PermissionType>(permission), UserId = staffId });
+                }
+            }
+            Console.WriteLine(Permissions);
+            Console.WriteLine(Permissions.Count);
+            await _userRepository.UpdateUser(staffId, name, email, hashedPassword, []);
 
         }
         public async Task DeleteStaff(string staffId , string tenantId)
