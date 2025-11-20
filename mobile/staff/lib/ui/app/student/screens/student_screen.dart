@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/enums/permission.dart';
-import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/student/screens/add_student_screen.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
@@ -15,7 +12,6 @@ class StudentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    context.read<StudentCubit>().fetchStudents();
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -23,11 +19,12 @@ class StudentScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 27),
-
             Row(
               children: [
                 IconButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
                   icon: Icon(
                     Icons.arrow_back,
                     size: 24,
@@ -53,16 +50,14 @@ class StudentScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const AddStudentScreen(),
+                        builder: (context) => const AddStudentScreen(),
                       ),
                     );
                   },
                 ),
               ],
             ),
-
             const SizedBox(height: 20),
-
             Expanded(
               child: BlocBuilder<StudentCubit, List<Student>>(
                 builder: (context, students) {
@@ -72,7 +67,9 @@ class StudentScreen extends StatelessWidget {
 
                   return SingleChildScrollView(
                     child: Column(
-                      children: students.map((student) {
+                      children: List.generate(students.length, (index) {
+                        final student = students[index];
+
                         return CustomPadding(
                           child: Row(
                             children: [
@@ -92,119 +89,19 @@ class StudentScreen extends StatelessWidget {
                                     fontSize: 20,
                                     fontWeight: FontWeight.w400,
                                   ),
+                                  softWrap: true,
+                                  overflow: TextOverflow.visible,
                                 ),
                               ),
-                              BlocBuilder<UserCubit, User?>(
-                                builder: (BuildContext context, User? user) {
-                                  if (user!.permissions.contains(
-                                    Permission.MANAGE_STAFF,
-                                  )) {
-                                    return PopupMenuButton<String>(
-                                      icon: Icon(
-                                        Icons.more_vert,
-                                        size: 24,
-                                        color: colorScheme.onPrimary,
-                                      ),
-                                      color: Colors.white,
-                                      position: PopupMenuPosition.under,
-                                      onSelected: (value) async {
-                                        if (value == 'delete') {
-                                          final confirm = await showDialog<bool>(
-                                            context: context,
-                                            builder: (context) => AlertDialog(
-                                              title: const Text(
-                                                'Delete Student',
-                                              ),
-                                              content: const Text(
-                                                'Are you sure you want to delete this student?',
-                                              ),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(
-                                                        context,
-                                                        false,
-                                                      ),
-                                                  child: const Text('Cancel'),
-                                                ),
-                                                TextButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(
-                                                        context,
-                                                        true,
-                                                      ),
-                                                  child: const Text('Delete'),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-
-                                          if (confirm == true) {
-                                            try {
-                                              if (context.mounted) {
-                                                await context
-                                                    .read<StudentCubit>()
-                                                    .deleteStudent(
-                                                      id: student.id,
-                                                    );
-                                              }
-                                              if (context.mounted) {
-                                                ScaffoldMessenger.of(
-                                                  context,
-                                                ).showSnackBar(
-                                                  const SnackBar(
-                                                    content: Text(
-                                                      'Student deleted successfully',
-                                                    ),
-                                                    backgroundColor:
-                                                        Colors.green,
-                                                    behavior: SnackBarBehavior
-                                                        .floating,
-                                                  ),
-                                                );
-                                              }
-                                            } catch (e) {
-                                              if (context.mounted) {
-                                                ScaffoldMessenger.of(
-                                                  context,
-                                                ).showSnackBar(
-                                                  SnackBar(
-                                                    content: const Text(
-                                                      'Sorry: Failed to delete student',
-                                                    ),
-                                                    backgroundColor:
-                                                        colorScheme.primary,
-                                                    behavior: SnackBarBehavior
-                                                        .floating,
-                                                  ),
-                                                );
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      itemBuilder: (context) => [
-                                        PopupMenuItem(
-                                          value: 'delete',
-                                          child: Text(
-                                            'Delete',
-                                            style: TextStyle(
-                                              color: colorScheme.onPrimary,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  }
-                                  return SizedBox();
-                                },
+                              Icon(
+                                Icons.more_vert,
+                                color: colorScheme.onPrimary,
+                                size: 30,
                               ),
                             ],
                           ),
                         );
-                      }).toList(),
+                      }),
                     ),
                   );
                 },
