@@ -63,110 +63,123 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(fullscreenSpacing),
-      child: RefreshIndicator(
-        onRefresh: fetchAnnouncements,
-        color: colorScheme.primary,
-        backgroundColor: colorScheme.surface,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
+      child: Column(
+        children: [
+          const SizedBox(height: 27),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 27),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Announcements',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onPrimary,
-                    ),
-                  ),
-                  BlocBuilder<UserCubit, User?>(
-                    builder: (BuildContext context, User? user) {
-                      if (user!.permissions.contains(Permission.EDUCATOR)) {
-                        return IconButton(
-                          icon: Icon(
-                            Icons.add,
-                            size: 32,
-                            color: colorScheme.onPrimary,
-                          ),
-                          onPressed: () async {
-                            final authorName = announcements.isNotEmpty
-                                ? announcements.first.authorName
-                                : "You";
-
-                            final newAnnouncement = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    AddAnnouncement(name: authorName),
-                              ),
-                            );
-
-                            if (newAnnouncement != null) {
-                              setState(() {
-                                announcements.insert(0, newAnnouncement);
-                              });
-                            }
-                          },
-                        );
-                      }
-                      return SizedBox();
-                    },
-                  ),
-                ],
+              Text(
+                'Announcements',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onPrimary,
+                ),
               ),
-              const SizedBox(height: 28),
-              SizedBox(
-                height: MediaQuery.of(context).size.height * 0.6,
-                child: loading
-                    ? const Center(child: CircularProgressIndicator())
-                    : error
-                    ? Center(
-                        child: ErrorMessage(
-                          text:
-                              'Failed to load announcements. Please try again.',
-                        ),
-                      )
-                    : announcements.isEmpty
-                    ? Center(
-                        child: EmptyMessage(
-                          text: 'No announcements available.',
-                        ),
-                      )
-                    : SingleChildScrollView(
-                        child: Column(
-                          children: List.generate(announcements.length, (
-                            index,
-                          ) {
-                            final announcement = announcements[index];
-                            return Padding(
-                              key: ValueKey(announcement.id),
-                              padding: const EdgeInsets.only(bottom: 21),
-                              child: BorderedContainer(
-                                child: CustomPadding(
-                                  child: AnnouncementBody(
-                                    announcement: announcement,
-                                    onDelete: () {
-                                      setState(() {
-                                        announcements.removeWhere(
-                                          (a) => a.id == announcement.id,
-                                        );
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
+              BlocBuilder<UserCubit, User?>(
+                builder: (context, user) {
+                  if (user?.permissions.contains(Permission.EDUCATOR) ??
+                      false) {
+                    return IconButton(
+                      icon: Icon(
+                        Icons.add,
+                        size: 32,
+                        color: colorScheme.onPrimary,
                       ),
+                      onPressed: () async {
+                        final authorName = announcements.isNotEmpty
+                            ? announcements.first.authorName
+                            : "You";
+                        final newAnnouncement = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AddAnnouncement(name: authorName),
+                          ),
+                        );
+                        if (newAnnouncement != null && mounted) {
+                          setState(
+                            () => announcements.insert(0, newAnnouncement),
+                          );
+                        }
+                      },
+                    );
+                  }
+                  return const SizedBox();
+                },
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: fetchAnnouncements,
+              color: colorScheme.primary,
+              backgroundColor: colorScheme.surface,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    loading
+                        ? SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.6,
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                        : error
+                        ? SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.6,
+                            child: const Center(
+                              child: ErrorMessage(
+                                text:
+                                    'Failed to load announcements. Please try again.',
+                              ),
+                            ),
+                          )
+                        : announcements.isEmpty
+                        ? SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.6,
+                            child: const Center(
+                              child: EmptyMessage(
+                                text: 'No announcements available.',
+                              ),
+                            ),
+                          )
+                        : Column(
+                            children: List.generate(announcements.length, (
+                              index,
+                            ) {
+                              final announcement = announcements[index];
+                              return Padding(
+                                key: ValueKey(announcement.id),
+                                padding: EdgeInsets.only(
+                                  bottom: 21,
+                                  top: index == 0 ? 8 : 0,
+                                ),
+                                child: BorderedContainer(
+                                  child: CustomPadding(
+                                    child: AnnouncementBody(
+                                      announcement: announcement,
+                                      onDelete: () {
+                                        setState(() {
+                                          announcements.removeWhere(
+                                            (a) => a.id == announcement.id,
+                                          );
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
+                          ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

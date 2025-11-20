@@ -145,7 +145,6 @@ class AnnouncementBody extends StatelessWidget {
             ),
           ],
         ),
-
         const SizedBox(height: 10),
         Text(
           announcement.content,
