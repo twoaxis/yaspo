@@ -13,6 +13,6 @@ String formatTimeAgo({required String createdAt}) {
   } else if (diff.inDays < 7) {
     return '${diff.inDays} days ago';
   } else {
-    return DateFormat('MM/dd/yyyy at hh:mm a').format(date);
+    return DateFormat("MM/dd/yyyy 'at' hh:mm a").format(date);
   }
 }
