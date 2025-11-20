@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddAnnouncement extends StatefulWidget {
@@ -27,9 +28,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
 
   void checkInput() {
     setState(() {
-      isButtonEnabled = addController.text
-          .trim()
-          .isNotEmpty;
+      isButtonEnabled = addController.text.trim().isNotEmpty;
     });
   }
 
@@ -41,14 +40,13 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
 
   Future<void> submitAnnouncement() async {
     if (!formKey.currentState!.validate()) return;
-
     setState(() => isSubmitting = true);
-
     try {
-      final newAnnouncement = await GetIt.I<AnnouncementService>().addAnnouncement(
-        content: addController.text.trim(),
-        authorName: widget.name,
-      );
+      final newAnnouncement = await GetIt.I<AnnouncementService>()
+          .addAnnouncement(
+            content: addController.text.trim(),
+            authorName: widget.name,
+          );
 
       if (mounted) Navigator.pop(context, newAnnouncement);
     } catch (e) {
@@ -71,123 +69,92 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 27),
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: colorScheme.onPrimary,
-                      size: 25,
-                    ),
-                  ),
-                  Text(
-                    'New Announcement',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Theme
-                          .of(context)
-                          .colorScheme
-                          .onPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 33),
-              Form(
-                key: formKey,
-                child: TextFormField(
-                  controller: addController,
-                  textInputAction: TextInputAction.newline,
-                  maxLines: 13,
-                  decoration: InputDecoration(
-                    hintText: 'Whats on your mind?',
-                    hintStyle: TextStyle(
-                      color: colorScheme.onPrimary.withValues(alpha: 0.5),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: colorScheme.onPrimary.withValues(alpha: 0.5),
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: colorScheme.onPrimary.withValues(alpha: 0.5),
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: colorScheme.primary,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: colorScheme.primary,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter the new announcement';
-                    }
-                    return null;
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 27),
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.pop(context);
                   },
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: colorScheme.onPrimary,
+                    size: 25,
+                  ),
                 ),
+                Text(
+                  'New Announcement',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 33),
+            Form(
+              key: formKey,
+              child: TextFormField(
+                controller: addController,
+                textInputAction: TextInputAction.newline,
+                maxLines: 13,
+                decoration: InputDecoration(
+                  hintText: 'Whats on your mind?',
+                  hintStyle: TextStyle(
+                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                      width: 1.0,
+                    ),
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                      width: 1.0,
+                    ),
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 1.0,
+                    ),
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 1.0,
+                    ),
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter the new announcement';
+                  }
+                  return null;
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
-        child: ElevatedButton(
-          onPressed: isButtonEnabled && !isSubmitting
-              ? submitAnnouncement
-              : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: isButtonEnabled
-                ? colorScheme.primary
-                : colorScheme.onPrimary.withValues(alpha: 0.3),
-            minimumSize: const Size(double.infinity, 56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          child: isSubmitting
-              ? const SizedBox(
-            height: 24,
-            width: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-            ),
-          )
-              : Text(
-            'Post Announcement',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              color: colorScheme.surface,
-            ),
-          ),
+        child: PrimaryButton(
+          text: isSubmitting ? "Posting..." : "Post Announcement",
+          onPressed: submitAnnouncement,
+          enabled: isButtonEnabled && !isSubmitting,
         ),
       ),
     );

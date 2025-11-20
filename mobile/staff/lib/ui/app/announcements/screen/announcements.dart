@@ -43,7 +43,6 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
 
     try {
       var data = await GetIt.I<AnnouncementService>().getAnnouncements();
-
       if (mounted) {
         setState(() {
           announcements = data;
@@ -137,28 +136,32 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                           text: 'No announcements available.',
                         ),
                       )
-                    : Column(
-                        children: List.generate(announcements.length, (index) {
-                          final announcement = announcements[index];
-                          return Padding(
-                            key: ValueKey(announcement.id),
-                            padding: const EdgeInsets.only(bottom: 21),
-                            child: BorderedContainer(
-                              child: CustomPadding(
-                                child: AnnouncementBody(
-                                  announcement: announcement,
-                                  onDelete: () {
-                                    setState(() {
-                                      announcements.removeWhere(
-                                        (a) => a.id == announcement.id,
-                                      );
-                                    });
-                                  },
+                    : SingleChildScrollView(
+                        child: Column(
+                          children: List.generate(announcements.length, (
+                            index,
+                          ) {
+                            final announcement = announcements[index];
+                            return Padding(
+                              key: ValueKey(announcement.id),
+                              padding: const EdgeInsets.only(bottom: 21),
+                              child: BorderedContainer(
+                                child: CustomPadding(
+                                  child: AnnouncementBody(
+                                    announcement: announcement,
+                                    onDelete: () {
+                                      setState(() {
+                                        announcements.removeWhere(
+                                          (a) => a.id == announcement.id,
+                                        );
+                                      });
+                                    },
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        }),
+                            );
+                          }),
+                        ),
                       ),
               ),
             ],

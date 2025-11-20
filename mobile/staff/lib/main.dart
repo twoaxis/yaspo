@@ -19,7 +19,6 @@ import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:get_it/get_it.dart';
 
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -36,7 +35,6 @@ void main() async {
   if (accessToken != null && accessToken.isNotEmpty) {
     userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
   }
-
 
   runApp(BlocProvider(create: (context) => userCubit, child: const MyApp()));
 }
@@ -56,14 +54,18 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-
     final refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-    if(refreshToken == null) return;
+    if (refreshToken == null) return;
 
     try {
-      var response = await GetIt.I<AuthService>().refresh(refreshToken: refreshToken);
+      var response = await GetIt.I<AuthService>().refresh(
+        refreshToken: refreshToken,
+      );
 
-      await GetIt.I<TokenStorageService>().setTokens(accessToken: response.accessToken, refreshToken: response.refreshToken);
+      await GetIt.I<TokenStorageService>().setTokens(
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+      );
 
       if (mounted) {
         context.read<UserCubit>().setUserModel(

@@ -1,8 +1,7 @@
 import 'dart:developer';
+import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/core/api_network.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
-
-import '../abstract/announcement_service.dart';
 
 class RemoteAnnouncementService extends AnnouncementService {
   final ApiClient apiClient = ApiClient();
