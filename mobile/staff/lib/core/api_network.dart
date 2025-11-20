@@ -2,11 +2,10 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/core/api_url.dart';
 import 'package:yaspo_staff/helpers/global_navigator_key.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
-
-import '../abstract/token_storage_service.dart';
 
 class ApiClient {
   late Dio dio;
@@ -27,7 +26,8 @@ class ApiClient {
     Map<String, dynamic>? headers,
   }) async {
     String? accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
-    String? refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+    String? refreshToken = await GetIt.I<TokenStorageService>()
+        .getRefreshToken();
 
     try {
       final response = await dio.request(
@@ -68,7 +68,10 @@ class ApiClient {
           log('New access token: $newAccessToken');
           log('New refresh token: $newRefreshToken');
 
-          await GetIt.I<TokenStorageService>().setTokens(accessToken: newAccessToken, refreshToken: newRefreshToken);
+          await GetIt.I<TokenStorageService>().setTokens(
+            accessToken: newAccessToken,
+            refreshToken: newRefreshToken,
+          );
 
           final retryResponse = await dio.request(
             url,

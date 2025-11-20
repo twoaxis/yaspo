@@ -1,18 +1,15 @@
 import 'package:dio/dio.dart';
+import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/core/api_url.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/model/auth/auth_response_model.dart';
 
-import '../abstract/auth_service.dart';
-
 class RemoteAuthService extends AuthService {
-
   @override
   Future<AuthResponse> login({
     required String email,
     required String password,
   }) async {
-
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/login',
@@ -21,38 +18,31 @@ class RemoteAuthService extends AuthService {
       if (response.statusCode == 200) {
         return AuthResponse.fromJson(response.data);
       }
-    }
-    on DioException catch (e) {
+    } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
         throw InvalidCredentialException();
       }
-    }
-    catch(e) {
+    } catch (e) {
       rethrow;
     }
     return AuthResponse.empty();
-
   }
-  @override
-  Future<AuthResponse> refresh({
-    required String refreshToken,
-  }) async {
 
+  @override
+  Future<AuthResponse> refresh({required String refreshToken}) async {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/refresh',
-        data: {"refresh_token": refreshToken },
+        data: {"refresh_token": refreshToken},
       );
       if (response.statusCode == 200) {
         return AuthResponse.fromJson(response.data);
       }
-    }
-    on DioException catch (e) {
+    } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
         throw InvalidCredentialException();
       }
-    }
-    catch(e) {
+    } catch (e) {
       rethrow;
     }
     return AuthResponse.empty();
