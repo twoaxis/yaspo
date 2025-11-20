@@ -7,6 +7,7 @@ import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/firebase_options.dart';
@@ -21,13 +22,13 @@ import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:get_it/get_it.dart';
 
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
 
   final userCubit = UserCubit();
+  final studentCubit = StudentCubit();
 
   GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
@@ -66,14 +67,18 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-
     final refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-    if(refreshToken == null) return;
+    if (refreshToken == null) return;
 
     try {
-      var response = await GetIt.I<AuthService>().refresh(refreshToken: refreshToken);
+      var response = await GetIt.I<AuthService>().refresh(
+        refreshToken: refreshToken,
+      );
 
-      await GetIt.I<TokenStorageService>().setTokens(accessToken: response.accessToken, refreshToken: response.refreshToken);
+      await GetIt.I<TokenStorageService>().setTokens(
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+      );
 
       if (mounted) {
         context.read<UserCubit>().setUserModel(
