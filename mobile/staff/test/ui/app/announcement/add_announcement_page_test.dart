@@ -17,7 +17,6 @@ import '../../../mocks/announcement.mocks.dart';
 
 void main() async {
   late MockAnnouncementService mockAnnouncementService;
-  const name = "Ahmed";
   const announcementId = '123';
   const announcementContent = 'Test content';
 
@@ -43,7 +42,7 @@ void main() async {
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => userCubit,
-        child: const MaterialApp(home: AddAnnouncement(name: name)),
+        child: const MaterialApp(home: AddAnnouncement()),
       ),
     );
   }
@@ -56,15 +55,12 @@ void main() async {
 
   testWidgets("Successful add announcement", (WidgetTester tester) async {
     when(
-      mockAnnouncementService.addAnnouncement(
-        content: announcementContent,
-        authorName: name,
-      ),
+      mockAnnouncementService.addAnnouncement(content: announcementContent),
     ).thenAnswer(
       (_) async => Announcement(
         id: announcementId,
         content: announcementContent,
-        authorName: name,
+        authorName: 'test user name',
         createdAt: DateTime.now().toIso8601String(),
       ),
     );
@@ -85,10 +81,7 @@ void main() async {
     await tester.pumpAndSettle();
 
     verify(
-      mockAnnouncementService.addAnnouncement(
-        content: announcementContent,
-        authorName: name,
-      ),
+      mockAnnouncementService.addAnnouncement(content: announcementContent),
     ).called(1);
     expect(find.byType(AddAnnouncement), findsNothing);
   });
@@ -97,10 +90,7 @@ void main() async {
     WidgetTester tester,
   ) async {
     when(
-      mockAnnouncementService.addAnnouncement(
-        content: announcementContent,
-        authorName: name,
-      ),
+      mockAnnouncementService.addAnnouncement(content: announcementContent),
     ).thenThrow(Exception('Test error'));
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
@@ -118,10 +108,7 @@ void main() async {
     await tester.tap(buttonFinder);
     await tester.pumpAndSettle();
     verify(
-      mockAnnouncementService.addAnnouncement(
-        content: announcementContent,
-        authorName: name,
-      ),
+      mockAnnouncementService.addAnnouncement(content: announcementContent),
     ).called(1);
     expect(find.text('sorry: Failed to add announcement'), findsOneWidget);
   });
