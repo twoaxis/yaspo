@@ -32,7 +32,10 @@ void main() async {
   final userCubit = UserCubit();
 
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
-  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
+  GetIt.I.registerSingleton<AnnouncementService>(
+    RemoteAnnouncementService(userCubit: userCubit),
+  );
+
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
 
   final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
