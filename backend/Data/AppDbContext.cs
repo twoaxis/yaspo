@@ -11,6 +11,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Class> Classes => Set<Class>();
 	public DbSet<Permission> Permissions => Set<Permission>();
 	public DbSet<Announcement> Announcements => Set<Announcement>();
+	public DbSet<GradeSheet> GradeSheets => Set<GradeSheet>();
+	public DbSet<GradeRecord> GradeRecords => Set<GradeRecord>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -92,7 +94,31 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(a => a.ClassId).HasColumnName("class_id").IsRequired();
 			action.Property(a => a.AuthorId).HasColumnName("author_id").IsRequired();
 			action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId);
-			action.HasOne(a => a.Class).WithMany().HasForeignKey(a =>a.ClassId);
+			action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId);
 		});
-    }
+
+		modelBuilder.Entity<GradeSheet>(action =>
+		{
+			action.ToTable("grade_sheets");
+			action.HasKey(s => s.Id);
+			action.Property(s => s.Id).HasColumnName("id").IsRequired();
+			action.Property(s => s.IsVisible).HasColumnName("is_visible").IsRequired();
+			action.Property(s => s.Name).HasColumnName("name").IsRequired();
+			action.Property(s => s.ClassId).HasColumnName("class_id").IsRequired();
+			action.Property(s => s.CreatedAt).HasColumnName("created_at").IsRequired();
+			action.HasOne(s => s.Class).WithMany().HasForeignKey(s => s.ClassId);
+			action.HasMany(s => s.Grades).WithOne(g => g.GradeSheet).HasForeignKey(g => g.GradeSheetId);
+		});
+
+		modelBuilder.Entity<GradeRecord>(action =>
+		{
+			action.ToTable("grade_records");
+			action.HasKey(g => g.Id);
+			action.Property(g => g.Id).HasColumnName("id").IsRequired();
+			action.Property(g => g.GradeSheetId).HasColumnName("grade_sheet_id").IsRequired();
+			action.Property(g => g.StudentId).HasColumnName("student_id").IsRequired();
+			action.Property(g => g.Grade).HasColumnName("grade").IsRequired();
+			action.HasOne(g => g.GradeSheet).WithMany(g => g.Grades).HasForeignKey(g => g.GradeSheetId);
+		});
+	}
 }

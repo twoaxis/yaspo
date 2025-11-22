@@ -1,0 +1,244 @@
+﻿using Api.Filters;
+using Application.DTOs.GradeSheets;
+using Application.DTOs.Student;
+using Application.DTOs.Tenant;
+using Application.Services;
+using Domain.Exceptions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Api.Controllers;
+
+[Route("grade-sheets")]
+[ApiController]
+[ServiceFilter(typeof(TenantFilter))]
+public class GradeSheetController(GradeSheetService gradeSheetService) : ControllerBase
+{
+	public readonly GradeSheetService _gradeSheetService = gradeSheetService;
+
+	[HttpGet]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GetGradeSheets()
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!.Id);
+
+		return Ok(gradeSheets);
+	}
+
+	[HttpGet("{id}")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GetGradeRecords([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			var gradeSheets = await _gradeSheetService.GetGradeSheetRecords(tenant!.Id, id);
+
+			return Ok(gradeSheets);
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+	}
+
+	[HttpPut]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> CreateGradeSheet([FromBody] CreateGradeSheetDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!.Id, request.IsVisible);
+
+		return StatusCode(StatusCodes.Status201Created, new {
+			id
+		});
+	}
+
+	[HttpPut("{id}/records")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> AddStudentRecord([FromRoute] string id, [FromBody] CreateGradeRecordDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			var recordId = await _gradeSheetService.AddSingleClassStudentGrade(tenant!.Id, id, request.StudentId, request.Grade);
+
+			return StatusCode(StatusCodes.Status201Created, new
+			{
+				id = recordId
+			});
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+
+	}
+
+	[HttpDelete("{sheetId}/records/{recordId}")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> DeleteStudentRecord([FromRoute] string sheetId, [FromRoute] string recordId)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _gradeSheetService.DeleteStudentRecord(tenant!.Id, sheetId, recordId);
+
+			return NoContent();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (GradeRecordNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidGradeSheetException)
+		{
+			return NotFound();
+		}
+
+	}
+
+	[HttpPost("{sheetId}/records/{recordId}")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> UpdateStudentRecord([FromRoute] string sheetId, [FromRoute] string recordId, [FromBody] SetStudentGradeDTO setStudentGradeDTO)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _gradeSheetService.UpdateStudentRecord(tenant!.Id, sheetId, recordId, setStudentGradeDTO.Grade);
+
+			return NoContent();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (GradeRecordNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidGradeSheetException)
+		{
+			return NotFound();
+		}
+
+	}
+
+
+	[HttpDelete("{id}")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> DeleteGradeSheet([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _gradeSheetService.DeleteSingleClassGradeSheet(id, tenant!.Id);
+
+			return NoContent();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+
+	}
+	[HttpPost("{id}/visible")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> SetGradeSheetVisibility([FromRoute] string id, [FromBody] SetGradeSheetVisibilityDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _gradeSheetService.SetSingleClassGradeSheetVisibility(id, tenant!.Id, request.IsVisible);
+
+			return Ok();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+
+	}
+}
