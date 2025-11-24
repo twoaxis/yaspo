@@ -147,7 +147,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 	}
 
-	[HttpPost("{sheetId}/records/{recordId}")]
+	[HttpPatch("{sheetId}/records/{recordId}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
 	public async Task<IActionResult> UpdateStudentRecord([FromRoute] string sheetId, [FromRoute] string recordId, [FromBody] SetStudentGradeDTO setStudentGradeDTO)
@@ -163,7 +163,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		{
 			await _gradeSheetService.UpdateStudentRecord(tenant!.Id, sheetId, recordId, setStudentGradeDTO.Grade);
 
-			return NoContent();
+			return Ok();
 		}
 		catch (InvalidTenantException)
 		{
