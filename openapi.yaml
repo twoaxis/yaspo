@@ -409,5 +409,306 @@ paths:
           description: Invalid or missing fields
         "204":
           description: Deleted announcement successfully.
+          
+  /grade-sheets:
+    get: 
+      tags: 
+       - Grade Sheets
+      summary: Get grade sheets
+      description: Get all grade sheets in single class tenant
+      security:
+        - bearerAuth: []
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: 
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    is_visible:
+                      type: boolean
+                example:
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    name: "Math 2025"
+                    is_visible: true
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    name: "CS 2025"
+                    is_visible: false
+    put:
+      tags: 
+        - Grade Sheets
+      summary: Create a new grade sheet
+      description: Create a new grade sheet in single class
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema: 
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "Latest news"
+                visible:
+                  type: boolean
+                  example: true
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "400":
+          description: Invalid or missing fields.
+        "403": 
+          description: Missing educator permission.
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  id: 
+                    type: string
+                    example: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
       
-      
+  /grade-sheets/{id}:
+    get: 
+      tags: 
+        - Grade Sheets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The grade sheet id to fetch records from
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      security:
+        - bearerAuth: []
+      summary: Get records in a grade sheet
+      description: Get all student records in a grade sheet in single class.
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "404":
+          description: Grade sheet not found
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: 
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    student_id:
+                      type: string
+                    grade:
+                      type: string
+                example:
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    student_id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                    grade: "A+"
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    student_id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                    is_visible: "10"
+                    
+  /grade-sheets/{id}/records:
+    put: 
+      tags: 
+        - Grade Sheets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The grade sheet id to create a record in
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      security:
+        - bearerAuth: []
+      summary: Create a new student record
+      description: Create a new student record in a grade sheet in single class.
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema: 
+              type: object
+              properties:
+                student_id:
+                  type: string
+                  example: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                grade:
+                  type: string
+                  example: "A+"
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "404":
+          description: Grade sheet not found
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties: 
+                  id:
+                    type: string
+                    example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
+  /grade-sheets/{sheetId}:
+    delete: 
+      tags: 
+        - Grade Sheets
+      parameters:
+        - name: sheetId
+          in: path
+          required: true
+          description: The grade sheet id to delete
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      security:
+        - bearerAuth: []
+      summary: Delete a grade sheet
+      description: Delete a grade sheet in single class.
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "404":
+          description: Grade sheet not found
+        "204":
+          description: Deleted Successfully
+  
+  /grade-sheets/{sheetId}/visible:
+    post: 
+      tags: 
+        - Grade Sheets
+      parameters:
+        - name: sheetId
+          in: path
+          required: true
+          description: The grade sheet id to update visibility from
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      security:
+        - bearerAuth: []
+      summary: Set a grade sheet visibility
+      description: Set a grade sheet visibility in a single class
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema: 
+              type: object
+              properties:
+                visible:
+                  type: boolean
+                  example: true
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "404":
+          description: Grade sheet not found
+        "200":
+          description: Updated visibility successsfully
+          
+  /grade-sheets/{sheetId}/records/{recordId}:
+    delete: 
+      tags: 
+        - Grade Sheets
+      parameters:
+        - name: sheetId
+          in: path
+          required: true
+          description: The grade sheet id to delete a record from
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+        - name: recordId
+          in: path
+          required: true
+          description: The record id to delete
+          schema:
+            type: string
+            example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
+      security:
+        - bearerAuth: []
+      summary: Delete a student record
+      description: Delete a student record in a grade sheet in single class.
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "404":
+          description: Grade sheet or grade record not found
+        "204":
+          description: Deleted Successfully
+    patch: 
+      tags: 
+        - Grade Sheets
+      parameters:
+        - name: sheetId
+          in: path
+          required: true
+          description: The grade sheet id to update the record from
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+        - name: recordId
+          in: path
+          required: true
+          description: The record id to update
+          schema:
+            type: string
+            example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
+      security:
+        - bearerAuth: []
+      summary: Update a student record
+      description: Update a student record's grade in a grade sheet in single class.
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema: 
+              type: object
+              properties:
+                grade:
+                  type: string
+                  example: "B-"
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "404":
+          description: Grade sheet or grade record not found
+        "200":
+          description: Updated grade Successfully
