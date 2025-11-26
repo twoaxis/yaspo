@@ -12,6 +12,7 @@ import 'package:yaspo_staff/model/announcement/announcement.dart';
 import 'package:yaspo_staff/model/tenant/tenant.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/ui/app/announcements/screen/announcements.dart';
+import 'package:yaspo_staff/util/time_format.dart';
 
 import '../../../mocks/announcement.mocks.dart';
 
@@ -35,7 +36,6 @@ void main() {
     );
 
     var userCubit = UserCubit();
-
     userCubit.setUserModel(fakeUser);
 
     await tester.pumpWidget(
@@ -54,15 +54,15 @@ void main() {
 
   // get announcements
   testWidgets('AnnouncementScreen shows announcements from service', (
-    WidgetTester tester,
-  ) async {
+      WidgetTester tester,
+      ) async {
     String id = '123';
     String content = 'Test content';
     String authorName = "Ahmed";
     String createdAt = DateTime.now().toIso8601String();
 
     when(mockAnnouncementService.getAnnouncements()).thenAnswer(
-      (_) async => [
+          (_) async => [
         Announcement(
           id: id,
           content: content,
@@ -82,13 +82,14 @@ void main() {
 
     expect(find.text(content), findsOneWidget);
     expect(find.text(authorName), findsOneWidget);
-
+    final formattedTime = formatTimeAgo(createdAt: createdAt);
+    expect(find.text(formattedTime), findsOneWidget);
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
   testWidgets('AnnouncementScreen shows no announcements when empty', (
-    WidgetTester tester,
-  ) async {
+      WidgetTester tester,
+      ) async {
     when(
       mockAnnouncementService.getAnnouncements(),
     ).thenAnswer((_) async => []);
@@ -104,8 +105,8 @@ void main() {
   });
 
   testWidgets('AnnouncementScreen shows error message when error', (
-    WidgetTester tester,
-  ) async {
+      WidgetTester tester,
+      ) async {
     when(
       mockAnnouncementService.getAnnouncements(),
     ).thenThrow(Exception('Test error'));
@@ -123,46 +124,93 @@ void main() {
   });
 
   // delete announcement
-  // testWidgets("Successful delete announcement", (WidgetTester tester) async {
-  //   String announcementId = '123';
-  //
-  //   when(mockAnnouncementService.getAnnouncements()).thenAnswer(
-  //     (_) async => [
-  //       Announcement(
-  //         id: announcementId,
-  //         content: "Hello world",
-  //         authorName: "Ahmed",
-  //         createdAt: "17/11/2025",
-  //       ),
-  //     ],
-  //   );
-  //   when(
-  //     mockAnnouncementService.deleteAnnouncement(
-  //       announcementId: announcementId,
-  //     ),
-  //   ).thenAnswer((_) async => Future.value());
-  //
-  //   GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
-  //
-  //   await setupWidget(tester);
-  //   await tester.pumpAndSettle();
-  //
-  //   await tester.tap(find.byKey(Key("$announcementId-options")));
-  //   await tester.pumpAndSettle();
-  //   await tester.tap(find.byKey(Key("$announcementId-delete")));
-  //   await tester.pumpAndSettle();
-  //
-  //
-  //   // expect(find.text("Announcement deleted successfully"), findsOneWidget);
-  //
-  //
-  //   verify(
-  //     mockAnnouncementService.getAnnouncements(),
-  //   ).called(1);
-  //   verify(
-  //     mockAnnouncementService.deleteAnnouncement(
-  //       announcementId: announcementId,
-  //     ),
-  //   ).called(1);
-  // });
+  testWidgets("Successful delete announcement", (WidgetTester tester) async {
+    const announcementId = '123';
+
+    when(mockAnnouncementService.getAnnouncements()).thenAnswer(
+          (_) async => [
+        Announcement(
+          id: announcementId,
+          content: "Hello world",
+          authorName: "Ahmed",
+          createdAt: "2025-11-20T12:48:18.972148Z",
+        ),
+      ],
+    );
+
+    when(
+      mockAnnouncementService.deleteAnnouncement(
+        announcementId: announcementId,
+      ),
+    ).thenAnswer((_) async {});
+
+    GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
+
+    await setupWidget(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key("$announcementId-options")));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key("$announcementId-delete")));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Announcement deleted successfully'), findsOneWidget);
+
+    verify(
+      mockAnnouncementService.deleteAnnouncement(
+        announcementId: announcementId,
+      ),
+    ).called(1);
+
+    verify(mockAnnouncementService.getAnnouncements()).called(1);
+  });
+
+  testWidgets('AnnouncementScreen shows error when delete announcement', (
+      WidgetTester tester,
+      ) async {
+    const announcementId = '123';
+
+    when(mockAnnouncementService.getAnnouncements()).thenAnswer(
+          (_) async => [
+        Announcement(
+          id: announcementId,
+          content: "Hello world",
+          authorName: "Ahmed",
+          createdAt: "2025-11-20T12:48:18.972148Z",
+        ),
+      ],
+    );
+    when(
+      mockAnnouncementService.deleteAnnouncement(
+        announcementId: announcementId,
+      ),
+    ).thenThrow(Exception('Test error'));
+
+    GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
+
+    await setupWidget(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key("$announcementId-options")));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key("$announcementId-delete")).last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sorry: Failed to delete announcement'), findsOneWidget);
+
+    verify(
+      mockAnnouncementService.deleteAnnouncement(
+        announcementId: announcementId,
+      ),
+    ).called(1);
+    verify(mockAnnouncementService.getAnnouncements()).called(1);
+  });
 }
