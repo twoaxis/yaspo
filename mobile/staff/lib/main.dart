@@ -19,8 +19,13 @@ import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:get_it/get_it.dart';
 
+import 'core/authenticated_dio.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  setupAuthenticatedDio();
+  
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
 
