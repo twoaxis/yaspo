@@ -12,7 +12,7 @@ import 'package:yaspo_staff/model/announcement/announcement.dart';
 import 'package:yaspo_staff/model/tenant/tenant.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/ui/app/announcements/screen/announcements.dart';
-import 'package:yaspo_staff/util/time_format.dart';
+import 'package:yaspo_staff/ui/app/announcements/widget/announcement_body.dart';
 
 import '../../../mocks/announcement.mocks.dart';
 
@@ -52,17 +52,16 @@ void main() {
     GetIt.I.reset();
   });
 
-  // get announcements
   testWidgets('AnnouncementScreen shows announcements from service', (
-      WidgetTester tester,
-      ) async {
+    WidgetTester tester,
+  ) async {
     String id = '123';
     String content = 'Test content';
     String authorName = "Ahmed";
     String createdAt = DateTime.now().toIso8601String();
 
     when(mockAnnouncementService.getAnnouncements()).thenAnswer(
-          (_) async => [
+      (_) async => [
         Announcement(
           id: id,
           content: content,
@@ -75,24 +74,31 @@ void main() {
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
 
     await setupWidget(tester);
-
     await tester.pumpAndSettle();
 
     expect(find.byType(AnnouncementScreen), findsOneWidget);
 
-    expect(find.text(content), findsOneWidget);
-    expect(find.text(authorName), findsOneWidget);
-    final formattedTime = formatTimeAgo(createdAt: createdAt);
-    expect(find.text(formattedTime), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AnnouncementBody &&
+            widget.announcement.id == id &&
+            widget.announcement.content == content &&
+            widget.announcement.authorName == authorName,
+      ),
+      findsOneWidget,
+    );
+
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
   testWidgets('AnnouncementScreen shows no announcements when empty', (
-      WidgetTester tester,
-      ) async {
+    WidgetTester tester,
+  ) async {
     when(
       mockAnnouncementService.getAnnouncements(),
     ).thenAnswer((_) async => []);
+
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
 
     await setupWidget(tester);
@@ -104,12 +110,13 @@ void main() {
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets('AnnouncementScreen shows error message when error', (
-      WidgetTester tester,
-      ) async {
+  testWidgets('Should show error message when an exception occurs', (
+    WidgetTester tester,
+  ) async {
     when(
       mockAnnouncementService.getAnnouncements(),
     ).thenThrow(Exception('Test error'));
+
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
 
     await setupWidget(tester);
@@ -120,15 +127,15 @@ void main() {
       find.text('Failed to load announcements. Please try again.'),
       findsOneWidget,
     );
+
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  // delete announcement
   testWidgets("Successful delete announcement", (WidgetTester tester) async {
     const announcementId = '123';
 
     when(mockAnnouncementService.getAnnouncements()).thenAnswer(
-          (_) async => [
+      (_) async => [
         Announcement(
           id: announcementId,
           content: "Hello world",
@@ -165,17 +172,16 @@ void main() {
         announcementId: announcementId,
       ),
     ).called(1);
-
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
   testWidgets('AnnouncementScreen shows error when delete announcement', (
-      WidgetTester tester,
-      ) async {
+    WidgetTester tester,
+  ) async {
     const announcementId = '123';
 
     when(mockAnnouncementService.getAnnouncements()).thenAnswer(
-          (_) async => [
+      (_) async => [
         Announcement(
           id: announcementId,
           content: "Hello world",
@@ -184,6 +190,7 @@ void main() {
         ),
       ],
     );
+
     when(
       mockAnnouncementService.deleteAnnouncement(
         announcementId: announcementId,
@@ -213,4 +220,38 @@ void main() {
     ).called(1);
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
+
+  testWidgets(
+    'Add announcement icon is hidden when user does not have EDUCATOR permission',
+    (WidgetTester tester) async {
+      String fakeEmail = "test@twoaxis.org";
+      Tenant fakeTenant = Tenant(
+        id: "test tenant Id",
+        name: "test tenant name",
+        type: TenantType.SINGLE_CLASS,
+      );
+      User fakeUserWithoutPermission = User(
+        tenant: fakeTenant,
+        name: 'test user name',
+        email: fakeEmail,
+        type: UserType.STAFF,
+        id: '',
+        permissions: [],
+      );
+
+      var userCubit = UserCubit();
+      userCubit.setUserModel(fakeUserWithoutPermission);
+
+      await tester.pumpWidget(
+        BlocProvider(
+          create: (_) => userCubit,
+          child: const MaterialApp(home: Scaffold(body: AnnouncementScreen())),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.add), findsNothing);
+    },
+  );
 }

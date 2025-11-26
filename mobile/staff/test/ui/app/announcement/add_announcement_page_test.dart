@@ -12,36 +12,37 @@ import 'package:yaspo_staff/model/announcement/announcement.dart';
 import 'package:yaspo_staff/model/tenant/tenant.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/ui/app/announcements/screen/add_announcement.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 
 import '../../../mocks/announcement.mocks.dart';
 
-void main() async {
+void main() {
   late MockAnnouncementService mockAnnouncementService;
+
   const announcementId = '123';
   const announcementContent = 'Test content';
 
   Future<void> setupWidget(WidgetTester tester) async {
-    String fakeEmail = "test@twoaxis.org";
-    Tenant fakeTenant = Tenant(
+    final fakeTenant = Tenant(
       id: "test tenant Id",
       name: "test tenant name",
       type: TenantType.SINGLE_CLASS,
     );
-    User fakeUser = User(
+
+    final fakeUser = User(
       tenant: fakeTenant,
       name: 'test user name',
-      email: fakeEmail,
+      email: "test@twoaxis.org",
       type: UserType.STAFF,
       id: '',
       permissions: [Permission.EDUCATOR],
     );
 
-    var userCubit = UserCubit();
-    userCubit.setUserModel(fakeUser);
+    final userCubit = UserCubit()..setUserModel(fakeUser);
 
     await tester.pumpWidget(
-      BlocProvider(
-        create: (_) => userCubit,
+      BlocProvider.value(
+        value: userCubit,
         child: const MaterialApp(home: AddAnnouncement()),
       ),
     );
@@ -70,14 +71,19 @@ void main() async {
     await setupWidget(tester);
     await tester.pumpAndSettle();
 
-    final textFieldFinder = find.byType(TextFormField);
+    final textFieldFinder = find.byKey(const Key('Add Announcement'));
     expect(textFieldFinder, findsOneWidget);
-    await tester.enterText(textFieldFinder, announcementContent);
-    await tester.pumpAndSettle();
 
-    final buttonFinder = find.byType(ElevatedButton);
-    expect(buttonFinder, findsOneWidget);
-    await tester.tap(buttonFinder);
+    await tester.enterText(textFieldFinder, announcementContent);
+    await tester.pump();
+
+    final postButtonFinder = find.widgetWithText(
+      PrimaryButton,
+      'Post Announcement',
+    );
+    expect(postButtonFinder, findsOneWidget);
+
+    await tester.tap(postButtonFinder);
     await tester.pumpAndSettle();
 
     verify(
@@ -98,18 +104,19 @@ void main() async {
     await setupWidget(tester);
     await tester.pumpAndSettle();
 
-    final textFieldFinder = find.byType(TextFormField);
-    expect(textFieldFinder, findsOneWidget);
-    await tester.enterText(textFieldFinder, announcementContent);
+    await tester.enterText(
+      find.byKey(const Key('Add Announcement')),
+      announcementContent,
+    );
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Post Announcement'));
     await tester.pumpAndSettle();
 
-    final buttonFinder = find.byType(ElevatedButton);
-    expect(buttonFinder, findsOneWidget);
-    await tester.tap(buttonFinder);
-    await tester.pumpAndSettle();
     verify(
       mockAnnouncementService.addAnnouncement(content: announcementContent),
     ).called(1);
     expect(find.text('sorry: Failed to add announcement'), findsOneWidget);
+    expect(find.byType(AddAnnouncement), findsOneWidget);
   });
 }
