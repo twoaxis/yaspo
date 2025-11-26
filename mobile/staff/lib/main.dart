@@ -28,7 +28,6 @@ void main() async {
   await Hive.initFlutter();
 
   final userCubit = UserCubit();
-  final studentCubit = StudentCubit();
 
   GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
@@ -45,7 +44,7 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => userCubit),
-        BlocProvider(create: (context) => studentCubit),
+        BlocProvider(create: (context) => StudentCubit()),
       ],
       child: const MyApp(),
     ),

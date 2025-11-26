@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
 import 'package:yaspo_staff/values/spaces.dart';
@@ -166,12 +168,17 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
               return;
             }
 
-            await context.read<StudentCubit>().addStudent(
+            final newStudent = await GetIt.I<StudentService>().addStudent(
               name: nameController.text.trim(),
               email: emailController.text.trim(),
               autoGenerate: autoGeneratePassword,
-              password: autoGeneratePassword ? null : passwordController.text,
+              password: autoGeneratePassword
+                  ? null
+                  : passwordController.text.trim(),
             );
+            if (context.mounted) {
+              context.read<StudentCubit>().addStudent(newStudent);
+            }
             if (context.mounted) {
               Navigator.pop(context);
             }
