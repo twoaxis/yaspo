@@ -59,7 +59,7 @@ void setupAuthenticatedDio() {
             try {
               final refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
               final response = await Dio().post(
-                'YOUR_API_BASE_URL/auth/refresh',
+                '$baseUrl/auth/refresh',
                 data: {'refresh_token': refreshToken},
               );
 
