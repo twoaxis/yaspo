@@ -5,7 +5,7 @@ import styled from "styled-components";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export const SidebarContainer = styled("div")`
-	width: 300px;
+	width: 350px;
 	height: 100vh;
 	background: var(--color-background-secondary);
 	position: fixed;
@@ -16,74 +16,48 @@ export const SidebarContainer = styled("div")`
 	&::-webkit-scrollbar{
 		display: none;
 	}
-	`;
+`;
 export const SidebarTitle = styled("div")`
 	width: 100%;
-	height: 60px;
+	height: 80px;
 	padding: 0 15px;
 	align-content: center;
-	`;
+`;
 export const Title = styled("h1")`
 	color: var(--color-primary);
 	font-size: 30px;
-	`;
+`;
 export const SidebarList = styled("div")`
 	width: 100%;
 	height: calc(100% - 120px);
 	background: var(--color-background);
 	border-radius: 20px;
-	overflow: hidden;
-	`;
-export const SidebarListItems = styled("ul")`
-	width: 100%;
-	height: 100%;
-	position: relative;
-	z-index: 2;
-	overflow-y: scroll;
-	&::-webkit-scrollbar{
-		display: none;
-	}
-	`;
+	overflow-x: auto;
+`;
 export const ListItem = styled(NavLink)`
 	width: 100%;
-	height: 45px;
-	position: relative;
-	align-items: center;
+	height: 60px;
 	text-decoration: none;
-	transition: all 0.3s ease;
 	padding: 0 25px;
 	display: flex;
+	align-items: center;
 	color: #000;
-	cursor: default;
-	&::before{
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 0;
-		width: 0;
-		height: 100%;
-		background: var(--color-primary);
-		z-index: -1;
-		transition: all 0.5s ease;
-	}
+	cursor: pointer;
+
 	&.active{
 		color: var(--color-background);
-	}
-	&.active::before{
-		width: 100%;
+		background: var(--color-primary);
 	}
 `;
 export const ItemIcon = styled(FontAwesomeIcon)`
-	width: 18px;
-	height: auto;
-	align-content: center;
-	`;
+	font-size: 25px;
+`;
 export const ItemName = styled("p")`  
 	align-content: center;
-	margin: 2px 12px 0;
+	margin-inline-start: 10px;
 	font-weight: 100;
-	font-size: 13px;
-	`;
+	font-size: 15px;
+`;
 export const SidebarProfile = styled("div")`
 	width: 100%;
 	height: 60px;
@@ -115,26 +89,6 @@ export const SettingsIcon = styled(FontAwesomeIcon)`
 	`;
 
 export default function Sidebar() {
-	const [list, setList] = useState([
-		{
-			icon: faMessage, name: "Announcements", to: ""
-		},
-		{
-			icon: faBars, name: "Quizzes", to: "Quizzes"
-		},
-		{
-			icon: faFile, name: "Grade Sheets", to: "GradeSheets"
-		},
-		{
-			icon: faSquareCheck , name: "Assignments", to: "Assignments"
-		},
-		{
-			icon: faPeopleGroup, name: "Students", to: "Students"
-		},
-		{
-			icon: faGear , name: "Settings", to: "Settings"
-		},
-	])
 	return (
 		<>
 			<SidebarContainer>
@@ -142,16 +96,30 @@ export default function Sidebar() {
 					<Title>Math 2025</Title>
 				</SidebarTitle>
 				<SidebarList>
-					<SidebarListItems>
-							{list.map((items) =>
-								<ListItem to={items.to}>
-									<ItemIcon icon={items.icon} />
-									<ItemName>
-										{items.name}
-									</ItemName>
-								</ListItem>
-							)}
-					</SidebarListItems>
+					<ListItem to="/staff/announcements">
+						<ItemIcon icon={faMessage} />
+						<ItemName>Announcements</ItemName>
+					</ListItem>
+					<ListItem to="/staff/quizzes">
+						<ItemIcon icon={faBars} />
+						<ItemName>Quizzes</ItemName>
+					</ListItem>
+					<ListItem to="/staff/gradesheets">
+						<ItemIcon icon={faFile} />
+						<ItemName>Grade Sheet</ItemName>
+					</ListItem>
+					<ListItem to="/staff/assignments">
+						<ItemIcon icon={faSquareCheck} />
+						<ItemName>Assignments</ItemName>
+					</ListItem>
+					<ListItem to="/staff/students">
+						<ItemIcon icon={faPeopleGroup} />
+						<ItemName>Students</ItemName>
+					</ListItem>
+					<ListItem to="/staff/settings">
+						<ItemIcon icon={faGear} />
+						<ItemName>Settings</ItemName>
+					</ListItem>
 				</SidebarList>
 				<SidebarProfile>
 					<SidebarProfileDetails>
