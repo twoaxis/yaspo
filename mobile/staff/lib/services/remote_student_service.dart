@@ -25,9 +25,8 @@ class RemoteStudentService extends StudentService {
       'autogeneratePassword': autoGenerate,
     };
 
-    if (autoGenerate == false) {
-      data['password'] = password;
-    }
+    if (!autoGenerate) data['password'] = password;
+
     final response = await authenticatedDio.put('/students', data: data);
 
     if (response.statusCode == 200) {
