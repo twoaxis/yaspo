@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import UserContext from '../../../../../../context/UserContext';
 
 export const AdminPages = styled("div")`
-	width: calc(100% - 300px);
+	width: calc(100% - 350px);
 	height: 100vh;
 	position: fixed;
 	right: 0;

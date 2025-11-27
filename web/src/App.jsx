@@ -32,7 +32,7 @@ export default function App() {
 	const router = createBrowserRouter([
 		{
 			path: "/",
-			element: user ? (user.type === "STUDENT" ? <Navigate to="/student/" /> : (Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <Navigate to="/staff" />)) : <Navigate to="/auth/login" />
+			element: user ? (user.type === "STUDENT" ? <Navigate to="/student/" /> : (Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <Navigate to="/staff/announcements" />)) : <Navigate to="/auth/login" />
 		},
 		{
 			path: "/staff",
@@ -40,26 +40,30 @@ export default function App() {
 			children: [
 				{
 					index: true,
+					element: <Navigate to="/staff/announcements" />
+				},
+				{
+					path: "announcements",
 					element: <Announcements />,
 				},
 				{
-					path: "Quizzes",
+					path: "quizzes",
 					element: <Quizzes />,
 				},
 				{
-					path: "GradeSheets",
+					path: "gradesheets",
 					element: <GradeSheets />,
 				},
 				{
-					path: "Assignments",
+					path: "assignments",
 					element: <Assignments />,
 				},
 				{
-					path: "Students",
+					path: "students",
 					element: <Students />,
 				},
 				{
-					path: "Settings",
+					path: "settings",
 					element: <Settings />,
 				},
 				{
