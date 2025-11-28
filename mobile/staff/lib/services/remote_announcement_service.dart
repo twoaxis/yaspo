@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
@@ -19,9 +18,10 @@ class RemoteAnnouncementService extends AnnouncementService {
     required String content,
     required String authorName,
   }) async {
-    final response = await authenticatedDio.put("/announcements", data: {
-      "content": content,
-    });
+    final response = await authenticatedDio.put(
+      "/announcements",
+      data: {"content": content},
+    );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
       final data = response.data;
@@ -39,7 +39,9 @@ class RemoteAnnouncementService extends AnnouncementService {
 
   @override
   Future<void> deleteAnnouncement({required String announcementId}) async {
-    final response = await authenticatedDio.delete("/announcements/$announcementId");
+    final response = await authenticatedDio.delete(
+      "/announcements/$announcementId",
+    );
 
     if (response.statusCode != 204) {
       throw Exception('Failed to delete announcement');
