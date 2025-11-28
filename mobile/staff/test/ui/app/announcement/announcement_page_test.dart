@@ -19,22 +19,10 @@ import '../../../mocks/announcement.mocks.dart';
 void main() {
   late MockAnnouncementService mockAnnouncementService;
 
-  Future<void> setupWidget(WidgetTester tester) async {
-    String fakeEmail = "test@twoaxis.org";
-    Tenant fakeTenant = Tenant(
-      id: "test tenant Id",
-      name: "test tenant name",
-      type: TenantType.SINGLE_CLASS,
-    );
-    User fakeUser = User(
-      tenant: fakeTenant,
-      name: 'test user name',
-      email: fakeEmail,
-      type: UserType.STAFF,
-      id: '',
-      permissions: [Permission.EDUCATOR],
-    );
-
+  Future<void> setupWidget(
+    WidgetTester tester, {
+    required User fakeUser,
+  }) async {
     var userCubit = UserCubit();
     userCubit.setUserModel(fakeUser);
 
@@ -52,9 +40,24 @@ void main() {
     GetIt.I.reset();
   });
 
-  testWidgets('AnnouncementScreen shows announcements from service', (
+  testWidgets('Should show announcements from service', (
     WidgetTester tester,
   ) async {
+    String fakeEmail = "test@twoaxis.org";
+    Tenant fakeTenant = Tenant(
+      id: "test tenant Id",
+      name: "test tenant name",
+      type: TenantType.SINGLE_CLASS,
+    );
+    User fakeUser = User(
+      tenant: fakeTenant,
+      name: 'test user name',
+      email: fakeEmail,
+      type: UserType.STAFF,
+      id: '',
+      permissions: [Permission.EDUCATOR],
+    );
+
     String id = '123';
     String content = 'Test content';
     String authorName = "Ahmed";
@@ -72,8 +75,7 @@ void main() {
     );
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
-
-    await setupWidget(tester);
+    await setupWidget(tester, fakeUser: fakeUser);
     await tester.pumpAndSettle();
 
     expect(find.byType(AnnouncementScreen), findsOneWidget);
@@ -92,34 +94,63 @@ void main() {
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets('AnnouncementScreen shows no announcements when empty', (
-    WidgetTester tester,
-  ) async {
-    when(
-      mockAnnouncementService.getAnnouncements(),
-    ).thenAnswer((_) async => []);
+  testWidgets(
+    "Should show no announcements message when an empty array is returned",
+    (WidgetTester tester) async {
+      String fakeEmail = "test@twoaxis.org";
+      Tenant fakeTenant = Tenant(
+        id: "test tenant Id",
+        name: "test tenant name",
+        type: TenantType.SINGLE_CLASS,
+      );
+      User fakeUser = User(
+        tenant: fakeTenant,
+        name: 'test user name',
+        email: fakeEmail,
+        type: UserType.STAFF,
+        id: '',
+        permissions: [Permission.EDUCATOR],
+      );
+      when(
+        mockAnnouncementService.getAnnouncements(),
+      ).thenAnswer((_) async => []);
 
-    GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
+      GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
 
-    await setupWidget(tester);
-    await tester.pumpAndSettle();
+      await setupWidget(tester, fakeUser: fakeUser);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AnnouncementScreen), findsOneWidget);
-    expect(find.text('No announcements available.'), findsOneWidget);
+      expect(find.byType(AnnouncementScreen), findsOneWidget);
+      expect(find.text('No announcements available.'), findsOneWidget);
 
-    verify(mockAnnouncementService.getAnnouncements()).called(1);
-  });
+      verify(mockAnnouncementService.getAnnouncements()).called(1);
+    },
+  );
 
   testWidgets('Should show error message when an exception occurs', (
     WidgetTester tester,
   ) async {
+    String fakeEmail = "test@twoaxis.org";
+    Tenant fakeTenant = Tenant(
+      id: "test tenant Id",
+      name: "test tenant name",
+      type: TenantType.SINGLE_CLASS,
+    );
+    User fakeUser = User(
+      tenant: fakeTenant,
+      name: 'test user name',
+      email: fakeEmail,
+      type: UserType.STAFF,
+      id: '',
+      permissions: [Permission.EDUCATOR],
+    );
     when(
       mockAnnouncementService.getAnnouncements(),
     ).thenThrow(Exception('Test error'));
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
 
-    await setupWidget(tester);
+    await setupWidget(tester, fakeUser: fakeUser);
     await tester.pumpAndSettle();
 
     expect(find.byType(AnnouncementScreen), findsOneWidget);
@@ -127,11 +158,24 @@ void main() {
       find.text('Failed to load announcements. Please try again.'),
       findsOneWidget,
     );
-
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets("Successful delete announcement", (WidgetTester tester) async {
+  testWidgets("Should show message successful delete announcement", (WidgetTester tester) async {
+    String fakeEmail = "test@twoaxis.org";
+    Tenant fakeTenant = Tenant(
+      id: "test tenant Id",
+      name: "test tenant name",
+      type: TenantType.SINGLE_CLASS,
+    );
+    User fakeUser = User(
+      tenant: fakeTenant,
+      name: 'test user name',
+      email: fakeEmail,
+      type: UserType.STAFF,
+      id: '',
+      permissions: [Permission.EDUCATOR],
+    );
     const announcementId = '123';
 
     when(mockAnnouncementService.getAnnouncements()).thenAnswer(
@@ -153,7 +197,7 @@ void main() {
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
 
-    await setupWidget(tester);
+    await setupWidget(tester, fakeUser: fakeUser);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key("$announcementId-options")));
@@ -175,11 +219,24 @@ void main() {
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets('AnnouncementScreen shows error when delete announcement', (
+  testWidgets('Should shows error when delete announcement', (
     WidgetTester tester,
   ) async {
     const announcementId = '123';
-
+    String fakeEmail = "test@twoaxis.org";
+    Tenant fakeTenant = Tenant(
+      id: "test tenant Id",
+      name: "test tenant name",
+      type: TenantType.SINGLE_CLASS,
+    );
+    User fakeUser = User(
+      tenant: fakeTenant,
+      name: 'test user name',
+      email: fakeEmail,
+      type: UserType.STAFF,
+      id: '',
+      permissions: [Permission.EDUCATOR],
+    );
     when(mockAnnouncementService.getAnnouncements()).thenAnswer(
       (_) async => [
         Announcement(
@@ -199,7 +256,7 @@ void main() {
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
 
-    await setupWidget(tester);
+    await setupWidget(tester, fakeUser: fakeUser);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key("$announcementId-options")));
@@ -222,15 +279,19 @@ void main() {
   });
 
   testWidgets(
-    'Add announcement icon is hidden when user does not have EDUCATOR permission',
+    'not have option to delete and add announcement.',
     (WidgetTester tester) async {
+      const announcementId = '123';
+      const content = "Latest news";
+      const authorName = "Ahmed";
+      String createdAt = DateTime.now().toIso8601String();
       String fakeEmail = "test@twoaxis.org";
       Tenant fakeTenant = Tenant(
         id: "test tenant Id",
         name: "test tenant name",
         type: TenantType.SINGLE_CLASS,
       );
-      User fakeUserWithoutPermission = User(
+      User fakeUser = User(
         tenant: fakeTenant,
         name: 'test user name',
         email: fakeEmail,
@@ -239,19 +300,20 @@ void main() {
         permissions: [],
       );
 
-      var userCubit = UserCubit();
-      userCubit.setUserModel(fakeUserWithoutPermission);
-
-      await tester.pumpWidget(
-        BlocProvider(
-          create: (_) => userCubit,
-          child: const MaterialApp(home: Scaffold(body: AnnouncementScreen())),
-        ),
+      when(mockAnnouncementService.getAnnouncements()).thenAnswer(
+        (_) async => [
+          Announcement(
+            id: announcementId,
+            content: content,
+            authorName: authorName,
+            createdAt: createdAt,
+          ),
+        ],
       );
-
+      await setupWidget(tester, fakeUser: fakeUser);
       await tester.pumpAndSettle();
-
       expect(find.byIcon(Icons.add), findsNothing);
+      expect(find.byKey(const Key("$announcementId-options")), findsNothing);
     },
   );
 }

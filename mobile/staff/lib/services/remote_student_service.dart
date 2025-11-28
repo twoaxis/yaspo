@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
 import 'package:yaspo_staff/model/student/student.dart';
@@ -8,8 +7,9 @@ class RemoteStudentService extends StudentService {
   Future<List<Student>> getStudents() async {
     final response = await authenticatedDio.get("/students");
     if (response.statusCode == 200) {
-
-      List<Student> students = (response.data as List).map((e) => Student.fromJson(e)).toList();
+      List<Student> students = (response.data as List)
+          .map((e) => Student.fromJson(e))
+          .toList();
       return students;
     }
     return [];

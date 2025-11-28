@@ -94,7 +94,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
             Form(
               key: formKey,
               child: TextFormField(
-                key: Key("Add Announcement"),
+                key: Key("add_announcement_button"),
                 controller: addController,
                 textInputAction: TextInputAction.newline,
                 maxLines: 13,
