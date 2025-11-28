@@ -34,12 +34,15 @@ void setupAuthenticatedDio() {
     InterceptorsWrapper(
       onRequest: (options, handler) async {
         final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
+        print(accessToken);
         if (accessToken != null) {
           options.headers['Authorization'] = 'Bearer $accessToken';
         }
         return handler.next(options);
       },
       onError: (err, handler) async {
+        print("AN ERROR OCCURED");
+        print(err);
         final originalRequest = err.requestOptions;
 
         if (err.response?.statusCode == 401 && originalRequest.extra['retry'] != true) {
