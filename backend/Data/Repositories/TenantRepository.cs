@@ -35,8 +35,6 @@ public class TenantRepository(AppDbContext appDbContext) : ITenantRepository
 		var rows = await _context.Tenants
 			.Where(u => u.Id == tenantId)
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
-
-		if(rows == 0) throw new TenantNotFoundException();
 	}
 
 }

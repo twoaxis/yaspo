@@ -63,7 +63,7 @@ public class TenantController(TenantService tenantService) : ControllerBase
 		}
 	}
 
-	[HttpPost()]
+	[HttpPost]
 	[ServiceFilter(typeof(TenantFilter))]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireManageTenant")]
