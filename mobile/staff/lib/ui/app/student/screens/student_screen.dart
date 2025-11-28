@@ -50,7 +50,6 @@ class _StudentScreenState extends State<StudentScreen> {
   @override
   Widget build(BuildContext context) {
     final students = context.watch<StudentCubit>().state;
-
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -58,8 +57,17 @@ class _StudentScreenState extends State<StudentScreen> {
           children: [
             const SizedBox(height: 27),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: colorScheme.onPrimary,
+                    size: 25,
+                  ),
+                ),
                 Text(
                   'Students',
                   style: TextStyle(
@@ -68,6 +76,7 @@ class _StudentScreenState extends State<StudentScreen> {
                     color: colorScheme.onPrimary,
                   ),
                 ),
+                const Spacer(),
                 IconButton(
                   icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
                   onPressed: () async {
