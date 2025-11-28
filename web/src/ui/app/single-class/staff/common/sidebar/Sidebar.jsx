@@ -13,6 +13,8 @@ export const SidebarContainer = styled("div")`
 	top: 0;
 	padding: 2px 17px;
 	overflow-y: scroll;
+	display: flex;
+	flex-direction: column;
 	&::-webkit-scrollbar{
 		display: none;
 	}
@@ -29,7 +31,7 @@ export const Title = styled("h1")`
 `;
 export const SidebarList = styled("div")`
 	width: 100%;
-	height: calc(100% - 120px);
+	flex: 1;
 	background: var(--color-background);
 	border-radius: 20px;
 	overflow-x: auto;
