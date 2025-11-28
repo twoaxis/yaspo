@@ -184,6 +184,8 @@ paths:
           description: Invalid or missing fields
         "401": 
           description: Invalid or missing authorization
+        "409": 
+          description: E-mail already exists
         "200":
           description: Added user successfully
           content:
