@@ -5,7 +5,7 @@ import Announcements from "./ui/app/single-class/staff/announcements/Announcemen
 import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
 import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheetsPage";
 import Assignments from "./ui/app/single-class/staff/assignments/AssignmentsPage";
-import Students from "./ui/app/single-class/staff/students/Students";
+import StudentsPage from "./ui/app/single-class/staff/students/StudentsPage";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
 import UserContext from "./context/UserContext";
@@ -59,7 +59,7 @@ export default function App() {
 				},
 				{
 					path: "students",
-					element: <Students />,
+					element: <StudentsPage />,
 				},
 				{
 					path: "settings",
