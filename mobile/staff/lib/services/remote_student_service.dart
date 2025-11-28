@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
 import 'package:yaspo_staff/exceptions/student_exception.dart';

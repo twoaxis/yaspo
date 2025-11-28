@@ -71,16 +71,13 @@ void main() {
     await setupWidget(tester);
     await tester.pumpAndSettle();
 
-    final textFieldFinder = find.byKey(const Key('Add Announcement'));
+    final textFieldFinder = find.byKey(const Key('add_announcement_button'));
     expect(textFieldFinder, findsOneWidget);
 
     await tester.enterText(textFieldFinder, announcementContent);
     await tester.pump();
 
-    final postButtonFinder = find.widgetWithText(
-      PrimaryButton,
-      'Post Announcement',
-    );
+    final postButtonFinder = find.widgetWithText(PrimaryButton, 'Post Announcement');
     expect(postButtonFinder, findsOneWidget);
 
     await tester.tap(postButtonFinder);
@@ -105,7 +102,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.byKey(const Key('Add Announcement')),
+      find.byKey(const Key('add_announcement_button')),
       announcementContent,
     );
     await tester.pump();
