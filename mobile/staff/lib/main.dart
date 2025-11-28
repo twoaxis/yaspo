@@ -7,6 +7,7 @@ import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
+import 'package:yaspo_staff/core/authenticated_dio.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
@@ -39,6 +40,8 @@ void main() async {
   if (accessToken != null && accessToken.isNotEmpty) {
     userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
   }
+
+  setupAuthenticatedDio();
 
   runApp(
     MultiBlocProvider(
