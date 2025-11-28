@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
+import 'package:yaspo_staff/exceptions/student_exception.dart';
 import 'package:yaspo_staff/model/student/student.dart';
 
 class RemoteStudentService extends StudentService {
@@ -8,8 +9,9 @@ class RemoteStudentService extends StudentService {
   Future<List<Student>> getStudents() async {
     final response = await authenticatedDio.get("/students");
     if (response.statusCode == 200) {
-
-      List<Student> students = (response.data as List).map((e) => Student.fromJson(e)).toList();
+      List<Student> students = (response.data as List)
+          .map((e) => Student.fromJson(e))
+          .toList();
       return students;
     }
     return [];
@@ -27,16 +29,20 @@ class RemoteStudentService extends StudentService {
       'email': email,
       'autogeneratePassword': autoGenerate,
     };
-
     if (!autoGenerate) data['password'] = password;
-
-    final response = await authenticatedDio.put('/students', data: data);
-
-    if (response.statusCode == 200) {
-      return Student(id: response.data["student_id"], name: name);
-    } else {
-      throw Exception('Failed to add student');
+    try {
+      final response = await authenticatedDio.put('/students', data: data);
+      if (response.statusCode == 200) {
+        return Student(id: response.data["student_id"], name: name);
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw EmailAlreadyExist();
+      }
+    } catch (e) {
+      rethrow;
     }
+    return Student.empty();
   }
 
   @override
