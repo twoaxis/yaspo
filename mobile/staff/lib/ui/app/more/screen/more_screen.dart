@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yaspo_staff/cubit/user/user_cubit.dart';
+import 'package:yaspo_staff/enums/permission.dart';
+import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/class_settings.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
@@ -84,21 +88,34 @@ class MoreScreen extends StatelessWidget {
             BorderedContainer(
               child: Column(
                 children: [
-                  RowItem(
-                    icon: Icons.groups,
-                    title: 'Students',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const StudentScreen(),
-                        ),
-                      );
+                  BlocBuilder<UserCubit, User?>(
+                    builder: (BuildContext context, User? user) {
+                      if (user!.permissions.contains(
+                        Permission.MANAGE_STUDENTS,
+                      )) {
+                        return Column(
+                          children: [
+                            RowItem(
+                              icon: Icons.groups,
+                              title: 'Students',
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const StudentScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            Divider(
+                              color: Theme.of(context).colorScheme.onSecondary,
+                              height: 2,
+                            ),
+                          ],
+                        );
+                      }
+                      return SizedBox();
                     },
-                  ),
-                  Divider(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                    height: 2,
                   ),
                   RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
                   Divider(

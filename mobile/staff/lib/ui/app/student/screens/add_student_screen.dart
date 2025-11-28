@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
 import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 
 class AddStudentScreen extends StatefulWidget {
   const AddStudentScreen({super.key});
@@ -59,9 +63,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 30),
-
                 const Text("Name:"),
                 const SizedBox(height: 5),
                 CustomTextField(
@@ -71,7 +73,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   hintText: "Ahmed Elbelehy",
                 ),
                 const SizedBox(height: 20),
-
                 const Text("Email:", style: TextStyle(color: Colors.black)),
                 const SizedBox(height: 5),
                 CustomTextField(
@@ -81,7 +82,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   hintText: "ahmedElbelehy@twoaxis.org",
                 ),
                 const SizedBox(height: 20),
-
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
@@ -106,7 +106,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     });
                   },
                 ),
-
                 if (!autoGeneratePassword) ...[
                   const Text("Password:"),
                   const SizedBox(height: 5),
@@ -118,7 +117,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   ),
                   const SizedBox(height: 10),
                 ],
-
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
@@ -159,8 +157,31 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-          onPressed: () {
-            if (formKey.currentState!.validate()) {}
+          onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+
+            if (!autoGeneratePassword &&
+                passwordController.text.trim().isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Password is required")),
+              );
+              return;
+            }
+
+            final newStudent = await GetIt.I<StudentService>().addStudent(
+              name: nameController.text.trim(),
+              email: emailController.text.trim(),
+              autoGenerate: autoGeneratePassword,
+              password: autoGeneratePassword
+                  ? null
+                  : passwordController.text.trim(),
+            );
+            if (context.mounted) {
+              context.read<StudentCubit>().addStudent(newStudent);
+            }
+            if (context.mounted) {
+              Navigator.pop(context);
+            }
           },
           child: Text(
             "Add student",

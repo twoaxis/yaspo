@@ -5,7 +5,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
+import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
+import 'package:yaspo_staff/core/authenticated_dio.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/firebase_options.dart';
@@ -13,24 +16,21 @@ import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/services/hive_token_storage_service.dart';
 import 'package:yaspo_staff/services/remote_announcement_service.dart';
 import 'package:yaspo_staff/services/remote_auth_service.dart';
+import 'package:yaspo_staff/services/remote_student_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:get_it/get_it.dart';
 
-import 'core/authenticated_dio.dart';
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  setupAuthenticatedDio();
-  
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
 
   final userCubit = UserCubit();
 
+  GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
@@ -41,7 +41,17 @@ void main() async {
     userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
   }
 
-  runApp(BlocProvider(create: (context) => userCubit, child: const MyApp()));
+  setupAuthenticatedDio();
+
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => userCubit),
+        BlocProvider(create: (context) => StudentCubit()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {

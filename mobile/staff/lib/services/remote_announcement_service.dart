@@ -9,7 +9,6 @@ class RemoteAnnouncementService extends AnnouncementService {
     final response = await authenticatedDio.get("/announcements");
     if (response.statusCode == 200) {
       final List<dynamic> data = response.data;
-      log(data.toString());
       return data.map((e) => Announcement.fromJson(e)).toList();
     }
     return [];
