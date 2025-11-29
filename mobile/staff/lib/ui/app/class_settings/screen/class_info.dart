@@ -4,7 +4,7 @@ import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/services/tenant_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
-import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
@@ -109,8 +109,9 @@ class _ClassInfoState extends State<ClassInfo> {
                 ],
               ),
               SizedBox(height: 27),
+              const Text("Name:"),
+              const SizedBox(height: 5),
               CustomTextField(
-                labelText: "Name:",
                 controller: textFieldController,
                 obscureText: false,
                 textInputAction: TextInputAction.next,
@@ -143,8 +144,6 @@ class _ClassInfoState extends State<ClassInfo> {
         ),
       ),
       bottomNavigationBar: PrimaryButton(
-        isButtonEnabled: isButtonEnabled,
-        isSubmitting: isSubmitting,
         text: 'Save Changes',
         onPressed: () {
           updateTenant();

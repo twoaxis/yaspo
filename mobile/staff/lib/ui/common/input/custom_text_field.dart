@@ -7,7 +7,6 @@ class CustomTextField extends StatelessWidget {
     required this.controller,
     required this.obscureText,
     required this.textInputAction,
-    required this.labelText,
     required this.hintText,
     this.validator,
   });
@@ -15,7 +14,6 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final bool obscureText;
   final TextInputAction textInputAction;
-  final String labelText;
   final String hintText;
   final String? Function(String?)? validator;
 
@@ -24,8 +22,6 @@ class CustomTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(labelText, style: TextStyle(color: Colors.black, fontSize: 16)),
-        const SizedBox(height: 5),
         TextFormField(
           controller: controller,
           obscureText: obscureText,

@@ -3,7 +3,7 @@ import 'package:hive/hive.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/services/tenant_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/values/spaces.dart';
@@ -133,8 +133,9 @@ class _DeleteClassState extends State<DeleteClass> {
                 ),
               ),
               SizedBox(height: 48),
+              const Text("Password:"),
+              const SizedBox(height: 5),
               CustomTextField(
-                labelText: "Password:",
                 controller: textFieldController,
                 obscureText: true,
                 textInputAction: TextInputAction.next,
@@ -151,8 +152,6 @@ class _DeleteClassState extends State<DeleteClass> {
         ),
       ),
       bottomNavigationBar: PrimaryButton(
-        isButtonEnabled: isButtonEnabled,
-        isSubmitting: isSubmitting,
         text: 'Delete Class',
         onPressed: () {
           deleteTenant();
