@@ -62,6 +62,7 @@ class AnnouncementBody extends StatelessWidget {
               builder: (BuildContext context, User? user) {
                 if (user!.permissions.contains(Permission.EDUCATOR)) {
                   return PopupMenuButton<String>(
+                    key: Key("${announcement.id}-options"),
                     icon: Icon(
                       Icons.more_vert,
                       size: 24,
@@ -127,6 +128,7 @@ class AnnouncementBody extends StatelessWidget {
                     },
                     itemBuilder: (context) => [
                       PopupMenuItem(
+                        key: Key("${announcement.id}-delete"),
                         value: 'delete',
                         child: Text(
                           'Delete',

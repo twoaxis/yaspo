@@ -6,9 +6,7 @@ import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddAnnouncement extends StatefulWidget {
-  const AddAnnouncement({super.key, required this.name});
-
-  final String name;
+  const AddAnnouncement({super.key});
 
   @override
   State<AddAnnouncement> createState() => _AddAnnouncementState();
@@ -43,10 +41,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
     setState(() => isSubmitting = true);
     try {
       final newAnnouncement = await GetIt.I<AnnouncementService>()
-          .addAnnouncement(
-            content: addController.text.trim(),
-            authorName: widget.name,
-          );
+          .addAnnouncement(content: addController.text.trim());
 
       if (mounted) Navigator.pop(context, newAnnouncement);
     } catch (e) {
@@ -99,6 +94,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
             Form(
               key: formKey,
               child: TextFormField(
+                key: Key("add_announcement_button"),
                 controller: addController,
                 textInputAction: TextInputAction.newline,
                 maxLines: 13,

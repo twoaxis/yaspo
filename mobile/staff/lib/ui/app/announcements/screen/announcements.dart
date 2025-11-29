@@ -88,19 +88,15 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                         color: colorScheme.onPrimary,
                       ),
                       onPressed: () async {
-                        final authorName = announcements.isNotEmpty
-                            ? announcements.first.authorName
-                            : "You";
                         final newAnnouncement = await Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => AddAnnouncement(name: authorName),
-                          ),
+                          MaterialPageRoute(builder: (_) => AddAnnouncement()),
                         );
+
                         if (newAnnouncement != null && mounted) {
-                          setState(
-                            () => announcements.insert(0, newAnnouncement),
-                          );
+                          setState(() {
+                            announcements.insert(0, newAnnouncement);
+                          });
                         }
                       },
                     );
