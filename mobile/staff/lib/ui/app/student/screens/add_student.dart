@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
+import 'package:yaspo_staff/exceptions/student_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/exception_container.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 
@@ -16,12 +19,72 @@ class AddStudentScreen extends StatefulWidget {
 
 class _AddStudentScreenState extends State<AddStudentScreen> {
   final formKey = GlobalKey<FormState>();
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
   bool autoGeneratePassword = false;
   bool sendInstructions = true;
+  bool isSubmitting = false;
+  String? emailErrorMessage;
+
+  bool get isFormValid {
+    if (nameController.text.trim().isEmpty) return false;
+    if (emailController.text.trim().isEmpty) return false;
+    if (!autoGeneratePassword && passwordController.text.trim().isEmpty) return false;
+    return true;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in [
+      nameController,
+      emailController,
+      passwordController,
+    ]) {
+      controller.addListener(() {
+        if (emailErrorMessage != null) {
+          setState(() => emailErrorMessage = null);
+        }
+        setState(() {});
+      });
+    }
+  }
+
+  Future<void> submitStudent() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => isSubmitting = true);
+
+    try {
+      final newStudent = await GetIt.I<StudentService>().addStudent(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        autoGenerate: autoGeneratePassword,
+        password: autoGeneratePassword ? null : passwordController.text.trim(),
+      );
+
+      if (!mounted) return;
+      context.read<StudentCubit>().addStudent(newStudent);
+      Navigator.pop(context);
+    } on EmailAlreadyExist {
+      setState(() => emailErrorMessage = "Email already exist");
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sorry: Failed to add student'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => isSubmitting = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -78,7 +141,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 CustomTextField(
                   controller: emailController,
                   obscureText: false,
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.next,
                   hintText: "ahmedElbelehy@twoaxis.org",
                 ),
                 const SizedBox(height: 20),
@@ -87,12 +150,10 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: colorScheme.primary.withValues(alpha: 0.8),
                   checkColor: colorScheme.surface,
-                  checkboxScaleFactor: 1.2,
                   title: Text(
                     "Autogenerate a password",
                     style: TextStyle(
                       color: colorScheme.onPrimary,
-                      fontWeight: FontWeight.w400,
                       fontSize: 16,
                     ),
                   ),
@@ -100,9 +161,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   onChanged: (value) {
                     setState(() {
                       autoGeneratePassword = value!;
-                      if (autoGeneratePassword) {
-                        sendInstructions = true;
-                      }
+                      if (autoGeneratePassword) sendInstructions = true;
                     });
                   },
                 ),
@@ -122,75 +181,35 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: colorScheme.primary.withValues(alpha: 0.8),
                   checkColor: colorScheme.surface,
-                  checkboxScaleFactor: 1.2,
                   title: Text(
                     "Send user instructions on how to login.",
                     style: TextStyle(
                       color: autoGeneratePassword
                           ? colorScheme.surfaceContainer.withValues(alpha: 0.5)
                           : colorScheme.onPrimary,
-                      fontWeight: FontWeight.w400,
                       fontSize: 16,
                     ),
                   ),
                   value: sendInstructions,
                   onChanged: autoGeneratePassword
                       ? null
-                      : (value) {
-                          setState(() {
-                            sendInstructions = value!;
-                          });
-                        },
+                      : (v) => setState(() => sendInstructions = v!),
                 ),
+                if (emailErrorMessage != null) ...[
+                  const SizedBox(height: 8),
+                  ExceptionContainer(loginException: emailErrorMessage!),
+                ],
               ],
             ),
           ),
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(24),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 56),
-            backgroundColor: colorScheme.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          onPressed: () async {
-            if (!formKey.currentState!.validate()) return;
-
-            if (!autoGeneratePassword &&
-                passwordController.text.trim().isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Password is required")),
-              );
-              return;
-            }
-
-            final newStudent = await GetIt.I<StudentService>().addStudent(
-              name: nameController.text.trim(),
-              email: emailController.text.trim(),
-              autoGenerate: autoGeneratePassword,
-              password: autoGeneratePassword
-                  ? null
-                  : passwordController.text.trim(),
-            );
-            if (context.mounted) {
-              context.read<StudentCubit>().addStudent(newStudent);
-            }
-            if (context.mounted) {
-              Navigator.pop(context);
-            }
-          },
-          child: Text(
-            "Add student",
-            style: TextStyle(
-              fontSize: 16,
-              color: colorScheme.surface,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
+        padding: const EdgeInsets.all(fullscreenSpacing),
+        child: PrimaryButton(
+          text: isSubmitting ? "Adding..." : "Add Student",
+          onPressed: submitStudent,
+          enabled: !isSubmitting && isFormValid,
         ),
       ),
     );

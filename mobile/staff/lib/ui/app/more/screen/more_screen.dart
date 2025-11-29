@@ -8,7 +8,7 @@ import 'package:yaspo_staff/ui/app/class_settings/screen/class_settings.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/app/more/widget/row_item.dart';
-import 'package:yaspo_staff/ui/app/student/screens/student_screen.dart';
+import 'package:yaspo_staff/ui/app/student/screens/students.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 import 'package:yaspo_staff/values/version.dart';
 

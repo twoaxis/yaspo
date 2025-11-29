@@ -9,7 +9,7 @@ import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
-import 'package:yaspo_staff/ui/onboarding/login/widgets/exception_container.dart';
+import 'package:yaspo_staff/ui/common/exception_container.dart';
 import 'package:yaspo_staff/ui/common/input/input_field.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/tenant_error_widget.dart';
 import 'package:yaspo_staff/util/token_util.dart';

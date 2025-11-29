@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/student/screens/add_student_screen.dart';
+import 'package:yaspo_staff/ui/app/student/screens/add_student.dart';
 import 'package:yaspo_staff/ui/app/student/widget/student_body.dart';
 import 'package:yaspo_staff/ui/common/message/empty_message.dart';
 import 'package:yaspo_staff/ui/common/message/error_message.dart';
@@ -50,7 +50,6 @@ class _StudentScreenState extends State<StudentScreen> {
   @override
   Widget build(BuildContext context) {
     final students = context.watch<StudentCubit>().state;
-
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -58,8 +57,17 @@ class _StudentScreenState extends State<StudentScreen> {
           children: [
             const SizedBox(height: 27),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: colorScheme.onPrimary,
+                    size: 25,
+                  ),
+                ),
                 Text(
                   'Students',
                   style: TextStyle(
@@ -68,6 +76,7 @@ class _StudentScreenState extends State<StudentScreen> {
                     color: colorScheme.onPrimary,
                   ),
                 ),
+                const Spacer(),
                 IconButton(
                   icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
                   onPressed: () async {
