@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/services/tenant_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
 import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
@@ -34,14 +35,15 @@ class _ClassInfoState extends State<ClassInfo> {
     setState(() => isSubmitting = true);
 
     try {
-      await TenantService().updateTenant(
+      await GetIt.I<TenantService>().updateTenant(
         className: textFieldController.text.trim(),
       );
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Updated tenant successfully'),
-            backgroundColor: colorScheme.primaryContainer,
+            backgroundColor: colorScheme.tertiary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -50,7 +52,7 @@ class _ClassInfoState extends State<ClassInfo> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Sorry, failed to update tenant'),
+            content: Text('Failed to update tenant'),
             backgroundColor: colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
@@ -76,7 +78,7 @@ class _ClassInfoState extends State<ClassInfo> {
   @override
   Widget build(BuildContext context) {
     final user = context.read<UserCubit>().state;
-    final tenantName = user?.tenant?.name ?? '';
+    final tenantName = user?.tenant?.name ?? 'Class Name';
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -143,11 +145,13 @@ class _ClassInfoState extends State<ClassInfo> {
           ),
         ),
       ),
-      bottomNavigationBar: PrimaryButton(
-        text: 'Save Changes',
-        onPressed: () {
-          updateTenant();
-        },
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(fullscreenSpacing),
+        child: PrimaryButton(
+          text: isSubmitting ? "Saving..." : "Save Changes",
+          onPressed: updateTenant,
+          enabled: isButtonEnabled && !isSubmitting,
+        ),
       ),
     );
   }

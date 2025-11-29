@@ -1,8 +1,8 @@
-import 'package:dio/dio.dart';
+import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
-import 'package:yaspo_staff/exceptions/auth_exception.dart';
 
-class TenantService {
+class RemoteTenantService extends TenantService {
+  @override
   Future<void> updateTenant({required String className}) async {
     final response = await authenticatedDio.post(
       '/tenant',
@@ -13,11 +13,14 @@ class TenantService {
     }
   }
 
+  @override
   Future<void> deleteTenant({required String password}) async {
-    try {
-      await authenticatedDio.delete('/tenant', data: {"password": password});
-    } on DioException {
-      throw InvalidCredentialException();
+    final response = await authenticatedDio.delete(
+      '/tenant',
+      data: {"password": password},
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to delete tenant.');
     }
   }
 }

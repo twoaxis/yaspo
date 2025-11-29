@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:yaspo_staff/exceptions/auth_exception.dart';
-import 'package:yaspo_staff/services/tenant_service.dart';
+import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
@@ -46,7 +46,7 @@ class _DeleteClassState extends State<DeleteClass> {
     setState(() => isSubmitting = true);
 
     try {
-      await TenantService().deleteTenant(
+      await GetIt.I<TenantService>().deleteTenant(
         password: textFieldController.text.trim(),
       );
 
@@ -56,7 +56,7 @@ class _DeleteClassState extends State<DeleteClass> {
 
       SnackBar(
         content: Text('Successfully Deleted Tenant'),
-        backgroundColor: colorScheme.primaryContainer,
+        backgroundColor: colorScheme.tertiary,
         behavior: SnackBarBehavior.floating,
       );
 
@@ -65,16 +65,6 @@ class _DeleteClassState extends State<DeleteClass> {
           context,
           MaterialPageRoute(builder: (context) => LoginPage()),
           (Route<dynamic> route) => false,
-        );
-      }
-    } on InvalidCredentialException {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Invalid Password.'),
-            backgroundColor: colorScheme.primary,
-            behavior: SnackBarBehavior.floating,
-          ),
         );
       }
     } catch (e) {
@@ -151,11 +141,13 @@ class _DeleteClassState extends State<DeleteClass> {
           ),
         ),
       ),
-      bottomNavigationBar: PrimaryButton(
-        text: 'Delete Class',
-        onPressed: () {
-          deleteTenant();
-        },
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(fullscreenSpacing),
+        child: PrimaryButton(
+          text: isSubmitting ? "Deleting..." : "Delete Class",
+          onPressed: deleteTenant,
+          enabled: isButtonEnabled && !isSubmitting,
+        ),
       ),
     );
   }

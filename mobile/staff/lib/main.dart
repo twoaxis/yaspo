@@ -6,6 +6,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
+import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:yaspo_staff/services/hive_token_storage_service.dart';
 import 'package:yaspo_staff/services/remote_announcement_service.dart';
 import 'package:yaspo_staff/services/remote_auth_service.dart';
 import 'package:yaspo_staff/services/remote_student_service.dart';
+import 'package:yaspo_staff/services/remote_tenant_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
@@ -35,6 +37,7 @@ void main() async {
   GetIt.I.registerSingleton<AnnouncementService>(
     RemoteAnnouncementService(userCubit: userCubit),
   );
+  GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
 
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
 
