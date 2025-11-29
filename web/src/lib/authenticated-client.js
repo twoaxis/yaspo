@@ -1,4 +1,5 @@
 import axios from "axios";
+import { logOut } from "../util/auth.util";
 
 const authenticatedAxios = axios.create({
 	baseURL: import.meta.env.VITE_API,
@@ -69,10 +70,11 @@ authenticatedAxios.interceptors.response.use(response => response, async (error)
 
 			return authenticatedAxios(originalRequest);
 		} catch (err) {
-			
-			console.log("refresh token failed" + err);
 
-			processQueue(err, null);
+			localStorage.removeItem("access_token");
+			localStorage.removeItem("refresh_token");
+			
+			logOut()();
 
 			return Promise.reject(err);
 

@@ -13,6 +13,7 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
+import { onLogout } from "./util/auth.util";
 
 export default function App() {
 
@@ -20,6 +21,11 @@ export default function App() {
 	const [ user, setUser ] = useState(null);
 
 	useEffect(() => {
+
+		onLogout(() => {
+			setUser(null);
+			console.log("SET NIGGA");
+		});
 
 		// TODO: Refresh token on app startup.
 		const token = localStorage.getItem("access_token");
