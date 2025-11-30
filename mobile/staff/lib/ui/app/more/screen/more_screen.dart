@@ -7,6 +7,7 @@ import 'package:yaspo_staff/enums/permission.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/class_settings.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/screen/grade_sheets.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/app/more/widget/row_item.dart';
@@ -139,7 +140,12 @@ class MoreScreen extends StatelessWidget {
                   RowItem(
                     icon: Icons.file_copy_outlined,
                     title: 'Grade Sheets',
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => GradeSheets()),
+                      );
+                    },
                   ),
                   Divider(
                     color: Theme.of(context).colorScheme.onSecondary,
