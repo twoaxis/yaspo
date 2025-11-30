@@ -25,6 +25,17 @@ const PostsSection = styled("div")`
 	width: 100%;
 `;
 
+
+const InvisibleTrigger = styled("div")`
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 3; 
+`;
+
+
 export default function AnnouncementsPage() {
 	
 	const announcementService = new AnnouncementService();
@@ -32,6 +43,7 @@ export default function AnnouncementsPage() {
 	const [ pending, setPending ] = useState(true);
 	const [ announcements, setAnnouncements ] = useState([]);
 	const [ error, setError ] = useState(false);
+	const [ openedOptions, setOpenedOptions ] = useState(null);
 
 	useEffect(() => {
 		(async () => {
@@ -53,6 +65,19 @@ export default function AnnouncementsPage() {
 			...announcements
 		]);
 	}
+	const removeAnnouncement = (idx) => {
+		setOpenedOptions(null);
+		setAnnouncements(announcements.filter((_, i) => idx != i));
+	}
+
+	const toggleOpenedOptions = (idx) => {
+		if(openedOptions === idx) {
+			setOpenedOptions(null);
+		}
+		else {
+			setOpenedOptions(idx);
+		}
+	}
 
 	return (
 		<Container>
@@ -60,8 +85,14 @@ export default function AnnouncementsPage() {
 			<PostsSection>
 				{pending && <LoadingSpinner icon={faSpinner} spin={true}/>}
 				{error && <ErrorNotice>Error loading announcements.</ErrorNotice>}
-				{announcements.map((announcement) =>
-					<Announcement announcement={announcement} />
+				{openedOptions != null && <InvisibleTrigger onClick={() => setOpenedOptions(null)}/>	}
+				{announcements.map((announcement, idx) =>
+					<Announcement 
+						announcement={announcement} 
+						showOptions={openedOptions === idx} 
+						setShowOptions={() => toggleOpenedOptions(idx)} 
+						removeAnnouncement={() => removeAnnouncement(idx)}
+					/>
 				)}
 			</PostsSection>
 		</Container>

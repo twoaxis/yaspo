@@ -12,6 +12,9 @@ class AnnouncementService {
 			content
 		});
 	}
+	async deleteAnnouncement(id) {
+		await authenticatedAxios.delete(`/announcements/${id}`);
+	}
 }
 
 export default AnnouncementService;

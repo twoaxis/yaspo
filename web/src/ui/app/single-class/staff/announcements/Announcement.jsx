@@ -2,6 +2,8 @@ import { faCircleUser, faEllipsisVertical } from "@fortawesome/free-solid-svg-ic
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styled from "styled-components";
 import { formatTime } from "../../../../../util/time.util";
+import { useEffect, useState } from "react";
+import AnnouncementService from "../../../../../services/announcement.service";
 
 const Posts = styled("div")`
 	width: 100%;
@@ -17,6 +19,7 @@ const ProfileSec = styled("div")`
 	width: 100%;
 	display: flex;  
 	align-items: center;
+	position: relative;
 `;
 const AuthorDetails = styled("div")`
 	width: 100%;
@@ -41,16 +44,66 @@ const DateText = styled("p")`
 `;
 const Ellipsis = styled(FontAwesomeIcon)`
 	font-size: 15px;
+	cursor: pointer;
+	z-index: 4;
 `;
 const Para = styled("p")`
 	width: 100%;
 	height: auto;
 	margin-top: 20px;
 `;
+const Container = styled("div")`
+	position: absolute;	
+	top: 30px;
+	right: 0;
+	background: white;
+	width: 100px;
+	border-radius: 5px;
+	border: 1px solid var(--color-border);
+	box-shadow: 0 0 10px #0003;
+	z-index: 100;
+	overflow: hidden;
+`;
+const Selection = styled("button")`
+	cursor: pointer;
+	width: 100%;
+	display: block;
+	text-align: left;
+	background: none;
+	border: none;
+	padding: 10px;
+	
+	&:hover {
+		background: #eee;
+	}
+`;
+export default function Announcement({ announcement, showOptions, setShowOptions, removeAnnouncement }) {
 
-export default function Announcement({ announcement }) {
+	const announcementService = new AnnouncementService();
 
-	const { created_at: createdAt, author, content } = announcement;
+	const { id, created_at: createdAt, author, content } = announcement;
+
+	const [ pending, setPending ] = useState(false);
+	const [ error, setError ] = useState();
+
+	const deleteAnnouncement = async () => {
+		setPending(true);
+		setError(null);
+		
+		try {
+			await announcementService.deleteAnnouncement(id);
+
+			removeAnnouncement();
+		}
+		catch {
+			setError(true);
+
+			// TODO: Show errors
+		}
+		finally {
+			setPending(false);
+		}
+	}
 
 	return (
 		<Posts>
@@ -62,7 +115,13 @@ export default function Announcement({ announcement }) {
 						<DateText>{formatTime(new Date(createdAt))}</DateText>
 					</Details>
 				</AuthorDetails>
-				<Ellipsis icon={faEllipsisVertical} />
+				<Ellipsis icon={faEllipsisVertical} onClick={() => setShowOptions()} />
+
+				{showOptions && <>
+					<Container onClick={() => deleteAnnouncement()}>
+						<Selection onClick={() => removeAnnouncement()} disabled={pending}>Delete</Selection>
+					</Container>
+				</>}
 			</ProfileSec>
 			<Para>
 				{content}

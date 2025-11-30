@@ -68,6 +68,8 @@ export default function AnnouncementCreateForm({ addAnnouncement }) {
 		}
 		catch {
 			setError(true);
+
+			// TODO: Show errors
 		}	
 		finally {
 			setPending(false);
