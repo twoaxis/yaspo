@@ -1,53 +1,127 @@
 import { faCircleUser, faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styled from "styled-components";
+import { formatTime } from "../../../../../util/time.util";
+import { useEffect, useState } from "react";
+import AnnouncementService from "../../../../../services/announcement.service";
 
-export const Posts = styled("div")`
+const Posts = styled("div")`
 	width: 100%;
-	min-height: 100px;
 	border: 1px solid var(--color-border);
 	border-radius: 15px;
 	padding: 15px 15px 15px 24px;
-	margin: 25px 0;
+
+	+ div {
+		margin: 25px 0;
+	}
 `;
-export const ProfileSec = styled("div")`
+const ProfileSec = styled("div")`
 	width: 100%;
-	height: 40px;
 	display: flex;  
-	justify-content: space-between;
+	align-items: center;
+	position: relative;
 `;
-export const ProfileDetails = styled("div")`
+const AuthorDetails = styled("div")`
 	width: 100%;
-	height: auto;
 	display: flex;
-	`;
-export const ProfileAvatar = styled(FontAwesomeIcon)`
+	align-items: center;
+`;
+
+const ProfileAvatar = styled(FontAwesomeIcon)`
 	width: 30px;
 	height: auto;
-	margin: 0 0 12px 0;
 	align-items: center;
-	`;
-export const ProfileName = styled("p")`
+`;
+const Details = styled("div")`
+	margin: 0 10px;
+`;
+const ProfileName = styled("p")`
+	font-size: 15px;
+	font-weight: bold;
+`;
+const DateText = styled("p")`
 	font-size: 12px;
-	margin: 7px 10px;
-	`;
-export const Ellipsis = styled(FontAwesomeIcon)`
-	margin: 7px 0 7px 10px;
-	`;
-export const Para = styled("p")`
+`;
+const Ellipsis = styled(FontAwesomeIcon)`
+	font-size: 15px;
+	cursor: pointer;
+	z-index: 4;
+`;
+const Para = styled("p")`
 	width: 100%;
 	height: auto;
-	`;
+	margin-top: 20px;
+`;
+const Container = styled("div")`
+	position: absolute;	
+	top: 30px;
+	right: 0;
+	background: white;
+	width: 100px;
+	border-radius: 5px;
+	border: 1px solid var(--color-border);
+	box-shadow: 0 0 10px #0003;
+	z-index: 100;
+	overflow: hidden;
+`;
+const Selection = styled("button")`
+	cursor: pointer;
+	width: 100%;
+	display: block;
+	text-align: left;
+	background: none;
+	border: none;
+	padding: 10px;
+	
+	&:hover {
+		background: #eee;
+	}
+`;
+export default function Announcement({ announcement, showOptions, setShowOptions, removeAnnouncement }) {
 
-export default function Announcement({ content }) {
+	const announcementService = new AnnouncementService();
+
+	const { id, created_at: createdAt, author, content } = announcement;
+
+	const [ pending, setPending ] = useState(false);
+	const [ error, setError ] = useState();
+
+	const deleteAnnouncement = async () => {
+		setPending(true);
+		setError(null);
+		
+		try {
+			await announcementService.deleteAnnouncement(id);
+
+			removeAnnouncement();
+		}
+		catch {
+			setError(true);
+
+			// TODO: Show errors
+		}
+		finally {
+			setPending(false);
+		}
+	}
+
 	return (
 		<Posts>
 			<ProfileSec>
-				<ProfileDetails>
+				<AuthorDetails>
 					<ProfileAvatar icon={faCircleUser} />
-					<ProfileName>Mr. Mahmoud Morad</ProfileName>
-				</ProfileDetails>
-				<Ellipsis icon={faEllipsisVertical} />
+					<Details>
+						<ProfileName>{author}</ProfileName>
+						<DateText>{formatTime(new Date(createdAt))}</DateText>
+					</Details>
+				</AuthorDetails>
+				<Ellipsis icon={faEllipsisVertical} onClick={() => setShowOptions()} />
+
+				{showOptions && <>
+					<Container onClick={() => deleteAnnouncement()}>
+						<Selection onClick={() => removeAnnouncement()} disabled={pending}>Delete</Selection>
+					</Container>
+				</>}
 			</ProfileSec>
 			<Para>
 				{content}

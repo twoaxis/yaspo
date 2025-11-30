@@ -1,82 +1,100 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import  Button  from '../../../../common/input/Button';
 import Announcement from './Announcement';
+import AnnouncementCreateForm from './AnnouncementCreateForm';
+import AnnouncementService from '../../../../../services/announcement.service';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSpinner } from '@fortawesome/free-solid-svg-icons';
+import ErrorNotice from '../../../../common/notice/Error';
+
+const Container = styled("section")`
+	width: 500px;
+	margin: 50px auto;
+`;
+
+const LoadingSpinner = styled(FontAwesomeIcon)`
+	text-align: center;
+	margin: 0 auto;
+	display: block;
+	margin-top: 30px;
+	font-size: 60px;
+`;
+
+const PostsSection = styled("div")`
+	width: 100%;
+`;
 
 
-export const TypingSection = styled("div")`
+const InvisibleTrigger = styled("div")`
+	position: fixed;
+	top: 0;
+	left: 0;
 	width: 100%;
-	height: 260px;
-`; 
-export const TypingArea = styled("div")`
-	width: 500px;
-	height: 260px;
-	margin: auto;
-	border-bottom: solid var(--color-border) 1px;
-	align-content: center;
-	position: relative;
+	height: 100%;
+	z-index: 3; 
 `;
-export const TextArea = styled("textarea")`
-	width: 500px;
-	height: 140px;
-	background: var(--color-background-secondary);
-	font-size: 15px;
-	border: none;
-	border-radius: 15px;
-	padding: 18px 24px;
-	resize: none;
-	caret-color: var(--color-primary);
-	&::placeholder{
-		color: #0000005b;
-		font-size: 15px;
-	}
-	&:focus{
-		outline-color: var(--color-primary);
-	}
-`;
-export const PostButton = styled(Button)`
-	position: absolute;
-	top: 205px;
-	right: 0;
-`;
-export const PostsSection = styled("div")`
-	width: 100%;
-	height: calc(100% - 250px);
-`;
-export const PostsList = styled("div")`
-	width: 500px;
-	height: 250px;
-	margin: auto;
-`;
+
 
 export default function AnnouncementsPage() {
-	const [para, setPara] = useState([
-		"This is the newest announcement. New.",
-		"Tomorrow we have a meeting at 10 PM eastern european time."
-	]);
-	const [newPara, setNewPara] = useState("")
-	function Post() {
-		setPara(para => [...para, newPara]);
-		setNewPara("")
+	
+	const announcementService = new AnnouncementService();
+
+	const [ pending, setPending ] = useState(true);
+	const [ announcements, setAnnouncements ] = useState([]);
+	const [ error, setError ] = useState(false);
+	const [ openedOptions, setOpenedOptions ] = useState(null);
+
+	useEffect(() => {
+		(async () => {
+			try {
+				setAnnouncements(await announcementService.getAnnouncements());
+			}	
+			catch {
+				setError(true);
+			}
+			finally {
+				setPending(false);
+			}
+		})();
+	}, []);
+
+	const addAnnouncement = (announcement) => {
+		setAnnouncements([
+			announcement,
+			...announcements
+		]);
 	}
-	function ChangeInput(param) {
-		setNewPara(param.target.value)
+	const removeAnnouncement = (idx) => {
+		setOpenedOptions(null);
+		setAnnouncements(announcements.filter((_, i) => idx != i));
 	}
+
+	const toggleOpenedOptions = (idx) => {
+		if(openedOptions === idx) {
+			setOpenedOptions(null);
+		}
+		else {
+			setOpenedOptions(idx);
+		}
+	}
+
 	return (
-		<>
-			<TypingSection>
-				<TypingArea>
-					<TextArea placeholder="Write an announcement to the students..." value={newPara} onChange={ChangeInput}/>
-					<PostButton onClick={() => Post()}>Post</PostButton>
-				</TypingArea>
-			</TypingSection>
+		<Container>
+			<AnnouncementCreateForm addAnnouncement={addAnnouncement} />
 			<PostsSection>
-				<PostsList>
-					{para.map((para) =>
-						<Announcement content={para} />
-					)}
-				</PostsList>
+				{pending && <LoadingSpinner icon={faSpinner} spin={true}/>}
+				{error && <ErrorNotice>Error loading announcements.</ErrorNotice>}
+				{openedOptions != null && <InvisibleTrigger onClick={() => setOpenedOptions(null)}/>	}
+				{announcements.map((announcement, idx) =>
+					<Announcement 
+						announcement={announcement} 
+						showOptions={openedOptions === idx} 
+						setShowOptions={() => toggleOpenedOptions(idx)} 
+						removeAnnouncement={() => removeAnnouncement(idx)}
+					/>
+				)}
 			</PostsSection>
-		</>
+		</Container>
 	)
 }
