@@ -32,8 +32,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   bool get isFormValid {
     if (nameController.text.trim().isEmpty) return false;
     if (emailController.text.trim().isEmpty) return false;
-    if (!autoGeneratePassword && passwordController.text.trim().isEmpty)
+    if (!autoGeneratePassword && passwordController.text.trim().isEmpty) {
       return false;
+    }
     return true;
   }
 
