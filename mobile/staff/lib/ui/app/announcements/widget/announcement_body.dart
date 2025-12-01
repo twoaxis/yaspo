@@ -60,7 +60,8 @@ class AnnouncementBody extends StatelessWidget {
             ),
             BlocBuilder<UserCubit, User?>(
               builder: (BuildContext context, User? user) {
-                if (user!.permissions.contains(Permission.EDUCATOR)) {
+                if (user?.permissions.contains(Permission.EDUCATOR) ??
+                    false) {
                   return PopupMenuButton<String>(
                     key: Key("${announcement.id}-options"),
                     icon: Icon(
