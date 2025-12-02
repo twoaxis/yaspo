@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/permission.dart';
 import 'package:yaspo_staff/model/user/user.dart';
@@ -9,6 +11,7 @@ import 'package:yaspo_staff/ui/common/border_container.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_staff/ui/app/student/screens/students.dart';
+import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 import 'package:yaspo_staff/values/version.dart';
 
@@ -90,9 +93,8 @@ class MoreScreen extends StatelessWidget {
                 children: [
                   BlocBuilder<UserCubit, User?>(
                     builder: (BuildContext context, User? user) {
-                      if (user!.permissions.contains(
-                        Permission.MANAGE_STUDENTS,
-                      )) {
+                      if (user?.permissions.contains(Permission.MANAGE_STUDENTS) ??
+                          false) {
                         return Column(
                           children: [
                             RowItem(
@@ -147,9 +149,19 @@ class MoreScreen extends StatelessWidget {
               ),
             ),
             SizedBox(height: 15),
-            BorderedContainer(
-              child: GestureDetector(
-                onTap: () {},
+            GestureDetector(
+              onTap: () async {
+                await GetIt.I<TokenStorageService>().clearTokens();
+                if (context.mounted) {
+                  context.read<UserCubit>().setUserModel(null);
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginPage()),
+                    (route) => false,
+                  );
+                }
+              },
+              child: BorderedContainer(
                 child: CustomPadding(
                   child: Row(
                     children: [
