@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/screen/add_grade_sheet.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/screen/grade_sheets_records.dart';
 import 'package:yaspo_staff/ui/app/grade_sheets/widget/sheet_item.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
@@ -23,6 +25,7 @@ class GradeSheets extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 27),
+
             Row(
               children: [
                 IconButton(
@@ -44,9 +47,17 @@ class GradeSheets extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
+
                 IconButton(
                   icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddGradeSheetScreen(),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -57,7 +68,18 @@ class GradeSheets extends StatelessWidget {
                 child: Column(
                   children: List.generate(
                     sheets.length,
-                    (index) => SheetItem(text: sheets[index], onTap: () {}),
+                        (index) => SheetItem(
+                      text: sheets[index],
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                GradeSheetRecord(text: sheets[index]),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
