@@ -57,10 +57,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
 
                 const SizedBox(height: 30),
 
-                const Text(
-                  "Grade Sheet Name:",
-                  style: TextStyle(fontSize: 16),
-                ),
+                const Text("Grade Sheet Name:", style: TextStyle(fontSize: 16)),
                 const SizedBox(height: 5),
 
                 CustomTextField(
@@ -77,10 +74,9 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
         child: PrimaryButton(
-          text: "Save Grade student",
+          text: "Save Grade Sheet",
           onPressed: () {
-            if (formKey.currentState!.validate()) {
-            }
+            if (formKey.currentState!.validate()) {}
           },
         ),
       ),
