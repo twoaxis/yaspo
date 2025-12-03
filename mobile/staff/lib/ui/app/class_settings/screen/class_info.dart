@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
+import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
 import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
@@ -66,6 +67,9 @@ class _ClassInfoState extends State<ClassInfo> {
   @override
   void initState() {
     textFieldController.addListener(checkInput);
+    final user = context.read<UserCubit>().state;
+    final tenantName = user?.tenant?.name ?? '';
+    textFieldController.text = tenantName;
     super.initState();
   }
 
@@ -77,8 +81,6 @@ class _ClassInfoState extends State<ClassInfo> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.read<UserCubit>().state;
-    final tenantName = user?.tenant?.name ?? 'Class Name';
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -113,17 +115,25 @@ class _ClassInfoState extends State<ClassInfo> {
               SizedBox(height: 27),
               const Text("Name:"),
               const SizedBox(height: 5),
-              CustomTextField(
-                controller: textFieldController,
-                obscureText: false,
-                textInputAction: TextInputAction.next,
-                hintText: tenantName,
-                validator: (input) {
-                  if (input == null || input.isEmpty) {
-                    return 'Class name is required.';
+              BlocListener<UserCubit, User?>(
+                listener: (context, user) {
+                  final name = user?.tenant?.name ?? '';
+                  if (name != textFieldController.text) {
+                    textFieldController.text = name;
                   }
-                  return null;
                 },
+                child: CustomTextField(
+                  controller: textFieldController,
+                  obscureText: false,
+                  textInputAction: TextInputAction.next,
+                  hintText: 'Class Name',
+                  validator: (input) {
+                    if (input == null || input.isEmpty) {
+                      return 'Class name is required.';
+                    }
+                    return null;
+                  },
+                ),
               ),
               SizedBox(height: 59),
               Center(
