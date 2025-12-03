@@ -16,18 +16,24 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
     }
     public async Task UpdateUser(string id, string name, string email, string password, ICollection<Permission> permissions) 
     {
-
-		await _context.Users
-            .Where(u => u.Id == id)
-            .ExecuteUpdateAsync(u => u
-                .SetProperty(u => u.Name, name)
-                .SetProperty(u => u.Email, email)
-                .SetProperty(u => u.Password, password)
-                .SetProperty(u => u.Permissions, permissions)
+           await _context.Users
+		   .Where(u => u.Id == id)
+			.ExecuteUpdateAsync(u => u
+				.SetProperty(u => u.Name, name)
+				.SetProperty(u => u.Email, email)
+				.SetProperty(u => u.Password, password)
 			);
+
+        _context.Permissions.RemoveRange(
+      _context.Permissions.Where(p => p.UserId == id));
+        await _context.SaveChangesAsync();
+
        
+        await _context.Permissions.AddRangeAsync(permissions);
+        await _context.SaveChangesAsync();
+
     }
-    public async Task<User?> GetUserByEmail(string email)
+	public async Task<User?> GetUserByEmail(string email)
 	{
 		return await _context.Users
 					.Include(u => u.Permissions)

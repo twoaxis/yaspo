@@ -38,9 +38,8 @@ namespace Api.Controllers
             }
         }
 
-        [HttpPost("{id}")]
+        [HttpPatch("{id}")]
         [Authorize(Policy = "RequireManageStaff")]
-
         public async Task<IActionResult> UpdateStaff([FromRoute] string id, [FromBody] UpdateStaffRequestDTO request)
         {
             var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
@@ -50,7 +49,7 @@ namespace Api.Controllers
             }
             try
             {
-                await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.RegeneratePassword, request.Password, []);
+                await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.RegeneratePassword, request.Password, request.Permissions);
                 return Ok();
             }
             catch (UserNotFoundException)

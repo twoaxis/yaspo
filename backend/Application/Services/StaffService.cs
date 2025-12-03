@@ -4,6 +4,7 @@ using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -67,60 +68,52 @@ namespace Application.Services
                 throw new InvalidUserTypeException();
             }
           
-            string userPassword;
-            bool flag = false;
+            string newPassword ="";
+            bool changedPassword = false;
             if (regeneratePassword)
             {
-                userPassword = GenerateRandomPassword();
-                flag = true;
+                newPassword = GenerateRandomPassword();
+                changedPassword = true;
             }
             else
             {
-                if (string.IsNullOrEmpty(password))
+                if (!string.IsNullOrEmpty(password))
                 {
-                    userPassword = existingStaff.Password;
+                    newPassword = password;
+                    changedPassword = true;
                 }
-                else
-                {
-                    userPassword = password;
-                    flag = true;
-
-
-                }
+               
             }
-            var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
+            var hashedPassword =  changedPassword ? BCrypt.Net.BCrypt.HashPassword(newPassword, 10): existingStaff.Password;
 
+            name = string.IsNullOrEmpty(name) ? existingStaff.Name : name;
+            email = string.IsNullOrEmpty(email) ? existingStaff.Email : email;
+            bool emailChanged = !string.IsNullOrWhiteSpace(email) && email != existingStaff.Email;
 
-            if ((existingStaff.Email != email) && flag )
+            if (changedPassword)
             {
-                _emailProvider.SendEmail(email, "Access", $"Your credentials for {tenantName} have been updated. Here's your new password: {userPassword}");
+                _emailProvider.SendEmail(email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
             }
-            else if (string.IsNullOrEmpty(email) && flag)
+            else if (emailChanged)
             {
-                email = existingStaff.Email;
-                _emailProvider.SendEmail(email, "Access", $"Your credentials for {tenantName} have been updated. Here's your new password: {userPassword}");
-            }
-            else if(existingStaff.Email != email)
-            {
-                _emailProvider.SendEmail(email , "Notification", $"Your email for {tenantName} has been updated.");
+                _emailProvider.SendEmail(email, "Email Changed", $"Your email for {tenantName} has been changed. Your new email is: {email}");
             }
 
-            if(string.IsNullOrEmpty(name))
-            {
-                name = existingStaff.Name;
-            }
             List<Permission> Permissions = new List<Permission>();
             
-            foreach (var permission in permissions)
+            foreach (var p in permissions)
             {
-                if (!Permissions.Any(p => p.Type.ToString() == permission))
+                if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
+                    throw new InvalidPermissionException(); 
+
+                Permissions.Add(new Permission
                 {
-                    Permissions.Add(new Permission { Type = Enum.Parse<PermissionType>(permission), UserId = staffId });
-                }
+                    Type = parsed,
+                    UserId = staffId
+                });
             }
-            Console.WriteLine(Permissions);
-            Console.WriteLine(Permissions.Count);
-            await _userRepository.UpdateUser(staffId, name, email, hashedPassword, []);
+
+            await _userRepository.UpdateUser(staffId, name, email, hashedPassword, Permissions);
 
         }
         public async Task DeleteStaff(string staffId , string tenantId)
