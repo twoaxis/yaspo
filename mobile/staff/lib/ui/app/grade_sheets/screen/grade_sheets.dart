@@ -146,8 +146,10 @@ class _GradeSheetsState extends State<GradeSheets> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        GradeSheetRecord(text: sheet.name),
+                                    builder: (_) => GradeSheetRecordScreen(
+                                      sheetName: sheet.name,
+                                      sheetId: sheet.id,
+                                    ),
                                   ),
                                 );
                               },

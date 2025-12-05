@@ -1,49 +1,98 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
+import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
+import 'package:yaspo_staff/exceptions/grade_sheet_record_exception.dart';
+import 'package:yaspo_staff/model/student/student.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/grade_sheets/screen/choose_student.dart';
 import 'package:yaspo_staff/ui/common/message/empty_message.dart';
+import 'package:yaspo_staff/ui/common/message/error_message.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/screen/choose_student.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
-class GradeSheetRecord extends StatefulWidget {
-  const GradeSheetRecord({super.key, required this.text});
+class GradeSheetRecordScreen extends StatefulWidget {
+  final String sheetId;
+  final String sheetName;
 
-  final String text;
+  const GradeSheetRecordScreen({
+    super.key,
+    required this.sheetId,
+    required this.sheetName,
+  });
 
   @override
-  State<GradeSheetRecord> createState() => _GradeSheetRecordState();
+  State<GradeSheetRecordScreen> createState() => _GradeSheetRecordScreenState();
 }
 
-class _GradeSheetRecordState extends State<GradeSheetRecord> {
+class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
+  bool loading = false;
+  bool error = false;
+
   String searchQuery = '';
+  final searchController = TextEditingController();
+  String? errorMessage;
 
-  final List<Map<String, dynamic>> students = [
-    {'name': 'John Smith', 'score': 17, 'total': 50},
-    {'name': 'Test Test Test test test', 'score': 40, 'total': 50},
-    {'name': 'Sara Ali', 'score': 45, 'total': 50},
-    {'name': 'Ali Mohamed', 'score': 5, 'total': 50},
-    {'name': 'Nora Jhon', 'score': 41, 'total': 50},
-    {'name': 'Sara Ahmed', 'score': 27, 'total': 50},
-    {'name': 'Liam Scott', 'score': 17, 'total': 50},
-    {'name': 'Nora Smith', 'score': 31, 'total': 50},
-    {'name': 'John Jhan', 'score': 17, 'total': 50},
-    {'name': 'Liam Scott', 'score': 35, 'total': 50},
-  ];
-
-  List<Map<String, dynamic>> get filteredStudents {
-    return students.where((student) {
-      return student['name'].toLowerCase().contains(searchQuery.toLowerCase());
-    }).toList();
+  @override
+  void initState() {
+    super.initState();
+    fetchRecords();
   }
 
-  final TextEditingController searchController = TextEditingController();
+  Future<void> fetchRecords() async {
+    if (!mounted) return;
+
+    setState(() {
+      loading = true;
+      error = false;
+      errorMessage = null;
+    });
+
+    try {
+      final records = await GetIt.I<GradeSheetService>().getRecords(
+        gradeSheetId: widget.sheetId,
+      );
+
+      if (mounted) {
+        context.read<GradeSheetRecordCubit>().setGradeSheetRecords(records);
+      }
+    } on NotGradeSheetFound {
+      setState(() {
+        error = true;
+        errorMessage = "This grade sheet does not found.";
+      });
+    } catch (_) {
+      setState(() {
+        error = true;
+        errorMessage = "Failed to load grade sheet records. Please try again.";
+      });
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  String getStudentNameById(String studentId, List<Student> students) {
+    final match = students.firstWhere(
+      (s) => s.id == studentId,
+      orElse: () => Student(id: "", name: "Unknown Student"),
+    );
+    return match.name;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final records = context.watch<GradeSheetRecordCubit>().state;
+    final students = context.read<StudentCubit>().state;
+    final filtered = records.where((r) {
+      final name = getStudentNameById(r.studentId, students).toLowerCase();
+      return name.contains(searchQuery.toLowerCase());
+    }).toList();
+
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 27),
             Row(
@@ -57,13 +106,13 @@ class _GradeSheetRecordState extends State<GradeSheetRecord> {
                   ),
                 ),
                 SizedBox(
-                  width: 200,
+                  width: 180,
                   child: Text(
-                    widget.text,
-                    maxLines: 3,
+                    widget.sheetName,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: colorScheme.onPrimary,
                     ),
@@ -71,101 +120,125 @@ class _GradeSheetRecordState extends State<GradeSheetRecord> {
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: Icon(
-                    Icons.file_download_outlined,
-                    size: 28,
-                    color: colorScheme.onPrimary,
-                  ),
-                  onPressed: () {},
-                ),
-                IconButton(
-                  icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
+                  icon: Icon(Icons.add, size: 30, color: colorScheme.onPrimary),
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ChooseStudentScreen(),
+                        builder: (_) =>
+                            ChooseStudentScreen(gradeSheetId: widget.sheetId),
                       ),
                     );
                   },
+                ),
+                IconButton(
+                  onPressed: () {},
+                  icon: Icon(
+                    Icons.more_vert,
+                    size: 30,
+                    color: colorScheme.onPrimary,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
             TextFormField(
               controller: searchController,
-              onChanged: (value) => setState(() => searchQuery = value),
+              onChanged: (v) => setState(() => searchQuery = v),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: colorScheme.surfaceContainer.withValues(alpha: 0.1),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                hintText: 'Search by student name',
+                fillColor: colorScheme.surfaceContainer.withAlpha(30),
+                hintText: "Search by student name",
                 hintStyle: TextStyle(
-                  color: colorScheme.surfaceContainer.withValues(alpha: 0.6),
+                  color: colorScheme.surfaceContainer.withAlpha(120),
                 ),
                 prefixIcon: Icon(
                   Icons.search,
-                  color: colorScheme.surfaceContainer.withValues(alpha: 0.6),
+                  color: colorScheme.surfaceContainer.withAlpha(120),
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                  horizontal: horizontalSpacing,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),
             const SizedBox(height: 16),
             Expanded(
-              child: filteredStudents.isEmpty
-                  ? Center(child: EmptyMessage(text: 'No Student Found'))
-                  : SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: Column(
-                        children: List.generate(filteredStudents.length, (
-                          index,
-                        ) {
-                          final student = filteredStudents[index];
-                          return Row(
-                            children: [
-                              Text(
-                                student['name'],
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: colorScheme.onPrimary,
-                                ),
+              child: RefreshIndicator(
+                onRefresh: fetchRecords,
+                color: colorScheme.primary,
+                backgroundColor: colorScheme.surface,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      if (loading)
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else if (errorMessage != null)
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: Center(
+                            child: ErrorMessage(text: errorMessage!),
+                          ),
+                        )
+                      else if (filtered.isEmpty)
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: const Center(
+                            child: EmptyMessage(text: "No Students Found"),
+                          ),
+                        )
+                      else
+                        Column(
+                          children: filtered.map((record) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10,
+                                horizontal: 4,
                               ),
-                              const Spacer(),
-                              Text(
-                                '${student['score']}/${student['total']}',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  color: colorScheme.onPrimary,
-                                ),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    getStudentNameById(
+                                      record.studentId,
+                                      students,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    record.grade,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  IconButton(
+                                    onPressed: () {},
+                                    icon: Icon(
+                                      Icons.more_vert,
+                                      color: colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                              IconButton(
-                                onPressed: () {},
-                                icon: Icon(
-                                  Icons.more_vert,
-                                  color: colorScheme.onPrimary,
-                                ),
-                              ),
-                            ],
-                          );
-                        }),
-                      ),
-                    ),
+                            );
+                          }).toList(),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
         ),

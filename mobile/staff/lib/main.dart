@@ -12,6 +12,7 @@ import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
 import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_cubit.dart';
+import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
@@ -37,7 +38,7 @@ void main() async {
   await Hive.initFlutter();
   final userCubit = UserCubit();
 
-  GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
+  final students = GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
   GetIt.I.registerSingleton<AnnouncementService>(
     RemoteAnnouncementService(userCubit: userCubit),
@@ -53,13 +54,15 @@ void main() async {
   }
 
   setupAuthenticatedDio();
+  final studentsCubit = await students.getStudents();
 
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => userCubit),
-        BlocProvider(create: (context) => StudentCubit()),
+        BlocProvider(create: (context) => StudentCubit()..setStudents(studentsCubit)),
         BlocProvider(create: (context) => GradeSheetCubit()),
+        BlocProvider(create: (context) => GradeSheetRecordCubit()),
       ],
       child: const MyApp(),
     ),

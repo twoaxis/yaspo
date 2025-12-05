@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/grade_sheets/screen/add_student_grade.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class ChooseStudentScreen extends StatelessWidget {
-  const ChooseStudentScreen({super.key});
+  const ChooseStudentScreen({super.key, required this.gradeSheetId});
+
+  final String gradeSheetId;
 
   @override
   Widget build(BuildContext context) {
+    final students = context.read<StudentCubit>().state;
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -40,14 +45,18 @@ class ChooseStudentScreen extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 child: Column(
-                  children: List.generate(12, (index) {
+                  children: List.generate(students.length, (index) {
                     return CustomPadding(
                       child: GestureDetector(
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => AddStudentGradeScreen(),
+                              builder: (context) => AddStudentGradeScreen(
+                                gradeSheetId: gradeSheetId,
+                                studentId: students[index].id,
+                                studentName: students[index].name,
+                              ),
                             ),
                           );
                         },
@@ -64,7 +73,7 @@ class ChooseStudentScreen extends StatelessWidget {
                             const SizedBox(width: 14),
                             Expanded(
                               child: Text(
-                                'Ahmed Elbelehy',
+                                students[index].name,
                                 style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w400,

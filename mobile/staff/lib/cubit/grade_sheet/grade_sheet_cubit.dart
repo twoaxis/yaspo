@@ -7,4 +7,8 @@ class GradeSheetCubit extends Cubit<List<GradeSheet>> {
   void setGradeSheets(List<GradeSheet> gradeSheets) {
     emit(gradeSheets);
   }
+
+  void addGradeSheet(GradeSheet newGradeSheet) {
+    emit([...state, newGradeSheet]);
+  }
 }

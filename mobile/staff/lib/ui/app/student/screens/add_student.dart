@@ -198,7 +198,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                       : (v) => setState(() => sendInstructions = v!),
                 ),
                 if (emailErrorMessage != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   ExceptionContainer(loginException: emailErrorMessage!),
                 ],
               ],
