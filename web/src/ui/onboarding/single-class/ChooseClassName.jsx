@@ -6,6 +6,7 @@ import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { Main } from "./ChoosePlan";
 import { useState } from "react";
 import Button from "../../common/input/Button";
+import { useNavigate } from "react-router-dom";
 
 const Content = styled.form`
 	display: flex;
@@ -46,12 +47,13 @@ const ChooseButton = styled(Button)`
 `;
 export default function ChooseClassName({ submit }) {
 
-	const [ name, setName ] = useState("");
+	const [name, setName] = useState("");
+	const navigate = useNavigate();
 
 	return (
 		<Main>
 			<Header>
-				<BackArrow onClick={() => {}}>
+				<BackArrow onClick={() => navigate(0)}>
 					<FontAwesomeIcon icon={faArrowLeft} />
 				</BackArrow>
 			</Header>
