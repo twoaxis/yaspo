@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import { faBars, faCircleUser, faFile, faGear, faMessage, faPeopleGroup, faSquareCheck } from '@fortawesome/free-solid-svg-icons';
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
@@ -45,11 +44,29 @@ export const ListItem = styled(NavLink)`
 	align-items: center;
 	color: #000;
 	cursor: pointer;
-
+	position: relative;
+	background: transparent;
+	z-index: 1;
+	transition: all 0.5s ease;
+	&::before{
+		content: "";
+		width: 0;
+		height: 60px;
+		background: var(--color-primary);
+		position: absolute;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		z-index: -1;
+		transition: all 0.5s ease;
+	}
 	&.active{
 		color: var(--color-background);
-		background: var(--color-primary);
-	}
+    }
+    &.active::before{
+        width: 100%;
+    }
 `;
 export const ItemIcon = styled(FontAwesomeIcon)`
 	font-size: 25px;
