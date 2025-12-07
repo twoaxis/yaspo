@@ -4,20 +4,20 @@ using Domain.Enums;
 
 public class User
 {
-    public string Id { get; private set; } = null!;
-    public string Name { get; private set; } = null!;
-    public string Email { get; private set; } = null!;
-    public string Password { get; private set; } = null!;
-    public string? TenantId { get; private set; }
-    public Tenant? Tenant { get; private set; }
+    public string Id { get;  set; } = null!;
+    public string Name { get;  set; } = null!;
+    public string Email { get;  set; } = null!;
+    public string Password { get;  set; } = null!;
+    public string? TenantId { get;  set; }
+    public Tenant? Tenant { get;  set; }
 
-    public UserType Type { get; private set; }
+    public UserType Type { get;  set; }
 
     public ICollection<Permission> Permissions { get; set; } = [];
 
     public ICollection<Class> Classes { get; set; } = [];
 
-    private User() { }
+    public User() { }
 
     public User(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
     {
