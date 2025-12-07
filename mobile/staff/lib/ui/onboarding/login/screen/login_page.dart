@@ -6,7 +6,7 @@ import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/app.dart';
+import 'package:yaspo_staff/ui/app/notification/screen/notification.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';

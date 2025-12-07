@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_staff/services/notification_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
@@ -47,10 +49,26 @@ class NotificationScreen extends StatelessWidget {
             SizedBox(height: 72),
             Image.asset("assets/images/notification_box.png"),
             const Spacer(),
-            PrimaryButton(text: "Turn On Notifications", onPressed: () {}),
+            PrimaryButton(
+              text: "Turn On Notifications",
+              onPressed: () async {
+                await NotificationService().requestPermissionAndInitializeLocal();
+                if (context.mounted) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const App()),
+                  );
+                }
+              },
+            ),
             const SizedBox(height: 20),
             GestureDetector(
-              onTap: () {},
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => App()),
+                );
+              },
               child: Text(
                 "Maybe Later",
                 textAlign: TextAlign.center,
