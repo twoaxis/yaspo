@@ -90,16 +90,20 @@ namespace Application.Services
             email = string.IsNullOrEmpty(email) ? existingStaff.Email : email;
             bool emailChanged = !string.IsNullOrWhiteSpace(email) && email != existingStaff.Email;
 
-            if (changedPassword)
+            if (changedPassword && emailChanged)
             {
-                _emailProvider.SendEmail(email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
+                _emailProvider.SendEmail(email, "Credentials Changed", $"Your email and password for {tenantName} have been changed. Your new email is: {email} and your new password is: {newPassword}");
             }
             else if (emailChanged)
             {
                 _emailProvider.SendEmail(email, "Email Changed", $"Your email for {tenantName} has been changed. Your new email is: {email}");
             }
+            else if(changedPassword)
+            {
+                _emailProvider.SendEmail(email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
+            }
 
-            List<Permission> Permissions = new List<Permission>();
+                List<Permission> Permissions = new List<Permission>();
             
             foreach (var p in permissions)
             {
