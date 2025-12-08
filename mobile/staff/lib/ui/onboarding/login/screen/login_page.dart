@@ -8,12 +8,13 @@ import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
 import 'package:yaspo_staff/ui/common/exception_container.dart';
-import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/tenant_error_widget.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:yaspo_staff/values/spaces.dart';
+
 import '../../../../abstract/auth_service.dart';
 import '../../../../abstract/token_storage_service.dart';
 
@@ -32,16 +33,7 @@ class _LoginPageState extends State<LoginPage> {
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
   String? errorException;
-  bool isSubmitting = false;
-  bool isButtonEnabled = false;
-
-  void checkInput() {
-    setState(() {
-      isButtonEnabled =
-          emailController.text.trim().isNotEmpty &&
-          passwordController.text.trim().isNotEmpty;
-    });
-  }
+  bool loading = false;
 
   Future<void> login() async {
     setState(() {
@@ -51,7 +43,7 @@ class _LoginPageState extends State<LoginPage> {
     });
     if (!formKey.currentState!.validate()) return;
     setState(() {
-      isSubmitting = true;
+      loading = true;
     });
 
     try {
@@ -72,6 +64,10 @@ class _LoginPageState extends State<LoginPage> {
           refreshToken: response.refreshToken,
         );
 
+        if (mounted) {
+          context.read<UserCubit>().setUserModel(userData);
+        }
+
         final tenant = userData.tenant;
 
         if (tenant == null) {
@@ -81,10 +77,8 @@ class _LoginPageState extends State<LoginPage> {
               builder: (BuildContext context) => const TenantErrorDialog(),
             );
           }
-          return;
         } else {
           if (mounted) {
-            context.read<UserCubit>().setUserModel(userData);
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (context) => App()),
@@ -98,11 +92,11 @@ class _LoginPageState extends State<LoginPage> {
       });
     } catch (e) {
       setState(() {
-        errorException = 'Something went wrong, try again.';
+        errorException = 'Something went wrong,try again.';
       });
     } finally {
       setState(() {
-        isSubmitting = false;
+        loading = false;
       });
     }
   }
@@ -187,48 +181,41 @@ class _LoginPageState extends State<LoginPage> {
                 errorException != null
                     ? ExceptionContainer(loginException: errorException!)
                     : Container(),
+                PrimaryButton(
+                  text: loading ? 'Loading...' : 'Log In',
+                  enabled: !loading,
+                  onPressed: login,
+                  testKey: "login_button",
+                ),
+                SizedBox(height: 20),
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: TextStyle(
+                      color: colorScheme.onPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    children: [
+                      TextSpan(text: 'By logging, you are agreeing to our '),
+                      TextSpan(
+                        text: 'Terms of\nService',
+                        style: TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = () {},
+                      ),
+                      TextSpan(text: ' and '),
+                      TextSpan(
+                        text: 'Privacy Policy.',
+                        style: TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = () {},
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 15),
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PrimaryButton(
-              text: isSubmitting ? 'Loggin In...' : 'Log In',
-              onPressed: login,
-              enabled: isButtonEnabled && !isSubmitting,
-              key: const Key('login_button'),
-            ),
-            SizedBox(height: 20),
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: TextStyle(
-                  color: colorScheme.onPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                ),
-                children: [
-                  TextSpan(text: 'By logging, you are agreeing to our '),
-                  TextSpan(
-                    text: 'Terms of\nService',
-                    style: TextStyle(decoration: TextDecoration.underline),
-                    recognizer: TapGestureRecognizer()..onTap = () {},
-                  ),
-                  TextSpan(text: ' and '),
-                  TextSpan(
-                    text: 'Privacy Policy.',
-                    style: TextStyle(decoration: TextDecoration.underline),
-                    recognizer: TapGestureRecognizer()..onTap = () {},
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
