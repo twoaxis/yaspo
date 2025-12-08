@@ -11,4 +11,22 @@ class GradeSheetCubit extends Cubit<List<GradeSheet>> {
   void addGradeSheet(GradeSheet newGradeSheet) {
     emit([...state, newGradeSheet]);
   }
+
+  void removeGradeSheet(String gradeSheetId) {
+    emit(state.where((sheet) => sheet.id != gradeSheetId).toList());
+  }
+
+  void updateGradeSheetVisibility(String gradeSheetId, bool visible) {
+    final updatedSheets = state.map((sheet) {
+      if (sheet.id == gradeSheetId) {
+        return GradeSheet(
+          id: sheet.id,
+          name: sheet.name,
+          visible: visible,
+        );
+      }
+      return sheet;
+    }).toList();
+    emit(updatedSheets);
+  }
 }

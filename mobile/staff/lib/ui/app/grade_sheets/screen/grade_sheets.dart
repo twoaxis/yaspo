@@ -147,8 +147,12 @@ class _GradeSheetsState extends State<GradeSheets> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => GradeSheetRecordScreen(
-                                      sheetName: sheet.name,
-                                      sheetId: sheet.id,
+                                      onUpdatedVisibility: (newVisibility) {
+                                        context
+                                            .read<GradeSheetCubit>()
+                                            .updateGradeSheetVisibility(sheet.id, newVisibility);
+                                      },
+                                      gradeSheet: sheet,
                                     ),
                                   ),
                                 );

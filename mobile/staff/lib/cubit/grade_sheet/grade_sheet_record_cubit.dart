@@ -11,4 +11,19 @@ class GradeSheetRecordCubit extends Cubit<List<GradeSheetRecord>> {
   void addStudentRecord(GradeSheetRecord newRecord) {
     emit([...state, newRecord]);
   }
+
+  void deleteStudentRecord(String recordId) {
+    emit(state.where((record) => record.id != recordId).toList());
+  }
+
+  void updateStudentRecord(GradeSheetRecord updatedRecord) {
+    final newList = state.map((record) {
+      if (record.id == updatedRecord.id) {
+        return updatedRecord;
+      }
+      return record;
+    }).toList();
+
+    emit(newList);
+  }
 }

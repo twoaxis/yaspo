@@ -10,4 +10,5 @@ final ColorScheme colorScheme = ColorScheme.fromSeed(
   outline: Color(0xffE0E0E0),
   onSecondary: Color(0xffDEDEDE),
   tertiary: Colors.green,
+  primaryContainer: Color(0xffD9D9D9)
 );

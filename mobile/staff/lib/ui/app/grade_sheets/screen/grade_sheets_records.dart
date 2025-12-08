@@ -2,24 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
+import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/exceptions/grade_sheet_record_exception.dart';
-import 'package:yaspo_staff/model/student/student.dart';
+import 'package:yaspo_staff/model/grade_sheets/grade_sheet.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/message/empty_message.dart';
 import 'package:yaspo_staff/ui/common/message/error_message.dart';
 import 'package:yaspo_staff/ui/app/grade_sheets/screen/choose_student.dart';
+import 'package:yaspo_staff/ui/common/show_alert_dialog.dart';
 import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_staff/util/student_helper.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/widget/record_body.dart';
 
 class GradeSheetRecordScreen extends StatefulWidget {
-  final String sheetId;
-  final String sheetName;
+  final GradeSheet gradeSheet;
+  final Function(bool newVisibility) onUpdatedVisibility;
 
   const GradeSheetRecordScreen({
     super.key,
-    required this.sheetId,
-    required this.sheetName,
+    required this.gradeSheet,
+    required this.onUpdatedVisibility,
   });
 
   @override
@@ -29,7 +33,6 @@ class GradeSheetRecordScreen extends StatefulWidget {
 class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
   bool loading = false;
   bool error = false;
-
   String searchQuery = '';
   final searchController = TextEditingController();
   String? errorMessage;
@@ -42,7 +45,6 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
 
   Future<void> fetchRecords() async {
     if (!mounted) return;
-
     setState(() {
       loading = true;
       error = false;
@@ -51,7 +53,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
 
     try {
       final records = await GetIt.I<GradeSheetService>().getRecords(
-        gradeSheetId: widget.sheetId,
+        gradeSheetId: widget.gradeSheet.id,
       );
 
       if (mounted) {
@@ -72,18 +74,11 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
     }
   }
 
-  String getStudentNameById(String studentId, List<Student> students) {
-    final match = students.firstWhere(
-      (s) => s.id == studentId,
-      orElse: () => Student(id: "", name: "Unknown Student"),
-    );
-    return match.name;
-  }
-
   @override
   Widget build(BuildContext context) {
     final records = context.watch<GradeSheetRecordCubit>().state;
     final students = context.read<StudentCubit>().state;
+
     final filtered = records.where((r) {
       final name = getStudentNameById(r.studentId, students).toLowerCase();
       return name.contains(searchQuery.toLowerCase());
@@ -108,7 +103,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                 SizedBox(
                   width: 180,
                   child: Text(
-                    widget.sheetName,
+                    widget.gradeSheet.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -125,19 +120,154 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) =>
-                            ChooseStudentScreen(gradeSheetId: widget.sheetId),
+                        builder: (_) => ChooseStudentScreen(
+                          gradeSheetId: widget.gradeSheet.id,
+                        ),
                       ),
                     );
                   },
                 ),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.more_vert,
-                    size: 30,
-                    color: colorScheme.onPrimary,
-                  ),
+                Builder(
+                  builder: (BuildContext stableContext) {
+                    return PopupMenuButton<String>(
+                      icon: Icon(
+                        Icons.more_vert,
+                        size: 30,
+                        color: colorScheme.onPrimary,
+                      ),
+                      color: colorScheme.surface,
+                      position: PopupMenuPosition.under,
+                      onSelected: (value) async {
+                        final liveSheet = stableContext
+                            .read<GradeSheetCubit>()
+                            .state
+                            .firstWhere((s) => s.id == widget.gradeSheet.id);
+
+                        if (value == 'visible') {
+                          final result = await showCustomDialog(
+                            context: stableContext,
+                            title: "Change Visibility",
+                            message: "Choose whether this grade is visible to the student.",
+                            confirmText: "Update",
+                            hasCheckbox: true,
+                            initialCheckboxValue: liveSheet.visible,
+                          );
+
+                          if (result == null) return;
+                          final (confirmed, newVisibility) = result;
+                          if (!confirmed) return;
+
+                          try {
+                            await GetIt.I<GradeSheetService>()
+                                .updateGradeSheetVisibility(
+                                  gradeSheetId: widget.gradeSheet.id,
+                                  visible: newVisibility,
+                                );
+                            widget.onUpdatedVisibility(newVisibility);
+
+                            if (stableContext.mounted) {
+                              ScaffoldMessenger.of(stableContext).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Visibility updated successfully',
+                                  ),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            }
+                          } catch (_) {
+                            if (stableContext.mounted) {
+                              ScaffoldMessenger.of(stableContext).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Failed to update visibility"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        }
+
+                        if (value == 'delete') {
+                          if (!context.mounted) return;
+                          final result = await showCustomDialog(
+                            context: stableContext,
+                            title:
+                                "Are you sure you want to delete this grade sheet?",
+                            message: "This action cannot be undone.",
+                            confirmText: "Delete",
+                          );
+
+                          if (result == null || !result.$1) return;
+
+                          try {
+                            await GetIt.I<GradeSheetService>().deleteGradeSheet(
+                              gradeSheetId: widget.gradeSheet.id,
+                            );
+
+                            if (!stableContext.mounted) return;
+                            stableContext
+                                .read<GradeSheetCubit>()
+                                .removeGradeSheet(widget.gradeSheet.id);
+                            Navigator.pop(stableContext);
+
+                            ScaffoldMessenger.of(stableContext).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Grade sheet deleted successfully',
+                                ),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          } catch (_) {
+                            if (stableContext.mounted) {
+                              ScaffoldMessenger.of(stableContext).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Failed to delete grade sheet"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        }
+
+                        if (value == 'download') {
+                          // Handle download
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'visible',
+                          child: Text(
+                            'Update Visibility',
+                            style: TextStyle(
+                              color: colorScheme.onPrimary,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text(
+                            'Delete',
+                            style: TextStyle(
+                              color: colorScheme.onPrimary,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'download',
+                          child: Text(
+                            'Download as CSV',
+                            style: TextStyle(
+                              color: colorScheme.onPrimary,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -201,36 +331,20 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                                 vertical: 10,
                                 horizontal: 4,
                               ),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    getStudentNameById(
-                                      record.studentId,
-                                      students,
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: colorScheme.onPrimary,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    record.grade,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: colorScheme.onPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  IconButton(
-                                    onPressed: () {},
-                                    icon: Icon(
-                                      Icons.more_vert,
-                                      color: colorScheme.onPrimary,
-                                    ),
-                                  ),
-                                ],
+                              child: RecordBody(
+                                sheetId: widget.gradeSheet.id,
+                                record: record,
+                                students: students,
+                                onDelete: () {
+                                  context
+                                      .read<GradeSheetRecordCubit>()
+                                      .deleteStudentRecord(record.id);
+                                },
+                                onUpdate: (updatedRecord) {
+                                  context
+                                      .read<GradeSheetRecordCubit>()
+                                      .updateStudentRecord(updatedRecord);
+                                },
                               ),
                             );
                           }).toList(),

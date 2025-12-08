@@ -42,9 +42,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
       );
 
       if (!mounted) return;
-
       context.read<GradeSheetCubit>().addGradeSheet(newGradeSheet);
-
       Navigator.pop(context, newGradeSheet);
     } catch (e) {
       if (mounted) {
