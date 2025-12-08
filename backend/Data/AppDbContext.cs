@@ -13,9 +13,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Announcement> Announcements => Set<Announcement>();
 	public DbSet<GradeSheet> GradeSheets => Set<GradeSheet>();
 	public DbSet<GradeRecord> GradeRecords => Set<GradeRecord>();
+	public DbSet<Assignment> Assignments => Set<Assignment>();
+
 	public DbSet<FcmToken> FcmTokens => Set<FcmToken>();
 	 
-	protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		base.OnModelCreating(modelBuilder);
 
@@ -121,6 +123,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(g => g.Grade).HasColumnName("grade").IsRequired();
 			action.HasOne(g => g.GradeSheet).WithMany(g => g.Grades).HasForeignKey(g => g.GradeSheetId);
 		});
+	}
 
 		modelBuilder.Entity<FcmToken>(action =>
 		{
@@ -134,4 +137,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 		});
 
 	}
+		modelBuilder.Entity<Assignment>(action =>
+        {
+            action.ToTable("assignments");
+            action.HasKey(a => a.Id);
+            action.Property(a => a.Id).HasColumnName("id").IsRequired();
+            action.Property(a => a.Title).HasColumnName("title").IsRequired();
+            action.Property(a => a.Description).HasColumnName("description").IsRequired();
+            action.Property(a => a.DueDate).HasColumnName("due_date").IsRequired();
+            action.Property(a => a.ClassId).HasColumnName("class_id").IsRequired();
+            action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId);
+            action.Property(a => a.AuthorId).HasColumnName("author_id").IsRequired();
+            action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId);
+        });
+    }
 }
