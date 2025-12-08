@@ -92,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
       });
     } catch (e) {
       setState(() {
-        errorException = 'Something went wrong,try again.';
+        errorException = 'Something went wrong, try again.';
       });
     } finally {
       setState(() {
