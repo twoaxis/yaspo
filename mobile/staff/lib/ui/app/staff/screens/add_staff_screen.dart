@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/student/widget/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddStaffScreen extends StatefulWidget {
@@ -18,6 +18,26 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
 
   bool autoGeneratePassword = false;
   bool sendInstructions = true;
+
+  bool isButtonEnabled = false;
+  bool isSubmitting = false;
+
+  void checkInput() {
+    setState(() {
+      isButtonEnabled =
+          (staffNameController.text.trim().isNotEmpty &&
+          staffEmailController.text.trim().isNotEmpty &&
+          staffPasswordController.text.trim().isNotEmpty);
+    });
+  }
+
+  @override
+  void initState() {
+    staffNameController.addListener(checkInput);
+    staffEmailController.addListener(checkInput);
+    staffPasswordController.addListener(checkInput);
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -61,7 +81,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 ),
 
                 const SizedBox(height: 30),
-
                 const Text("Name:"),
                 const SizedBox(height: 5),
                 CustomTextField(
@@ -71,8 +90,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   hintText: "Ahmed Elbelehy",
                 ),
                 const SizedBox(height: 20),
-
-                const Text("Email:", style: TextStyle(color: Colors.black)),
+                const Text("Email:"),
                 const SizedBox(height: 5),
                 CustomTextField(
                   controller: staffEmailController,
@@ -139,10 +157,10 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onChanged: autoGeneratePassword
                       ? null
                       : (value) {
-                    setState(() {
-                      sendInstructions = value!;
-                    });
-                  },
+                          setState(() {
+                            sendInstructions = value!;
+                          });
+                        },
                 ),
               ],
             ),
