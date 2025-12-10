@@ -1,6 +1,5 @@
 ﻿using Api.Filters;
 using Application.DTOs.GradeSheets;
-using Application.DTOs.Student;
 using Application.DTOs.Tenant;
 using Application.Services;
 using Domain.Exceptions;
