@@ -51,6 +51,7 @@ builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<GradeSheetService>();
 builder.Services.AddScoped<StaffService>();
+builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<AnnouncementService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
