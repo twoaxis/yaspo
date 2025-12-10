@@ -34,7 +34,7 @@ void main() {
   setUp(() {
     mockAuthService = MockAuthService();
     mockTokenStorageService = MockTokenStorageService();
-
+    
     GetIt.I.reset();
   });
 
