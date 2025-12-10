@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Application.DTOs.Student;
+namespace Application.DTOs.GradeSheets;
 
 public class GradeSheetDTO
 {
