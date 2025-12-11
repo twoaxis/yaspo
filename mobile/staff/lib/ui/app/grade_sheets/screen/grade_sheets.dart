@@ -1,31 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
+import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/grade_sheets/screen/add_grade_sheet.dart';
 import 'package:yaspo_staff/ui/app/grade_sheets/screen/grade_sheets_records.dart';
 import 'package:yaspo_staff/ui/app/grade_sheets/widget/sheet_item.dart';
+import 'package:yaspo_staff/ui/common/message/empty_message.dart';
+import 'package:yaspo_staff/ui/common/message/error_message.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
-class GradeSheets extends StatelessWidget {
-  GradeSheets({super.key});
+class GradeSheets extends StatefulWidget {
+  const GradeSheets({super.key});
 
-  final List<String> sheets = [
-    'Grade sheet 1',
-    'Math – Quiz 2 Grades',
-    'Math – Assignment 2 Grades',
-    'Grade sheet 4',
-    'Grade sheet 5',
-  ];
+  @override
+  State<GradeSheets> createState() => _GradeSheetsState();
+}
+
+class _GradeSheetsState extends State<GradeSheets> {
+  bool loading = false;
+  bool error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchGradeSheets();
+  }
+
+  Future<void> fetchGradeSheets() async {
+    if (!mounted) return;
+
+    setState(() {
+      loading = true;
+      error = false;
+    });
+
+    try {
+      final sheets = await GetIt.I<GradeSheetService>().getGradeSheets();
+      if (mounted) {
+        context.read<GradeSheetCubit>().setGradeSheets(sheets);
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = true);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final gradeSheets = context.watch<GradeSheetCubit>().state;
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 27),
-
             Row(
               children: [
                 IconButton(
@@ -47,39 +78,83 @@ class GradeSheets extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-
                 IconButton(
                   icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+                    final newSheet = await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const AddGradeSheetScreen(),
+                        builder: (_) => const AddGradeSheetScreen(),
                       ),
                     );
+
+                    if (newSheet != null && context.mounted) {
+                      context.read<GradeSheetCubit>().setGradeSheets([
+                        newSheet,
+                        ...gradeSheets,
+                      ]);
+                    }
                   },
                 ),
               ],
             ),
-            const SizedBox(height: 27),
+
+            const SizedBox(height: 16),
+
             Expanded(
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  children: List.generate(
-                    sheets.length,
-                        (index) => SheetItem(
-                      text: sheets[index],
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                GradeSheetRecord(text: sheets[index]),
+              child: RefreshIndicator(
+                onRefresh: fetchGradeSheets,
+                color: colorScheme.primary,
+                backgroundColor: colorScheme.surface,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      if (loading)
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
                           ),
-                        );
-                      },
-                    ),
+                        )
+                      else if (error)
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: const Center(
+                            child: ErrorMessage(
+                              text:
+                                  'Failed to load grade sheets. Please try again.',
+                            ),
+                          ),
+                        )
+                      else if (gradeSheets.isEmpty)
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: const Center(
+                            child: EmptyMessage(
+                              text: 'No grade sheets available.',
+                            ),
+                          ),
+                        )
+                      else
+                        Column(
+                          children: List.generate(gradeSheets.length, (index) {
+                            final sheet = gradeSheets[index];
+                            return SheetItem(
+                              text: sheet.name,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        GradeSheetRecord(text: sheet.name),
+                                  ),
+                                );
+                              },
+                            );
+                          }),
+                        ),
+                    ],
                   ),
                 ),
               ),
