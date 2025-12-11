@@ -23,9 +23,11 @@ import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/services/hive_token_storage_service.dart';
 import 'package:yaspo_staff/services/remote_announcement_service.dart';
 import 'package:yaspo_staff/services/remote_auth_service.dart';
+import 'package:yaspo_staff/services/remote_download_csv_service.dart';
 import 'package:yaspo_staff/services/remote_grade_sheet.dart';
 import 'package:yaspo_staff/services/remote_notification_service.dart';
 import 'package:yaspo_staff/services/remote_student_service.dart';
+import 'package:yaspo_staff/services/remote_tenant_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
@@ -41,7 +43,6 @@ void main() async {
 
   final students = GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
-  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService(userCubit: userCubit));
   GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
   GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
