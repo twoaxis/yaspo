@@ -65,6 +65,7 @@ class RecordBody extends StatelessWidget {
                     confirmText: "Update",
                     hasInput: true,
                     controller: gradeController,
+                    hintText: "Enter new grade",
                   );
 
                   if (result == null || !result.$1) return;

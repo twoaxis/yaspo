@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/download_csv_service.dart';
 import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
 import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
@@ -35,6 +36,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
   bool error = false;
   String searchQuery = '';
   final searchController = TextEditingController();
+  final nameFileController = TextEditingController();
   String? errorMessage;
 
   @override
@@ -128,7 +130,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                   },
                 ),
                 Builder(
-                  builder: (BuildContext stableContext) {
+                  builder: (BuildContext context) {
                     return PopupMenuButton<String>(
                       icon: Icon(
                         Icons.more_vert,
@@ -138,16 +140,17 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                       color: colorScheme.surface,
                       position: PopupMenuPosition.under,
                       onSelected: (value) async {
-                        final liveSheet = stableContext
+                        final liveSheet = context
                             .read<GradeSheetCubit>()
                             .state
                             .firstWhere((s) => s.id == widget.gradeSheet.id);
 
                         if (value == 'visible') {
                           final result = await showCustomDialog(
-                            context: stableContext,
+                            context: context,
                             title: "Change Visibility",
-                            message: "Choose whether this grade is visible to the student.",
+                            message:
+                                "Choose whether this grade is visible to the student.",
                             confirmText: "Update",
                             hasCheckbox: true,
                             initialCheckboxValue: liveSheet.visible,
@@ -165,8 +168,8 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                                 );
                             widget.onUpdatedVisibility(newVisibility);
 
-                            if (stableContext.mounted) {
-                              ScaffoldMessenger.of(stableContext).showSnackBar(
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
                                     'Visibility updated successfully',
@@ -176,8 +179,8 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                               );
                             }
                           } catch (_) {
-                            if (stableContext.mounted) {
-                              ScaffoldMessenger.of(stableContext).showSnackBar(
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text("Failed to update visibility"),
                                   backgroundColor: Colors.red,
@@ -190,7 +193,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                         if (value == 'delete') {
                           if (!context.mounted) return;
                           final result = await showCustomDialog(
-                            context: stableContext,
+                            context: context,
                             title:
                                 "Are you sure you want to delete this grade sheet?",
                             message: "This action cannot be undone.",
@@ -204,13 +207,13 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                               gradeSheetId: widget.gradeSheet.id,
                             );
 
-                            if (!stableContext.mounted) return;
-                            stableContext
+                            if (!context.mounted) return;
+                            context
                                 .read<GradeSheetCubit>()
                                 .removeGradeSheet(widget.gradeSheet.id);
-                            Navigator.pop(stableContext);
+                            Navigator.pop(context);
 
-                            ScaffoldMessenger.of(stableContext).showSnackBar(
+                            ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
                                   'Grade sheet deleted successfully',
@@ -219,8 +222,8 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                               ),
                             );
                           } catch (_) {
-                            if (stableContext.mounted) {
-                              ScaffoldMessenger.of(stableContext).showSnackBar(
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text("Failed to delete grade sheet"),
                                   backgroundColor: Colors.red,
@@ -231,8 +234,70 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                         }
 
                         if (value == 'download') {
-                          // Handle download
+                          final nameController = TextEditingController();
+                          if (!context.mounted) return;
+                          final result = await showCustomDialog(
+                            context: context,
+                            title: "Download grades as CSV",
+                            message: "Enter file name",
+                            confirmText: "Download",
+                            hasInput: true,
+                            controller: nameController,
+                            hintText: "Enter file name",
+                          );
+
+                          if (result == null) return;
+
+                          final (confirmed, _) = result;
+                          if (!confirmed) return;
+
+                          final fileName = nameController.text.trim();
+                          if (fileName.isEmpty && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("File name cannot be empty"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+
+                          final rows = [
+                            ["Student Name", "Grade"],
+                            ...records.map((r) {
+                              final name = getStudentNameById(r.studentId, students);
+                              return [name, r.grade];
+                            }),
+                          ];
+
+                          final csvService = GetIt.I<DownloadCsvService>();
+
+                          try {
+                            await csvService.downloadCSV(
+                              fileName: fileName,
+                              rows: rows,
+                            );
+
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("File saved: $fileName.csv"),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            }
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Failed to download file"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
                         }
+
                       },
                       itemBuilder: (_) => [
                         PopupMenuItem(

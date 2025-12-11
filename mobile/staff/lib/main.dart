@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
+import 'package:yaspo_staff/abstract/download_csv_service.dart';
 import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
 import 'package:yaspo_staff/abstract/notification_service.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
@@ -22,6 +23,7 @@ import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/services/hive_token_storage_service.dart';
 import 'package:yaspo_staff/services/remote_announcement_service.dart';
 import 'package:yaspo_staff/services/remote_auth_service.dart';
+import 'package:yaspo_staff/services/remote_download_csv_service.dart';
 import 'package:yaspo_staff/services/remote_grade_sheet.dart';
 import 'package:yaspo_staff/services/remote_notification_service.dart';
 import 'package:yaspo_staff/services/remote_student_service.dart';
@@ -36,16 +38,18 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
+
   final userCubit = UserCubit();
 
   final students = GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
-  GetIt.I.registerSingleton<AnnouncementService>(
-    RemoteAnnouncementService(userCubit: userCubit),
-  );
+  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService(userCubit: userCubit));
   GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
   GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
+  GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
+
+
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
   final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 

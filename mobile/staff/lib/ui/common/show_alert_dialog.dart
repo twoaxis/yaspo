@@ -10,6 +10,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
   bool hasCheckbox = false,
   bool initialCheckboxValue = false,
   TextEditingController? controller,
+  String? hintText,
 }) {
   bool checkboxValue = initialCheckboxValue;
 
@@ -58,7 +59,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                   TextFormField(
                     controller: controller,
                     decoration: InputDecoration(
-                      hintText: "Enter new grade",
+                      hintText: hintText,
                       filled: true,
                       fillColor: colorScheme.surface,
                       border: OutlineInputBorder(
