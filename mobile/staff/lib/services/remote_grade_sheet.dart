@@ -111,7 +111,6 @@ class RemoteGradeSheet extends GradeSheetService {
       final response = await authenticatedDio.put(
         '/grade-sheets/$gradeSheetId/records',
         data: data,
-        options: Options(headers: {'Content-Type': 'application/json'}),
       );
       if (response.statusCode == 201) {
         return GradeSheetRecord.fromJson(response.data);
