@@ -235,7 +235,9 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
 
                         if (value == 'download') {
                           final nameController = TextEditingController();
+
                           if (!context.mounted) return;
+
                           final result = await showCustomDialog(
                             context: context,
                             title: "Download grades as CSV",
@@ -252,6 +254,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                           if (!confirmed) return;
 
                           final fileName = nameController.text.trim();
+
                           if (fileName.isEmpty && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -264,12 +267,12 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
 
                           final rows = [
                             ["Student Name", "Grade"],
-                            ...records.map((r) {
-                              final name = getStudentNameById(r.studentId, students);
-                              return [name, r.grade];
-                            }),
                           ];
 
+                          for (var r in records) {
+                            final name = getStudentNameById(r.studentId, students);
+                            rows.add([name, r.grade]);
+                          }
                           final csvService = GetIt.I<DownloadCsvService>();
 
                           try {
@@ -286,7 +289,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                                 ),
                               );
                             }
-                          } catch (_) {
+                          } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
@@ -297,7 +300,6 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                             }
                           }
                         }
-
                       },
                       itemBuilder: (_) => [
                         PopupMenuItem(
