@@ -1,5 +1,6 @@
 ﻿
 using Application.DTOs.Assignment;
+using Domain.Exceptions;
 using Domain.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,23 +12,27 @@ namespace Application.Services
         private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
         private readonly IClassRepository _classRepository = classRepository;
 
-        public async Task<string> CreateAssignmentAsync(CreateAssignmentDTO dto, string userId)
+        public async Task<string> CreateAssignment(string tenantId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string userId)
         {
-            var assignmentId = Guid.NewGuid().ToString();
-            await _assignmentRepository.CreateAssignment(assignmentId, dto.Title, dto.Description, DateTime.UtcNow, dto.MaxGrade, dto.DueDate, dto.ClassId, userId);
-            return assignmentId;
+            var uuid = Guid.NewGuid().ToString();
+            var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+            
+
+            await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, createdAt, maxGrade, dueDate, userId);
+            return uuid;
         }
 
-        public async Task UpdateAssignmentAsync(string assignmentId, UpdateAssignmentDTO dto, string userId)
+        public async Task UpdateAssignment(string assignmentId, string title, string description, DateTime dueDate, int maxGrade, string userId)
         {
-            var updated = await _assignmentRepository.UpdateAssignment(assignmentId, dto.Title, dto.Description, dto.DueDate, dto.MaxGrade);
+            var updated = await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade);
             if (!updated)
             {
-                throw new KeyNotFoundException($"Assignment {assignmentId} not found.");
+                throw new InvalidAssignmentException();
             }
         }
 
-        public async Task DeleteAssignmentAsync(string assignmentId)
+        public async Task DeleteAssignment(string tenantId, string assignmentId)
         {
             await _assignmentRepository.DeleteAssignment(assignmentId);
         }
