@@ -20,7 +20,7 @@ namespace Application.Services
 
 
 
-        public async Task AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions)
+        public async Task AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string title,string email, bool autogeneratePassword, string password, bool sendInstructions)
         {
 
             var existingStaff = await _userRepository.GetUserByEmail(email);
@@ -44,7 +44,7 @@ namespace Application.Services
 
             var uuid = Guid.NewGuid().ToString();
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
-            await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), []);
+            await _userRepository.CreateUser(uuid, name,title, email, hashedPassword, UserType.STAFF, tenantId.ToString(), []);
 
             if (autogeneratePassword || sendInstructions)
             {
@@ -55,7 +55,7 @@ namespace Application.Services
 
         }
 
-        public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string email, bool regeneratePassword, string password ,ICollection<string> permissions)
+        public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name,string title, string email, bool regeneratePassword, string password ,ICollection<string> permissions)
         {
             var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
            
@@ -87,6 +87,7 @@ namespace Application.Services
             var hashedPassword =  changedPassword ? BCrypt.Net.BCrypt.HashPassword(newPassword, 10): existingStaff.Password;
 
             name = string.IsNullOrEmpty(name) ? existingStaff.Name : name;
+            title = string.IsNullOrEmpty(title)?existingStaff.Title : title;
             email = string.IsNullOrEmpty(email) ? existingStaff.Email : email;
             bool emailChanged = !string.IsNullOrWhiteSpace(email) && email != existingStaff.Email;
 
@@ -103,7 +104,7 @@ namespace Application.Services
                 _emailProvider.SendEmail(email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
             }
 
-                List<Permission> Permissions = new List<Permission>();
+             List<Permission> Permissions = new List<Permission>();
             
             foreach (var p in permissions)
             {
@@ -117,9 +118,34 @@ namespace Application.Services
                 });
             }
 
-            await _userRepository.UpdateUser(staffId, name, email, hashedPassword, Permissions);
+            await _userRepository.UpdateUser(staffId, name, title,email, hashedPassword, Permissions);
 
         }
+
+        public async Task UpdateSelfProfile(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string title){
+
+            var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
+
+            if (existingStaff.TenantId != tenantId)
+            {
+                throw new InvalidTenantException();
+            }
+            if (existingStaff.Type != UserType.STAFF)
+            {
+                throw new InvalidUserTypeException();
+            }
+
+            name = string.IsNullOrEmpty(name) ? existingStaff.Name : name;
+            title = string.IsNullOrEmpty(title) ? existingStaff.Title : title;
+
+            await _userRepository.UpdateUser(staffId, name, title, existingStaff.Email, existingStaff.Password, existingStaff.Permissions);
+
+
+
+
+        }
+
+
         public async Task DeleteStaff(string staffId , string tenantId)
         {
            var existingStaff = await _userRepository.GetUserById(staffId);

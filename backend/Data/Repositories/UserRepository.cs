@@ -9,18 +9,19 @@ namespace Data.Repositories;
 public class UserRepository(AppDbContext appDbContext) : IUserRepository
 {
     private readonly AppDbContext _context = appDbContext;
-    public async Task CreateUser(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
+    public async Task CreateUser(string id, string name, string? title,string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
     {
-        _context.Users.Add(new User(id, name, email, password, type, tenantId, permissions));
+        _context.Users.Add(new User(id, name, title, email, password, type, tenantId, permissions));
         await _context.SaveChangesAsync();
     }
-    public async Task UpdateUser(string id, string name, string email, string password, ICollection<Permission> permissions) 
+    public async Task UpdateUser(string id, string name,string? title ,string email, string password, ICollection<Permission> permissions) 
     {
            await _context.Users
 		   .Where(u => u.Id == id)
 			.ExecuteUpdateAsync(u => u
 				.SetProperty(u => u.Name, name)
-				.SetProperty(u => u.Email, email)
+				.SetProperty(u => u.Title, title)
+                .SetProperty(u => u.Email, email)
 				.SetProperty(u => u.Password, password)
 			);
 

@@ -233,6 +233,9 @@ namespace Data.Migrations
                         .HasColumnType("varchar(255)")
                         .HasColumnName("tenant");
 
+                    b.Property<string>("Title")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("longtext")

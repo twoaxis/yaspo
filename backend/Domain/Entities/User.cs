@@ -8,6 +8,7 @@ public class User
     public string Name { get;  set; } = null!;
     public string Email { get;  set; } = null!;
     public string Password { get;  set; } = null!;
+    public string? Title { get; set; } = null!;
     public string? TenantId { get;  set; }
     public Tenant? Tenant { get;  set; }
 
@@ -19,7 +20,7 @@ public class User
 
     public User() { }
 
-    public User(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
+    public User(string id, string name,string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
     {
         Id = id;
         Name = name;
@@ -29,4 +30,18 @@ public class User
         TenantId = tenantId;
         Permissions = permissions;
     }
+
+    public User(string id, string name,string? title, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
+    {
+        Id = id;
+        Name = name;
+        Title = title;
+        Email = email;
+        Password = password;
+        Type = type;
+        TenantId = tenantId;
+        Permissions = permissions;
+    }
+
+
 }

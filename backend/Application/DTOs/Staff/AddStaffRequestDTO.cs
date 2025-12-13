@@ -14,6 +14,9 @@ namespace Application.DTOs.Staff
         [JsonPropertyName("name")]
         public string Name { get; set; } = string.Empty;
         [Required]
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+        [Required]
         [JsonPropertyName("email")]
         [EmailAddress]
         public string Email { get; set; } = string.Empty;

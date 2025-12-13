@@ -25,7 +25,7 @@ namespace Api.Controllers
             }
             try
             {
-                await _staffService.AddStaff(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
+                await _staffService.AddStaff(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title,request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
                 return Ok();
             }
             catch (UserExistsException)
@@ -49,7 +49,40 @@ namespace Api.Controllers
             }
             try
             {
-                await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.RegeneratePassword, request.Password, request.Permissions);
+                await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title,request.Email, request.RegeneratePassword, request.Password, request.Permissions);
+                return Ok();
+            }
+            catch (UserNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (InvalidTenantException)
+            {
+                return Forbid();
+            }
+            catch (InvalidCredentialsException)
+            {
+                return BadRequest();
+            }
+            catch (InvalidPermissionException)
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpPatch("{id}/selfProfile")]
+        [Authorize(Policy = "RequireManageSelfProfile")]
+        public async Task<IActionResult> UpdateSelfProfile([FromRoute] string id, [FromBody] UpdateSelfProfileRequestDTO request)
+        {
+            var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+          
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            try
+            {
+                await _staffService.UpdateSelfProfile(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title);
                 return Ok();
             }
             catch (UserNotFoundException)
@@ -65,6 +98,7 @@ namespace Api.Controllers
                 return BadRequest();
             }
         }
+
 
         [HttpDelete("{id}")]
         [Authorize(Policy = "RequireManageStaff")]
