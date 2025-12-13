@@ -14,7 +14,7 @@ namespace Data.Repositories
         {
             _context = context;
         }
-        public async Task CreateAssignment(string assignmentId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string classId, string authorId)
+        public async Task CreateAssignment(string assignmentId, string classId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string authorId)
         {
             _context.Assignments.Add(new Assignment(title, description, createdAt, maxGrade, dueDate, classId, authorId) { Id = assignmentId });
             await _context.SaveChangesAsync();
@@ -37,5 +37,7 @@ namespace Data.Repositories
         {
             await _context.Assignments.Where(a => a.Id == id).ExecuteDeleteAsync();
         }
+
+       
     }
 }

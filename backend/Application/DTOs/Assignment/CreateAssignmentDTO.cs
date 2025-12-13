@@ -17,9 +17,7 @@ namespace Application.DTOs.Assignment
         [Required]
         [JsonPropertyName("due_date")]
         public DateTime DueDate { get; set; }
-        [Required]
-        [JsonPropertyName("class_id")]
-        public string ClassId { get; set; } = string.Empty;
-
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }= DateTime.UtcNow;
     }
 }
