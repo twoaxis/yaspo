@@ -55,10 +55,10 @@ namespace Application.Services
 
         }
 
-        public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name,string title, string email, bool regeneratePassword, string password ,ICollection<string> permissions)
+        public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string title, string email, bool regeneratePassword, string password, ICollection<string> permissions)
         {
             var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
-           
+
             if (existingStaff.TenantId != tenantId)
             {
                 throw new InvalidTenantException();
@@ -67,8 +67,8 @@ namespace Application.Services
             {
                 throw new InvalidUserTypeException();
             }
-          
-            string newPassword ="";
+
+            string newPassword = "";
             bool changedPassword = false;
             if (regeneratePassword)
             {
@@ -82,12 +82,11 @@ namespace Application.Services
                     newPassword = password;
                     changedPassword = true;
                 }
-               
             }
-            var hashedPassword =  changedPassword ? BCrypt.Net.BCrypt.HashPassword(newPassword, 10): existingStaff.Password;
+            var hashedPassword = changedPassword ? BCrypt.Net.BCrypt.HashPassword(newPassword, 10) : existingStaff.Password;
 
             name = string.IsNullOrEmpty(name) ? existingStaff.Name : name;
-            title = string.IsNullOrEmpty(title)?existingStaff.Title : title;
+            title = string.IsNullOrEmpty(title) ? existingStaff.Title : title;
             email = string.IsNullOrEmpty(email) ? existingStaff.Email : email;
             bool emailChanged = !string.IsNullOrWhiteSpace(email) && email != existingStaff.Email;
 
@@ -99,27 +98,33 @@ namespace Application.Services
             {
                 _emailProvider.SendEmail(email, "Email Changed", $"Your email for {tenantName} has been changed. Your new email is: {email}");
             }
-            else if(changedPassword)
+            else if (changedPassword)
             {
                 _emailProvider.SendEmail(email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
             }
 
-             List<Permission> Permissions = new List<Permission>();
-            
-            foreach (var p in permissions)
+            List<Permission> Permissions = new List<Permission>();
+
+            if (permissions == null || permissions.Count == 0)
             {
-                if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
-                    throw new InvalidPermissionException(); 
-
-                Permissions.Add(new Permission
-                {
-                    Type = parsed,
-                    UserId = staffId
-                });
+                Permissions = existingStaff.Permissions.ToList();
             }
+            else
+            {
+                foreach (var p in permissions)
+                {
+                    if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
+                        throw new InvalidPermissionException();
 
-            await _userRepository.UpdateUser(staffId, name, title,email, hashedPassword, Permissions);
+                    Permissions.Add(new Permission
+                    {
+                        Type = parsed,
+                        UserId = staffId
+                    });
+                }
 
+            }
+            await _userRepository.UpdateUser(staffId, name, title, email, hashedPassword, Permissions);
         }
 
         public async Task UpdateSelfProfile(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string title){

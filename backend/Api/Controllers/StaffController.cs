@@ -1,6 +1,7 @@
 ﻿using Application.DTOs.Staff;
 using Application.DTOs.Tenant;
 using Application.Services;
+using Domain.Entities;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -42,14 +43,40 @@ namespace Api.Controllers
         [Authorize(Policy = "RequireManageStaff")]
         public async Task<IActionResult> UpdateStaff([FromRoute] string id, [FromBody] UpdateStaffRequestDTO request)
         {
+            bool hasAnyValue = typeof(UpdateStaffRequestDTO).GetProperties()
+                .Any(prop =>
+                {
+                    var value = prop.GetValue(request);
+                    if (value == null)
+                        return false;
+
+                    if (prop.PropertyType == typeof(string))
+                        return !string.IsNullOrEmpty((string?)value);
+
+                    if (prop.PropertyType == typeof(List<string>))
+                        return ((ICollection<string>?)value)?.Count > 0;
+
+                    if (prop.PropertyType == typeof(bool))
+                        return (bool)value;
+
+                    return true;
+                });
+
+            if (!hasAnyValue)
+            {
+                return BadRequest();
+            }
+
             var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
+
             try
             {
-                await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title,request.Email, request.RegeneratePassword, request.Password, request.Permissions);
+                await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title, request.Email, request.RegeneratePassword, request.Password, request.Permissions);
                 return Ok();
             }
             catch (UserNotFoundException)
@@ -74,6 +101,12 @@ namespace Api.Controllers
         [Authorize(Policy = "RequireManageSelfProfile")]
         public async Task<IActionResult> UpdateSelfProfile([FromRoute] string id, [FromBody] UpdateSelfProfileRequestDTO request)
         {
+            bool hasAnyValue = false;
+            hasAnyValue = !string.IsNullOrEmpty(request.Name) || !string.IsNullOrEmpty(request.Title);
+            if (!hasAnyValue)
+            {
+                return BadRequest();
+            }
             var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
           
             if (!ModelState.IsValid)

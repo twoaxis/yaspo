@@ -201,14 +201,66 @@ namespace Application.Tests.Services
 
         [Fact]
 
+        public async Task UpdateStaff_ThrowingExceptionForInvalidPermissions()
+        {
+            string newName = "John Smith Updated";
+            string email = "";
+            bool regeneratePassword = false;
+            string password = "";
+            var permissions = new List<string> { "MANAGE_STAFF" , "MANAGE_SELF_PROFILLE" };
+
+            User existingStaff = new User
+            {
+                Id = "staff123",
+                Name = "John Smith",
+                Title = "Manager",
+                Email = "JohnSmith@gmail.com",
+                Password = "oldhashedpassword",
+                Type = UserType.STAFF,
+                TenantId = "tenant-123",
+                Permissions = new List<Permission>()
+            };
+
+            _mockUserRepository.Setup(repo => repo.GetUserById(existingStaff.Id)).ReturnsAsync(existingStaff);
+
+            _mockUserRepository.Setup(repo => repo.UpdateUser(
+                existingStaff.Id,
+                newName,
+                It.IsAny<string>(),
+                existingStaff.Email,
+                existingStaff.Password,
+                It.Is<ICollection<Permission>>(perms => perms.Count == 2)
+            )).Returns(Task.CompletedTask);
+
+            await Assert.ThrowsAsync<InvalidPermissionException>(async () =>
+            await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, It.IsAny<string>(), email, regeneratePassword, password, permissions)
+            );
+
+            _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
+
+            _mockUserRepository.Verify(repo => repo.UpdateUser(
+                existingStaff.Id,
+                newName,
+                It.IsAny<string>(),
+                existingStaff.Email,
+                existingStaff.Password,
+                It.Is<ICollection<Permission>>(perms => perms.Count == 2)
+            ), Times.Never);
+
+           
+
+        }
+
+        [Fact]
+
         public async Task UpdateStaff_WithRegeneratePassword_SendsPasswordEmail()
         {
-            string newName = "John Smith";
-            var NewTitle = "Human Resource";
+            string newName = "";
+            var NewTitle = "";
             string email = ""; 
             bool regeneratePassword = true;
             string password = "";
-            var permissions = new List<string> { "MANAGE_STAFF" };
+            var permissions = new List<string> {};
 
             string? capturedNewPassword = null;
             string? capturedEmailSubject = null;
@@ -230,8 +282,8 @@ namespace Application.Tests.Services
 
             _mockUserRepository.Setup(r => r.UpdateUser(
                existingStaff.Id,
-               newName,
-               NewTitle,
+               existingStaff.Name,
+               existingStaff.Title,
                existingStaff.Email,
                It.Is<string>(p => p != existingStaff.Password),
                It.IsAny<ICollection<Permission>>()
