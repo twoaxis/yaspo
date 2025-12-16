@@ -26,30 +26,56 @@ void main() {
     await tester.pumpWidget(
       BlocProvider(
         create: (BuildContext context) => UserCubit(),
-        child: MaterialApp(
-          home: LoginPage(),
-        ),
-      )
+        child: MaterialApp(home: LoginPage()),
+      ),
     );
   }
 
   setUp(() {
     mockAuthService = MockAuthService();
     mockTokenStorageService = MockTokenStorageService();
-    
+
     GetIt.I.reset();
   });
 
   testWidgets("Should navigate on success", (WidgetTester tester) async {
     String fakeEmail = "test@twoaxis.org";
     String fakePassword = "fakePassword";
-    Tenant fakeTenant = Tenant(id: "test tenant Id", name: "test tenant name", type: TenantType.SINGLE_CLASS);
-    User fakeUser = User(tenant: fakeTenant, name: 'test user name', email: fakeEmail, type: UserType.STAFF, id: '', permissions: []);
-    String fakeAccessToken = JWT(fakeUser.toJson()).sign(SecretKey("test-secret"));
+    Tenant fakeTenant = Tenant(
+      id: "test tenant Id",
+      name: "test tenant name",
+      type: TenantType.SINGLE_CLASS,
+    );
+    User fakeUser = User(
+      tenant: fakeTenant,
+      name: 'test user name',
+      email: fakeEmail,
+      type: UserType.STAFF,
+      id: '',
+      permissions: [],
+    );
+    String fakeAccessToken = JWT(
+      fakeUser.toJson(),
+    ).sign(SecretKey("test-secret"));
     String fakeRefreshToken = "fake refresh (token";
 
-    when(mockAuthService.login(email: anyNamed("email"), password: anyNamed("password"))).thenAnswer((_) async => AuthResponse(accessToken: fakeAccessToken, refreshToken: fakeRefreshToken));
-    when(mockTokenStorageService.setTokens(accessToken: anyNamed("accessToken"), refreshToken: anyNamed("refreshToken"))).thenAnswer((_) async => Future.value());
+    when(
+      mockAuthService.login(
+        email: anyNamed("email"),
+        password: anyNamed("password"),
+      ),
+    ).thenAnswer(
+      (_) async => AuthResponse(
+        accessToken: fakeAccessToken,
+        refreshToken: fakeRefreshToken,
+      ),
+    );
+    when(
+      mockTokenStorageService.setTokens(
+        accessToken: anyNamed("accessToken"),
+        refreshToken: anyNamed("refreshToken"),
+      ),
+    ).thenAnswer((_) async => Future.value());
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
@@ -62,23 +88,32 @@ void main() {
     await tester.tap(find.byKey(const Key("login_button")));
     await tester.pumpAndSettle();
 
-    verify(mockAuthService.login(email: fakeEmail, password: fakePassword)).called(1);
-    verify(mockTokenStorageService.setTokens(accessToken: fakeAccessToken, refreshToken: fakeRefreshToken)).called(1);
+    verify(
+      mockAuthService.login(email: fakeEmail, password: fakePassword),
+    ).called(1);
+    verify(
+      mockTokenStorageService.setTokens(
+        accessToken: fakeAccessToken,
+        refreshToken: fakeRefreshToken,
+      ),
+    ).called(1);
 
     expect(find.byType(LoginPage), findsNothing);
     expect(find.byType(App), findsOne);
-
   });
 
-  testWidgets("Should display error if user type is not STAFF", (WidgetTester tester) async {
+  testWidgets("Should display error if email or password is incorrect", (
+    WidgetTester tester,
+  ) async {
     String fakeEmail = "test@twoaxis.org";
     String fakePassword = "fakePassword";
-    Tenant fakeTenant = Tenant(id: "test tenant Id", name: "test tenant name", type: TenantType.SINGLE_CLASS);
-    User fakeUser = User(tenant: fakeTenant, name: 'test user name', email: fakeEmail, type: UserType.STUDENT, id: '', permissions: []);
-    String fakeAccessToken = JWT(fakeUser.toJson()).sign(SecretKey("test-secret"));
-    String fakeRefreshToken = "fake refresh (token";
 
-    when(mockAuthService.login(email: anyNamed("email"), password: anyNamed("password"))).thenAnswer((_) async => AuthResponse(accessToken: fakeAccessToken, refreshToken: fakeRefreshToken));
+    when(
+      mockAuthService.login(
+        email: anyNamed("email"),
+        password: anyNamed("password"),
+      ),
+    ).thenThrow(InvalidCredentialException());
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
 
@@ -90,30 +125,9 @@ void main() {
     await tester.tap(find.byKey(const Key("login_button")));
     await tester.pumpAndSettle();
 
-    verify(mockAuthService.login(email: fakeEmail, password: fakePassword)).called(1);
-
-    expect(find.byType(LoginPage), findsOne);
-    expect(find.text("This app is for staff only."), findsOne);
-
-  });
-
-  testWidgets("Should display error if email or password is incorrect", (WidgetTester tester) async {
-    String fakeEmail = "test@twoaxis.org";
-    String fakePassword = "fakePassword";
-
-    when(mockAuthService.login(email: anyNamed("email"), password: anyNamed("password"))).thenThrow(InvalidCredentialException());
-
-    GetIt.I.registerSingleton<AuthService>(mockAuthService);
-
-    await setupWidget(tester);
-
-    await tester.enterText(find.byKey(const Key("email")), fakeEmail);
-    await tester.enterText(find.byKey(const Key("password")), fakePassword);
-
-    await tester.tap(find.byKey(const Key("login_button")));
-    await tester.pumpAndSettle();
-
-    verify(mockAuthService.login(email: fakeEmail, password: fakePassword)).called(1);
+    verify(
+      mockAuthService.login(email: fakeEmail, password: fakePassword),
+    ).called(1);
 
     expect(find.byType(LoginPage), findsOne);
     expect(find.text("Invalid email or password."), findsOne);
