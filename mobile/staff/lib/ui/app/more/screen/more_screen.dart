@@ -27,13 +27,17 @@ class MoreScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 27),
-            Text(
-              "Math 2025",
-              style: TextStyle(
-                fontSize: 24,
-                color: colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
+            BlocBuilder<UserCubit, User?>(
+              builder: (context, user) {
+                return Text(
+                  user!.tenant!.name,
+                  style: TextStyle(
+                    fontSize: 24,
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                );
+              },
             ),
             SizedBox(height: 24),
             BorderedContainer(
@@ -54,13 +58,19 @@ class MoreScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Mr. Mohamed Eldahtoury',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            ),
+                          BlocBuilder<UserCubit, User?>(
+                            builder: (context, user) {
+                              return Text(
+                                user!.name,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 1),
                           Text(
@@ -93,7 +103,9 @@ class MoreScreen extends StatelessWidget {
                 children: [
                   BlocBuilder<UserCubit, User?>(
                     builder: (BuildContext context, User? user) {
-                      if (user?.permissions.contains(Permission.MANAGE_STUDENTS) ??
+                      if (user?.permissions.contains(
+                            Permission.MANAGE_STUDENTS,
+                          ) ??
                           false) {
                         return Column(
                           children: [
