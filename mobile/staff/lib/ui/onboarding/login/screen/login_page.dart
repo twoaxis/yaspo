@@ -2,6 +2,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/auth_service.dart';
+import 'package:yaspo_staff/abstract/notification_service.dart';
+import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
@@ -14,9 +17,6 @@ import 'package:yaspo_staff/ui/common/exception_container.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/tenant_error_widget.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:yaspo_staff/values/spaces.dart';
-
-import '../../../../abstract/auth_service.dart';
-import '../../../../abstract/token_storage_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -92,21 +92,30 @@ class _LoginPageState extends State<LoginPage> {
 
           final tenant = userData.tenant;
 
-          if (tenant == null) {
-            if (mounted) {
-              showDialog(
-                context: context,
-                builder: (BuildContext context) => const TenantErrorDialog(),
-              );
-            }
-          } else {
-            if (mounted) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => App()),
-              );
-            }
-          }
+        if (tenant == null && mounted) {
+          showDialog(
+            context: context,
+            builder: (_) => const TenantErrorDialog(),
+          );
+          return;
+        }
+        final notificationService = GetIt.I<NotificationService>();
+        final hasPermission = await notificationService.hasPermission();
+
+        if (!mounted) return;
+
+        if (hasPermission) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => const App()),
+            (_) => false,
+          );
+        } else {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => const NotificationScreen()),
+            (_) => false,
+          );
         }
       }
     } on InvalidCredentialException {

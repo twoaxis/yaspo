@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_staff/services/notification_service.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/notification_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
@@ -10,25 +11,15 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final notificationService = GetIt.I<NotificationService>();
+
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: 27),
-            Align(
-              alignment: Alignment.topLeft,
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: Icon(
-                  Icons.arrow_back,
-                  color: colorScheme.onPrimary,
-                  size: 25,
-                ),
-              ),
-            ),
-            const SizedBox(height: 23),
             Text(
               "Allow notifications to stay\non track with your learning!",
               style: TextStyle(
@@ -37,6 +28,7 @@ class NotificationScreen extends StatelessWidget {
                 color: colorScheme.onPrimary,
               ),
             ),
+
             const SizedBox(height: 12),
             Text(
               "Get reminders, course updates, and\nimportant announcements.\nYou can change your notification settings\nanytime.",
@@ -46,27 +38,37 @@ class NotificationScreen extends StatelessWidget {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            SizedBox(height: 72),
+
+            const SizedBox(height: 72),
             Image.asset("assets/images/notification_box.png"),
-            const Spacer(),
+
+            const SizedBox(height: 180),
             PrimaryButton(
               text: "Turn On Notifications",
               onPressed: () async {
-                // await NotificationService().requestPermissionAndInitializeLocal();
-                if (context.mounted) {
-                  Navigator.pushReplacement(
+                await notificationService.requestPermission();
+
+                final granted = await notificationService.hasPermission();
+
+                if (!context.mounted) return;
+
+                if (granted) {
+                  Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute(builder: (context) => const App()),
+                    MaterialPageRoute(builder: (_) => const App()),
+                    (_) => false,
                   );
                 }
               },
             ),
+
             const SizedBox(height: 20),
+
             GestureDetector(
               onTap: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => App()),
+                  MaterialPageRoute(builder: (_) => const App()),
                 );
               },
               child: Text(
@@ -79,7 +81,6 @@ class NotificationScreen extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 20),
           ],
         ),
       ),
