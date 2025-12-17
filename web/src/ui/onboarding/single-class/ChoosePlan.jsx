@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 
 import Button from "../../common/input/Button";
+import { useNavigate } from "react-router-dom";
 
 export const Main = styled.div`
 	background: rgba(255, 255, 255, 1);
@@ -108,11 +109,12 @@ const ChooseButton = styled(Button)`
 	}
 `;
 
-export default function ChoosePlan({ setPlan }) {
+export default function ChoosePlan({ setPlan, onBack }) {
+	
 	return (
 		<Main>
 			<Header>
-			<BackArrow onClick={() => navigate(-1)}>
+			<BackArrow onClick={onBack}>
 				<FontAwesomeIcon icon={faArrowLeft} />
 			</BackArrow>
 			</Header>

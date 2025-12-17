@@ -31,6 +31,9 @@ export default function OnboardingFlow() {
 		setProgression(2);
 	}
 
+	const onBack = () => {
+		setProgression(progression - 1);
+	}
 	const submit = async (e, name) => {	
 		e.preventDefault();
 		
@@ -53,8 +56,8 @@ export default function OnboardingFlow() {
 	return (
 		<>
 			{ progression === 0 && <ChooseTenantType setTenantType={setTenantType} /> }
-			{ progression === 1 && <ChoosePlan setPlan={setPlanType} /> }
-			{ progression === 2 && <ChooseClassName submit={submit} /> }
+			{ progression === 1 && <ChoosePlan setPlan={setPlanType} onBack={onBack}/> }
+			{ progression === 2 && <ChooseClassName submit={submit} onBack={onBack} /> }
 		</>
 	)
 }
