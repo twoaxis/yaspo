@@ -52,7 +52,7 @@ class NotificationScreen extends StatelessWidget {
             PrimaryButton(
               text: "Turn On Notifications",
               onPressed: () async {
-                await NotificationService().requestPermissionAndInitializeLocal();
+                // await NotificationService().requestPermissionAndInitializeLocal();
                 if (context.mounted) {
                   Navigator.pushReplacement(
                     context,

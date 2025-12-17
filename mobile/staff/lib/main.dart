@@ -16,7 +16,6 @@ import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/firebase_options.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/services/hive_token_storage_service.dart';
-import 'package:yaspo_staff/services/notification_service.dart';
 import 'package:yaspo_staff/services/remote_announcement_service.dart';
 import 'package:yaspo_staff/services/remote_auth_service.dart';
 import 'package:yaspo_staff/services/remote_student_service.dart';
@@ -30,7 +29,6 @@ import 'package:get_it/get_it.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await NotificationService().configureFirebaseOnly();
   await Hive.initFlutter();
 
   final userCubit = UserCubit();
