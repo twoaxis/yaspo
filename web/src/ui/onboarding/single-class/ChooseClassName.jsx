@@ -45,15 +45,14 @@ const ChooseButton = styled(Button)`
 		background-color: #7f1414;
 	}
 `;
-export default function ChooseClassName({ submit }) {
+export default function ChooseClassName({ submit, onBack}) {
 
 	const [name, setName] = useState("");
-	const navigate = useNavigate();
 
 	return (
 		<Main>
 			<Header>
-				<BackArrow onClick={() => navigate(0)}>
+				<BackArrow onClick={onBack}>
 					<FontAwesomeIcon icon={faArrowLeft} />
 				</BackArrow>
 			</Header>

@@ -109,14 +109,12 @@ const ChooseButton = styled(Button)`
 	}
 `;
 
-export default function ChoosePlan({ setPlan }) {
-
-	const navigate = useNavigate();
+export default function ChoosePlan({ setPlan, onBack }) {
 	
 	return (
 		<Main>
 			<Header>
-			<BackArrow onClick={() => navigate(0)}>
+			<BackArrow onClick={onBack}>
 				<FontAwesomeIcon icon={faArrowLeft} />
 			</BackArrow>
 			</Header>
