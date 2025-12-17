@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
+import 'package:yaspo_staff/model/option/option_data.dart';
 import 'package:yaspo_staff/model/student/student.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
-import 'package:yaspo_staff/ui/common/options_icon.dart';
+import 'package:yaspo_staff/ui/common/options/options_item.dart';
 
 class StudentBody extends StatelessWidget {
   final Student student;
@@ -37,15 +38,26 @@ class StudentBody extends StatelessWidget {
                 ),
               ),
             ),
-            OptionsIcon(
-              titleText: 'Student',
-              contentText: 'student',
-              optionKey: Key("${student.id}-options"),
-              deleteKey: Key("${student.id}-delete"),
-              onDelete: onDelete,
-              deleteRequest: () {
-                GetIt.I<StudentService>().deleteStudent(id: student.id);
-              },
+            OptionsItem(
+              iconKey: Key("${student.id}-options"),
+              key: Key("${student.id}-delete"),
+              options: [
+                OptionData(
+                  key: Key("${student.id}-delete"),
+                  label: 'Delete Student',
+                  icon: Icons.delete,
+                  confirmTitle: 'Delete Student',
+                  confirmMessage:
+                      'Are you sure you want to delete this student?',
+                  confirmActionText: 'Delete',
+                  onTap: () async {
+                    await GetIt.I<StudentService>().deleteStudent(
+                      id: student.id,
+                    );
+                    onDelete();
+                  },
+                ),
+              ],
             ),
           ],
         ),

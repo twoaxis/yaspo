@@ -5,9 +5,10 @@ import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/permission.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
+import 'package:yaspo_staff/model/option/option_data.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/options_icon.dart';
+import 'package:yaspo_staff/ui/common/options/options_item.dart';
 import 'package:yaspo_staff/util/time_format.dart';
 
 class AnnouncementBody extends StatelessWidget {
@@ -62,17 +63,26 @@ class AnnouncementBody extends StatelessWidget {
             BlocBuilder<UserCubit, User?>(
               builder: (BuildContext context, User? user) {
                 if (user!.permissions.contains(Permission.EDUCATOR)) {
-                  return OptionsIcon(
-                    titleText: 'Announcement',
-                    contentText: 'announcement',
-                    optionKey: Key("${announcement.id}-options"),
-                    deleteKey: Key("${announcement.id}-delete"),
-                    onDelete: onDelete,
-                    deleteRequest: () {
-                      GetIt.I<AnnouncementService>().deleteAnnouncement(
-                        announcementId: announcement.id,
-                      );
-                    },
+                  return OptionsItem(
+                    iconKey: Key("${announcement.id}-options"),
+                    options: [
+                      OptionData(
+                        key: Key("${announcement.id}-delete"),
+                        label: 'Delete Announcement',
+                        icon: Icons.delete,
+                        confirmTitle: 'Delete Announcement',
+                        confirmMessage:
+                            'Are you sure you want to delete this announcement?',
+                        confirmActionText: 'Delete',
+                        onTap: () async {
+                          await GetIt.I<AnnouncementService>()
+                              .deleteAnnouncement(
+                                announcementId: announcement.id,
+                              );
+                          onDelete();
+                        },
+                      ),
+                    ],
                   );
                 }
                 return SizedBox();

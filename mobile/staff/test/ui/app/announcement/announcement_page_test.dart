@@ -209,7 +209,7 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
 
-    // expect(find.text('Announcement deleted successfully'), findsOneWidget);
+    expect(find.text('Delete Announcement completed'), findsOneWidget);
 
     verify(
       mockAnnouncementService.deleteAnnouncement(
@@ -219,9 +219,7 @@ void main() {
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets('Should shows error when delete announcement', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('Should shows error when delete announcement', (WidgetTester tester) async {
     const announcementId = '123';
     String fakeEmail = "test@twoaxis.org";
     Tenant fakeTenant = Tenant(
@@ -268,7 +266,7 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
 
-    // expect(find.text('Sorry: Failed to delete announcement'), findsOneWidget);
+    // expect(find.text('Failed to complete Delete Announcement'), findsOneWidget);
 
     verify(
       mockAnnouncementService.deleteAnnouncement(
