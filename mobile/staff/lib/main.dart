@@ -11,6 +11,7 @@ import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
+import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/firebase_options.dart';
 import 'package:yaspo_staff/model/user/user.dart';
@@ -114,8 +115,12 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       home: BlocBuilder<UserCubit, User?>(
-        builder: (context, user) {
-          return user == null ? const LoginPage() : const App();
+        builder: (context, user) => switch (user?.type) {
+          null => const LoginPage(),
+          UserType.STAFF => const App(),
+          UserType.STUDENT => const Scaffold(
+            body: Center(child: Text('Students Home Page')),
+          ),
         },
       ),
     );

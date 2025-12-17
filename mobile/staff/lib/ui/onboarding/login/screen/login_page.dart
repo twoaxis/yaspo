@@ -54,36 +54,41 @@ class _LoginPageState extends State<LoginPage> {
 
       var userData = TokenUtil.decodeToken(response.accessToken);
 
-      if (userData.type != UserType.STAFF) {
-        setState(() {
-          errorException = "This app is for staff only.";
-        });
-      } else {
-        await GetIt.I<TokenStorageService>().setTokens(
-          accessToken: response.accessToken,
-          refreshToken: response.refreshToken,
-        );
+      await GetIt.I<TokenStorageService>().setTokens(
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+      );
 
+      if (mounted) {
+        context.read<UserCubit>().setUserModel(userData);
+      }
+
+      final tenant = userData.tenant;
+      final userType = userData.type;
+
+      if (tenant == null) {
         if (mounted) {
-          context.read<UserCubit>().setUserModel(userData);
+          showDialog(
+            context: context,
+            builder: (BuildContext context) => const TenantErrorDialog(),
+          );
         }
-
-        final tenant = userData.tenant;
-
-        if (tenant == null) {
-          if (mounted) {
-            showDialog(
-              context: context,
-              builder: (BuildContext context) => const TenantErrorDialog(),
-            );
-          }
-        } else {
-          if (mounted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => App()),
-            );
-          }
+      } else {
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                if (userType == UserType.STAFF) {
+                  return App();
+                } else {
+                  return Scaffold(
+                    body: Center(child: Text('Students Home Page')),
+                  );
+                }
+              },
+            ),
+          );
         }
       }
     } on InvalidCredentialException {
@@ -181,41 +186,48 @@ class _LoginPageState extends State<LoginPage> {
                 errorException != null
                     ? ExceptionContainer(loginException: errorException!)
                     : Container(),
-                PrimaryButton(
-                  text: loading ? 'Loading...' : 'Log In',
-                  enabled: !loading,
-                  onPressed: login,
-                  testKey: "login_button",
-                ),
-                SizedBox(height: 20),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: TextStyle(
-                      color: colorScheme.onPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    children: [
-                      TextSpan(text: 'By logging, you are agreeing to our '),
-                      TextSpan(
-                        text: 'Terms of\nService',
-                        style: TextStyle(decoration: TextDecoration.underline),
-                        recognizer: TapGestureRecognizer()..onTap = () {},
-                      ),
-                      TextSpan(text: ' and '),
-                      TextSpan(
-                        text: 'Privacy Policy.',
-                        style: TextStyle(decoration: TextDecoration.underline),
-                        recognizer: TapGestureRecognizer()..onTap = () {},
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 15),
               ],
             ),
           ),
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(fullscreenSpacing),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PrimaryButton(
+              text: loading ? 'Loading...' : 'Log In',
+              enabled: !loading,
+              onPressed: login,
+              testKey: "login_button",
+            ),
+            SizedBox(height: 20),
+            RichText(
+              textAlign: TextAlign.center,
+              text: TextSpan(
+                style: TextStyle(
+                  color: colorScheme.onPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                ),
+                children: [
+                  TextSpan(text: 'By logging, you are agreeing to our '),
+                  TextSpan(
+                    text: 'Terms of\nService',
+                    style: TextStyle(decoration: TextDecoration.underline),
+                    recognizer: TapGestureRecognizer()..onTap = () {},
+                  ),
+                  TextSpan(text: ' and '),
+                  TextSpan(
+                    text: 'Privacy Policy.',
+                    style: TextStyle(decoration: TextDecoration.underline),
+                    recognizer: TapGestureRecognizer()..onTap = () {},
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
