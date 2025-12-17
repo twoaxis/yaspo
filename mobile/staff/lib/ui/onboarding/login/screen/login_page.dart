@@ -10,6 +10,7 @@ import 'package:yaspo_staff/enums/user_type.dart';
 import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
+import 'package:yaspo_staff/ui/app/notification/screen/notification.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
@@ -65,6 +66,8 @@ class _LoginPageState extends State<LoginPage> {
 
       final tenant = userData.tenant;
       final userType = userData.type;
+      final notificationService = GetIt.I<NotificationService>();
+      final hasPermission = await notificationService.hasPermission();
 
       if (tenant == null) {
         if (mounted) {
@@ -75,47 +78,29 @@ class _LoginPageState extends State<LoginPage> {
         }
       } else {
         if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) {
-                if (userType == UserType.STAFF) {
-                  return App();
-                } else {
-                  return Scaffold(
-                    body: Center(child: Text('Students Home Page')),
-                  );
-                }
-              },
-            ),
-          );
-
-          final tenant = userData.tenant;
-
-        if (tenant == null && mounted) {
-          showDialog(
-            context: context,
-            builder: (_) => const TenantErrorDialog(),
-          );
-          return;
-        }
-        final notificationService = GetIt.I<NotificationService>();
-        final hasPermission = await notificationService.hasPermission();
-
-        if (!mounted) return;
-
-        if (hasPermission) {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => const App()),
-            (_) => false,
-          );
-        } else {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => const NotificationScreen()),
-            (_) => false,
-          );
+          if (hasPermission) {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) {
+                  if (userType == UserType.STAFF) {
+                    return App();
+                  } else {
+                    return Scaffold(
+                      body: Center(child: Text('Students Home Page')),
+                    );
+                  }
+                },
+              ),
+              (_) => false,
+            );
+          } else {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (_) => const NotificationScreen()),
+              (_) => false,
+            );
+          }
         }
       }
     } on InvalidCredentialException {

@@ -15,19 +15,14 @@ import 'package:yaspo_staff/model/tenant/tenant.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
-
+import '../../../../mocks/notification.mocks.dart';
 import '../../../../mocks/auth.mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../../mocks/notification.mocks.dart';
-
-
 
 void main() {
   late MockAuthService mockAuthService;
   late MockTokenStorageService mockTokenStorageService;
   late MockNotificationService mockNotificationService;
-
 
   setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -66,8 +61,23 @@ void main() {
     ).sign(SecretKey("test-secret"));
     String fakeRefreshToken = "fake refresh (token";
 
-    when(mockAuthService.login(email: anyNamed("email"), password: anyNamed("password"))).thenAnswer((_) async => AuthResponse(accessToken: fakeAccessToken, refreshToken: fakeRefreshToken));
-    when(mockTokenStorageService.setTokens(accessToken: anyNamed("accessToken"), refreshToken: anyNamed("refreshToken"))).thenAnswer((_) async => Future.value());
+    when(
+      mockAuthService.login(
+        email: anyNamed("email"),
+        password: anyNamed("password"),
+      ),
+    ).thenAnswer(
+      (_) async => AuthResponse(
+        accessToken: fakeAccessToken,
+        refreshToken: fakeRefreshToken,
+      ),
+    );
+    when(
+      mockTokenStorageService.setTokens(
+        accessToken: anyNamed("accessToken"),
+        refreshToken: anyNamed("refreshToken"),
+      ),
+    ).thenAnswer((_) async => Future.value());
     when(mockNotificationService.hasPermission()).thenAnswer((_) async => true);
     when(
       mockAuthService.login(
@@ -91,7 +101,6 @@ void main() {
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
 
-
     await setupWidget(tester);
 
     await tester.enterText(find.byKey(const Key("email")), fakeEmail);
@@ -112,7 +121,6 @@ void main() {
 
     expect(find.byType(LoginPage), findsNothing);
     expect(find.byType(App), findsOne);
-
   });
 
   testWidgets("Should display error if email or password is incorrect", (
