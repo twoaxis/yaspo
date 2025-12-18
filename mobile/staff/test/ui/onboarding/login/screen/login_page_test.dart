@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
+import 'package:yaspo_staff/abstract/notification_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/tenant_type.dart';
@@ -14,13 +15,14 @@ import 'package:yaspo_staff/model/tenant/tenant.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
-
+import '../../../../mocks/notification.mocks.dart';
 import '../../../../mocks/auth.mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late MockAuthService mockAuthService;
   late MockTokenStorageService mockTokenStorageService;
+  late MockNotificationService mockNotificationService;
 
   setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -34,7 +36,7 @@ void main() {
   setUp(() {
     mockAuthService = MockAuthService();
     mockTokenStorageService = MockTokenStorageService();
-
+    mockNotificationService = MockNotificationService();
     GetIt.I.reset();
   });
 
@@ -76,9 +78,28 @@ void main() {
         refreshToken: anyNamed("refreshToken"),
       ),
     ).thenAnswer((_) async => Future.value());
+    when(mockNotificationService.hasPermission()).thenAnswer((_) async => true);
+    when(
+      mockAuthService.login(
+        email: anyNamed("email"),
+        password: anyNamed("password"),
+      ),
+    ).thenAnswer(
+      (_) async => AuthResponse(
+        accessToken: fakeAccessToken,
+        refreshToken: fakeRefreshToken,
+      ),
+    );
+    when(
+      mockTokenStorageService.setTokens(
+        accessToken: anyNamed("accessToken"),
+        refreshToken: anyNamed("refreshToken"),
+      ),
+    ).thenAnswer((_) async => Future.value());
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
+    GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
 
     await setupWidget(tester);
 
