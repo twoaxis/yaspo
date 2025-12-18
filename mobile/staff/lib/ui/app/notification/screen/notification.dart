@@ -12,37 +12,41 @@ class NotificationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notificationService = GetIt.I<NotificationService>();
+    final height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            SizedBox(height: height * 0.05),
             Text(
-              "Allow notifications to stay\non track with your learning!",
+              "Allow notifications to stay on track with your learning!",
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 23,
                 fontWeight: FontWeight.w700,
                 color: colorScheme.onPrimary,
               ),
             ),
-
             const SizedBox(height: 12),
             Text(
-              "Get reminders, course updates, and\nimportant announcements.\nYou can change your notification settings\nanytime.",
+              "Get reminders, course updates, and important announcements. You can change your notification settings anytime.",
               style: TextStyle(
                 fontSize: 16,
                 color: colorScheme.onPrimary,
                 fontWeight: FontWeight.w400,
               ),
             ),
-
-            const SizedBox(height: 72),
-            Image.asset("assets/images/notification_box.png"),
-
-            const SizedBox(height: 180),
+            Expanded(child: Image.asset("assets/images/notification_box.png")),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(fullscreenSpacing),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             PrimaryButton(
               text: "Turn On Notifications",
               onPressed: () async {
