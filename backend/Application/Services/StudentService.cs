@@ -56,7 +56,7 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		var uuid = Guid.NewGuid().ToString();
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
-		await _userRepository.CreateUser(uuid, name,null, email, hashedPassword, UserType.STUDENT, tenantId.ToString(), []);
+		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STUDENT, tenantId.ToString(), []);
 
 		if (autogeneratePassword || sendInstructions)
 		{

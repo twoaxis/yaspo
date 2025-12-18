@@ -108,13 +108,12 @@ public class StudentServiceTests
 
 			It.IsAny<string>(),
 			testName,
-            It.IsAny<string>(),
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
 			It.IsAny<ICollection<Permission>>()
-		)).Callback<string, string, string,string, string, UserType, string, ICollection<Permission>>((id, name,title, email, hashedPassword, type, tenantId, perms) =>
+		)).Callback<string, string, string, string, UserType, string, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, perms) =>
 		{
 			capturedHashedPassword = hashedPassword;
 		});
@@ -129,7 +128,6 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
-            It.IsAny<string>(),
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
@@ -171,13 +169,12 @@ public class StudentServiceTests
 
 			It.IsAny<string>(),
 			testName,
-            It.IsAny<string>(),
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
 			It.IsAny<ICollection<Permission>>()
-		)).Callback<string, string, string,string, string, UserType, string, ICollection<Permission>>((id, name, title, email, hashedPassword, type, tenantId, perms) =>
+		)).Callback<string, string, string, string, UserType, string, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, perms) =>
 		{
 			capturedHashedPassword = hashedPassword;
 		});
@@ -192,7 +189,6 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
-            It.IsAny<string>(),
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
@@ -238,7 +234,6 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
-            It.IsAny<string>(),
             testEmail,
 			It.Is<string>(password => password != testPassword),
 			UserType.STUDENT,

@@ -44,7 +44,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
         var uuid = Guid.NewGuid().ToString();
         var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
-        await _userRepository.CreateUser(uuid, name,title, email, hashedPassword, UserType.STAFF, tenantId.ToString(), []);
+        await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), []);
 
         if (autogeneratePassword || sendInstructions)
         {
@@ -55,7 +55,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
     }
 
-    public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string title, string email, bool regeneratePassword, string password, ICollection<string> permissions)
+    public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string email, bool regeneratePassword, string password, ICollection<string> permissions)
     {
         var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
 
@@ -88,7 +88,6 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         var oldEmail = existingStaff.Email;
 
         var updatedName = string.IsNullOrEmpty(name) ? existingStaff.Name : name;
-        var updatedTitle = string.IsNullOrEmpty(title) ? existingStaff.Title : title;
         var updatedEmail = string.IsNullOrEmpty(email) ? existingStaff.Email : email;
 
         bool emailChanged = !string.IsNullOrWhiteSpace(email) && !string.Equals(oldEmail, updatedEmail, StringComparison.OrdinalIgnoreCase);
@@ -129,7 +128,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
             }
 
         }
-        await _userRepository.UpdateUser(staffId, updatedName, updatedTitle, updatedEmail, hashedPassword, Permissions);
+        await _userRepository.UpdateUser(staffId, updatedName, updatedEmail, hashedPassword, Permissions);
     }
 
 

@@ -74,7 +74,6 @@ public class StaffServiceTests
         {
             Id = Guid.NewGuid().ToString(),
             Name = testName,
-            Title = testTitle,
             Email = testEmail,
             Password = BCrypt.Net.BCrypt.HashPassword(password, 10),
             Type = UserType.STAFF,
@@ -142,7 +141,7 @@ public class StaffServiceTests
         _mockUserRepository.Setup(repo => repo.GetUserById(staffId)) .ReturnsAsync((User?)null);
 
         await Assert.ThrowsAsync<UserNotFoundException>(async () =>
-        await _staffService.UpdateStaff(staffId, testTenantName, testTenantId, testTenantType, updatedName, It.IsAny<string>(), testEmail,false, "password", [PermissionType.MANAGE_STAFF.ToString()])
+        await _staffService.UpdateStaff(staffId, testTenantName, testTenantId, testTenantType, updatedName, testEmail,false, "password", [PermissionType.MANAGE_STAFF.ToString()])
         );
 
         _mockUserRepository.Verify(repo => repo.GetUserById(staffId), Times.Once);
@@ -162,7 +161,6 @@ public class StaffServiceTests
         {
             Id = "staff123",
             Name = "John Smith",
-            Title = "Manager",
             Email = "JohnSmith@gmail.com",
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
@@ -175,18 +173,16 @@ public class StaffServiceTests
         _mockUserRepository.Setup(repo => repo.UpdateUser(
             existingStaff.Id,
             newName,
-            It.IsAny<string>(),
             existingStaff.Email,
             existingStaff.Password,
             It.Is<ICollection<Permission>>(perms => perms.Count == 1 && perms.First().Type == PermissionType.MANAGE_STAFF)
         )).Returns(Task.CompletedTask);
 
-        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, It.IsAny<string>(), email, regeneratePassword, password, permissions);
+        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, email, regeneratePassword, password, permissions);
         _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
         _mockUserRepository.Verify(repo => repo.UpdateUser(
             existingStaff.Id,
             newName,
-            It.IsAny<string>(),
             existingStaff.Email,
             existingStaff.Password,
             It.Is<ICollection<Permission>>(perms => perms.Count == 1 && perms.First().Type == PermissionType.MANAGE_STAFF)
@@ -213,7 +209,6 @@ public class StaffServiceTests
         {
             Id = "staff123",
             Name = "John Smith",
-            Title = "Manager",
             Email = "JohnSmith@gmail.com",
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
@@ -226,14 +221,13 @@ public class StaffServiceTests
         _mockUserRepository.Setup(repo => repo.UpdateUser(
             existingStaff.Id,
             newName,
-            It.IsAny<string>(),
             existingStaff.Email,
             existingStaff.Password,
             It.Is<ICollection<Permission>>(perms => perms.Count == 2)
         )).Returns(Task.CompletedTask);
 
         await Assert.ThrowsAsync<InvalidPermissionException>(async () =>
-        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, It.IsAny<string>(), email, regeneratePassword, password, permissions)
+        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, email, regeneratePassword, password, permissions)
         );
 
         _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
@@ -241,7 +235,6 @@ public class StaffServiceTests
         _mockUserRepository.Verify(repo => repo.UpdateUser(
             existingStaff.Id,
             newName,
-            It.IsAny<string>(),
             existingStaff.Email,
             existingStaff.Password,
             It.Is<ICollection<Permission>>(perms => perms.Count == 2)
@@ -256,7 +249,6 @@ public class StaffServiceTests
     public async Task UpdateStaff_WithRegeneratePassword_SendsPasswordEmail()
     {
         string newName = "";
-        var NewTitle = "";
         string email = ""; 
         bool regeneratePassword = true;
         string password = "";
@@ -270,7 +262,6 @@ public class StaffServiceTests
         {
             Id = "staff123",
             Name = "John Smith",
-            Title ="Manager",
             Email = "JohnSmith@gmail.com",
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
@@ -283,12 +274,11 @@ public class StaffServiceTests
         _mockUserRepository.Setup(r => r.UpdateUser(
            existingStaff.Id,
            existingStaff.Name,
-           existingStaff.Title,
            existingStaff.Email,
            It.Is<string>(p => p != existingStaff.Password),
            It.IsAny<ICollection<Permission>>()
-        )).Callback<string, string,string, string, string, ICollection<Permission>>(
-        (id, name,title, email, password, perms) =>
+        )).Callback<string, string, string, string, ICollection<Permission>>(
+        (id, name, email, password, perms) =>
         {
             capturedNewPassword = password;
         }
@@ -306,7 +296,7 @@ public class StaffServiceTests
             }
         );
 
-        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName,NewTitle, email, regeneratePassword, password, permissions);
+        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, email, regeneratePassword, password, permissions);
         _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
 
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
@@ -325,7 +315,6 @@ public class StaffServiceTests
     {
         var newName = "John Smith";
         var email = "";
-        var title = "";
         var regeneratePassword = false;
         var password = "NewCustomPassword123!";
         var permissions = new List<string> { "MANAGE_STAFF" };
@@ -334,7 +323,6 @@ public class StaffServiceTests
         {
             Id = "staff123",
             Name = "John Smith",
-            Title = "Manager",
             Email = "JohnSmith@gmail.com",
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
@@ -349,12 +337,11 @@ public class StaffServiceTests
         _mockUserRepository.Setup(r => r.UpdateUser(
            existingStaff.Id,
            newName,
-           existingStaff.Title,
            existingStaff.Email,
            It.Is<string>(p => p != existingStaff.Password),
            It.IsAny<ICollection<Permission>>()
-        )).Callback<string, string,string, string, string, ICollection<Permission>>(
-            (id, name,title ,email, password, perms) =>
+        )).Callback<string, string, string, string, ICollection<Permission>>(
+            (id, name, email, password, perms) =>
         {
             hashedPassword = password;
         }
@@ -366,7 +353,7 @@ public class StaffServiceTests
             It.IsAny<string>()
         ));
 
-        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, title,email, regeneratePassword, password, permissions);
+        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName,email, regeneratePassword, password, permissions);
 
         _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
@@ -386,7 +373,6 @@ public class StaffServiceTests
     public async Task UpdateStaff_WithNewEmail_UpdatesAndSendsEmailNotification()
     {
         string newName = "";
-        string newTitle = "";
         string newEmail = "john.new@example.com";
         bool regeneratePassword = false;
         string password = "";
@@ -396,7 +382,6 @@ public class StaffServiceTests
         {
             Id = "staff123",
             Name = "John Smith",
-            Title = "Manager",
             Email = "JohnSmith@gmail.com",
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
@@ -410,25 +395,23 @@ public class StaffServiceTests
         _mockUserRepository.Setup(r => r.UpdateUser(
            existingStaff.Id,
            existingStaff.Name,
-           existingStaff.Title,
            newEmail,
            existingStaff.Password,
            It.IsAny<ICollection<Permission>>()
-        )).Callback<string, string,string ,string, string, ICollection<Permission>>(
+        )).Callback<string, string, string, string, ICollection<Permission>>(
 
-            (id, name,title,email, password, perms) =>
+            (id, name, email, password, perms) =>
             {
                 capturedEmail = email;
             }
         ).Returns(Task.CompletedTask);
 
 
-        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName,newTitle ,newEmail, regeneratePassword, password, permissions);
+        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, newEmail, regeneratePassword, password, permissions);
         _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
         _mockUserRepository.Verify(repo => repo.UpdateUser(
            existingStaff.Id,
            existingStaff.Name,
-           existingStaff.Title,
            newEmail,
            existingStaff.Password,
            It.IsAny<ICollection<Permission>>()
@@ -453,7 +436,6 @@ public class StaffServiceTests
     public async Task UpdateStaff_WithEmailAndPasswordChange()
     {
         string newName = "";
-        string newTitle = "";
         string newEmail = "john.updated@example.com";
         bool regeneratePassword = true;
         string password = "";
@@ -463,7 +445,6 @@ public class StaffServiceTests
         {
             Id = "staff123",
             Name = "John Smith",
-            Title = "Manager",
             Email = "JohnSmith@gmail.com",
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
@@ -476,13 +457,12 @@ public class StaffServiceTests
         _mockUserRepository.Setup(r => r.UpdateUser(
         existingStaff.Id,
         existingStaff.Name,
-        existingStaff.Title,
         newEmail,
         It.Is<string>(p => p != existingStaff.Password),
         It.IsAny<List<Permission>>()
         )).Returns(Task.CompletedTask);
 
-        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, newTitle,newEmail, regeneratePassword, password, permissions);
+        await _staffService.UpdateStaff(existingStaff.Id, "Test Tenant", existingStaff.TenantId!, TenantType.SINGLE_CLASS, newName, newEmail, regeneratePassword, password, permissions);
 
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
             It.Is<string>(e => e == newEmail),

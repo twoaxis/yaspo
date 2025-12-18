@@ -59,7 +59,6 @@ public class AuthServiceTests
 		_mockUserRepo.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
-            It.IsAny<string>(),
 			testEmail,
 			It.IsAny<string>(),
 			UserType.STAFF,
@@ -89,7 +88,7 @@ public class AuthServiceTests
 
 		await Assert.ThrowsAsync<UserExistsException>(() => authService.Signup("Test", testEmail, "password123"));
 
-		_mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<ICollection<Permission>>()), Times.Never);
+		_mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<ICollection<Permission>>()), Times.Never);
 		_mockRefreshRepo.Verify(r => r.AddToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
 	}
 

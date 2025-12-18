@@ -76,7 +76,7 @@ public class StaffController(StaffService staffService) : ControllerBase
 
         try
         {
-            await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title, request.Email, request.RegeneratePassword, request.Password, request.Permissions);
+            await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.RegeneratePassword, request.Password, request.Permissions);
             return Ok();
         }
         catch (UserNotFoundException)
