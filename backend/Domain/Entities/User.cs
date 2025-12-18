@@ -20,17 +20,6 @@ public class User
 
     public User() { }
 
-    public User(string id, string name,string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
-    {
-        Id = id;
-        Name = name;
-        Email = email;
-        Password = password;
-        Type = type;
-        TenantId = tenantId;
-        Permissions = permissions;
-    }
-
     public User(string id, string name,string? title, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
     {
         Id = id;

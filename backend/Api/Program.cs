@@ -51,7 +51,6 @@ builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<GradeSheetService>();
 builder.Services.AddScoped<StaffService>();
-builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<AnnouncementService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -95,7 +94,6 @@ builder.Services.AddAuthentication("JwtBearer")
 
 			ValidateAudience = true,
 			ValidAudience = "yaspo.twoaxis.org",
-			//ClockSkew = TimeSpan.FromMinutes(5),
             ValidateLifetime = true,
 			ValidateIssuerSigningKey = true,
 			IssuerSigningKey = new SymmetricSecurityKey(

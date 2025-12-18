@@ -4,9 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Domain.Exceptions
+namespace Domain.Exceptions;
+
+public class InvalidPermissionException:Exception
 {
-    public class InvalidPermissionException:Exception
-    {
-    }
 }
