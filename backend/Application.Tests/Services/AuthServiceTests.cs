@@ -82,7 +82,7 @@ public class AuthServiceTests
 		string testEmail = "existing@twoaxis.org";
 
 		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
+			.ReturnsAsync(new User("id", "Existing User", "Test Title", testEmail, "hashedpassword", UserType.STAFF, null, []));
 
 		var authService = new AuthService(_mockUserRepo.Object, _mockRefreshRepo.Object, _mockJwtProvider.Object);
 
@@ -102,6 +102,7 @@ public class AuthServiceTests
 		var user = new User(
 			id: Guid.NewGuid().ToString(),
 			name: "Test User",
+			It.IsAny<string>(),
 			email: email,
 			password: hashedPassword,
 			type: UserType.STAFF,
@@ -144,7 +145,8 @@ public class AuthServiceTests
 		var user = new User(
 			id: Guid.NewGuid().ToString(),
 			name: "Test User",
-			email: email,
+            It.IsAny<string>(),
+            email: email,
 			password: BCrypt.Net.BCrypt.HashPassword("correct_password"),
 			type: UserType.STAFF,
 			tenantId: null,
