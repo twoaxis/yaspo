@@ -1,40 +1,35 @@
-﻿
-using Application.DTOs.Assignment;
-using Domain.Exceptions;
+﻿using Domain.Exceptions;
 using Domain.Interfaces;
-using System.Collections.Generic;
-using System.Linq;
 
-namespace Application.Services
+namespace Application.Services;
+
+public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository)
 {
-    public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository)
+    private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
+    private readonly IClassRepository _classRepository = classRepository;
+
+    public async Task<string> CreateAssignment(string tenantId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string userId)
     {
-        private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
-        private readonly IClassRepository _classRepository = classRepository;
+        var uuid = Guid.NewGuid().ToString();
+        var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-        public async Task<string> CreateAssignment(string tenantId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string userId)
-        {
-            var uuid = Guid.NewGuid().ToString();
-            var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+        await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, createdAt, maxGrade, dueDate, userId);
+        return uuid;
+    }
 
-            
+    public async Task UpdateAssignment(string assignmentId, string title, string description, DateTime dueDate, int maxGrade, string userId)
+    {
+        var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
+        await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade, userId);
+        var classes = await _classRepository.GetAllClassesByTenantId(assignment.Class.TenantId);
+        if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
+    }
 
-            await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, createdAt, maxGrade, dueDate, userId);
-            return uuid;
-        }
-
-        public async Task UpdateAssignment(string assignmentId, string title, string description, DateTime dueDate, int maxGrade, string userId)
-        {
-            var updated = await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade);
-            if (!updated)
-            {
-                throw new InvalidAssignmentException();
-            }
-        }
-
-        public async Task DeleteAssignment(string tenantId, string assignmentId)
-        {
-            await _assignmentRepository.DeleteAssignment(assignmentId);
-        }
+    public async Task DeleteAssignment(string tenantId, string assignmentId)
+    {
+        var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
+        var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+        if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
+        await _assignmentRepository.DeleteAssignment(assignmentId);
     }
 }
