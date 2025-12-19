@@ -16,8 +16,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	public readonly GradeSheetService _gradeSheetService = gradeSheetService;
 
 	[HttpGet]
-	[Authorize(Policy = "RequireStaff")]
-	[Authorize(Policy = "RequireEducator")]
+	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> GetGradeSheets()
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;

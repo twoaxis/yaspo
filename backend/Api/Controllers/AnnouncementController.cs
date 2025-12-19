@@ -20,7 +20,6 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 
 	[HttpPut]
 	[Authorize(Policy = "RequireStaff")]
-	[Authorize(Policy = "RequireEducator")]
 	public async Task<IActionResult> CreateSingleClassAnnouncement([FromBody] CreateAnnouncementDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
@@ -38,7 +37,7 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	}
 
 	[HttpGet]
-	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> GetSingleClassAnnouncements()
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;

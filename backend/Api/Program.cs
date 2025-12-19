@@ -104,11 +104,24 @@ builder.Services.AddAuthentication("JwtBearer")
 
 builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireStaff", policy => policy.RequireClaim("type", "STAFF"))
+	.AddPolicy("RequireStudent", policy => policy.RequireClaim("type", "STUDENT"))
 	.AddPolicy("RequireManageTenant", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_TENANT)))
 	.AddPolicy("RequireManageStudents", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STUDENTS)))
 	.AddPolicy("RequireManageStaff", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STAFF)))
 	.AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)))
-	.AddPolicy("RequireManageSelfProfile",policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_SELF_PROFILE)));
+	.AddPolicy("RequireStudentOrEducator", policy =>
+		policy.RequireAssertion(context =>
+		{
+			if (context.User.HasClaim("type", "STUDENT"))
+				return true;
+
+			var permissions = context.User
+				.FindAll("permissions")
+				.Select(p => p.Value);
+
+			return permissions.Contains(
+				PermissionType.EDUCATOR.ToString());
+		})); // TODO: Refactor, this is not clean.
 
 var app = builder.Build();
 
