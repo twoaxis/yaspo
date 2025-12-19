@@ -12,6 +12,7 @@ public class AuthServiceTests
 	private readonly Mock<IUserRepository> _mockUserRepo = new();
 	private readonly Mock<IRefreshTokenRepository> _mockRefreshRepo = new();
 	private readonly Mock<IUserJwtProvider> _mockJwtProvider = new();
+	private readonly Mock<IFcmTokenRepository> _mockFcmTokenRepo = new();
 
 	private readonly AuthService _authService;
 
@@ -20,6 +21,7 @@ public class AuthServiceTests
 		_authService = new AuthService(
 			_mockUserRepo.Object,
 			_mockRefreshRepo.Object,
+			_mockFcmTokenRepo.Object,
 			_mockJwtProvider.Object
 		);
 	}
@@ -48,9 +50,7 @@ public class AuthServiceTests
 			.Setup(p => p.CreateToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null, UserType.STAFF, It.IsAny<IEnumerable<Permission>>()))
 			.Returns("dummy.jwt.token");
 
-		var authService = new AuthService(_mockUserRepo.Object, _mockRefreshRepo.Object, _mockJwtProvider.Object);
-
-		var result = await authService.Signup(testName, testEmail, testPassword);
+		var result = await _authService.Signup(testName, testEmail, testPassword, null);
 
 		Assert.NotNull(result);
 		Assert.Equal("dummy.jwt.token", result.AccessToken);
@@ -84,9 +84,7 @@ public class AuthServiceTests
 		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail))
 			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
 
-		var authService = new AuthService(_mockUserRepo.Object, _mockRefreshRepo.Object, _mockJwtProvider.Object);
-
-		await Assert.ThrowsAsync<UserExistsException>(() => authService.Signup("Test", testEmail, "password123"));
+		await Assert.ThrowsAsync<UserExistsException>(() => _authService.Signup("Test", testEmail, "password123", null));
 
 		_mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<ICollection<Permission>>()), Times.Never);
 		_mockRefreshRepo.Verify(r => r.AddToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
@@ -116,7 +114,7 @@ public class AuthServiceTests
 				user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions))
 			.Returns("jwt_token");
 
-		var result = await _authService.Login(email, password);
+		var result = await _authService.Login(email, password, null);
 
 		Assert.NotNull(result);
 		Assert.Equal("jwt_token", result.AccessToken);
@@ -134,7 +132,7 @@ public class AuthServiceTests
 					 .ReturnsAsync((User?)null);
 
 		await Assert.ThrowsAsync<InvalidCredentialsException>(
-			() => _authService.Login(email, "any_password"));
+			() => _authService.Login(email, "any_password", null));
 	}
 
 	[Fact]
@@ -155,6 +153,6 @@ public class AuthServiceTests
 					 .ReturnsAsync(user);
 
 		await Assert.ThrowsAsync<InvalidCredentialsException>(
-			() => _authService.Login(email, "wrong_password"));
+			() => _authService.Login(email, "wrong_password", null));
 	}
 }

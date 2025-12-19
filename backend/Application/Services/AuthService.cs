@@ -15,7 +15,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 	private readonly IFcmTokenRepository _fcmTokenRepository = fcmTokenRepository;
 	private readonly IUserJwtProvider _userJwtProvider = userJwtProvider;
 
-	public async Task<AuthResponseDTO> Signup(string name, string email, string password, string fcmToken)
+	public async Task<AuthResponseDTO> Signup(string name, string email, string password, string? fcmToken)
 	{
 		var existing = await _userRepository.GetUserByEmail(email);
 		if (existing != null)
@@ -25,7 +25,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		var uuid = Guid.NewGuid().ToString();
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password, 10);
-		await _fcmTokenRepository.AddToken(existing.Id, fcmToken);   
+		if(fcmToken != null) await _fcmTokenRepository.AddToken(existing!.Id, fcmToken);
 
 		List<Permission> permissions =
 		[
@@ -50,7 +50,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		};
 	}
 
-	public async Task<AuthResponseDTO> Login(string email, string password, string fcmToken)
+	public async Task<AuthResponseDTO> Login(string email, string password, string? fcmToken)
 	{
 		var user = await _userRepository.GetUserByEmail(email) ?? throw new InvalidCredentialsException();
 
@@ -61,7 +61,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
 		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Tenant, user.Type, user.Permissions);
-		await _fcmTokenRepository.AddToken(user.Id, fcmToken);   
+		if(fcmToken != null) await _fcmTokenRepository.AddToken(user.Id, fcmToken);   
 
 		return new AuthResponseDTO
 		{
@@ -98,7 +98,20 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 			AccessToken = acccessToken,
 			RefreshToken = newRefreshToken,
 		};
+	}
+	public async Task Logout(string userId, string refreshToken, string? fcmToken)
+	{
+		var token = await _refreshTokenRepository.GetToken(refreshToken) ?? throw new InvalidRefreshTokenException();
+		if (token.UserId != userId) 
+			throw new InvalidRefreshTokenException();
 
+		await _refreshTokenRepository.DeleteToken(refreshToken);
 
+		if(fcmToken != null) 
+		{
+			var fcmTokenFromDb = await _fcmTokenRepository.GetToken(fcmToken);
+			if (fcmTokenFromDb?.UserId == userId)
+				await _fcmTokenRepository.DeleteToken(fcmToken);
+		}
 	}
 }

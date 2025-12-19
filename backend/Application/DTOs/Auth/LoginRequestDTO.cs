@@ -17,6 +17,6 @@ public class LoginRequestDTO
 	public string Password { get; set; } = string.Empty;
 
 	[JsonPropertyName("fcm_token")]
-	public string FcmToken { get; set; } = string.Empty;
+	public string? FcmToken { get; set; }
 	 
 }
