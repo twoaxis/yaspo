@@ -27,7 +27,7 @@ public class AnnouncementRepository(AppDbContext appDbContext) : IAnnouncementRe
 	{
 		await _context.Announcements.Where(a => a.Id == id).ExecuteDeleteAsync();
 	}
-
+	
 	public async Task<Announcement?> GetAnnouncementById(string announcementId)
 	{
 		return await _context.Announcements

@@ -18,8 +18,9 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 {
 	public readonly AnnouncementService _announcementService = announcementService;
 
-	[HttpPut]
+	[HttpPut] 
 	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")] 
 	public async Task<IActionResult> CreateSingleClassAnnouncement([FromBody] CreateAnnouncementDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;

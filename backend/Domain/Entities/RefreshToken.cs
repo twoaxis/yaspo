@@ -13,6 +13,6 @@ public class RefreshToken
 	{
 		Token = token;
 		UserId = userId;
-		ExpiresAt = expiresAt;
+		ExpiresAt = expiresAt; 
 	}
 }

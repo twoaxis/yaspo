@@ -41,7 +41,7 @@ public class AuthController(AuthService authService) : ControllerBase
 
 		try
 		{
-			var response = await _authService.Login(request.Email, request.Password);
+			var response = await _authService.Login(request.Email, request.Password, request.FcmToken);
 			return Ok(response);
 		}
 		catch (InvalidCredentialsException)

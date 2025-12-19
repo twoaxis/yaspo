@@ -8,13 +8,14 @@ using System.Security.Cryptography;
 
 namespace Application.Services;
 
-public class AuthService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IUserJwtProvider userJwtProvider)
+public class AuthService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IFcmTokenRepository fcmTokenRepository, IUserJwtProvider userJwtProvider)
 {
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
+	private readonly IFcmTokenRepository _fcmTokenRepository = fcmTokenRepository;
 	private readonly IUserJwtProvider _userJwtProvider = userJwtProvider;
 
-	public async Task<AuthResponseDTO> Signup(string name, string email, string password)
+	public async Task<AuthResponseDTO> Signup(string name, string email, string password, string fcmToken)
 	{
 		var existing = await _userRepository.GetUserByEmail(email);
 		if (existing != null)
@@ -24,6 +25,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		var uuid = Guid.NewGuid().ToString();
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password, 10);
+		await _fcmTokenRepository.AddToken(existing.Id, fcmToken);   
 
 		List<Permission> permissions =
 		[
@@ -48,7 +50,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		};
 	}
 
-	public async Task<AuthResponseDTO> Login(string email, string password)
+	public async Task<AuthResponseDTO> Login(string email, string password, string fcmToken)
 	{
 		var user = await _userRepository.GetUserByEmail(email) ?? throw new InvalidCredentialsException();
 
@@ -59,6 +61,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
 		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Tenant, user.Type, user.Permissions);
+		await _fcmTokenRepository.AddToken(user.Id, fcmToken);   
 
 		return new AuthResponseDTO
 		{

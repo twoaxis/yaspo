@@ -44,7 +44,7 @@ builder.Services.AddSwaggerGen(options =>
 		}
 	});
 });
-builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, ServerVersion.AutoDetect(conn)));
+builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, ServerVersion.AutoDetect(conn))); 
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
@@ -59,6 +59,7 @@ builder.Services.AddScoped<IClassRepository, ClassRepository>();
 builder.Services.AddScoped<IGradeSheetRepository, GradeSheetRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
+builder.Services.AddScoped<IFcmTokenRepository, FcmTokenRepository>();
 
 builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 {
