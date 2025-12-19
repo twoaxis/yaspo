@@ -7,6 +7,8 @@ import 'package:yaspo_staff/enums/permission.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/common/options/option_tile.dart';
+import 'package:yaspo_staff/ui/common/options/options_item.dart';
 import 'package:yaspo_staff/util/time_format.dart';
 
 class AnnouncementBody extends StatelessWidget {
@@ -60,40 +62,46 @@ class AnnouncementBody extends StatelessWidget {
             ),
             BlocBuilder<UserCubit, User?>(
               builder: (BuildContext context, User? user) {
-                if (user?.permissions.contains(Permission.EDUCATOR) ??
-                    false) {
-                  return PopupMenuButton<String>(
-                    key: Key("${announcement.id}-options"),
-                    icon: Icon(
-                      Icons.more_vert,
-                      size: 24,
-                      color: colorScheme.onPrimary,
-                    ),
-                    color: Colors.white,
-                    position: PopupMenuPosition.under,
-                    onSelected: (value) async {
-                      if (value == 'delete') {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Delete Announcement'),
-                            content: const Text(
-                              'Are you sure you want to delete this announcement?',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, false),
-                                child: const Text('Cancel'),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Delete'),
-                              ),
-                            ],
-                          ),
-                        );
+                if (user!.permissions.contains(Permission.EDUCATOR)) {
+                  return OptionsItem(
+                    iconKey: Key("${announcement.id}-options"),
+                    options: [
+                      OptionTile(
+                        optionKey: Key("${announcement.id}-delete"),
+                        label: 'Delete Announcement',
+                        icon: Icons.delete,
+                        onTap: () async {
+                          final navigator = Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          );
 
-                        if (confirm == true) {
+                          final confirm = await showDialog<bool>(
+                            context: navigator.context,
+                            builder: (_) => AlertDialog(
+                              title: Text("Delete Announcement"),
+                              content: Text(
+                                "Are you sure you want to delete this announcement",
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    navigator.pop(false);
+                                    navigator.pop();
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    navigator.pop(true);
+                                    navigator.pop();
+                                  },
+                                  child: Text("Delete"),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirm != true) return;
                           try {
                             await GetIt.I<AnnouncementService>()
                                 .deleteAnnouncement(
@@ -102,11 +110,11 @@ class AnnouncementBody extends StatelessWidget {
                             onDelete();
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'Announcement deleted successfully',
+                                    'Delete Announcement completed',
                                   ),
-                                  backgroundColor: Colors.green,
+                                  backgroundColor: colorScheme.tertiary,
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -115,8 +123,8 @@ class AnnouncementBody extends StatelessWidget {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: const Text(
-                                    'Sorry: Failed to delete announcement',
+                                  content: Text(
+                                    'Failed to complete Delete Announcement',
                                   ),
                                   backgroundColor: colorScheme.primary,
                                   behavior: SnackBarBehavior.floating,
@@ -124,21 +132,7 @@ class AnnouncementBody extends StatelessWidget {
                               );
                             }
                           }
-                        }
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        key: Key("${announcement.id}-delete"),
-                        value: 'delete',
-                        child: Text(
-                          'Delete',
-                          style: TextStyle(
-                            color: colorScheme.onPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
+                        },
                       ),
                     ],
                   );
