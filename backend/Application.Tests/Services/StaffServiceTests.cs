@@ -72,7 +72,7 @@ public class StaffServiceTests
 
         await Assert.ThrowsAsync<UserExistsException>(async () =>
            await _staffService.AddStaff(testTenantName, testTenantId, testTenantType,
-           testName, It.IsAny<string>(), testEmail, true, "", true));
+           testName, testEmail, true, "", true));
        
 
         _mockUserRepository.Verify(repo => repo.GetUserByEmail(testEmail), Times.Once);
