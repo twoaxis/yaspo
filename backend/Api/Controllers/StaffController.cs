@@ -1,10 +1,8 @@
 ﻿using Application.DTOs.Staff;
 using Application.DTOs.Tenant;
 using Application.Services;
-using Domain.Entities;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;

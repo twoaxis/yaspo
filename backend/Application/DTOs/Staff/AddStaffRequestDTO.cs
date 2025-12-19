@@ -20,10 +20,10 @@ public class AddStaffRequestDTO
     [JsonPropertyName("email")]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
-    [JsonPropertyName("auto generated password")]
+    [JsonPropertyName("autogenerate_password")]
     public bool AutogeneratePassword { get; set; } = false;
     [JsonPropertyName("password")]
     public string Password { get; set; } = string.Empty;
-    [JsonPropertyName("send instructions")]
+    [JsonPropertyName("send_instructions")]
     public bool SendInstructions { get; set; } = false;
 }
