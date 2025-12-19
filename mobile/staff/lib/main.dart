@@ -41,14 +41,13 @@ void main() async {
 
   final userCubit = UserCubit();
 
-  final students = GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
+  GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
   GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
   GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
-
-
+  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService(userCubit: userCubit));
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
   final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 
@@ -57,13 +56,12 @@ void main() async {
   }
 
   setupAuthenticatedDio();
-  final studentsCubit = await students.getStudents();
 
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => userCubit),
-        BlocProvider(create: (context) => StudentCubit()..setStudents(studentsCubit)),
+        BlocProvider(create: (context) => StudentCubit()),
         BlocProvider(create: (context) => GradeSheetCubit()),
         BlocProvider(create: (context) => GradeSheetRecordCubit()),
       ],
