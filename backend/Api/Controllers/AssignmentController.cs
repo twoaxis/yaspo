@@ -9,66 +9,63 @@ using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Security.Claims;
 
-namespace Api.Controllers
+namespace Api.Controllers;
+
+[Route("assignments")]
+[ApiController]
+[ServiceFilter(typeof(TenantFilter))]
+public class AssignmentController(AssignmentService assignmentService) : ControllerBase
 {
-    [Route("assignments")]
-    [ApiController]
-    [ServiceFilter(typeof(TenantFilter))]
-    public class AssignmentController(AssignmentService assignmentService) : ControllerBase
+    public readonly AssignmentService _assignmentService = assignmentService;
+
+    [HttpPut]
+    [Authorize(Policy = "RequireEducator")]
+    public async Task<IActionResult> CreateAssignment([FromBody] CreateAssignmentDTO request)
     {
-        public readonly AssignmentService _assignmentService = assignmentService;
-
-        [HttpPut]
-        [Authorize(Policy = "RequireEducator")]
-        public async Task<IActionResult> CreateAssignment([FromBody] CreateAssignmentDTO request)
+        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        if (!ModelState.IsValid)
         {
-            var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-            try
-            {
-                var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.CreatedAt, request.MaxGrade, request.DueDate, userId);
-                return StatusCode(StatusCodes.Status201Created, new { id });
-            }
-            catch (InvalidClassException)
-            {
-                return BadRequest("No classes found for this tenant");
-            }
+            return BadRequest(ModelState);
         }
+        var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.CreatedAt, request.MaxGrade, request.DueDate, userId);
+        return StatusCode(StatusCodes.Status201Created, new { id });
+    }
 
-        [HttpPost("{id}")]
-        [Authorize(Policy = "RequireEducator")]
-        public async Task<IActionResult> UpdateAssignment([FromRoute] string id, [FromBody] UpdateAssignmentDTO request)
+    [HttpPost("{id}")]
+    [Authorize(Policy = "RequireEducator")]
+    public async Task<IActionResult> UpdateAssignment([FromRoute] string id, [FromBody] UpdateAssignmentDTO request)
+    {
+        if (!ModelState.IsValid)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-            try
-            {
-                await _assignmentService.UpdateAssignment( id, request.Title, request.Description, request.DueDate, request.MaxGrade, userId);
-                return NoContent();
-            }
-            catch (KeyNotFoundException)
-            {
-                return NotFound();
-            }
+            return BadRequest(ModelState);
         }
-
-        [HttpDelete("{id}")]
-        [Authorize(Policy = "RequireEducator")]
-        public async Task<IActionResult> DeleteAssignment([FromRoute] string id)
+        var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+        try
         {
-            var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+            await _assignmentService.UpdateAssignment( id, request.Title, request.Description, request.DueDate, request.MaxGrade, userId);
+            return Ok();
+        }
+        catch (AssignmentNotFoundException)
+        {
+            return NotFound();
+        }
+    }
 
-            
-            var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "RequireEducator")]
+    public async Task<IActionResult> DeleteAssignment([FromRoute] string id)
+    {
+        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+        try
+        {
             await _assignmentService.DeleteAssignment(tenant!.Id, id);
             return NoContent();
+        }
+        catch (AssignmentNotFoundException)
+        {
+            return NotFound();
         }
     }
 }
