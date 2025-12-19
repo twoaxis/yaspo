@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Staff;
+using Application.DTOs.Student;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -18,9 +19,25 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
     private readonly IEmailProvider _emailProvider = emailProvider;
     private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 
+	public async Task<List<StaffDTO>> GetStaff(string tenantId)
+	{
+		var staffMembers = await _userRepository.GetAllStaffByTenantId(tenantId);
 
+		List<StaffDTO> list = [];
 
-    public async Task AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string title,string email, bool autogeneratePassword, string password, bool sendInstructions)
+		foreach (var user in staffMembers)
+		{
+			list.Add(new StaffDTO()
+			{
+				Id = user.Id,
+				Name = user.Name
+			});
+		}
+
+		return list;
+	}
+
+	public async Task<string> AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string title,string email, bool autogeneratePassword, string password, bool sendInstructions)
     {
 
         var existingStaff = await _userRepository.GetUserByEmail(email);
@@ -51,7 +68,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
             _emailProvider.SendEmail(email, "Access", $"You've been added to {tenantName} as a staff. Here's your password: {userPassword}");
         }
 
-
+        return uuid;
 
     }
 

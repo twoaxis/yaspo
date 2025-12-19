@@ -4,7 +4,6 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
-using Microsoft.VisualStudio.TestPlatform.ObjectModel;
 using Moq;
 
 namespace Application.Tests.Services;
@@ -48,7 +47,7 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.GetAllStudentsByTenantId(testTenantId), Times.Once);
 
 		Assert.NotNull(students);
-		Assert.IsType<List<StudentDTO>>(students);
+		Assert.IsType<List<StaffDTO>>(students);
 		Assert.Equal(3, students.Count);
 	}
 
@@ -272,7 +271,6 @@ public class StudentServiceTests
 
 		string testUuid = "Test Uid";
 		string testName = "John Smith";
-		string testTitle = "CS Student";
 		string testEmail = "test@example.com";
 		string testTenantId = "tenant id";
 		string testPassword = "test password";

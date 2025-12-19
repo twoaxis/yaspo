@@ -14,7 +14,23 @@ public class StaffController(StaffService staffService) : ControllerBase
 {
     private readonly StaffService _staffService = staffService;
 
-    [HttpPut]
+	[HttpGet]
+	[Authorize(Policy = "RequireStaff")]
+	public async Task<IActionResult> GetStaff()
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		var staff = await _staffService.GetStaff(tenant!.Id);
+
+		return Ok(staff);
+	}
+
+	[HttpPut]
     public async Task<IActionResult> AddStaff([FromBody] AddStaffRequestDTO request)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
@@ -24,9 +40,12 @@ public class StaffController(StaffService staffService) : ControllerBase
         }
         try
         {
-            await _staffService.AddStaff(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title,request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
-            return Ok();
-        }
+            var id = await _staffService.AddStaff(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Title,request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
+			return Ok(new
+			{
+				id,
+			});
+		}
         catch (UserExistsException)
         {
             return Conflict();
