@@ -12,6 +12,7 @@ public class AuthServiceTests
 	private readonly Mock<IUserRepository> _mockUserRepo = new();
 	private readonly Mock<IRefreshTokenRepository> _mockRefreshRepo = new();
 	private readonly Mock<IUserJwtProvider> _mockJwtProvider = new();
+	private readonly Mock<IFcmTokenRepository> _mockFcmTokenRepo = new();
 
 	private readonly AuthService _authService;
 
@@ -20,6 +21,7 @@ public class AuthServiceTests
 		_authService = new AuthService(
 			_mockUserRepo.Object,
 			_mockRefreshRepo.Object,
+			_mockFcmTokenRepo.Object,
 			_mockJwtProvider.Object
 		);
 	}
@@ -48,9 +50,7 @@ public class AuthServiceTests
 			.Setup(p => p.CreateToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null, UserType.STAFF, It.IsAny<IEnumerable<Permission>>()))
 			.Returns("dummy.jwt.token");
 
-		var authService = new AuthService(_mockUserRepo.Object, _mockRefreshRepo.Object, _mockJwtProvider.Object);
-
-		var result = await authService.Signup(testName, testEmail, testPassword);
+		var result = await _authService.Signup(testName, testEmail, testPassword, null);
 
 		Assert.NotNull(result);
 		Assert.Equal("dummy.jwt.token", result.AccessToken);
@@ -84,9 +84,7 @@ public class AuthServiceTests
 		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail))
 			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
 
-		var authService = new AuthService(_mockUserRepo.Object, _mockRefreshRepo.Object, _mockJwtProvider.Object);
-
-		await Assert.ThrowsAsync<UserExistsException>(() => authService.Signup("Test", testEmail, "password123"));
+		await Assert.ThrowsAsync<UserExistsException>(() => _authService.Signup("Test", testEmail, "password123", null));
 
 		_mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<ICollection<Permission>>()), Times.Never);
 		_mockRefreshRepo.Verify(r => r.AddToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
@@ -116,7 +114,7 @@ public class AuthServiceTests
 				user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions))
 			.Returns("jwt_token");
 
-		var result = await _authService.Login(email, password);
+		var result = await _authService.Login(email, password, null);
 
 		Assert.NotNull(result);
 		Assert.Equal("jwt_token", result.AccessToken);
@@ -134,7 +132,7 @@ public class AuthServiceTests
 					 .ReturnsAsync((User?)null);
 
 		await Assert.ThrowsAsync<InvalidCredentialsException>(
-			() => _authService.Login(email, "any_password"));
+			() => _authService.Login(email, "any_password", null));
 	}
 
 	[Fact]
@@ -155,6 +153,163 @@ public class AuthServiceTests
 					 .ReturnsAsync(user);
 
 		await Assert.ThrowsAsync<InvalidCredentialsException>(
-			() => _authService.Login(email, "wrong_password"));
+			() => _authService.Login(email, "wrong_password", null));
+	}
+
+	[Fact]
+	public async Task Logout_ShouldThrowAnExceptionWhenRefreshTokenNotFound()
+	{
+		var refreshToken = "test_refresh_token";
+		var user = new User(
+			id: "test_id",
+			name: "Test User",
+			email: "test@twoaxis.org",
+			password: "",
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockRefreshRepo.Setup(r => r.GetToken(refreshToken))
+					 .ReturnsAsync((RefreshToken?) null);
+
+		await Assert.ThrowsAsync<InvalidRefreshTokenException>(
+			() => _authService.Logout("test_id", refreshToken, null));
+
+		_mockRefreshRepo.Verify(r => r.GetToken(refreshToken), Times.Once);
+		_mockRefreshRepo.Verify(r => r.DeleteToken(refreshToken), Times.Never);
+		_mockFcmTokenRepo.Verify(r => r.DeleteToken(It.IsAny<string>()), Times.Never);
+	}
+	[Fact]
+	public async Task Logout_ShouldThrowAnExceptionWhenInvalidRefreshToken()
+	{
+		var refreshToken = "test_refresh_token";
+		var user = new User(
+			id: "test_id",
+			name: "Test User",
+			email: "test@twoaxis.org",
+			password: "",
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockRefreshRepo.Setup(r => r.GetToken(refreshToken))
+					 .ReturnsAsync(new RefreshToken(refreshToken, "wrong_id", DateTime.Now));
+
+		await Assert.ThrowsAsync<InvalidRefreshTokenException>(
+			() => _authService.Logout("test_id", refreshToken, null));
+
+		_mockRefreshRepo.Verify(r => r.GetToken(refreshToken), Times.Once);
+		_mockRefreshRepo.Verify(r => r.DeleteToken(refreshToken), Times.Never);
+		_mockFcmTokenRepo.Verify(r => r.DeleteToken(It.IsAny<string>()), Times.Never);
+	}
+	[Fact]
+	public async Task Logout_SucceedWithoutFcmToken()
+	{
+		var refreshToken = "test_refresh_token";
+		var user = new User(
+			id: "test_id",
+			name: "Test User",
+			email: "test@twoaxis.org",
+			password: "",
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockRefreshRepo.Setup(r => r.GetToken(refreshToken))
+					 .ReturnsAsync(new RefreshToken(refreshToken, "test_id", DateTime.Now));
+
+		await _authService.Logout("test_id", refreshToken, null);
+
+		_mockRefreshRepo.Verify(r => r.GetToken(refreshToken), Times.Once);
+		_mockRefreshRepo.Verify(r => r.DeleteToken(refreshToken), Times.Once);
+		_mockFcmTokenRepo.Verify(r => r.DeleteToken(It.IsAny<string>()), Times.Never);
+	}
+
+	[Fact]
+	public async Task Logout_SucceedWithFcmTokenNotFound()
+	{
+		var refreshToken = "test_refresh_token";
+		var fcmToken = "test_fcm_token";
+
+		var user = new User(
+			id: "test_id",
+			name: "Test User",
+			email: "test@twoaxis.org",
+			password: "",
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockRefreshRepo.Setup(r => r.GetToken(refreshToken))
+					 .ReturnsAsync(new RefreshToken(refreshToken, "test_id", DateTime.Now));
+		_mockFcmTokenRepo.Setup(r => r.GetToken(fcmToken))
+					 .ReturnsAsync((FcmToken?) null);
+
+		await _authService.Logout("test_id", refreshToken, fcmToken);
+
+		_mockRefreshRepo.Verify(r => r.GetToken(refreshToken), Times.Once);
+		_mockRefreshRepo.Verify(r => r.DeleteToken(refreshToken), Times.Once);
+		_mockFcmTokenRepo.Verify(r => r.DeleteToken(It.IsAny<string>()), Times.Never);
+	}
+
+
+	[Fact]
+	public async Task Logout_SucceedWithInvalidFcmToken()
+	{
+		var refreshToken = "test_refresh_token";
+		var fcmToken = "test_fcm_token";
+
+		var user = new User(
+			id: "test_id",
+			name: "Test User",
+			email: "test@twoaxis.org",
+			password: "",
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockRefreshRepo.Setup(r => r.GetToken(refreshToken))
+					 .ReturnsAsync(new RefreshToken(refreshToken, "test_id", DateTime.Now));
+		_mockFcmTokenRepo.Setup(r => r.GetToken(fcmToken))
+					 .ReturnsAsync(new FcmToken("wrong_id", fcmToken));
+
+		await _authService.Logout("test_id", refreshToken, fcmToken);
+
+		_mockRefreshRepo.Verify(r => r.GetToken(refreshToken), Times.Once);
+		_mockRefreshRepo.Verify(r => r.DeleteToken(refreshToken), Times.Once);
+		_mockFcmTokenRepo.Verify(r => r.DeleteToken(It.IsAny<string>()), Times.Never);
+	}
+
+	[Fact]
+	public async Task Logout_SucceedWithFcmToken()
+	{
+		var refreshToken = "test_refresh_token";
+		var fcmToken = "test_fcm_token";
+
+		var user = new User(
+			id: "test_id",
+			name: "Test User",
+			email: "test@twoaxis.org",
+			password: "",
+			type: UserType.STAFF,
+			tenantId: null,
+			permissions: []
+		);
+
+		_mockRefreshRepo.Setup(r => r.GetToken(refreshToken))
+					 .ReturnsAsync(new RefreshToken(refreshToken, "test_id", DateTime.Now));
+		_mockFcmTokenRepo.Setup(r => r.GetToken(fcmToken))
+					 .ReturnsAsync(new FcmToken("test_id", fcmToken));
+
+		await _authService.Logout("test_id", refreshToken, fcmToken);
+
+		_mockRefreshRepo.Verify(r => r.GetToken(refreshToken), Times.Once);
+		_mockRefreshRepo.Verify(r => r.DeleteToken(refreshToken), Times.Once);
+		_mockFcmTokenRepo.Verify(r => r.DeleteToken(fcmToken), Times.Once);
 	}
 }

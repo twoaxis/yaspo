@@ -17,4 +17,7 @@ public class SignupRequestDTO
 	[JsonPropertyName("password")]
 	[MinLength(6)]
 	public string Password { get; set; } = string.Empty;
+    [JsonPropertyName("fcm_token")]
+	public string? FcmToken { get; set; }
+
 }

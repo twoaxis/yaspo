@@ -33,10 +33,13 @@ paths:
                   type: string
                 password: 
                   type: string
+                fcm_token: 
+                  type: string
               example:
                 name: string
                 email: string@example.com
                 password: string
+                fcm_token: optional token
       responses: 
         "400":
           description: Invalid or missing fields
@@ -71,9 +74,12 @@ paths:
                   type: string
                 password: 
                   type: string
+                fcm_token: 
+                  type: string
               example:
                 email: string@example.com
                 password: string
+                fcm_token: optional token
       responses: 
         "400":
           description: Invalid or missing fields
@@ -122,7 +128,33 @@ paths:
                     type: string
                   refresh_token:
                     type: string
-  
+  /auth/logout:
+    post: 
+      tags: 
+        - Authentication
+      summary: Log out
+      description: Log out and delete refresh & fcm token
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              properties:
+                refresh_token: 
+                  type: string
+                fcm_token: 
+                  type: string
+      responses: 
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid token
+        "200":
+          description: Logout successful
+          
   /students:
     get: 
       tags:

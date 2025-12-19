@@ -1,0 +1,10 @@
+﻿using Domain.Entities;
+
+namespace Domain.Interfaces;
+
+public interface IFcmTokenRepository
+{
+    Task<FcmToken?> GetToken(string token);
+    Task AddToken(string userId, string token);
+    Task DeleteToken(string token);
+}

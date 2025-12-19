@@ -13,7 +13,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Announcement> Announcements => Set<Announcement>();
 	public DbSet<GradeSheet> GradeSheets => Set<GradeSheet>();
 	public DbSet<GradeRecord> GradeRecords => Set<GradeRecord>();
-
+	public DbSet<FcmToken> FcmTokens => Set<FcmToken>();
+	 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		base.OnModelCreating(modelBuilder);
@@ -56,14 +57,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
         });
 
-		modelBuilder.Entity<RefreshToken>(action =>
+		modelBuilder.Entity<RefreshToken>(action => 
 		{
-			action.ToTable("refresh_tokens");
+			action.ToTable("refresh_tokens"); 
 			action.HasKey(r => r.Token);
 			action.Property(r => r.Token).HasColumnName("token").IsRequired();
 			action.Property(r => r.ExpiresAt).HasColumnName("expires_at").IsRequired().HasDefaultValueSql("CURRENT_TIMESTAMP");
 			action.Property(r => r.UserId).HasColumnName("user");
-			action.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId);
+			action.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId); 
 		});
 
 		modelBuilder.Entity<Class>(action =>
@@ -120,5 +121,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(g => g.Grade).HasColumnName("grade").IsRequired();
 			action.HasOne(g => g.GradeSheet).WithMany(g => g.Grades).HasForeignKey(g => g.GradeSheetId);
 		});
+
+		modelBuilder.Entity<FcmToken>(action =>
+		{
+			action.ToTable("fcm_tokens");
+			action.HasKey(f => f.Token);
+			action.Property(f => f.Token).HasColumnName("token").IsRequired(); 
+			action.Property(f => f.UserId).HasColumnName("user_id").IsRequired(); 
+			action.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId); 
+			
+			
+		});
+
 	}
 }

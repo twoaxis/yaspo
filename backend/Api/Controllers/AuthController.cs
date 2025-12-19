@@ -1,7 +1,9 @@
 using Application.DTOs.Auth;
 using Application.Services;
 using Domain.Exceptions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Api.Controllers;
 
@@ -21,7 +23,7 @@ public class AuthController(AuthService authService) : ControllerBase
 
         try
         {
-            var response = await _authService.Signup(request.Name, request.Email, request.Password);
+            var response = await _authService.Signup(request.Name, request.Email, request.Password, request.FcmToken);
             return Ok(response);
         }
         catch (UserExistsException)
@@ -41,7 +43,7 @@ public class AuthController(AuthService authService) : ControllerBase
 
 		try
 		{
-			var response = await _authService.Login(request.Email, request.Password);
+			var response = await _authService.Login(request.Email, request.Password, request.FcmToken);
 			return Ok(response);
 		}
 		catch (InvalidCredentialsException)
@@ -62,6 +64,25 @@ public class AuthController(AuthService authService) : ControllerBase
 		{
 			var response = await _authService.Refresh(request.RefreshToken);
 			return Ok(response);
+		}
+		catch (InvalidRefreshTokenException)
+		{
+			return Unauthorized();
+		}
+	}
+	[HttpPost("logout")]
+	[Authorize]
+	public async Task<IActionResult> Logout([FromBody] LogoutDTO request)
+	{
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _authService.Logout(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.RefreshToken, request.FcmToken);
+			return Ok();
 		}
 		catch (InvalidRefreshTokenException)
 		{
