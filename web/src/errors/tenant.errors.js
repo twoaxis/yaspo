@@ -1,3 +1,6 @@
-class InvalidFieldsError extends Error {}
-
-export { InvalidFieldsError };
+export class WrongPasswordError extends Error {
+	constructor() {
+		super("WrongPass");
+		this.name = "WrongPasswordError";
+	}
+};
