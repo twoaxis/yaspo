@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/student_services.dart';
-import 'package:yaspo_staff/model/option/option_data.dart';
 import 'package:yaspo_staff/model/student/student.dart';
+import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
+import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/ui/common/options/options_item.dart';
 
 class StudentBody extends StatelessWidget {
@@ -40,21 +41,68 @@ class StudentBody extends StatelessWidget {
             ),
             OptionsItem(
               iconKey: Key("${student.id}-options"),
-              key: Key("${student.id}-delete"),
               options: [
-                OptionData(
-                  key: Key("${student.id}-delete"),
-                  label: 'Delete Student',
+                OptionTile(
+                  optionKey: Key("${student.id}-delete"),
+                  label: "Delete Student",
                   icon: Icons.delete,
-                  confirmTitle: 'Delete Student',
-                  confirmMessage:
-                      'Are you sure you want to delete this student?',
-                  confirmActionText: 'Delete',
                   onTap: () async {
-                    await GetIt.I<StudentService>().deleteStudent(
-                      id: student.id,
+                    final navigator = Navigator.of(
+                      context,
+                      rootNavigator: true,
                     );
-                    onDelete();
+
+                    final confirm = await showDialog<bool>(
+                      context: navigator.context,
+                      builder: (_) => AlertDialog(
+                        title: Text("Delete Student"),
+                        content: Text(
+                          "Are you sure you want to delete this student",
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              navigator.pop(false);
+                              navigator.pop();
+                            },
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              navigator.pop(true);
+                              navigator.pop();
+                            },
+                            child: Text("Delete"),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm != true) return;
+                    try {
+                      await GetIt.I<StudentService>().deleteStudent(
+                        id: student.id,
+                      );
+                      onDelete();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Delete Student completed'),
+                            backgroundColor: colorScheme.tertiary,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Failed to complete Delete Student'),
+                            backgroundColor: colorScheme.primary,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    }
                   },
                 ),
               ],

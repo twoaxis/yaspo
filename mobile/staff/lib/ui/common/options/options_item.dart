@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_staff/model/option/option_data.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class OptionsItem extends StatelessWidget {
@@ -12,7 +10,7 @@ class OptionsItem extends StatelessWidget {
   });
 
   final Key iconKey;
-  final List<OptionData> options;
+  final List<Widget> options;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +30,6 @@ class OptionsItem extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: options
-                    .map((option) => OptionTile(option: option))
-                    .toList(),
               ),
             );
           },

@@ -5,9 +5,9 @@ import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/permission.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
-import 'package:yaspo_staff/model/option/option_data.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/ui/common/options/options_item.dart';
 import 'package:yaspo_staff/util/time_format.dart';
 
@@ -66,20 +66,72 @@ class AnnouncementBody extends StatelessWidget {
                   return OptionsItem(
                     iconKey: Key("${announcement.id}-options"),
                     options: [
-                      OptionData(
-                        key: Key("${announcement.id}-delete"),
+                      OptionTile(
+                        optionKey: Key("${announcement.id}-delete"),
                         label: 'Delete Announcement',
                         icon: Icons.delete,
-                        confirmTitle: 'Delete Announcement',
-                        confirmMessage:
-                            'Are you sure you want to delete this announcement?',
-                        confirmActionText: 'Delete',
                         onTap: () async {
-                          await GetIt.I<AnnouncementService>()
-                              .deleteAnnouncement(
-                                announcementId: announcement.id,
+                          final navigator = Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          );
+
+                          final confirm = await showDialog<bool>(
+                            context: navigator.context,
+                            builder: (_) => AlertDialog(
+                              title: Text("Delete Announcement"),
+                              content: Text(
+                                "Are you sure you want to delete this announcement",
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    navigator.pop(false);
+                                    navigator.pop();
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    navigator.pop(true);
+                                    navigator.pop();
+                                  },
+                                  child: Text("Delete"),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirm != true) return;
+                          try {
+                            await GetIt.I<AnnouncementService>()
+                                .deleteAnnouncement(
+                                  announcementId: announcement.id,
+                                );
+                            onDelete();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Delete Announcement completed',
+                                  ),
+                                  backgroundColor: colorScheme.tertiary,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
                               );
-                          onDelete();
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Failed to complete Delete Announcement',
+                                  ),
+                                  backgroundColor: colorScheme.primary,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          }
                         },
                       ),
                     ],
