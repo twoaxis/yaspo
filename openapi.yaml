@@ -200,14 +200,14 @@ paths:
     delete: 
       tags: 
         - Students Management
-      description: Add a new student
+      description: Delete a student
       security: 
         - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
-          description: The user Id to be deleted
+          description: The student Id to be deleted
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
@@ -714,3 +714,159 @@ paths:
           description: Grade sheet or grade record not found
         "200":
           description: Updated grade Successfully
+  /staff:
+    get: 
+      tags:
+        - Staff
+      description: Fetch all staff.
+      security:
+        - bearerAuth: []
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "200":
+          description: Return all staff
+          content:
+            application/json:
+              schema: 
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                example:
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    name: "John Smith"
+                  - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                    name: "Bill Gates"
+    put:
+      tags: 
+        - Staff
+      description: Add a new staff
+      security: 
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json: 
+            examples:
+              autogen:
+                summary: Autogenerate password
+                description: Creates a staff with an auto generate password and force send with E-mail.
+                value:
+                  name: "John Smith"
+                  email: johnsmith@test.edu.eg
+                  autogenerate_password: true
+              no-autogen:
+                summary: Manual password
+                description: Creates a staff with a custom password and optionally send with E-mail.
+                value:
+                  name: "John Smith"
+                  email: johnsmith@test.edu.eg
+                  autogenerate_password: false
+                  password: "myPassword123"
+                  sendInstructions: true
+                  
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid or missing authorization
+        "409": 
+          description: E-mail already exists
+        "200":
+          description: Added user successfully
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  id: 
+                    type: string
+         
+  /staff/{id}:
+    patch:
+      tags: 
+        - Staff
+      description: Update a staff
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The staff Id to be updated
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      security: 
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json: 
+            examples:
+              change-permissions:
+                summary: Change staff permissions
+                description: Changes the staff permissions completely, make sure to include the ones that the staff already has that you want to keep.
+                value:
+                  permissions: ["MANAGE_STAFF", "MANAGE_STUDENTS", "EDUCATOR"]
+              change-email:
+                summary: Change staff email
+                description: Changes the staff email
+                value:
+                  email: "newemail@test.edu.eg"
+              autogen:
+                summary: Autogenerate password change
+                description: Changes a staff's password with an auto generated one and force send with E-mail.
+                value:
+                  email: johnsmith@test.edu.eg
+                  autogenerate_password: true
+              no-autogen:
+                summary: Manual password change
+                description: Changes a staff's password with a custom one and optionally send an with E-mail.
+                value:
+                  autogenerate_password: false
+                  password: "myPassword123"
+                  sendInstructions: true
+                  
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid or missing authorization
+        "409": 
+          description: E-mail already exists
+        "200":
+          description: Added user successfully
+          content:
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  id: 
+                    type: string
+    delete: 
+      tags: 
+        - Staff
+      description: Delete a staff
+      security: 
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The staff Id to be deleted
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid or missing authorization
+        "200":
+          description: Deleted staff successfully

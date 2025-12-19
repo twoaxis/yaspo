@@ -2,8 +2,11 @@
 
   <ItemGroup>
     <Compile Remove="DTOs\Signup\**" />
+    <Compile Remove="Services\NewFolder\**" />
     <EmbeddedResource Remove="DTOs\Signup\**" />
+    <EmbeddedResource Remove="Services\NewFolder\**" />
     <None Remove="DTOs\Signup\**" />
+    <None Remove="Services\NewFolder\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -12,10 +15,6 @@
 
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Services\NewFolder\" />
   </ItemGroup>
 
   <PropertyGroup>

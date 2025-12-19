@@ -4,7 +4,6 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
-using Microsoft.VisualStudio.TestPlatform.ObjectModel;
 using Moq;
 
 namespace Application.Tests.Services;
@@ -36,9 +35,9 @@ public class StudentServiceTests
 
 		var users = new List<User>
 		{
-			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, []),
-			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STAFF, null, []),
-			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STAFF, null, []),
+			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STUDENT, null, []),
+			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STUDENT, null, []),
+			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STUDENT, null, []),
 		};
 
 		_mockUserRepository.Setup(r => r.GetAllStudentsByTenantId(testTenantId)).ReturnsAsync(users);
@@ -63,7 +62,7 @@ public class StudentServiceTests
 		TenantType testTenantType = TenantType.SINGLE_CLASS;
 
 		_mockUserRepository.Setup(r => r.GetUserByEmail(testEmail))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, null, []));
 
 		await Assert.ThrowsAsync<UserExistsException>(() => _studentService.AddStudent(testTenantName, testTenantId, testTenantType, testName, testEmail, true, "", true));
 
@@ -108,7 +107,7 @@ public class StudentServiceTests
 
 			It.IsAny<string>(),
 			testName,
-			testEmail,
+            testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
@@ -128,7 +127,7 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
-			testEmail,
+            testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
@@ -169,7 +168,7 @@ public class StudentServiceTests
 
 			It.IsAny<string>(),
 			testName,
-			testEmail,
+            testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
@@ -189,7 +188,7 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
-			testEmail,
+            testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
@@ -234,7 +233,7 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
 			testName,
-			testEmail,
+            testEmail,
 			It.Is<string>(password => password != testPassword),
 			UserType.STUDENT,
 			testTenantId,
@@ -290,12 +289,12 @@ public class StudentServiceTests
 
 		string testUuid = "Test Uid";
 		string testName = "John Smith";
-		string testEmail = "test@example.com";
+        string testEmail = "test@example.com";
 		string testTenantId = "tenant id";
 		string testPassword = "test password";
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
-			.ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STAFF, testTenantId, []));
+			.ReturnsAsync(new User(testUuid, testName,testEmail, testPassword, UserType.STAFF, testTenantId, []));
 
 		await Assert.ThrowsAsync<InvalidUserTypeException>(() => _studentService.DeleteStudent(testTenantId, testUuid));
 
@@ -308,7 +307,7 @@ public class StudentServiceTests
 
 		string testUuid = "Test Uid";
 		string testName = "John Smith";
-		string testEmail = "test@example.com";
+        string testEmail = "test@example.com";
 		string testTenantId = "tenant id";
 		string testPassword = "test password";
 

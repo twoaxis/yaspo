@@ -144,7 +144,7 @@ public class AuthServiceTests
 		var user = new User(
 			id: Guid.NewGuid().ToString(),
 			name: "Test User",
-			email: email,
+            email: email,
 			password: BCrypt.Net.BCrypt.HashPassword("correct_password"),
 			type: UserType.STAFF,
 			tenantId: null,
