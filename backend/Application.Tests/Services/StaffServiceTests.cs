@@ -1,4 +1,5 @@
-﻿using Application.Services;
+﻿using Application.DTOs.Student;
+using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -22,7 +23,31 @@ public class StaffServiceTests
         _staffService = new StaffService(_mockUserRepository.Object, _mockEmailProvider.Object, _mockRefreshTokenRepository.Object);
     }
 
-    [Fact]
+	[Fact]
+	public async Task GetStaffTest()
+	{
+		string testTenantId = "tenant id";
+
+		var users = new List<User>
+		{
+			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, []),
+			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STAFF, null, []),
+			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STAFF, null, []),
+		};
+
+		_mockUserRepository.Setup(r => r.GetAllStaffByTenantId(testTenantId)).ReturnsAsync(users);
+
+		var students = await _staffService.GetStaff(testTenantId);
+
+		_mockUserRepository.Verify(r => r.GetAllStaffByTenantId(testTenantId), Times.Once);
+
+		Assert.NotNull(students);
+		Assert.IsType<List<StaffDTO>>(students);
+		Assert.Equal(3, students.Count);
+	}
+
+
+	[Fact]
     public async Task AddNewStaffTest_ThrowingExceptionWhenUserExists()
     {
         var testName = "John Doe";
@@ -86,7 +111,7 @@ public class StaffServiceTests
             It.IsAny<string>()
         ));
 
-        await _staffService.AddStaff("Test Tenant", "tenant-123", TenantType.SINGLE_CLASS, testName, testTitle,testEmail, autogeneratePassword, password, sendInstructions);
+        var id = await _staffService.AddStaff("Test Tenant", "tenant-123", TenantType.SINGLE_CLASS, testName, testTitle,testEmail, autogeneratePassword, password, sendInstructions);
 
         _mockUserRepository.Verify(repo => repo.GetUserByEmail(testEmail), Times.Once);
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
@@ -94,14 +119,13 @@ public class StaffServiceTests
             It.IsAny<string>(),
             It.Is<string>(body => body.Contains(password))
         ), Times.Once);
-       
-        
 
-    }
+		Assert.NotNull(id);
+		Assert.IsType<string>(id);
 
+	}
 
     [Fact]
-
     public async Task AddNewStaffTest_ThrowingInvalidExceptionWhenPasswordNullAndNoAutogenrated()
     {
         var testName = "John Doe";

@@ -35,9 +35,9 @@ public class StudentServiceTests
 
 		var users = new List<User>
 		{
-			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, []),
-			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STAFF, null, []),
-			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STAFF, null, []),
+			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STUDENT, null, []),
+			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STUDENT, null, []),
+			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STUDENT, null, []),
 		};
 
 		_mockUserRepository.Setup(r => r.GetAllStudentsByTenantId(testTenantId)).ReturnsAsync(users);
@@ -47,7 +47,7 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.GetAllStudentsByTenantId(testTenantId), Times.Once);
 
 		Assert.NotNull(students);
-		Assert.IsType<List<StaffDTO>>(students);
+		Assert.IsType<List<StudentDTO>>(students);
 		Assert.Equal(3, students.Count);
 	}
 
@@ -62,7 +62,7 @@ public class StudentServiceTests
 		TenantType testTenantType = TenantType.SINGLE_CLASS;
 
 		_mockUserRepository.Setup(r => r.GetUserByEmail(testEmail))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, null, []));
 
 		await Assert.ThrowsAsync<UserExistsException>(() => _studentService.AddStudent(testTenantName, testTenantId, testTenantType, testName, testEmail, true, "", true));
 
