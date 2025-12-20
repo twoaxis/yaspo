@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import { decodeToken } from "./util/token.util";
-
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
 import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
 import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheetsPage";
 import Assignments from "./ui/app/single-class/staff/assignments/AssignmentsPage";
-import Students from "./ui/app/single-class/staff/students/Students";
+import StudentsPage from "./ui/app/single-class/staff/students/StudentsPage";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
 import UserContext from "./context/UserContext";
@@ -14,6 +13,7 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
+import { onLogout } from "./util/auth.util";
 
 export default function App() {
 
@@ -21,6 +21,11 @@ export default function App() {
 	const [ user, setUser ] = useState(null);
 
 	useEffect(() => {
+
+		onLogout(() => {
+			setUser(null);
+			console.log("SET NIGGA");
+		});
 
 		// TODO: Refresh token on app startup.
 		const token = localStorage.getItem("access_token");
@@ -60,7 +65,7 @@ export default function App() {
 				},
 				{
 					path: "students",
-					element: <Students />,
+					element: <StudentsPage />,
 				},
 				{
 					path: "settings",
@@ -105,5 +110,6 @@ export default function App() {
 		<UserContext.Provider value={{ user, setUser }}>
 			<RouterProvider router={router} />
 		</UserContext.Provider>
+
 	);
 }

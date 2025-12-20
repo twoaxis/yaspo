@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { faBars, faCircleUser, faFile, faGear, faMessage, faPeopleGroup, faSquareCheck } from '@fortawesome/free-solid-svg-icons';
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import UserContext from "../../../../../../context/UserContext";
 
 export const SidebarContainer = styled("div")`
 	width: 350px;
@@ -91,11 +92,12 @@ export const SettingsIcon = styled(FontAwesomeIcon)`
 	`;
 
 export default function Sidebar() {
+	const {user, setUser}=useContext(UserContext);
 	return (
 		<>
 			<SidebarContainer>
 				<SidebarTitle>
-					<Title>Math 2025</Title>
+					<Title>{user?.tenant?.name}</Title>
 				</SidebarTitle>
 				<SidebarList>
 					<ListItem to="/staff/announcements">

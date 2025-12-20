@@ -1,5 +1,6 @@
 import axios, { AxiosError } from "axios";
 import { UserExistsError } from "../errors/auth.errors";
+import { logOut } from "../util/auth.util";
 
 class AuthService {
 	async signUp(name, email, password) {
@@ -65,7 +66,7 @@ class AuthService {
 				localStorage.removeItem("access_token");
 				localStorage.removeItem("refresh_token");
 
-				// TODO: Redirect to login.
+				logOut()();
 			}
 			else throw error;
 		}

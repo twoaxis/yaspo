@@ -1,4 +1,3 @@
-import React from 'react'
 import styled from 'styled-components'
 
 const Button = styled("button")`
@@ -10,5 +9,10 @@ const Button = styled("button")`
 	border: none;
 	border-radius: 7px;
 	padding: 0 20px;
+	cursor: pointer;
+
+	&:disabled{
+	 opacity:0.5;
+	}
 `;
 export default Button;
