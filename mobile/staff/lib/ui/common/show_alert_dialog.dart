@@ -105,8 +105,10 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      onPressed: () =>
-                          Navigator.pop(context, (false, checkboxValue)),
+                      onPressed: () {
+                        Navigator.pop(context, (false, checkboxValue));
+                        Navigator.pop(context);
+                      },
                       child: Text(
                         'Cancel',
                         style: TextStyle(
@@ -119,8 +121,10 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                   SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () =>
-                          Navigator.pop(context, (true, checkboxValue)),
+                      onPressed: () {
+                        Navigator.pop(context, (true, checkboxValue));
+                        Navigator.pop(context);
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: colorScheme.primary,
                         shape: RoundedRectangleBorder(
