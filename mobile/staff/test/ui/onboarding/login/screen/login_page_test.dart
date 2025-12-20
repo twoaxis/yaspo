@@ -6,6 +6,7 @@ import 'package:mockito/mockito.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/abstract/notification_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/tenant_type.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
@@ -26,9 +27,14 @@ void main() {
 
   setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
-      BlocProvider(
-        create: (BuildContext context) => UserCubit(),
-        child: MaterialApp(home: LoginPage()),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => UserCubit()),
+          BlocProvider(create: (_) => StudentCubit()),
+        ],
+        child: const MaterialApp(
+          home: LoginPage(),
+        ),
       ),
     );
   }
