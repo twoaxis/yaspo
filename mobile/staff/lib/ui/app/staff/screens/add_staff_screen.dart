@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/staff_service.dart';
+import 'package:yaspo_staff/exceptions/student_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/exception_container.dart';
+import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddStaffScreen extends StatefulWidget {
@@ -12,38 +17,78 @@ class AddStaffScreen extends StatefulWidget {
 
 class _AddStaffScreenState extends State<AddStaffScreen> {
   final formKey = GlobalKey<FormState>();
-  final TextEditingController staffNameController = TextEditingController();
-  final TextEditingController staffEmailController = TextEditingController();
-  final TextEditingController staffPasswordController = TextEditingController();
+
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
   bool autoGeneratePassword = false;
   bool sendInstructions = true;
-
-  bool isButtonEnabled = false;
   bool isSubmitting = false;
+  String? emailErrorMessage;
 
-  void checkInput() {
-    setState(() {
-      isButtonEnabled =
-          (staffNameController.text.trim().isNotEmpty &&
-          staffEmailController.text.trim().isNotEmpty &&
-          staffPasswordController.text.trim().isNotEmpty);
-    });
+  bool get isFormValid {
+    if (nameController.text.trim().isEmpty) return false;
+    if (emailController.text.trim().isEmpty) return false;
+    if (!autoGeneratePassword && passwordController.text.trim().isEmpty) {
+      return false;
+    }
+    return true;
   }
 
   @override
   void initState() {
-    staffNameController.addListener(checkInput);
-    staffEmailController.addListener(checkInput);
-    staffPasswordController.addListener(checkInput);
     super.initState();
+    for (final controller in [
+      nameController,
+      emailController,
+      passwordController,
+    ]) {
+      controller.addListener(() {
+        if (emailErrorMessage != null) {
+          setState(() => emailErrorMessage = null);
+        }
+        setState(() {});
+      });
+    }
+  }
+
+  Future<void> submitStaff() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => isSubmitting = true);
+
+    try {
+      final newStaff = await GetIt.I<StaffService>().addStaff(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        autoGenerate: autoGeneratePassword,
+        password: autoGeneratePassword ? null : passwordController.text.trim(),
+      );
+      if(!mounted) return;
+      Navigator.pop(context , newStaff);
+    } on EmailAlreadyExist {
+      setState(() => emailErrorMessage = "Email already exist");
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sorry: Failed to add Staff'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => isSubmitting = false);
+    }
   }
 
   @override
   void dispose() {
-    staffNameController.dispose();
-    staffEmailController.dispose();
-    staffPasswordController.dispose();
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -65,7 +110,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                       onPressed: () => Navigator.pop(context),
                       icon: Icon(
                         Icons.arrow_back,
-                        size: 24,
+                        size: 25,
                         color: colorScheme.onPrimary,
                       ),
                     ),
@@ -74,43 +119,39 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: colorScheme.onPrimary,
                       ),
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 30),
                 const Text("Name:"),
                 const SizedBox(height: 5),
                 CustomTextField(
-                  controller: staffNameController,
+                  controller: nameController,
                   obscureText: false,
                   textInputAction: TextInputAction.next,
                   hintText: "Ahmed Elbelehy",
                 ),
                 const SizedBox(height: 20),
-                const Text("Email:"),
+                const Text("Email:", style: TextStyle(color: Colors.black)),
                 const SizedBox(height: 5),
                 CustomTextField(
-                  controller: staffEmailController,
+                  controller: emailController,
                   obscureText: false,
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.next,
                   hintText: "ahmedElbelehy@twoaxis.org",
                 ),
                 const SizedBox(height: 20),
-
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: colorScheme.primary.withValues(alpha: 0.8),
                   checkColor: colorScheme.surface,
-                  checkboxScaleFactor: 1.2,
                   title: Text(
                     "Autogenerate a password",
                     style: TextStyle(
                       color: colorScheme.onPrimary,
-                      fontWeight: FontWeight.w400,
                       fontSize: 16,
                     ),
                   ),
@@ -118,76 +159,55 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onChanged: (value) {
                     setState(() {
                       autoGeneratePassword = value!;
-                      if (autoGeneratePassword) {
-                        sendInstructions = true;
-                      }
+                      if (autoGeneratePassword) sendInstructions = true;
                     });
                   },
                 ),
-
                 if (!autoGeneratePassword) ...[
                   const Text("Password:"),
                   const SizedBox(height: 5),
                   CustomTextField(
-                    controller: staffPasswordController,
+                    controller: passwordController,
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     hintText: "•••••••••••••••••",
                   ),
                   const SizedBox(height: 10),
                 ],
-
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: colorScheme.primary.withValues(alpha: 0.8),
                   checkColor: colorScheme.surface,
-                  checkboxScaleFactor: 1.2,
                   title: Text(
                     "Send user instructions on how to login.",
                     style: TextStyle(
                       color: autoGeneratePassword
                           ? colorScheme.surfaceContainer.withValues(alpha: 0.5)
                           : colorScheme.onPrimary,
-                      fontWeight: FontWeight.w400,
                       fontSize: 16,
                     ),
                   ),
                   value: sendInstructions,
                   onChanged: autoGeneratePassword
                       ? null
-                      : (value) {
-                          setState(() {
-                            sendInstructions = value!;
-                          });
-                        },
+                      : (v) => setState(() => sendInstructions = v!),
                 ),
+                if (emailErrorMessage != null) ...[
+                  const SizedBox(height: 8),
+                  ExceptionContainer(loginException: emailErrorMessage!),
+                ],
               ],
             ),
           ),
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(24),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 56),
-            backgroundColor: colorScheme.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          onPressed: () {
-            if (formKey.currentState!.validate()) {}
-          },
-          child: Text(
-            "Add member",
-            style: TextStyle(
-              fontSize: 16,
-              color: colorScheme.surface,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
+        padding: const EdgeInsets.all(fullscreenSpacing),
+        child: PrimaryButton(
+          text: isSubmitting ? "Adding..." : "Add member",
+          onPressed: submitStaff,
+          enabled: !isSubmitting && isFormValid,
         ),
       ),
     );

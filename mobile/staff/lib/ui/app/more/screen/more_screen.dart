@@ -103,9 +103,7 @@ class MoreScreen extends StatelessWidget {
                 children: [
                   BlocBuilder<UserCubit, User?>(
                     builder: (BuildContext context, User? user) {
-                      if (user?.permissions.contains(
-                            Permission.MANAGE_STUDENTS,
-                          ) ??
+                      if (user?.permissions.contains(Permission.MANAGE_STUDENTS) ??
                           false) {
                         return Column(
                           children: [

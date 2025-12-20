@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yaspo_staff/cubit/user/user_cubit.dart';
+import 'package:yaspo_staff/enums/permission.dart';
+import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/class_info.dart';
 import 'package:yaspo_staff/ui/app/class_settings/widget/settings_tile.dart';
@@ -58,24 +62,36 @@ class ClassSettingsScreen extends StatelessWidget {
                       );
                     },
                   ),
-
                   Divider(
                     color: Theme.of(context).colorScheme.onSecondary,
                     height: 2,
                   ),
-                  SettingsTile(
-                    title: 'Staff',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => StaffScreen()),
-                      );
+                  BlocBuilder<UserCubit, User?>(
+                    builder: (BuildContext context, User? user) {
+                      if (user?.permissions.contains(Permission.MANAGE_STAFF) ??
+                          false) {
+                        return Column(
+                          children: [
+                            SettingsTile(
+                              title: 'Staff',
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => StaffScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            Divider(
+                              color: Theme.of(context).colorScheme.onSecondary,
+                              height: 2,
+                            ),
+                          ],
+                        );
+                      }
+                      return SizedBox();
                     },
-                  ),
-
-                  Divider(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                    height: 2,
                   ),
                   SettingsTile(title: 'Billing', onTap: () {}),
                 ],
