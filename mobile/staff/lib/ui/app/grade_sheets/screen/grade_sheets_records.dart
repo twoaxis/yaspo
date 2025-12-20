@@ -85,14 +85,11 @@ class _GradeSheetRecordScreenState
 
   @override
   Widget build(BuildContext context) {
-    final records =
-        context.watch<GradeSheetRecordCubit>().state;
+    final records = context.watch<GradeSheetRecordCubit>().state;
     final students = context.read<StudentCubit>().state;
 
     final filtered = records.where((r) {
-      final name =
-      getStudentNameById(r.studentId, students)
-          .toLowerCase();
+      final name = getStudentNameById(r.studentId, students).toLowerCase();
       return name.contains(searchQuery.toLowerCase());
     }).toList();
 
@@ -127,16 +124,13 @@ class _GradeSheetRecordScreenState
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: Icon(Icons.add,
-                      size: 30,
-                      color: colorScheme.onPrimary),
+                  icon: Icon(Icons.add, size: 30, color: colorScheme.onPrimary),
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => ChooseStudentScreen(
-                          gradeSheetId:
-                          widget.gradeSheet.id,
+                          gradeSheetId: widget.gradeSheet.id,
                         ),
                       ),
                     );
@@ -182,8 +176,7 @@ class _GradeSheetRecordScreenState
                         final result = await showCustomDialog(
                           context: context,
                           title: "Change Visibility",
-                          message:
-                          "Choose whether this grade is visible to the student.",
+                          message: "Choose whether this grade is visible to the student.",
                           confirmText: "Update",
                           hasCheckbox: true,
                           initialCheckboxValue:
@@ -191,7 +184,7 @@ class _GradeSheetRecordScreenState
                         );
 
                         if (result == null) return;
-                        final (confirmed, newVisibility) =result;
+                        final (confirmed, newVisibility) = result;
                         if (!confirmed) return;
 
                         await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
@@ -246,17 +239,15 @@ class _GradeSheetRecordScreenState
             const SizedBox(height: 20),
             TextFormField(
               controller: searchController,
-              onChanged: (v) =>
-                  setState(() => searchQuery = v),
+              onChanged: (v) => setState(() => searchQuery = v),
               decoration: InputDecoration(
                 filled: true,
                 fillColor: colorScheme.surfaceContainer.withAlpha(30),
                 hintText: "Search by student name",
+                hintStyle: TextStyle(color: colorScheme.onPrimary.withAlpha(100)),
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none,
                 ),
               ),
             ),
@@ -270,11 +261,32 @@ class _GradeSheetRecordScreenState
                   child: Column(
                     children: [
                       if (loading)
-                        const Center(child: CircularProgressIndicator())
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: const Center(
+                            child: EmptyMessage(
+                              text: 'No students available.',
+                            ),
+                          ),
+                        )
                       else if (errorMessage != null)
-                        ErrorMessage(text: errorMessage!)
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: Center(
+                            child: ErrorMessage(
+                              text: errorMessage!,
+                            ),
+                          ),
+                        )
                       else if (filtered.isEmpty)
-                          const EmptyMessage(text: "No Students Found")
+                          SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.6,
+                            child: const Center(
+                              child: EmptyMessage(
+                                text: 'No students available.',
+                              ),
+                            ),
+                          )
                         else
                           Column(
                             children: filtered.map((record) => RecordBody(sheetId:
