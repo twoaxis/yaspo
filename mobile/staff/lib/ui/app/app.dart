@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,7 +30,6 @@ class _App extends State<App> {
         try {
           final students = await studentService.getStudents();
           studentCubit.setStudents(students);
-          log(students.toString());
         } on DioException catch (e) {
           if (e.response?.statusCode == 400) {
             studentCubit.clearStudents();
