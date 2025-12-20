@@ -9,6 +9,7 @@ import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/ui/common/options/options_item.dart';
+import 'package:yaspo_staff/ui/common/show_alert_dialog.dart';
 import 'package:yaspo_staff/util/time_format.dart';
 
 class AnnouncementBody extends StatelessWidget {
@@ -71,42 +72,15 @@ class AnnouncementBody extends StatelessWidget {
                         label: 'Delete Announcement',
                         icon: Icons.delete,
                         onTap: () async {
-                          final navigator = Navigator.of(
-                            context,
-                            rootNavigator: true,
+                          final confirm =  await showCustomDialog(
+                            context: context,
+                            title: "Are you sure you want to delete this announcement?",
+                            message: "This action cannot be undone.",
+                            confirmText: "Delete",
                           );
-
-                          final confirm = await showDialog<bool>(
-                            context: navigator.context,
-                            builder: (_) => AlertDialog(
-                              title: Text("Delete Announcement"),
-                              content: Text(
-                                "Are you sure you want to delete this announcement",
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    navigator.pop(false);
-                                    navigator.pop();
-                                  },
-                                  child: const Text('Cancel'),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    navigator.pop(true);
-                                    navigator.pop();
-                                  },
-                                  child: Text("Delete"),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (confirm != true) return;
+                          if (confirm == null || !confirm.$1) return;
                           try {
-                            await GetIt.I<AnnouncementService>()
-                                .deleteAnnouncement(
-                                  announcementId: announcement.id,
-                                );
+                            await GetIt.I<AnnouncementService>().deleteAnnouncement(announcementId: announcement.id);
                             onDelete();
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(

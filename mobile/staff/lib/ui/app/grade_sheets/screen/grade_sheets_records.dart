@@ -147,36 +147,26 @@ class _GradeSheetRecordScreenState
                   Key("${widget.gradeSheet.id}-options"),
                   options: [
                     OptionTile(
-                      optionKey: Key(
-                          "${widget.gradeSheet.id}-delete"),
+                      optionKey: Key("${widget.gradeSheet.id}-delete"),
                       label: 'Delete Grade Sheet',
                       icon: Icons.delete,
                       onTap: () async {
-                        final result =
-                        await showCustomDialog(
+                        final result = await showCustomDialog(
                           context: context,
-                          title:
-                          "Are you sure you want to delete this grade sheet?",
-                          message:
-                          "This action cannot be undone.",
+                          title: "Are you sure you want to delete this grade sheet?",
+                          message: "This action cannot be undone.",
                           confirmText: "Delete",
                         );
 
-                        if (result == null ||
-                            !result.$1) return;
+                        if (result == null || !result.$1) return;
 
-                        await GetIt.I<GradeSheetService>()
-                            .deleteGradeSheet(
+                        await GetIt.I<GradeSheetService>().deleteGradeSheet(
                           gradeSheetId:
                           widget.gradeSheet.id,
                         );
 
                         if (!context.mounted) return;
-
-                        context
-                            .read<GradeSheetCubit>()
-                            .removeGradeSheet(
-                            widget.gradeSheet.id);
+                        context.read<GradeSheetCubit>().removeGradeSheet(widget.gradeSheet.id);
 
                         Navigator.pop(context);
                       },
@@ -201,8 +191,7 @@ class _GradeSheetRecordScreenState
                         );
 
                         if (result == null) return;
-                        final (confirmed, newVisibility) =
-                            result;
+                        final (confirmed, newVisibility) =result;
                         if (!confirmed) return;
 
                         await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
@@ -261,11 +250,9 @@ class _GradeSheetRecordScreenState
                   setState(() => searchQuery = v),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: colorScheme.surfaceContainer
-                    .withAlpha(30),
+                fillColor: colorScheme.surfaceContainer.withAlpha(30),
                 hintText: "Search by student name",
-                prefixIcon:
-                const Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius:
                   BorderRadius.circular(12),
@@ -283,19 +270,14 @@ class _GradeSheetRecordScreenState
                   child: Column(
                     children: [
                       if (loading)
-                        const Center(
-                            child:
-                            CircularProgressIndicator())
+                        const Center(child: CircularProgressIndicator())
                       else if (errorMessage != null)
                         ErrorMessage(text: errorMessage!)
                       else if (filtered.isEmpty)
                           const EmptyMessage(text: "No Students Found")
                         else
                           Column(
-                            children: filtered
-                                .map(
-                                  (record) => RecordBody(
-                                sheetId:
+                            children: filtered.map((record) => RecordBody(sheetId:
                                 widget.gradeSheet.id,
                                 record: record,
                                 students: students,
@@ -306,8 +288,7 @@ class _GradeSheetRecordScreenState
                                     (updatedRecord) {context.read<GradeSheetRecordCubit>().updateStudentRecord(updatedRecord);
                                 },
                               ),
-                            )
-                                .toList(),
+                            ).toList(),
                           ),
                     ],
                   ),

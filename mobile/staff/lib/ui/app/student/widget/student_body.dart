@@ -7,6 +7,7 @@ import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
 import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/ui/common/options/options_item.dart';
+import 'package:yaspo_staff/ui/common/show_alert_dialog.dart';
 
 class StudentBody extends StatelessWidget {
   final Student student;
@@ -47,37 +48,14 @@ class StudentBody extends StatelessWidget {
                   label: "Delete Student",
                   icon: Icons.delete,
                   onTap: () async {
-                    final navigator = Navigator.of(
-                      context,
-                      rootNavigator: true,
+                    final confirm =  await showCustomDialog(
+                      context: context,
+                      title: "Are you sure you want to delete this student?",
+                      message: "This action cannot be undone.",
+                      confirmText: "Delete",
                     );
+                    if (confirm == null || !confirm.$1) return;
 
-                    final confirm = await showDialog<bool>(
-                      context: navigator.context,
-                      builder: (_) => AlertDialog(
-                        title: Text("Delete Student"),
-                        content: Text(
-                          "Are you sure you want to delete this student",
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              navigator.pop(false);
-                              navigator.pop();
-                            },
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              navigator.pop(true);
-                              navigator.pop();
-                            },
-                            child: Text("Delete"),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm != true) return;
                     try {
                       await GetIt.I<StudentService>().deleteStudent(
                         id: student.id,
