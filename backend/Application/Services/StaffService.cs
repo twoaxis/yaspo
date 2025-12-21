@@ -35,9 +35,8 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
             {
                 Id = user.Id,
                 Name = user.Name,
+                Email = user.Email,
                 Permissions = permissions
-
-
             }); 
 		}
 

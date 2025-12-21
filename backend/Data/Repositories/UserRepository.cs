@@ -87,6 +87,7 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 		return await _context.Users
 			.Where(u => u.TenantId == tenantId)
 			.Where(u => u.Type == UserType.STUDENT)
+			.Include(p =>p.Permissions)
 			.ToListAsync();
 	}
 	public async Task<List<User>> GetAllStaffByTenantId(string tenantId)
@@ -94,6 +95,7 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 		return await _context.Users
 			.Where(u => u.TenantId == tenantId)
 			.Where(u => u.Type == UserType.STAFF)
+			.Include(p =>p.Permissions)
 			.ToListAsync();
 	}
 }
