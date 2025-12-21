@@ -113,7 +113,7 @@ class RemoteGradeSheet extends GradeSheetService {
         data: data,
       );
       if (response.statusCode == 201) {
-        return GradeSheetRecord.fromJson(response.data);
+        return GradeSheetRecord(id: response.data["id"], studentId: studentId, grade: grade);
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
