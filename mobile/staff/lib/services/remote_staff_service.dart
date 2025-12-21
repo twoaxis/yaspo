@@ -51,4 +51,42 @@ class RemoteStaffService extends StaffService {
       throw Exception('Failed to delete staff');
     }
   }
+  @override
+  Future<Staff> updateStaff({
+    required String id, String? name, String? email,
+    required bool updatePermissions, List<String>? permissions, required bool regeneratePassword,
+    required bool autoGenerate, String? password, required bool sendInstructions,
+  }) async {
+    final Map<String, dynamic> data = {};
+
+    if (name != null) data['name'] = name;
+    if (email != null) data['email'] = email;
+
+    if (updatePermissions) data['permissions'] = permissions ?? [];
+
+    if (regeneratePassword) {
+      data['regeneratePassword'] = true;
+      data['autogeneratePassword'] = autoGenerate;
+
+      if (!autoGenerate) {
+        data['password'] = password;
+        data['sendInstructions'] = sendInstructions;
+      }
+    }
+
+    final response = await authenticatedDio.patch('/staff/$id', data: data);
+
+    try {
+      if (response.statusCode == 200) {
+        return Staff.fromJson(response.data);
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw EmailAlreadyExist();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return Staff.empty();
+  }
 }
