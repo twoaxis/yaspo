@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/staff_service.dart';
 import 'package:yaspo_staff/model/staff/staff.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/staff/screens/update_staff_screen.dart';
 import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/ui/common/options/options_item.dart';
 
@@ -103,6 +104,19 @@ class StaffBody extends StatelessWidget {
                         );
                       }
                     }
+                  },
+                ),
+                OptionTile(
+                  optionKey: Key("${staff.id}-update"),
+                  label: 'Update Staff',
+                  icon: Icons.edit_outlined,
+                  onTap: () async {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => UpdateStaffScreen(),
+                      ),
+                    );
                   },
                 ),
               ],

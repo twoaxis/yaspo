@@ -72,9 +72,9 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Sorry: Failed to add Staff'),
-            backgroundColor: Colors.red,
+            backgroundColor: colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
