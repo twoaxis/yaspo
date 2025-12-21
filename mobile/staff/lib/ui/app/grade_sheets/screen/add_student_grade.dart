@@ -63,6 +63,14 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
       );
       if (!mounted) return;
       context.read<GradeSheetRecordCubit>().addStudentRecord(record);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Complete add student grade.'),
+          backgroundColor: colorScheme.tertiary,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      Navigator.pop(context);
       Navigator.pop(context);
     } on NotGradeSheetFound {
       setState(() {
