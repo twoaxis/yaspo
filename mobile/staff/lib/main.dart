@@ -8,7 +8,7 @@ import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/abstract/download_csv_service.dart';
 import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
 import 'package:yaspo_staff/abstract/notification_service.dart';
-import 'package:yaspo_staff/abstract/student_services.dart';
+import 'package:yaspo_staff/abstract/student_service.dart';
 import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
@@ -49,6 +49,7 @@ void main() async {
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService(userCubit: userCubit));
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
+
   final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 
   if (accessToken != null && accessToken.isNotEmpty) {

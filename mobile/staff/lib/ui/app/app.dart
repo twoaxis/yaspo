@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/student_services.dart';
+import 'package:yaspo_staff/abstract/student_service.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
