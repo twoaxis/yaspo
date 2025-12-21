@@ -9,4 +9,6 @@ public class StaffDTO
 
 	[JsonPropertyName("name")]
 	public string Name { get; set; } = string.Empty;
+	[JsonPropertyName("permissions")]
+	public List<string> Permissions { get; set; } = [];
 }
