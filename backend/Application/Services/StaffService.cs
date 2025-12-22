@@ -24,14 +24,20 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		var staffMembers = await _userRepository.GetAllStaffByTenantId(tenantId);
 
 		List<StaffDTO> list = [];
+   
 
 		foreach (var user in staffMembers)
 		{
-			list.Add(new StaffDTO()
-			{
-				Id = user.Id,
-				Name = user.Name
-			});
+
+            var permissions = user.Permissions.Select(p => p.Type.ToString()).ToList();
+
+            list.Add(new StaffDTO()
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Permissions = permissions
+            }); 
 		}
 
 		return list;
