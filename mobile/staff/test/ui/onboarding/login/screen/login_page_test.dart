@@ -5,7 +5,9 @@ import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
 import 'package:yaspo_staff/abstract/notification_service.dart';
+import 'package:yaspo_staff/abstract/student_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/tenant_type.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
@@ -17,18 +19,26 @@ import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import '../../../../mocks/notification.mocks.dart';
 import '../../../../mocks/auth.mocks.dart';
+import '../../../../mocks/students.mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late MockAuthService mockAuthService;
   late MockTokenStorageService mockTokenStorageService;
   late MockNotificationService mockNotificationService;
+  late MockStudentService mockStudentService;
 
   setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
-      BlocProvider(
-        create: (BuildContext context) => UserCubit(),
-        child: MaterialApp(home: LoginPage()),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => UserCubit()),
+          BlocProvider(create: (_) => StudentCubit()),
+          BlocProvider(create: (_) => StudentCubit()),
+        ],
+        child: const MaterialApp(
+          home: LoginPage(),
+        ),
       ),
     );
   }
@@ -37,6 +47,7 @@ void main() {
     mockAuthService = MockAuthService();
     mockTokenStorageService = MockTokenStorageService();
     mockNotificationService = MockNotificationService();
+    mockStudentService = MockStudentService();
     GetIt.I.reset();
   });
 
@@ -97,9 +108,12 @@ void main() {
       ),
     ).thenAnswer((_) async => Future.value());
 
+    when(mockStudentService.getStudents()).thenAnswer((_) async => []);
+
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
+    GetIt.I.registerSingleton<StudentService>(mockStudentService);
 
     await setupWidget(tester);
 

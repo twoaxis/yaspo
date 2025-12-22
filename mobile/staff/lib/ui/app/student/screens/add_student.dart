@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/student_services.dart';
+import 'package:yaspo_staff/abstract/student_service.dart';
 import 'package:yaspo_staff/exceptions/student_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
@@ -198,7 +198,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                       : (v) => setState(() => sendInstructions = v!),
                 ),
                 if (emailErrorMessage != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   ExceptionContainer(loginException: emailErrorMessage!),
                 ],
               ],

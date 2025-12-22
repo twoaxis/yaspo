@@ -5,11 +5,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
+import 'package:yaspo_staff/abstract/download_csv_service.dart';
+import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
 import 'package:yaspo_staff/abstract/notification_service.dart';
-import 'package:yaspo_staff/abstract/student_services.dart';
+import 'package:yaspo_staff/abstract/student_service.dart';
 import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/abstract/token_storage_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
+import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_cubit.dart';
+import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/enums/user_type.dart';
@@ -19,6 +23,8 @@ import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/services/hive_token_storage_service.dart';
 import 'package:yaspo_staff/services/remote_announcement_service.dart';
 import 'package:yaspo_staff/services/remote_auth_service.dart';
+import 'package:yaspo_staff/services/remote_download_csv_service.dart';
+import 'package:yaspo_staff/services/remote_grade_sheet.dart';
 import 'package:yaspo_staff/services/remote_notification_service.dart';
 import 'package:yaspo_staff/services/remote_student_service.dart';
 import 'package:yaspo_staff/services/remote_tenant_service.dart';
@@ -32,16 +38,18 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
+
   final userCubit = UserCubit();
 
   GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
-  GetIt.I.registerSingleton<AnnouncementService>(
-    RemoteAnnouncementService(userCubit: userCubit),
-  );
   GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
+  GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
+  GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
+  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService(userCubit: userCubit));
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
+
   final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 
   if (accessToken != null && accessToken.isNotEmpty) {
@@ -55,6 +63,8 @@ void main() async {
       providers: [
         BlocProvider(create: (context) => userCubit),
         BlocProvider(create: (context) => StudentCubit()),
+        BlocProvider(create: (context) => GradeSheetCubit()),
+        BlocProvider(create: (context) => GradeSheetRecordCubit()),
       ],
       child: const MyApp(),
     ),

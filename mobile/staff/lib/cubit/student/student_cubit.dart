@@ -15,4 +15,8 @@ class StudentCubit extends Cubit<List<Student>> {
   void deleteStudent(String id) {
     emit(state.where((student) => student.id != id).toList());
   }
+
+  void clearStudents() {
+    emit([]);
+  }
 }

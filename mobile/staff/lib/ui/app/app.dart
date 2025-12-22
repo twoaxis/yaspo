@@ -1,4 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_staff/abstract/student_service.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
+import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/announcements/screen/announcements.dart';
 import 'package:yaspo_staff/ui/app/more/screen/more_screen.dart';
@@ -11,6 +17,28 @@ class App extends StatefulWidget {
 }
 
 class _App extends State<App> {
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final userCubit = context.read<UserCubit>();
+      final studentCubit = context.read<StudentCubit>();
+      final studentService = GetIt.I<StudentService>();
+
+      if (userCubit.state != null) {
+        try {
+          final students = await studentService.getStudents();
+          studentCubit.setStudents(students);
+        } on DioException catch (e) {
+          if (e.response?.statusCode == 400) {
+            studentCubit.clearStudents();
+          }
+        }
+      }
+    });
+  }
+
   int selectedIndex = 0;
 
   final List<Widget> pages = [

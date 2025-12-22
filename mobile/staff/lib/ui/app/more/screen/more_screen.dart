@@ -7,6 +7,7 @@ import 'package:yaspo_staff/enums/permission.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/class_settings.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/screen/grade_sheets.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/app/more/widget/row_item.dart';
@@ -97,67 +98,85 @@ class MoreScreen extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 25),
+            const SizedBox(height: 25),
             BorderedContainer(
-              child: Column(
-                children: [
-                  BlocBuilder<UserCubit, User?>(
-                    builder: (BuildContext context, User? user) {
-                      if (user?.permissions.contains(
-                            Permission.MANAGE_STUDENTS,
-                          ) ??
-                          false) {
-                        return Column(
-                          children: [
-                            RowItem(
-                              icon: Icons.groups,
-                              title: 'Students',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const StudentScreen(),
-                                  ),
-                                );
-                              },
+              child: BlocBuilder<UserCubit, User?>(
+                builder: (context, user) {
+                  if (user == null) return const SizedBox.shrink();
+
+                  List<Widget> items = [];
+
+                  if (user.permissions.contains(Permission.MANAGE_STUDENTS)) {
+                    items.add(
+                      RowItem(
+                        icon: Icons.groups,
+                        title: 'Students',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const StudentScreen(),
                             ),
-                            Divider(
-                              color: Theme.of(context).colorScheme.onSecondary,
-                              height: 2,
-                            ),
-                          ],
+                          );
+                        },
+                      ),
+                    );
+                    items.add(
+                      Divider(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                        height: 2,
+                      ),
+                    );
+                  }
+
+                  items.add(
+                    RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
+                  );
+                  items.add(
+                    Divider(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                      height: 2,
+                    ),
+                  );
+
+                  if (user.permissions.contains(Permission.EDUCATOR)) {
+                    items.add(
+                      RowItem(
+                        icon: Icons.file_copy_outlined,
+                        title: 'Grade Sheets',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => GradeSheets()),
+                          );
+                        },
+                      ),
+                    );
+                    items.add(
+                      Divider(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                        height: 2,
+                      ),
+                    );
+                  }
+
+                  items.add(
+                    RowItem(
+                      icon: Icons.settings,
+                      title: "Class Settings",
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ClassSettingsScreen(),
+                          ),
                         );
-                      }
-                      return SizedBox();
-                    },
-                  ),
-                  RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
-                  Divider(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                    height: 2,
-                  ),
-                  RowItem(
-                    icon: Icons.file_copy_outlined,
-                    title: 'Grade Sheets',
-                    onTap: () {},
-                  ),
-                  Divider(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                    height: 2,
-                  ),
-                  RowItem(
-                    icon: Icons.settings,
-                    title: "Class Settings",
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ClassSettingsScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                  );
+
+                  return Column(children: items);
+                },
               ),
             ),
             SizedBox(height: 15),
@@ -182,7 +201,7 @@ class MoreScreen extends StatelessWidget {
                         size: 20,
                         color: Theme.of(context).colorScheme.primary,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
                         'Sign out',
                         style: TextStyle(
@@ -196,7 +215,7 @@ class MoreScreen extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             BorderedContainer(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,18 +245,16 @@ class MoreScreen extends StatelessWidget {
                         Text(
                           VERSION,
                           style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
                             color: Theme.of(
                               context,
                             ).colorScheme.onPrimary.withValues(alpha: 0.6),
-
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ],
                     ),
                   ),
-
                   Divider(
                     color: Theme.of(context).colorScheme.onSecondary,
                     height: 2,
@@ -267,11 +284,11 @@ class MoreScreen extends StatelessWidget {
                         Text(
                           BUILD_NUMBER.toString(),
                           style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
                             color: Theme.of(
                               context,
                             ).colorScheme.onPrimary.withValues(alpha: 0.6),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ],
