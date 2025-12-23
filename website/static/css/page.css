@@ -103,8 +103,6 @@ div#latest-news {
 	margin: 0 auto;
 	width: 1200px;
 }
-div#latest-news h1 {
-} 
 div#latest-news div#news{
 	display: flex;
 	justify-content: center;
@@ -191,4 +189,23 @@ img.out-transition{
     border: none;
     cursor: pointer;
 	margin-top: 20px;
+}
+div#footer h1{
+	font-size:36px ;
+    font-style: italic;
+    font-family: Knewave;
+    color: #A72222;
+    letter-spacing: 1px;
+	text-align: center;
+	margin-top: 30px;
+}
+div#footer div:nth-of-type(1){
+	display: flex;
+	justify-content: center;
+	gap: 5px;
+	margin: 0 auto;
+}
+div#footer  p{
+	font-size: 16px;
+	text-align: center;
 }
