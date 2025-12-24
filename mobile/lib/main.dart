@@ -39,7 +39,7 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
 
-  final userCubit = UserCubit();
+  var userCubit = UserCubit();
 
   GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
@@ -50,7 +50,7 @@ void main() async {
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
 
-  final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
+  var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 
   if (accessToken != null && accessToken.isNotEmpty) {
     userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
@@ -86,7 +86,7 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-    final refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
     if (refreshToken == null) return;
 
     try {

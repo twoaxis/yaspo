@@ -56,7 +56,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
     });
 
     try {
-      final record = await GetIt.I<GradeSheetService>().addStudentRecord(
+      var record = await GetIt.I<GradeSheetService>().addStudentRecord(
         widget.studentId,
         widget.gradeSheetId,
         gradeController.text.trim(),

@@ -48,7 +48,7 @@ class StudentBody extends StatelessWidget {
                   label: "Delete Student",
                   icon: Icons.delete,
                   onTap: () async {
-                    final confirm = await showCustomDialog(
+                    var confirm = await showCustomDialog(
                       context: context,
                       title: "Are you sure you want to delete this student?",
                       message: "This action cannot be undone.",

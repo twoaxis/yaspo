@@ -57,7 +57,7 @@ class _InputFieldState extends State<InputField> {
               cursorColor: colorScheme.surfaceContainer,
               textInputAction: widget.textInputAction,
               autofocus: true,
-              obscureText: widget.isPasswordField && !isVisible ? true : false,
+              obscureText: widget.isPasswordField && !isVisible,
               decoration: InputDecoration(
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 hintText: widget.hintText,

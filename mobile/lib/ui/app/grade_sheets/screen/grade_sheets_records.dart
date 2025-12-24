@@ -55,7 +55,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
     });
 
     try {
-      final records = await GetIt.I<GradeSheetService>().getRecords(
+      var records = await GetIt.I<GradeSheetService>().getRecords(
         widget.gradeSheet.id,
       );
 
@@ -79,11 +79,11 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final records = context.watch<GradeSheetRecordCubit>().state;
-    final students = context.read<StudentCubit>().state;
+    var records = context.watch<GradeSheetRecordCubit>().state;
+    var students = context.read<StudentCubit>().state;
 
-    final filtered = records.where((r) {
-      final name = getStudentNameById(r.studentId, students).toLowerCase();
+    var filtered = records.where((r) {
+      var name = getStudentNameById(r.studentId, students).toLowerCase();
       return name.contains(searchQuery.toLowerCase());
     }).toList();
 
@@ -138,7 +138,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                       label: 'Delete Grade Sheet',
                       icon: Icons.delete,
                       onTap: () async {
-                        final result = await showCustomDialog(
+                        var result = await showCustomDialog(
                           context: context,
                           title:
                               "Are you sure you want to delete this grade sheet?",
@@ -165,12 +165,12 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                       label: 'Update Visibility',
                       icon: Icons.edit_outlined,
                       onTap: () async {
-                        final liveSheet = context
+                        var liveSheet = context
                             .read<GradeSheetCubit>()
                             .state
                             .firstWhere((s) => s.id == widget.gradeSheet.id);
 
-                        final result = await showCustomDialog(
+                        var result = await showCustomDialog(
                           context: context,
                           title: "Change Visibility",
                           message:
@@ -181,7 +181,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                         );
 
                         if (result == null) return;
-                        final (confirmed, newVisibility) = result;
+                        var (confirmed, newVisibility) = result;
                         if (!confirmed) return;
 
                         await GetIt.I<GradeSheetService>()
@@ -198,9 +198,9 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                       label: 'Download as CSV',
                       icon: Icons.download,
                       onTap: () async {
-                        final nameController = TextEditingController();
+                        var nameController = TextEditingController();
 
-                        final result = await showCustomDialog(
+                        var result = await showCustomDialog(
                           context: context,
                           title: "Download grades as CSV",
                           message: "Enter file name",
@@ -211,13 +211,13 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                         );
 
                         if (result == null) return;
-                        final (confirmed, _) = result;
+                        var (confirmed, _) = result;
                         if (!confirmed) return;
 
-                        final fileName = nameController.text.trim();
+                        var fileName = nameController.text.trim();
                         if (fileName.isEmpty) return;
 
-                        final rows = [
+                        var rows = [
                           ["Student Name", "Grade"],
                         ];
 

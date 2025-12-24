@@ -15,10 +15,10 @@ class ChooseStudentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final students = context.read<StudentCubit>().state;
-    final grades = context.read<GradeSheetRecordCubit>().state;
-    final gradedStudentIds = grades.map((r) => r.studentId).toSet();
-    final availableStudents = students
+    var students = context.read<StudentCubit>().state;
+    var grades = context.read<GradeSheetRecordCubit>().state;
+    var gradedStudentIds = grades.map((r) => r.studentId).toSet();
+    var availableStudents = students
         .where((s) => !gradedStudentIds.contains(s.id))
         .toList();
 
@@ -66,7 +66,7 @@ class ChooseStudentScreen extends StatelessWidget {
                         children: List.generate(availableStudents.length, (
                           index,
                         ) {
-                          final student = availableStudents[index];
+                          var student = availableStudents[index];
                           return CustomPadding(
                             child: GestureDetector(
                               onTap: () {

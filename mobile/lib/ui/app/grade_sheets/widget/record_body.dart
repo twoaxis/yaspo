@@ -27,7 +27,7 @@ class RecordBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradeController = TextEditingController(text: record.grade);
+    var gradeController = TextEditingController(text: record.grade);
 
     return Row(
       children: [
@@ -56,7 +56,7 @@ class RecordBody extends StatelessWidget {
               icon: Icons.edit_outlined,
               onTap: () async {
                 gradeController.text = record.grade;
-                final result = await showCustomDialog(
+                var result = await showCustomDialog(
                   context: context,
                   title: "Update grade",
                   message: "Enter the new grade for this student.",
@@ -68,7 +68,7 @@ class RecordBody extends StatelessWidget {
 
                 if (result == null || !result.$1) return;
 
-                final newGrade = gradeController.text.trim();
+                var newGrade = gradeController.text.trim();
                 if (newGrade.isEmpty && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -120,7 +120,7 @@ class RecordBody extends StatelessWidget {
               label: 'Delete Record',
               icon: Icons.delete,
               onTap: () async {
-                final result = await showCustomDialog(
+                var result = await showCustomDialog(
                   context: context,
                   title:
                       "Are you sure you want to delete this student's grade?",

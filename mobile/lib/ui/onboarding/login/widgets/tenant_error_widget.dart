@@ -17,7 +17,7 @@ class _TenantErrorDialogState extends State<TenantErrorDialog> {
     setState(() => enabled = false);
 
     const url = 'https://app.yaspo.twoaxis.org/';
-    final uri = Uri.parse(url);
+    var uri = Uri.parse(url);
 
     await launchUrl(uri, mode: LaunchMode.externalApplication);
 

@@ -25,9 +25,9 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   void checkInput() {
     setState(() {
       isButtonEnabled =
-          (staffNameController.text.trim().isNotEmpty &&
+          staffNameController.text.trim().isNotEmpty &&
           staffEmailController.text.trim().isNotEmpty &&
-          staffPasswordController.text.trim().isNotEmpty);
+          staffPasswordController.text.trim().isNotEmpty;
     });
   }
 

@@ -72,7 +72,7 @@ class AnnouncementBody extends StatelessWidget {
                         label: 'Delete Announcement',
                         icon: Icons.delete,
                         onTap: () async {
-                          final confirm = await showCustomDialog(
+                          var confirm = await showCustomDialog(
                             context: context,
                             title:
                                 "Are you sure you want to delete this announcement?",

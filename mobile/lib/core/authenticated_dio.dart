@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/core/api_url.dart';
-
-import '../abstract/token_storage_service.dart';
+import 'package:yaspo_staff/abstract/token_storage_service.dart';
 
 final authenticatedDio = Dio(
   BaseOptions(baseUrl: baseUrl, headers: {'Content-Type': 'application/json'}),
@@ -14,7 +13,7 @@ bool _isRefreshing = false;
 final List<Completer<String>> _failedQueue = [];
 
 Future<String> _waitForTokenRefresh() {
-  final completer = Completer<String>();
+  var completer = Completer<String>();
   _failedQueue.add(completer);
   return completer.future;
 }
@@ -34,7 +33,7 @@ void setupAuthenticatedDio() {
   authenticatedDio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final accessToken = await GetIt.I<TokenStorageService>()
+        var accessToken = await GetIt.I<TokenStorageService>()
             .getAccessToken();
         if (accessToken != null) {
           options.headers['Authorization'] = 'Bearer $accessToken';
@@ -42,7 +41,7 @@ void setupAuthenticatedDio() {
         return handler.next(options);
       },
       onError: (err, handler) async {
-        final originalRequest = err.requestOptions;
+        var originalRequest = err.requestOptions;
 
         if (err.response?.statusCode == 401 &&
             originalRequest.extra['retry'] != true) {
@@ -50,9 +49,9 @@ void setupAuthenticatedDio() {
 
           if (_isRefreshing) {
             try {
-              final token = await _waitForTokenRefresh();
+              var token = await _waitForTokenRefresh();
               originalRequest.headers['Authorization'] = 'Bearer $token';
-              final retryResponse = await authenticatedDio.fetch(
+              var retryResponse = await authenticatedDio.fetch(
                 originalRequest,
               );
               return handler.resolve(retryResponse);
@@ -62,15 +61,15 @@ void setupAuthenticatedDio() {
           } else {
             _isRefreshing = true;
             try {
-              final refreshToken = await GetIt.I<TokenStorageService>()
+              var refreshToken = await GetIt.I<TokenStorageService>()
                   .getRefreshToken();
-              final response = await Dio().post(
+              var response = await Dio().post(
                 '$baseUrl/auth/refresh',
                 data: {'refresh_token': refreshToken},
               );
 
-              final newAccessToken = response.data['access_token'];
-              final newRefreshToken = response.data['refresh_token'];
+              var newAccessToken = response.data['access_token'];
+              var newRefreshToken = response.data['refresh_token'];
 
               await GetIt.I<TokenStorageService>().setTokens(
                 newAccessToken,
@@ -82,7 +81,7 @@ void setupAuthenticatedDio() {
 
               originalRequest.headers['Authorization'] =
                   'Bearer $newAccessToken';
-              final retryResponse = await authenticatedDio.fetch(
+              var retryResponse = await authenticatedDio.fetch(
                 originalRequest,
               );
               return handler.resolve(retryResponse);

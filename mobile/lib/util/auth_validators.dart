@@ -4,7 +4,7 @@ class AuthValidators {
       if (input == null || input.isEmpty) {
         return 'Email address is required.';
       }
-      final bool emailRegExp = RegExp(
+      bool emailRegExp = RegExp(
         r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
       ).hasMatch(input);
       if (!emailRegExp) {

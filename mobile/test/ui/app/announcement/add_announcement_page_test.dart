@@ -24,13 +24,13 @@ void main() {
   const userName = 'test user name';
 
   Future<void> setupWidget(WidgetTester tester) async {
-    final fakeTenant = Tenant(
+    var fakeTenant = Tenant(
       id: "test tenant Id",
       name: "test tenant name",
       type: TenantType.SINGLE_CLASS,
     );
 
-    final fakeUser = User(
+    var fakeUser = User(
       tenant: fakeTenant,
       name: userName,
       email: "test@twoaxis.org",
@@ -39,7 +39,7 @@ void main() {
       permissions: [Permission.EDUCATOR],
     );
 
-    final userCubit = UserCubit();
+    var userCubit = UserCubit();
     userCubit.setUserModel(fakeUser);
 
     await tester.pumpWidget(
@@ -73,13 +73,13 @@ void main() {
     await setupWidget(tester);
     await tester.pumpAndSettle();
 
-    final textFieldFinder = find.byKey(const Key('add_announcement_button'));
+    var textFieldFinder = find.byKey(const Key('add_announcement_button'));
     expect(textFieldFinder, findsOneWidget);
 
     await tester.enterText(textFieldFinder, announcementContent);
     await tester.pump();
 
-    final postButtonFinder = find.widgetWithText(
+    var postButtonFinder = find.widgetWithText(
       PrimaryButton,
       'Post Announcement',
     );

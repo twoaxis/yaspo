@@ -41,7 +41,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   @override
   void initState() {
     super.initState();
-    for (final controller in [
+    for (var controller in [
       nameController,
       emailController,
       passwordController,
@@ -61,7 +61,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     setState(() => isSubmitting = true);
 
     try {
-      final newStudent = await GetIt.I<StudentService>().addStudent(
+      var newStudent = await GetIt.I<StudentService>().addStudent(
         nameController.text.trim(),
         emailController.text.trim(),
         autoGeneratePassword,

@@ -36,7 +36,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
     setState(() => isSubmitting = true);
 
     try {
-      final newGradeSheet = await GetIt.I<GradeSheetService>().addGradeSheet(
+      var newGradeSheet = await GetIt.I<GradeSheetService>().addGradeSheet(
         gradeNameController.text.trim(),
         isVisible,
       );

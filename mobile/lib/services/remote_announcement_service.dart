@@ -5,9 +5,9 @@ import 'package:yaspo_staff/model/announcement/announcement.dart';
 class RemoteAnnouncementService extends AnnouncementService {
   @override
   Future<List<Announcement>> getAnnouncements() async {
-    final response = await authenticatedDio.get("/announcements");
+    var response = await authenticatedDio.get("/announcements");
     if (response.statusCode == 200) {
-      final List<dynamic> data = response.data;
+      List<dynamic> data = response.data;
       return data.map((e) => Announcement.fromJson(e)).toList();
     }
     return [];
@@ -15,13 +15,13 @@ class RemoteAnnouncementService extends AnnouncementService {
 
   @override
   Future<Announcement> addAnnouncement(String name, String content) async {
-    final response = await authenticatedDio.put(
+    var response = await authenticatedDio.put(
       "/announcements",
       data: {"content": content},
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      final data = response.data;
+      var data = response.data;
 
       return Announcement(
         id: data['id'],
@@ -36,7 +36,7 @@ class RemoteAnnouncementService extends AnnouncementService {
 
   @override
   Future deleteAnnouncement(String announcementId) async {
-    final response = await authenticatedDio.delete(
+    var response = await authenticatedDio.delete(
       "/announcements/$announcementId",
     );
 

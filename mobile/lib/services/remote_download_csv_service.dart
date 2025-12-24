@@ -12,10 +12,10 @@ class RemoteCsvDownloadService extends DownloadCsvService {
 
   @override
   Future<void> downloadCSV(String fileName, List<List<dynamic>> rows) async {
-    final csvData = convertToCSV(rows);
-    final bytes = Uint8List.fromList(csvData.codeUnits);
+    var csvData = convertToCSV(rows);
+    var bytes = Uint8List.fromList(csvData.codeUnits);
 
-    final params = SaveFileDialogParams(data: bytes, fileName: "$fileName.csv");
+    var params = SaveFileDialogParams(data: bytes, fileName: "$fileName.csv");
 
     await FlutterFileDialog.saveFile(params: params);
   }

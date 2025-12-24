@@ -48,7 +48,7 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await GetIt.I<AuthService>().login(
+      var response = await GetIt.I<AuthService>().login(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
@@ -64,10 +64,10 @@ class _LoginPageState extends State<LoginPage> {
         context.read<UserCubit>().setUserModel(userData);
       }
 
-      final tenant = userData.tenant;
-      final userType = userData.type;
-      final notificationService = GetIt.I<NotificationService>();
-      final hasPermission = await notificationService.hasPermission();
+      var tenant = userData.tenant;
+      var userType = userData.type;
+      var notificationService = GetIt.I<NotificationService>();
+      var hasPermission = await notificationService.hasPermission();
 
       if (tenant == null) {
         if (mounted) {
@@ -119,7 +119,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
-  initState() {
+  void initState() {
     super.initState();
 
     emailController.addListener(() {

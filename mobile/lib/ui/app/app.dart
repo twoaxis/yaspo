@@ -21,13 +21,13 @@ class _App extends State<App> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final userCubit = context.read<UserCubit>();
-      final studentCubit = context.read<StudentCubit>();
-      final studentService = GetIt.I<StudentService>();
+      var userCubit = context.read<UserCubit>();
+      var studentCubit = context.read<StudentCubit>();
+      var studentService = GetIt.I<StudentService>();
 
       if (userCubit.state != null) {
         try {
-          final students = await studentService.getStudents();
+          var students = await studentService.getStudents();
           studentCubit.setStudents(students);
         } on DioException catch (e) {
           if (e.response?.statusCode == 400) {

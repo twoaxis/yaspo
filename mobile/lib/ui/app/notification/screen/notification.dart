@@ -11,8 +11,8 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final notificationService = GetIt.I<NotificationService>();
-    final height = MediaQuery.of(context).size.height;
+    var notificationService = GetIt.I<NotificationService>();
+    var height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       body: Padding(
@@ -52,7 +52,7 @@ class NotificationScreen extends StatelessWidget {
               onPressed: () async {
                 await notificationService.requestPermission();
 
-                final granted = await notificationService.hasPermission();
+                var granted = await notificationService.hasPermission();
 
                 if (!context.mounted) return;
 

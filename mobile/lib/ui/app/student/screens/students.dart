@@ -36,7 +36,7 @@ class _StudentScreenState extends State<StudentScreen> {
     });
 
     try {
-      final data = await GetIt.I<StudentService>().getStudents();
+      var data = await GetIt.I<StudentService>().getStudents();
       if (mounted) {
         context.read<StudentCubit>().setStudents(data);
       }
@@ -49,7 +49,7 @@ class _StudentScreenState extends State<StudentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final students = context.watch<StudentCubit>().state;
+    var students = context.watch<StudentCubit>().state;
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -80,7 +80,7 @@ class _StudentScreenState extends State<StudentScreen> {
                 IconButton(
                   icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
                   onPressed: () async {
-                    final newStudent = await Navigator.push(
+                    var newStudent = await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => const AddStudentScreen(),
@@ -133,7 +133,7 @@ class _StudentScreenState extends State<StudentScreen> {
                             )
                           : Column(
                               children: List.generate(students.length, (index) {
-                                final student = students[index];
+                                var student = students[index];
                                 return Padding(
                                   key: ValueKey(student.id),
                                   padding: EdgeInsets.only(

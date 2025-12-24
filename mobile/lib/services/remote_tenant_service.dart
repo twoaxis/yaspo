@@ -4,7 +4,7 @@ import 'package:yaspo_staff/core/authenticated_dio.dart';
 class RemoteTenantService extends TenantService {
   @override
   Future<void> updateTenant(String className) async {
-    final response = await authenticatedDio.post(
+    var response = await authenticatedDio.post(
       '/tenant',
       data: {"name": className},
     );
@@ -15,7 +15,7 @@ class RemoteTenantService extends TenantService {
 
   @override
   Future<void> deleteTenant(String password) async {
-    final response = await authenticatedDio.delete(
+    var response = await authenticatedDio.delete(
       '/tenant',
       data: {"password": password},
     );

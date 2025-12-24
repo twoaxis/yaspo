@@ -37,7 +37,7 @@ class _GradeSheetsState extends State<GradeSheets> {
     });
 
     try {
-      final sheets = await GetIt.I<GradeSheetService>().getGradeSheets();
+      var sheets = await GetIt.I<GradeSheetService>().getGradeSheets();
       if (mounted) {
         context.read<GradeSheetCubit>().setGradeSheets(sheets);
       }
@@ -50,7 +50,7 @@ class _GradeSheetsState extends State<GradeSheets> {
 
   @override
   Widget build(BuildContext context) {
-    final gradeSheets = context.watch<GradeSheetCubit>().state;
+    var gradeSheets = context.watch<GradeSheetCubit>().state;
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(fullscreenSpacing),
@@ -81,7 +81,7 @@ class _GradeSheetsState extends State<GradeSheets> {
                 IconButton(
                   icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
                   onPressed: () async {
-                    final newSheet = await Navigator.push(
+                    var newSheet = await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => const AddGradeSheetScreen(),
@@ -139,7 +139,7 @@ class _GradeSheetsState extends State<GradeSheets> {
                       else
                         Column(
                           children: List.generate(gradeSheets.length, (index) {
-                            final sheet = gradeSheets[index];
+                            var sheet = gradeSheets[index];
                             return SheetItem(
                               text: sheet.name,
                               onTap: () {

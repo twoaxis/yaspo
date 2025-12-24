@@ -50,9 +50,9 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                     color: colorScheme.onPrimary.withValues(alpha: 0.8),
                   ),
                 ),
-                (hasCheckbox)
+                hasCheckbox
                     ? SizedBox(height: 5)
-                    : (hasInput)
+                    : hasInput
                     ? SizedBox(height: 20)
                     : SizedBox(height: 40),
                 if (hasInput) ...[

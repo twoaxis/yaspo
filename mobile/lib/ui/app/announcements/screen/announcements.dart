@@ -88,7 +88,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                         color: colorScheme.onPrimary,
                       ),
                       onPressed: () async {
-                        final newAnnouncement = await Navigator.push(
+                        var newAnnouncement = await Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => AddAnnouncement()),
                         );
@@ -146,7 +146,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                             children: List.generate(announcements.length, (
                               index,
                             ) {
-                              final announcement = announcements[index];
+                              var announcement = announcements[index];
                               return Padding(
                                 key: ValueKey(announcement.id),
                                 padding: EdgeInsets.only(

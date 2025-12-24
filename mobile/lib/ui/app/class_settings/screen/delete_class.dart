@@ -50,7 +50,7 @@ class _DeleteClassState extends State<DeleteClass> {
         textFieldController.text.trim(),
       );
 
-      final tokenBox = await Hive.openBox('token');
+      var tokenBox = await Hive.openBox('token');
       await tokenBox.delete('access_token');
       await tokenBox.delete('refresh_token');
 

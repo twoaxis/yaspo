@@ -11,7 +11,7 @@ class RemoteNotificationService extends NotificationService {
 
   @override
   Future<bool> hasPermission() async {
-    final settings = await _messaging.getNotificationSettings();
+    var settings = await _messaging.getNotificationSettings();
     return settings.authorizationStatus == AuthorizationStatus.authorized ||
         settings.authorizationStatus == AuthorizationStatus.provisional;
   }

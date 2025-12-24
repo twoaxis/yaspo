@@ -42,10 +42,10 @@ class _ClassInfoState extends State<ClassInfo> {
       );
 
       if (mounted) {
-        final userCubit = context.read<UserCubit>();
-        final currentUser = userCubit.state;
+        var userCubit = context.read<UserCubit>();
+        var currentUser = userCubit.state;
 
-        final updatedUser = User(
+        var updatedUser = User(
           tenant: Tenant(
             id: currentUser!.tenant!.id,
             name: textFieldController.text.trim(),
@@ -86,8 +86,8 @@ class _ClassInfoState extends State<ClassInfo> {
   @override
   void initState() {
     textFieldController.addListener(checkInput);
-    final user = context.read<UserCubit>().state;
-    final tenantName = user?.tenant?.name ?? '';
+    var user = context.read<UserCubit>().state;
+    var tenantName = user?.tenant?.name ?? '';
     textFieldController.text = tenantName;
     super.initState();
   }

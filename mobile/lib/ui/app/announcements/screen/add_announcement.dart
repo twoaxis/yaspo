@@ -42,7 +42,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
     if (!formKey.currentState!.validate()) return;
     setState(() => isSubmitting = true);
     try {
-      final newAnnouncement = await GetIt.I<AnnouncementService>()
+      var newAnnouncement = await GetIt.I<AnnouncementService>()
           .addAnnouncement(
             context.read<UserCubit>().state!.name,
             addController.text.trim(),

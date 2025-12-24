@@ -17,7 +17,7 @@ class GradeSheetRecordCubit extends Cubit<List<GradeSheetRecord>> {
   }
 
   void updateStudentRecord(GradeSheetRecord updatedRecord) {
-    final newList = state.map((record) {
+    var newList = state.map((record) {
       if (record.id == updatedRecord.id) {
         return updatedRecord;
       }

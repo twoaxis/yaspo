@@ -32,7 +32,7 @@ class User {
       ),
       permissions:
           (json['permissions'] as List<dynamic>?)?.map((p) {
-            final pStr = p.toString().toUpperCase();
+            var pStr = p.toString().toUpperCase();
             return Permission.values.firstWhere(
               (e) => e.name.toUpperCase() == pStr,
             );
@@ -46,7 +46,7 @@ class User {
       'tenant': tenant?.toJson(),
       'name': name,
       'email': email,
-      'sub': id, // keep consistent with fromJson
+      'sub': id,
       'type': type.name,
       'permissions': permissions.map((p) => p.name).toList(),
     };

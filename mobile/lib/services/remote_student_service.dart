@@ -7,7 +7,7 @@ import 'package:yaspo_staff/model/student/student.dart';
 class RemoteStudentService extends StudentService {
   @override
   Future<List<Student>> getStudents() async {
-    final response = await authenticatedDio.get("/students");
+    var response = await authenticatedDio.get("/students");
     if (response.statusCode == 200) {
       List<Student> students = (response.data as List)
           .map((e) => Student.fromJson(e))
@@ -24,14 +24,14 @@ class RemoteStudentService extends StudentService {
     bool autoGenerate,
     String? password,
   ) async {
-    final Map<String, dynamic> data = {
+    Map<String, dynamic> data = {
       'name': name,
       'email': email,
       'autogeneratePassword': autoGenerate,
     };
     if (!autoGenerate) data['password'] = password;
     try {
-      final response = await authenticatedDio.put('/students', data: data);
+      var response = await authenticatedDio.put('/students', data: data);
       if (response.statusCode == 200) {
         return Student(id: response.data["student_id"], name: name);
       }
@@ -47,7 +47,7 @@ class RemoteStudentService extends StudentService {
 
   @override
   Future<void> deleteStudent(String id) async {
-    final response = await authenticatedDio.delete('/students/$id');
+    var response = await authenticatedDio.delete('/students/$id');
 
     if (response.statusCode == 200) {
     } else {

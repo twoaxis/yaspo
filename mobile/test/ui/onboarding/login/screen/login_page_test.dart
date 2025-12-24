@@ -29,7 +29,7 @@ void main() {
   late MockNotificationService mockNotificationService;
   late MockStudentService mockStudentService;
 
-  setupWidget(WidgetTester tester) async {
+  Future setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
@@ -79,7 +79,7 @@ void main() {
     );
     when(
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
-    ).thenAnswer((_) async => Future.value());
+    ).thenAnswer((_) => Future.value());
     when(mockNotificationService.hasPermission()).thenAnswer((_) async => true);
     when(mockAuthService.login(fakeEmail, fakePassword)).thenAnswer(
       (_) async => AuthResponse(
@@ -89,7 +89,7 @@ void main() {
     );
     when(
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
-    ).thenAnswer((_) async => Future.value());
+    ).thenAnswer((_) => Future.value());
 
     when(mockStudentService.getStudents()).thenAnswer((_) async => []);
 
