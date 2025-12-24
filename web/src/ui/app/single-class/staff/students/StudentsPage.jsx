@@ -1,4 +1,4 @@
-import{ useState }from "react";
+import { React, useState, useEffect, useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
@@ -9,10 +9,15 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import Modal from "../../../../common/prompts/Modal";
 import InputField from "../../../../common/input/InputField";
+import StudentService from "../../../../../services/student.service";
+import StudentContext from "../../../../../context/StudentContext";
+import Error from "../../../../common/notice/Error";
+import Success from "../../../../common/notice/Success";
 
 export const AddContainer = styled.div`
-	width: 700px;
-	margin: 50px auto;
+	width: 100%;
+	height: 100%;
+	padding: 30px;
 `;
 
 export const BtnAdd = styled.div`
@@ -42,6 +47,7 @@ export const List = styled.div`
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	position: relative;
 `;
 export const Profilediv = styled.div`
 	width: calc(100%-48px);
@@ -89,100 +95,242 @@ export const LoginDiv = styled.div`
 	display: flex;
 	justify-content: center;
 `;
-
+export const Toggle = styled.button`
+	position: absolute;
+	border: solid 1px var(--color-border);
+	right: 40px;
+	bottom: 8px;
+	height: 30px;
+	width: 100px;
+	box-shadow: 0 0 10px #0003;
+	background: white;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	border-radius: 5px;
+	color: black;
+	cursor: pointer;
+	&:hover {
+		background: #eee;
+	}
+`;
 
 export default function StudentsPage() {
-	const [ showModal, setShowModal ] = useState(false);
+	const studentservice = new StudentService();
+	const [student, setStudent] = useState({
+		name: "",
+		email: "",
+		password: "",
+		autogeneratePassword: false,
+	});
+	const [nameError, setNameError] = useState("");
+	const [emailError, setEmailError] = useState("");
+	const [passwordError, setPasswordError] = useState("");
+	const [autoGeneratePassword, setAutoGeneratePassword] = useState(false);
+	const [showModal, setShowModal] = useState(false);
+	const { pupil, setpupil, fetchStudents } = useContext(StudentContext);
+	const [openedOptions, setOpenedOptions] = useState(null);
+
+	function Validated() {
+		if (student.name === "") {
+			setNameError("Name is required");
+		} else if (student.name.length < 3) {
+			setNameError("Name must be at least 3 characters long");
+		} else {
+			setNameError("");
+		}
+		if (student.email === "") {
+			setEmailError("Email is required");
+		} else {
+			setEmailError("");
+		}
+		if (student.password === "" && !student.autogeneratePassword) {
+			setPasswordError("Password is required");
+		} else if (student.password.length < 6 && !student.autogeneratePassword) {
+			setPasswordError("Password must be at least 6 characters long");
+		} else {
+			setPasswordError("");
+		}
+		if (nameError === "" && emailError === "" && passwordError === "") {
+			return true;
+		}
+	}
+
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		if (!Validated()) {
+			return;
+		}
+		const AutoPass = {
+			name: student.name,
+			email: student.email,
+			autoGeneratePassword,
+		};
+
+		if (!autoGeneratePassword) {
+			AutoPass.password = student.password;
+		}
+
+		try {
+			await studentservice.addStudent(AutoPass);
+			<Success message="Student added successfully!" />;
+			setShowModal(false);
+		} catch (err) {
+			console.error(err);
+		}
+	};
+
+	const handleDeleteStudent = async (student) => {
+		try {
+			await studentservice.deleteStudent(student.id);
+			setpupil((prev) => prev.filter((s) => s.id !== student.id));
+		} catch (err) {
+			console.error(err);
+		}
+	};
+	const handleToggleOptions = (index) => {
+		if (openedOptions === index) {
+			setOpenedOptions(null);
+		} else {
+			setOpenedOptions(index);
+		}
+	};
+
+	useEffect(() => {
+		fetchStudents;
+	}, []);
 	return (
 		<>
-			{showModal && <Modal onDismiss={() => setShowModal(false)}>
-				<Form>
-					<Text>Add Student</Text>
-					<InputField
-						id="name"
-						label="Name"
-						name="name"
-						type="text"
-						placeholder="Enter your name"
-					/>
-					<InputField
-						id="email"
-						label="Email"
-						name="email"
-						type="email"
-						placeholder="Enter your email"
-					/>
-					<CheckDiv>
-						<CheckBox
-							id="autoGenerate"
-							type="checkbox"
-							onClick={() => {
-								// setischecked(!ischecked);
+			{showModal && (
+				<Modal onDismiss={() => setShowModal(false)}>
+					<Form onSubmit={handleSubmit}>
+						<Text>Add Student</Text>
+						<InputField
+							id="name"
+							label="Name"
+							name="name"
+							type="text"
+							placeholder="Enter your name"
+							onChange={(e) => {
+								setStudent({ ...student, name: e.target.value });
 							}}
-						></CheckBox>
-						<label htmlFor="autoGenerate">Auto generate password</label>
-					</CheckDiv>
-					{true ? (
-						<>
-							<InputField
-								id="password"
-								label="Password"
-								name="password"
-								type="password"
-								placeholder="•••••••••••••••••"
-							/>
-							<CheckDiv>
-								<CheckBox
-									id="send-instruct"
-									type="checkbox"
-									checked
-								></CheckBox>
-								<label htmlFor="send-instruct">
-									Send user instructions on how to login
-								</label>
-							</CheckDiv>
-							<LoginDiv>
-								<LoginButton>Create Student</LoginButton>
-							</LoginDiv>
-						</>
-					) : (
-						<>
-							<Disabled>
+						/>
+						{nameError && <Error>{nameError}</Error>}
+
+						<InputField
+							id="email"
+							label="Email"
+							name="email"
+							type="email"
+							placeholder="Enter your email"
+							onChange={(e) => {
+								setStudent({ ...student, email: e.target.value });
+							}}
+						/>
+						{emailError && <Error>{emailError}</Error>}
+						<CheckDiv>
+							<CheckBox
+								id="autoGenerate"
+								type="checkbox"
+								checked={autoGeneratePassword}
+								onChange={(e) => {
+									const checked = e.target.checked;
+									setAutoGeneratePassword(checked);
+									if (checked) {
+										setStudent((prev) => ({
+											...prev,
+											password: "",
+										}));
+									}
+								}}
+							></CheckBox>
+							<label htmlFor="autoGenerate">Auto generate password</label>
+						</CheckDiv>
+						{!autoGeneratePassword ? (
+							<>
+								<InputField
+									id="password"
+									label="Password"
+									name="password"
+									type="password"
+									placeholder="•••••••••••••••••"
+									onChange={(e) => {
+										setStudent({ ...student, password: e.target.value });
+									}}
+								/>
+								{passwordError && <Error>{passwordError}</Error>}
+
 								<CheckDiv>
 									<CheckBox
 										id="send-instruct"
 										type="checkbox"
 										checked
-										readOnly
 									></CheckBox>
 									<label htmlFor="send-instruct">
-										Send user instructions via email on how to login
+										Send user instructions on how to login
 									</label>
 								</CheckDiv>
-							</Disabled>
-							<LoginDiv>
-								<LoginButton>Create Student</LoginButton>
-							</LoginDiv>
-						</>
-					)}
-				</Form>
-
-			</Modal>}
-			<AddContainer>
+							</>
+						) : (
+							<>
+								<Disabled>
+									<CheckDiv>
+										<CheckBox
+											id="send-instruct"
+											type="checkbox"
+											checked
+											readOnly
+										></CheckBox>
+										<label htmlFor="send-instruct">
+											Send user instructions via email on how to login
+										</label>
+									</CheckDiv>
+								</Disabled>
+							</>
+						)}
+						<LoginDiv>
+							<LoginButton>Create Student</LoginButton>
+						</LoginDiv>
+					</Form>
+				</Modal>
+			)}
+			<AddContainer onClick={() => setOpenedOptions(null)}>
 				<BtnAdd>
-					<BtnDiv onClick={()=>setShowModal(true)}>
+					<BtnDiv onClick={() => setShowModal(true)}>
 						<FontAwesomeIcon icon={faAdd} size="2xl" />
 					</BtnDiv>
 				</BtnAdd>
-				<List>
-					<Profilediv>
-						<Icon icon={faCircleUser}></Icon>
-						<Name>Rodina Hazem </Name>
-					</Profilediv>
-					<BtnDiv>
-						<FontAwesomeIcon icon={faEllipsisV} size="xl" />
-					</BtnDiv>
-				</List>
+				{pupil.map((student, index) => (
+					<>
+						<List key={index}>
+							<Profilediv>
+								<Icon icon={faCircleUser}></Icon>
+								<Name>{student.name}</Name>
+							</Profilediv>
+							<BtnDiv>
+								<FontAwesomeIcon
+									icon={faEllipsisV}
+									size="xl"
+									onClick={(e) => {
+										handleToggleOptions(index);
+										e.stopPropagation();
+									}}
+								/>
+								{openedOptions === index ? (
+									<Toggle
+										onClick={() => {
+											handleDeleteStudent(student);
+										}}
+									>
+										Delete
+									</Toggle>
+								) : (
+									""
+								)}
+							</BtnDiv>
+						</List>
+					</>
+				))}
 			</AddContainer>
 		</>
 	);

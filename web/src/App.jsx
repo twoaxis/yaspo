@@ -13,6 +13,7 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
+import StudentContextProvider from "./ui/app/single-class/staff/students/StudentContextProvider";
 import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
 
@@ -121,9 +122,10 @@ export default function App() {
 	}
 
 	return (
-		<UserContext.Provider value={{ user, setUser }}>
-			<RouterProvider router={router} />
-		</UserContext.Provider>
-
-	);
+    <UserContext.Provider value={{ user, setUser }}>
+      <StudentContextProvider>
+        <RouterProvider router={router} />
+      </StudentContextProvider>
+    </UserContext.Provider>
+  );
 }
