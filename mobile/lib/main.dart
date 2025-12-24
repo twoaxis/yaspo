@@ -47,7 +47,7 @@ void main() async {
   GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
-  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService(userCubit: userCubit));
+  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
 
   final accessToken = await GetIt.I<TokenStorageService>().getAccessToken();

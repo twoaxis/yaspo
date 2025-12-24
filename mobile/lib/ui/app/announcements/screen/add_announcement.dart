@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
+import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/values/spaces.dart';
@@ -41,7 +43,7 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
     setState(() => isSubmitting = true);
     try {
       final newAnnouncement = await GetIt.I<AnnouncementService>()
-          .addAnnouncement(content: addController.text.trim());
+          .addAnnouncement(name: context.read<UserCubit>().state!.name, content: addController.text.trim());
 
       if (mounted) Navigator.pop(context, newAnnouncement);
     } catch (e) {

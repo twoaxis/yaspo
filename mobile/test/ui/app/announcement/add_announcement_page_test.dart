@@ -21,6 +21,7 @@ void main() {
 
   const announcementId = '123';
   const announcementContent = 'Test content';
+  const userName = 'test user name';
 
   Future<void> setupWidget(WidgetTester tester) async {
     final fakeTenant = Tenant(
@@ -31,14 +32,15 @@ void main() {
 
     final fakeUser = User(
       tenant: fakeTenant,
-      name: 'test user name',
+      name: userName,
       email: "test@twoaxis.org",
       type: UserType.STAFF,
       id: '',
       permissions: [Permission.EDUCATOR],
     );
 
-    final userCubit = UserCubit()..setUserModel(fakeUser);
+    final userCubit = UserCubit();
+    userCubit.setUserModel(fakeUser);
 
     await tester.pumpWidget(
       BlocProvider.value(
@@ -56,12 +58,12 @@ void main() {
 
   testWidgets("Successful add announcement", (WidgetTester tester) async {
     when(
-      mockAnnouncementService.addAnnouncement(content: announcementContent),
+      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
     ).thenAnswer(
       (_) async => Announcement(
         id: announcementId,
         content: announcementContent,
-        authorName: 'test user name',
+        authorName: userName,
         createdAt: DateTime.now().toIso8601String(),
       ),
     );
@@ -84,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(
-      mockAnnouncementService.addAnnouncement(content: announcementContent),
+      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
     ).called(1);
     expect(find.byType(AddAnnouncement), findsNothing);
   });
@@ -93,7 +95,7 @@ void main() {
     WidgetTester tester,
   ) async {
     when(
-      mockAnnouncementService.addAnnouncement(content: announcementContent),
+      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
     ).thenThrow(Exception('Test error'));
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
@@ -111,7 +113,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(
-      mockAnnouncementService.addAnnouncement(content: announcementContent),
+      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
     ).called(1);
     expect(find.text('sorry: Failed to add announcement'), findsOneWidget);
     expect(find.byType(AddAnnouncement), findsOneWidget);

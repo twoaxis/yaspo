@@ -5,9 +5,6 @@ import 'package:yaspo_staff/model/announcement/announcement.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 
 class RemoteAnnouncementService extends AnnouncementService {
-  RemoteAnnouncementService({required this.userCubit});
-
-  final UserCubit userCubit;
 
   @override
   Future<List<Announcement>> getAnnouncements() async {
@@ -20,8 +17,7 @@ class RemoteAnnouncementService extends AnnouncementService {
   }
 
   @override
-  Future<Announcement> addAnnouncement({required String content}) async {
-    final User? user = userCubit.state;
+  Future<Announcement> addAnnouncement({required String name, required String content}) async {
 
     final response = await authenticatedDio.put(
       "/announcements",
@@ -34,7 +30,7 @@ class RemoteAnnouncementService extends AnnouncementService {
       return Announcement(
         id: data['id'],
         content: content,
-        authorName: user!.name,
+        authorName: name,
         createdAt: DateTime.now().toIso8601String(),
       );
     } else {
