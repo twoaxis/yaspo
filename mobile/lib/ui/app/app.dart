@@ -17,7 +17,6 @@ class App extends StatefulWidget {
 }
 
 class _App extends State<App> {
-
   @override
   void initState() {
     super.initState();

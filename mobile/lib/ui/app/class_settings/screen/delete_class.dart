@@ -47,7 +47,7 @@ class _DeleteClassState extends State<DeleteClass> {
 
     try {
       await GetIt.I<TenantService>().deleteTenant(
-        password: textFieldController.text.trim(),
+        textFieldController.text.trim(),
       );
 
       final tokenBox = await Hive.openBox('token');

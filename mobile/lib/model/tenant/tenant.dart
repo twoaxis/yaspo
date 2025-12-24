@@ -17,11 +17,8 @@ class Tenant {
       ),
     );
   }
+
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'type': type.name,
-    };
+    return {'id': id, 'name': name, 'type': type.name};
   }
 }

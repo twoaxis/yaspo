@@ -18,12 +18,12 @@ class RemoteStudentService extends StudentService {
   }
 
   @override
-  Future<Student> addStudent({
-    required String name,
-    required String email,
-    required bool autoGenerate,
+  Future<Student> addStudent(
+    String name,
+    String email,
+    bool autoGenerate,
     String? password,
-  }) async {
+  ) async {
     final Map<String, dynamic> data = {
       'name': name,
       'email': email,
@@ -46,7 +46,7 @@ class RemoteStudentService extends StudentService {
   }
 
   @override
-  Future<void> deleteStudent({required String id}) async {
+  Future<void> deleteStudent(String id) async {
     final response = await authenticatedDio.delete('/students/$id');
 
     if (response.statusCode == 200) {

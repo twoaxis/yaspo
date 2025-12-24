@@ -6,10 +6,7 @@ import 'package:yaspo_staff/model/auth/auth_response_model.dart';
 
 class RemoteAuthService extends AuthService {
   @override
-  Future<AuthResponse> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<AuthResponse> login(String email, String password) async {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/login',
@@ -29,7 +26,7 @@ class RemoteAuthService extends AuthService {
   }
 
   @override
-  Future<AuthResponse> refresh({required String refreshToken}) async {
+  Future<AuthResponse> refresh(String refreshToken) async {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/refresh',

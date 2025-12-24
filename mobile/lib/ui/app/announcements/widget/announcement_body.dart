@@ -72,15 +72,17 @@ class AnnouncementBody extends StatelessWidget {
                         label: 'Delete Announcement',
                         icon: Icons.delete,
                         onTap: () async {
-                          final confirm =  await showCustomDialog(
+                          final confirm = await showCustomDialog(
                             context: context,
-                            title: "Are you sure you want to delete this announcement?",
+                            title:
+                                "Are you sure you want to delete this announcement?",
                             message: "This action cannot be undone.",
                             confirmText: "Delete",
                           );
                           if (confirm == null || !confirm.$1) return;
                           try {
-                            await GetIt.I<AnnouncementService>().deleteAnnouncement(announcementId: announcement.id);
+                            await GetIt.I<AnnouncementService>()
+                                .deleteAnnouncement(announcement.id);
                             onDelete();
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(

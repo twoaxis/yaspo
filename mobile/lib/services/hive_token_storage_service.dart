@@ -15,10 +15,7 @@ class HiveTokenStorageService extends TokenStorageService {
   }
 
   @override
-  Future setTokens({
-    required String accessToken,
-    required String refreshToken,
-  }) async {
+  Future setTokens(String accessToken, String refreshToken) async {
     final tokenBox = await Hive.openBox('token');
 
     tokenBox.putAll({

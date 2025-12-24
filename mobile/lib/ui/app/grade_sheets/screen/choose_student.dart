@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
+import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/grade_sheets/screen/add_student_grade.dart';
 import 'package:yaspo_staff/ui/common/custom_padding.dart';
@@ -18,7 +18,9 @@ class ChooseStudentScreen extends StatelessWidget {
     final students = context.read<StudentCubit>().state;
     final grades = context.read<GradeSheetRecordCubit>().state;
     final gradedStudentIds = grades.map((r) => r.studentId).toSet();
-    final availableStudents = students.where((s) => !gradedStudentIds.contains(s.id)).toList();
+    final availableStudents = students
+        .where((s) => !gradedStudentIds.contains(s.id))
+        .toList();
 
     return Scaffold(
       body: Padding(

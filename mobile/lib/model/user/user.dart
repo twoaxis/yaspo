@@ -30,16 +30,17 @@ class User {
       type: UserType.values.firstWhere(
         (e) => e.name.toUpperCase() == json['type'].toString().toUpperCase(),
       ),
-      permissions: (json['permissions'] as List<dynamic>?)
-              ?.map((p) {
-                final pStr = p.toString().toUpperCase();
-                return Permission.values
-                    .firstWhere((e) => e.name.toUpperCase() == pStr);
-              })
-              .toList() ??
+      permissions:
+          (json['permissions'] as List<dynamic>?)?.map((p) {
+            final pStr = p.toString().toUpperCase();
+            return Permission.values.firstWhere(
+              (e) => e.name.toUpperCase() == pStr,
+            );
+          }).toList() ??
           [],
     );
   }
+
   Map<String, dynamic> toJson() {
     return {
       'tenant': tenant?.toJson(),

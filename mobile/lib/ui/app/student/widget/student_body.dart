@@ -3,8 +3,8 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/student_service.dart';
 import 'package:yaspo_staff/model/student/student.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/common/border_container.dart';
+import 'package:yaspo_staff/ui/common/custom_padding.dart';
 import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/ui/common/options/options_item.dart';
 import 'package:yaspo_staff/ui/common/show_alert_dialog.dart';
@@ -48,7 +48,7 @@ class StudentBody extends StatelessWidget {
                   label: "Delete Student",
                   icon: Icons.delete,
                   onTap: () async {
-                    final confirm =  await showCustomDialog(
+                    final confirm = await showCustomDialog(
                       context: context,
                       title: "Are you sure you want to delete this student?",
                       message: "This action cannot be undone.",
@@ -57,9 +57,7 @@ class StudentBody extends StatelessWidget {
                     if (confirm == null || !confirm.$1) return;
 
                     try {
-                      await GetIt.I<StudentService>().deleteStudent(
-                        id: student.id,
-                      );
+                      await GetIt.I<StudentService>().deleteStudent(student.id);
                       onDelete();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(

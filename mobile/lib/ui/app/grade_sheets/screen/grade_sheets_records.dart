@@ -9,15 +9,15 @@ import 'package:yaspo_staff/cubit/student/student_cubit.dart';
 import 'package:yaspo_staff/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_staff/model/grade_sheets/grade_sheet.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/screen/choose_student.dart';
+import 'package:yaspo_staff/ui/app/grade_sheets/widget/record_body.dart';
 import 'package:yaspo_staff/ui/common/message/empty_message.dart';
 import 'package:yaspo_staff/ui/common/message/error_message.dart';
-import 'package:yaspo_staff/ui/app/grade_sheets/screen/choose_student.dart';
 import 'package:yaspo_staff/ui/common/options/option_tile.dart';
 import 'package:yaspo_staff/ui/common/options/options_item.dart';
 import 'package:yaspo_staff/ui/common/show_alert_dialog.dart';
-import 'package:yaspo_staff/values/spaces.dart';
 import 'package:yaspo_staff/util/student_helper.dart';
-import 'package:yaspo_staff/ui/app/grade_sheets/widget/record_body.dart';
+import 'package:yaspo_staff/values/spaces.dart';
 
 class GradeSheetRecordScreen extends StatefulWidget {
   final GradeSheet gradeSheet;
@@ -30,12 +30,10 @@ class GradeSheetRecordScreen extends StatefulWidget {
   });
 
   @override
-  State<GradeSheetRecordScreen> createState() =>
-      _GradeSheetRecordScreenState();
+  State<GradeSheetRecordScreen> createState() => _GradeSheetRecordScreenState();
 }
 
-class _GradeSheetRecordScreenState
-    extends State<GradeSheetRecordScreen> {
+class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
   bool loading = false;
   bool error = false;
   String searchQuery = '';
@@ -57,15 +55,12 @@ class _GradeSheetRecordScreenState
     });
 
     try {
-      final records =
-      await GetIt.I<GradeSheetService>().getRecords(
-        gradeSheetId: widget.gradeSheet.id,
+      final records = await GetIt.I<GradeSheetService>().getRecords(
+        widget.gradeSheet.id,
       );
 
       if (mounted) {
-        context
-            .read<GradeSheetRecordCubit>()
-            .setGradeSheetRecords(records);
+        context.read<GradeSheetRecordCubit>().setGradeSheetRecords(records);
       }
     } on NotGradeSheetFound {
       setState(() {
@@ -75,8 +70,7 @@ class _GradeSheetRecordScreenState
     } catch (_) {
       setState(() {
         error = true;
-        errorMessage =
-        "Failed to load grade sheet records. Please try again.";
+        errorMessage = "Failed to load grade sheet records. Please try again.";
       });
     } finally {
       if (mounted) setState(() => loading = false);
@@ -137,8 +131,7 @@ class _GradeSheetRecordScreenState
                   },
                 ),
                 OptionsItem(
-                  iconKey:
-                  Key("${widget.gradeSheet.id}-options"),
+                  iconKey: Key("${widget.gradeSheet.id}-options"),
                   options: [
                     OptionTile(
                       optionKey: Key("${widget.gradeSheet.id}-delete"),
@@ -147,7 +140,8 @@ class _GradeSheetRecordScreenState
                       onTap: () async {
                         final result = await showCustomDialog(
                           context: context,
-                          title: "Are you sure you want to delete this grade sheet?",
+                          title:
+                              "Are you sure you want to delete this grade sheet?",
                           message: "This action cannot be undone.",
                           confirmText: "Delete",
                         );
@@ -155,12 +149,13 @@ class _GradeSheetRecordScreenState
                         if (result == null || !result.$1) return;
 
                         await GetIt.I<GradeSheetService>().deleteGradeSheet(
-                          gradeSheetId:
                           widget.gradeSheet.id,
                         );
 
                         if (!context.mounted) return;
-                        context.read<GradeSheetCubit>().removeGradeSheet(widget.gradeSheet.id);
+                        context.read<GradeSheetCubit>().removeGradeSheet(
+                          widget.gradeSheet.id,
+                        );
 
                         Navigator.pop(context);
                       },
@@ -170,26 +165,30 @@ class _GradeSheetRecordScreenState
                       label: 'Update Visibility',
                       icon: Icons.edit_outlined,
                       onTap: () async {
-                        final liveSheet = context.read<GradeSheetCubit>().state.firstWhere((s) =>
-                        s.id == widget.gradeSheet.id);
+                        final liveSheet = context
+                            .read<GradeSheetCubit>()
+                            .state
+                            .firstWhere((s) => s.id == widget.gradeSheet.id);
 
                         final result = await showCustomDialog(
                           context: context,
                           title: "Change Visibility",
-                          message: "Choose whether this grade is visible to the student.",
+                          message:
+                              "Choose whether this grade is visible to the student.",
                           confirmText: "Update",
                           hasCheckbox: true,
-                          initialCheckboxValue:
-                          liveSheet.visible,
+                          initialCheckboxValue: liveSheet.visible,
                         );
 
                         if (result == null) return;
                         final (confirmed, newVisibility) = result;
                         if (!confirmed) return;
 
-                        await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
-                          gradeSheetId: widget.gradeSheet.id, visible: newVisibility,
-                        );
+                        await GetIt.I<GradeSheetService>()
+                            .updateGradeSheetVisibility(
+                              widget.gradeSheet.id,
+                              newVisibility,
+                            );
 
                         widget.onUpdatedVisibility(newVisibility);
                       },
@@ -218,17 +217,20 @@ class _GradeSheetRecordScreenState
                         final fileName = nameController.text.trim();
                         if (fileName.isEmpty) return;
 
-                        final rows = [["Student Name", "Grade"]];
+                        final rows = [
+                          ["Student Name", "Grade"],
+                        ];
 
                         for (var r in records) {
                           rows.add([
-                            getStudentNameById(r.studentId, students), r.grade
+                            getStudentNameById(r.studentId, students),
+                            r.grade,
                           ]);
                         }
 
                         await GetIt.I<DownloadCsvService>().downloadCSV(
-                          fileName: fileName,
-                          rows: rows,
+                          fileName,
+                          rows,
                         );
                       },
                     ),
@@ -244,10 +246,13 @@ class _GradeSheetRecordScreenState
                 filled: true,
                 fillColor: colorScheme.surfaceContainer.withAlpha(30),
                 hintText: "Search by student name",
-                hintStyle: TextStyle(color: colorScheme.onPrimary.withAlpha(100)),
+                hintStyle: TextStyle(
+                  color: colorScheme.onPrimary.withAlpha(100),
+                ),
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),
@@ -256,52 +261,52 @@ class _GradeSheetRecordScreenState
               child: RefreshIndicator(
                 onRefresh: fetchRecords,
                 child: SingleChildScrollView(
-                  physics:
-                  const AlwaysScrollableScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     children: [
                       if (loading)
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
                           child: const Center(
-                            child: EmptyMessage(
-                              text: 'No students available.',
-                            ),
+                            child: EmptyMessage(text: 'No students available.'),
                           ),
                         )
                       else if (errorMessage != null)
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
                           child: Center(
-                            child: ErrorMessage(
-                              text: errorMessage!,
-                            ),
+                            child: ErrorMessage(text: errorMessage!),
                           ),
                         )
                       else if (filtered.isEmpty)
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.6,
-                            child: const Center(
-                              child: EmptyMessage(
-                                text: 'No students available.',
-                              ),
-                            ),
-                          )
-                        else
-                          Column(
-                            children: filtered.map((record) => RecordBody(sheetId:
-                                widget.gradeSheet.id,
-                                record: record,
-                                students: students,
-                                onDelete: () {
-                                  context.read<GradeSheetRecordCubit>().deleteStudentRecord(record.id);
-                                },
-                                onUpdate:
-                                    (updatedRecord) {context.read<GradeSheetRecordCubit>().updateStudentRecord(updatedRecord);
-                                },
-                              ),
-                            ).toList(),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: const Center(
+                            child: EmptyMessage(text: 'No students available.'),
                           ),
+                        )
+                      else
+                        Column(
+                          children: filtered
+                              .map(
+                                (record) => RecordBody(
+                                  sheetId: widget.gradeSheet.id,
+                                  record: record,
+                                  students: students,
+                                  onDelete: () {
+                                    context
+                                        .read<GradeSheetRecordCubit>()
+                                        .deleteStudentRecord(record.id);
+                                  },
+                                  onUpdate: (updatedRecord) {
+                                    context
+                                        .read<GradeSheetRecordCubit>()
+                                        .updateStudentRecord(updatedRecord);
+                                  },
+                                ),
+                              )
+                              .toList(),
+                        ),
                     ],
                   ),
                 ),

@@ -9,6 +9,7 @@ class PrimaryButton extends StatelessWidget {
     this.enabled = true,
     this.testKey = "",
   });
+
   final VoidCallback? onPressed;
   final String text;
   final bool enabled;

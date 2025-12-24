@@ -11,11 +11,11 @@ import 'package:yaspo_staff/exceptions/auth_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/app/notification/screen/notification.dart';
+import 'package:yaspo_staff/ui/common/exception_container.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
-import 'package:yaspo_staff/util/auth_validators.dart';
-import 'package:yaspo_staff/ui/common/exception_container.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/tenant_error_widget.dart';
+import 'package:yaspo_staff/util/auth_validators.dart';
 import 'package:yaspo_staff/util/token_util.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
@@ -49,15 +49,15 @@ class _LoginPageState extends State<LoginPage> {
 
     try {
       final response = await GetIt.I<AuthService>().login(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
+        emailController.text.trim(),
+        passwordController.text.trim(),
       );
 
       var userData = TokenUtil.decodeToken(response.accessToken);
 
       await GetIt.I<TokenStorageService>().setTokens(
-        accessToken: response.accessToken,
-        refreshToken: response.refreshToken,
+        response.accessToken,
+        response.refreshToken,
       );
 
       if (mounted) {

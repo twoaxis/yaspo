@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_staff/abstract/announcement_service.dart';
@@ -32,7 +33,6 @@ import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/util/token_util.dart';
-import 'package:get_it/get_it.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,13 +90,11 @@ class _MyAppState extends State<MyApp> {
     if (refreshToken == null) return;
 
     try {
-      var response = await GetIt.I<AuthService>().refresh(
-        refreshToken: refreshToken,
-      );
+      var response = await GetIt.I<AuthService>().refresh(refreshToken);
 
       await GetIt.I<TokenStorageService>().setTokens(
-        accessToken: response.accessToken,
-        refreshToken: response.refreshToken,
+        response.accessToken,
+        response.refreshToken,
       );
 
       if (mounted) {

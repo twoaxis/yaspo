@@ -34,10 +34,7 @@ class RecordBody extends StatelessWidget {
         Expanded(
           child: Text(
             getStudentNameById(record.studentId, students),
-            style: TextStyle(
-              fontSize: 16,
-              color: colorScheme.onPrimary,
-            ),
+            style: TextStyle(fontSize: 16, color: colorScheme.onPrimary),
           ),
         ),
         Text(
@@ -49,7 +46,6 @@ class RecordBody extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-
 
         OptionsItem(
           iconKey: Key("${record.id}-options"),
@@ -77,7 +73,7 @@ class RecordBody extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text("Grade cannot be empty"),
-                      backgroundColor: colorScheme.primary
+                      backgroundColor: colorScheme.primary,
                     ),
                   );
                   return;
@@ -85,9 +81,9 @@ class RecordBody extends StatelessWidget {
 
                 try {
                   await GetIt.I<GradeSheetService>().updateStudentRecord(
-                    studentRecordId: record.id,
-                    gradeSheetId: sheetId,
-                    grade: newGrade,
+                    record.id,
+                    sheetId,
+                    newGrade,
                   );
 
                   onUpdate(
@@ -100,7 +96,7 @@ class RecordBody extends StatelessWidget {
 
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                       SnackBar(
+                      SnackBar(
                         content: Text('Grade updated successfully'),
                         backgroundColor: colorScheme.tertiary,
                       ),
@@ -109,7 +105,7 @@ class RecordBody extends StatelessWidget {
                 } catch (_) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                       SnackBar(
+                      SnackBar(
                         content: Text("Failed to update grade"),
                         backgroundColor: colorScheme.primary,
                       ),
@@ -126,7 +122,8 @@ class RecordBody extends StatelessWidget {
               onTap: () async {
                 final result = await showCustomDialog(
                   context: context,
-                  title: "Are you sure you want to delete this student's grade?",
+                  title:
+                      "Are you sure you want to delete this student's grade?",
                   message: "This action cannot be undone.",
                   confirmText: "Delete",
                 );
@@ -135,8 +132,8 @@ class RecordBody extends StatelessWidget {
 
                 try {
                   await GetIt.I<GradeSheetService>().deleteStudentRecord(
-                    gradeSheetId: sheetId,
-                    studentRecordId: record.id,
+                    sheetId,
+                    record.id,
                   );
 
                   onDelete();
@@ -150,8 +147,9 @@ class RecordBody extends StatelessWidget {
                     );
                   }
                 } catch (_) {
-                  if (context.mounted) {ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
                         content: Text("Failed to delete record"),
                         backgroundColor: colorScheme.primary,
                       ),

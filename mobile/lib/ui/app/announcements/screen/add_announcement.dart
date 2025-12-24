@@ -43,7 +43,10 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
     setState(() => isSubmitting = true);
     try {
       final newAnnouncement = await GetIt.I<AnnouncementService>()
-          .addAnnouncement(name: context.read<UserCubit>().state!.name, content: addController.text.trim());
+          .addAnnouncement(
+            context.read<UserCubit>().state!.name,
+            addController.text.trim(),
+          );
 
       if (mounted) Navigator.pop(context, newAnnouncement);
     } catch (e) {

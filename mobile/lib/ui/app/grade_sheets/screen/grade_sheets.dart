@@ -150,7 +150,10 @@ class _GradeSheetsState extends State<GradeSheets> {
                                       onUpdatedVisibility: (newVisibility) {
                                         context
                                             .read<GradeSheetCubit>()
-                                            .updateGradeSheetVisibility(sheet.id, newVisibility);
+                                            .updateGradeSheetVisibility(
+                                              sheet.id,
+                                              newVisibility,
+                                            );
                                       },
                                       gradeSheet: sheet,
                                     ),

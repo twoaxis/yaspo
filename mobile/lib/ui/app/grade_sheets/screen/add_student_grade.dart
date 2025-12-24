@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
+import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_staff/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/exception_container.dart';
@@ -57,9 +57,9 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
 
     try {
       final record = await GetIt.I<GradeSheetService>().addStudentRecord(
-        studentId: widget.studentId,
-        gradeSheetId: widget.gradeSheetId,
-        grade: gradeController.text.trim(),
+        widget.studentId,
+        widget.gradeSheetId,
+        gradeController.text.trim(),
       );
       if (!mounted) return;
       context.read<GradeSheetRecordCubit>().addStudentRecord(record);

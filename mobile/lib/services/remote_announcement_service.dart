@@ -1,11 +1,8 @@
 import 'package:yaspo_staff/abstract/announcement_service.dart';
 import 'package:yaspo_staff/core/authenticated_dio.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
 import 'package:yaspo_staff/model/announcement/announcement.dart';
-import 'package:yaspo_staff/model/user/user.dart';
 
 class RemoteAnnouncementService extends AnnouncementService {
-
   @override
   Future<List<Announcement>> getAnnouncements() async {
     final response = await authenticatedDio.get("/announcements");
@@ -17,8 +14,7 @@ class RemoteAnnouncementService extends AnnouncementService {
   }
 
   @override
-  Future<Announcement> addAnnouncement({required String name, required String content}) async {
-
+  Future<Announcement> addAnnouncement(String name, String content) async {
     final response = await authenticatedDio.put(
       "/announcements",
       data: {"content": content},
@@ -39,7 +35,7 @@ class RemoteAnnouncementService extends AnnouncementService {
   }
 
   @override
-  Future deleteAnnouncement({required String announcementId}) async {
+  Future deleteAnnouncement(String announcementId) async {
     final response = await authenticatedDio.delete(
       "/announcements/$announcementId",
     );

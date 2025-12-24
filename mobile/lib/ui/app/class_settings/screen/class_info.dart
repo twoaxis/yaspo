@@ -38,7 +38,7 @@ class _ClassInfoState extends State<ClassInfo> {
 
     try {
       await GetIt.I<TenantService>().updateTenant(
-        className: textFieldController.text.trim(),
+        textFieldController.text.trim(),
       );
 
       if (mounted) {

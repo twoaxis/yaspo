@@ -3,11 +3,7 @@ import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class OptionsItem extends StatelessWidget {
-  const OptionsItem({
-    super.key,
-    required this.iconKey,
-    required this.options,
-  });
+  const OptionsItem({super.key, required this.iconKey, required this.options});
 
   final Key iconKey;
   final List<Widget> options;
@@ -27,10 +23,7 @@ class OptionsItem extends StatelessWidget {
           builder: (_) {
             return Padding(
               padding: const EdgeInsets.all(fullscreenSpacing),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: options
-              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: options),
             );
           },
         );

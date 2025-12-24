@@ -1,6 +1,7 @@
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
 import 'package:yaspo_staff/abstract/auth_service.dart';
@@ -17,10 +18,10 @@ import 'package:yaspo_staff/model/tenant/tenant.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
-import '../../../../mocks/notification.mocks.dart';
+
 import '../../../../mocks/auth.mocks.dart';
+import '../../../../mocks/notification.mocks.dart';
 import '../../../../mocks/students.mocks.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late MockAuthService mockAuthService;
@@ -36,9 +37,7 @@ void main() {
           BlocProvider(create: (_) => StudentCubit()),
           BlocProvider(create: (_) => StudentCubit()),
         ],
-        child: const MaterialApp(
-          home: LoginPage(),
-        ),
+        child: const MaterialApp(home: LoginPage()),
       ),
     );
   }
@@ -72,40 +71,24 @@ void main() {
     ).sign(SecretKey("test-secret"));
     String fakeRefreshToken = "fake refresh (token";
 
-    when(
-      mockAuthService.login(
-        email: anyNamed("email"),
-        password: anyNamed("password"),
-      ),
-    ).thenAnswer(
+    when(mockAuthService.login(fakeEmail, fakePassword)).thenAnswer(
       (_) async => AuthResponse(
         accessToken: fakeAccessToken,
         refreshToken: fakeRefreshToken,
       ),
     );
     when(
-      mockTokenStorageService.setTokens(
-        accessToken: anyNamed("accessToken"),
-        refreshToken: anyNamed("refreshToken"),
-      ),
+      mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).thenAnswer((_) async => Future.value());
     when(mockNotificationService.hasPermission()).thenAnswer((_) async => true);
-    when(
-      mockAuthService.login(
-        email: anyNamed("email"),
-        password: anyNamed("password"),
-      ),
-    ).thenAnswer(
+    when(mockAuthService.login(fakeEmail, fakePassword)).thenAnswer(
       (_) async => AuthResponse(
         accessToken: fakeAccessToken,
         refreshToken: fakeRefreshToken,
       ),
     );
     when(
-      mockTokenStorageService.setTokens(
-        accessToken: anyNamed("accessToken"),
-        refreshToken: anyNamed("refreshToken"),
-      ),
+      mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).thenAnswer((_) async => Future.value());
 
     when(mockStudentService.getStudents()).thenAnswer((_) async => []);
@@ -123,14 +106,9 @@ void main() {
     await tester.tap(find.byKey(const Key("login_button")));
     await tester.pumpAndSettle();
 
+    verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
     verify(
-      mockAuthService.login(email: fakeEmail, password: fakePassword),
-    ).called(1);
-    verify(
-      mockTokenStorageService.setTokens(
-        accessToken: fakeAccessToken,
-        refreshToken: fakeRefreshToken,
-      ),
+      mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).called(1);
 
     expect(find.byType(LoginPage), findsNothing);
@@ -144,10 +122,7 @@ void main() {
     String fakePassword = "fakePassword";
 
     when(
-      mockAuthService.login(
-        email: anyNamed("email"),
-        password: anyNamed("password"),
-      ),
+      mockAuthService.login(fakeEmail, fakePassword),
     ).thenThrow(InvalidCredentialException());
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
@@ -160,9 +135,7 @@ void main() {
     await tester.tap(find.byKey(const Key("login_button")));
     await tester.pumpAndSettle();
 
-    verify(
-      mockAuthService.login(email: fakeEmail, password: fakePassword),
-    ).called(1);
+    verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
 
     expect(find.byType(LoginPage), findsOne);
     expect(find.text("Invalid email or password."), findsOne);

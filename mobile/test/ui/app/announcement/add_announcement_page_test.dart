@@ -58,7 +58,7 @@ void main() {
 
   testWidgets("Successful add announcement", (WidgetTester tester) async {
     when(
-      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
+      mockAnnouncementService.addAnnouncement(userName, announcementContent),
     ).thenAnswer(
       (_) async => Announcement(
         id: announcementId,
@@ -79,14 +79,17 @@ void main() {
     await tester.enterText(textFieldFinder, announcementContent);
     await tester.pump();
 
-    final postButtonFinder = find.widgetWithText(PrimaryButton, 'Post Announcement');
+    final postButtonFinder = find.widgetWithText(
+      PrimaryButton,
+      'Post Announcement',
+    );
     expect(postButtonFinder, findsOneWidget);
 
     await tester.tap(postButtonFinder);
     await tester.pumpAndSettle();
 
     verify(
-      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
+      mockAnnouncementService.addAnnouncement(userName, announcementContent),
     ).called(1);
     expect(find.byType(AddAnnouncement), findsNothing);
   });
@@ -95,7 +98,7 @@ void main() {
     WidgetTester tester,
   ) async {
     when(
-      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
+      mockAnnouncementService.addAnnouncement(userName, announcementContent),
     ).thenThrow(Exception('Test error'));
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
@@ -113,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(
-      mockAnnouncementService.addAnnouncement(name: userName, content: announcementContent),
+      mockAnnouncementService.addAnnouncement(userName, announcementContent),
     ).called(1);
     expect(find.text('sorry: Failed to add announcement'), findsOneWidget);
     expect(find.byType(AddAnnouncement), findsOneWidget);

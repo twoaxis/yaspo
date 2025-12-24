@@ -161,7 +161,9 @@ void main() {
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets("Should show message successful delete announcement", (WidgetTester tester) async {
+  testWidgets("Should show message successful delete announcement", (
+    WidgetTester tester,
+  ) async {
     String fakeEmail = "test@twoaxis.org";
     Tenant fakeTenant = Tenant(
       id: "test tenant Id",
@@ -190,9 +192,7 @@ void main() {
     );
 
     when(
-      mockAnnouncementService.deleteAnnouncement(
-        announcementId: announcementId,
-      ),
+      mockAnnouncementService.deleteAnnouncement(announcementId),
     ).thenAnswer((_) async {});
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
@@ -212,14 +212,14 @@ void main() {
     expect(find.text('Delete Announcement completed'), findsOneWidget);
 
     verify(
-      mockAnnouncementService.deleteAnnouncement(
-        announcementId: announcementId,
-      ),
+      mockAnnouncementService.deleteAnnouncement(announcementId),
     ).called(1);
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets('Should shows error when delete announcement', (WidgetTester tester) async {
+  testWidgets('Should shows error when delete announcement', (
+    WidgetTester tester,
+  ) async {
     const announcementId = '123';
     String fakeEmail = "test@twoaxis.org";
     Tenant fakeTenant = Tenant(
@@ -247,9 +247,7 @@ void main() {
     );
 
     when(
-      mockAnnouncementService.deleteAnnouncement(
-        announcementId: announcementId,
-      ),
+      mockAnnouncementService.deleteAnnouncement(announcementId),
     ).thenThrow(Exception('Test error'));
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
@@ -269,49 +267,46 @@ void main() {
     // expect(find.text('Failed to complete Delete Announcement'), findsOneWidget);
 
     verify(
-      mockAnnouncementService.deleteAnnouncement(
-        announcementId: announcementId,
-      ),
+      mockAnnouncementService.deleteAnnouncement(announcementId),
     ).called(1);
     verify(mockAnnouncementService.getAnnouncements()).called(1);
   });
 
-  testWidgets(
-    'not have option to delete and add announcement.',
-    (WidgetTester tester) async {
-      const announcementId = '123';
-      const content = "Latest news";
-      const authorName = "Ahmed";
-      String createdAt = DateTime.now().toIso8601String();
-      String fakeEmail = "test@twoaxis.org";
-      Tenant fakeTenant = Tenant(
-        id: "test tenant Id",
-        name: "test tenant name",
-        type: TenantType.SINGLE_CLASS,
-      );
-      User fakeUser = User(
-        tenant: fakeTenant,
-        name: 'test user name',
-        email: fakeEmail,
-        type: UserType.STAFF,
-        id: '',
-        permissions: [],
-      );
+  testWidgets('not have option to delete and add announcement.', (
+    WidgetTester tester,
+  ) async {
+    const announcementId = '123';
+    const content = "Latest news";
+    const authorName = "Ahmed";
+    String createdAt = DateTime.now().toIso8601String();
+    String fakeEmail = "test@twoaxis.org";
+    Tenant fakeTenant = Tenant(
+      id: "test tenant Id",
+      name: "test tenant name",
+      type: TenantType.SINGLE_CLASS,
+    );
+    User fakeUser = User(
+      tenant: fakeTenant,
+      name: 'test user name',
+      email: fakeEmail,
+      type: UserType.STAFF,
+      id: '',
+      permissions: [],
+    );
 
-      when(mockAnnouncementService.getAnnouncements()).thenAnswer(
-        (_) async => [
-          Announcement(
-            id: announcementId,
-            content: content,
-            authorName: authorName,
-            createdAt: createdAt,
-          ),
-        ],
-      );
-      await setupWidget(tester, fakeUser: fakeUser);
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.add), findsNothing);
-      expect(find.byKey(const Key("$announcementId-options")), findsNothing);
-    },
-  );
+    when(mockAnnouncementService.getAnnouncements()).thenAnswer(
+      (_) async => [
+        Announcement(
+          id: announcementId,
+          content: content,
+          authorName: authorName,
+          createdAt: createdAt,
+        ),
+      ],
+    );
+    await setupWidget(tester, fakeUser: fakeUser);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add), findsNothing);
+    expect(find.byKey(const Key("$announcementId-options")), findsNothing);
+  });
 }

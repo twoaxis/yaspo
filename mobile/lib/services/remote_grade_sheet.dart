@@ -8,7 +8,6 @@ import 'package:yaspo_staff/model/grade_sheets/grade_sheet.dart';
 import 'package:yaspo_staff/model/grade_sheets/grade_sheet_record.dart';
 
 class RemoteGradeSheet extends GradeSheetService {
-  // Grade Sheets
   @override
   Future<List<GradeSheet>> getGradeSheets() async {
     final response = await authenticatedDio.get("/grade-sheets");
@@ -21,10 +20,7 @@ class RemoteGradeSheet extends GradeSheetService {
   }
 
   @override
-  Future<GradeSheet> addGradeSheet({
-    required String name,
-    required bool visible,
-  }) async {
+  Future<GradeSheet> addGradeSheet(String name, bool visible) async {
     final data = {"name": name, "visible": visible};
 
     final response = await authenticatedDio.put("/grade-sheets", data: data);
@@ -37,7 +33,7 @@ class RemoteGradeSheet extends GradeSheetService {
   }
 
   @override
-  Future<void> deleteGradeSheet({required String gradeSheetId}) async {
+  Future<void> deleteGradeSheet(String gradeSheetId) async {
     try {
       final response = await authenticatedDio.delete(
         "/grade-sheets/$gradeSheetId",
@@ -55,10 +51,10 @@ class RemoteGradeSheet extends GradeSheetService {
   }
 
   @override
-  Future<void> updateGradeSheetVisibility({
-    required String gradeSheetId,
-    required bool visible,
-  }) async {
+  Future<void> updateGradeSheetVisibility(
+    String gradeSheetId,
+    bool visible,
+  ) async {
     try {
       final response = await authenticatedDio.post(
         "/grade-sheets/$gradeSheetId/visible",
@@ -78,9 +74,7 @@ class RemoteGradeSheet extends GradeSheetService {
 
   // grade Sheet Records
   @override
-  Future<List<GradeSheetRecord>> getRecords({
-    required String gradeSheetId,
-  }) async {
+  Future<List<GradeSheetRecord>> getRecords(String gradeSheetId) async {
     try {
       final response = await authenticatedDio.get(
         '/grade-sheets/$gradeSheetId',
@@ -101,11 +95,11 @@ class RemoteGradeSheet extends GradeSheetService {
   }
 
   @override
-  Future<GradeSheetRecord> addStudentRecord({
-    required String studentId,
-    required String gradeSheetId,
-    required String grade,
-  }) async {
+  Future<GradeSheetRecord> addStudentRecord(
+    String studentId,
+    String gradeSheetId,
+    String grade,
+  ) async {
     final data = {"student_id": studentId, "grade": grade};
     try {
       final response = await authenticatedDio.put(
@@ -113,7 +107,11 @@ class RemoteGradeSheet extends GradeSheetService {
         data: data,
       );
       if (response.statusCode == 201) {
-        return GradeSheetRecord(id: response.data["id"], studentId: studentId, grade: grade);
+        return GradeSheetRecord(
+          id: response.data["id"],
+          studentId: studentId,
+          grade: grade,
+        );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
@@ -127,10 +125,10 @@ class RemoteGradeSheet extends GradeSheetService {
   }
 
   @override
-  Future<void> deleteStudentRecord({
-    required String studentRecordId,
-    required String gradeSheetId,
-  }) async {
+  Future<void> deleteStudentRecord(
+    String studentRecordId,
+    String gradeSheetId,
+  ) async {
     try {
       final response = await authenticatedDio.delete(
         '/grade-sheets/$gradeSheetId/records/$studentRecordId',
@@ -148,11 +146,11 @@ class RemoteGradeSheet extends GradeSheetService {
   }
 
   @override
-  Future<void> updateStudentRecord({
-    required String studentRecordId,
-    required String gradeSheetId,
-    required String grade,
-  }) async {
+  Future<void> updateStudentRecord(
+    String studentRecordId,
+    String gradeSheetId,
+    String grade,
+  ) async {
     try {
       final response = await authenticatedDio.patch(
         '/grade-sheets/$gradeSheetId/records/$studentRecordId',

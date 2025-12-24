@@ -37,8 +37,8 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
 
     try {
       final newGradeSheet = await GetIt.I<GradeSheetService>().addGradeSheet(
-        name: gradeNameController.text.trim(),
-        visible: isVisible,
+        gradeNameController.text.trim(),
+        isVisible,
       );
 
       if (!mounted) return;

@@ -10,10 +10,8 @@ class AuthResponse {
       refreshToken: json['refresh_token'],
     );
   }
+
   factory AuthResponse.empty() {
-    return AuthResponse(
-      accessToken: "",
-      refreshToken: "",
-    );
+    return AuthResponse(accessToken: "", refreshToken: "");
   }
 }
