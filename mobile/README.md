@@ -1,1 +1,0 @@
-# YASPO Mobile Apps
