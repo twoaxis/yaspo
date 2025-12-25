@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 Future<(bool confirmed, bool visibility)?> showCustomDialog({
   required BuildContext context,

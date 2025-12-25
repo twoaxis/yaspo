@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddStaffScreen extends StatefulWidget {
   const AddStaffScreen({super.key});

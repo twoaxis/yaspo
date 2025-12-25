@@ -1,5 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:yaspo_staff/abstract/notification_service.dart';
+import 'package:yaspo_mobile/abstract/notification_service.dart';
 
 class RemoteNotificationService extends NotificationService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;

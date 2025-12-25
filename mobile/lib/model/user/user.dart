@@ -1,6 +1,6 @@
-import 'package:yaspo_staff/enums/permission.dart';
-import 'package:yaspo_staff/enums/user_type.dart';
-import 'package:yaspo_staff/model/tenant/tenant.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/enums/user_type.dart';
+import 'package:yaspo_mobile/model/tenant/tenant.dart';
 
 class User {
   final Tenant? tenant;

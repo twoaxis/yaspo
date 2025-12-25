@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/core/api_url.dart';
-import 'package:yaspo_staff/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/core/api_url.dart';
+import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 
 final authenticatedDio = Dio(
   BaseOptions(baseUrl: baseUrl, headers: {'Content-Type': 'application/json'}),

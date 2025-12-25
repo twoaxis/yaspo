@@ -1,11 +1,11 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
-import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
-import 'package:yaspo_staff/core/authenticated_dio.dart';
-import 'package:yaspo_staff/exceptions/grade_sheet_record_exception.dart';
-import 'package:yaspo_staff/model/grade_sheets/grade_sheet.dart';
-import 'package:yaspo_staff/model/grade_sheets/grade_sheet_record.dart';
+import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
+import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
+import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
+import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 
 class RemoteGradeSheet extends GradeSheetService {
   @override

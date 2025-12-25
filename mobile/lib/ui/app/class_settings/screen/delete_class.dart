@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:yaspo_staff/abstract/tenant_service.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/input/primary_button.dart';
-import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
-import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/abstract/tenant_service.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class DeleteClass extends StatefulWidget {
   const DeleteClass({super.key});

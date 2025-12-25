@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:yaspo_staff/abstract/auth_service.dart';
-import 'package:yaspo_staff/core/api_url.dart';
-import 'package:yaspo_staff/exceptions/auth_exception.dart';
-import 'package:yaspo_staff/model/auth/auth_response_model.dart';
+import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/core/api_url.dart';
+import 'package:yaspo_mobile/exceptions/auth_exception.dart';
+import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 
 class RemoteAuthService extends AuthService {
   @override

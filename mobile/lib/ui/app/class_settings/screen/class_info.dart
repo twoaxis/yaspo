@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/tenant_service.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/model/tenant/tenant.dart';
-import 'package:yaspo_staff/model/user/user.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
-import 'package:yaspo_staff/ui/common/input/primary_button.dart';
-import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/abstract/tenant_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/model/tenant/tenant.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/class_settings/screen/delete_class.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class ClassInfo extends StatefulWidget {
   const ClassInfo({super.key});

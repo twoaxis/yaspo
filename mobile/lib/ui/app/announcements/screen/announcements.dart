@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/announcement_service.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/enums/permission.dart';
-import 'package:yaspo_staff/model/announcement/announcement.dart';
-import 'package:yaspo_staff/model/user/user.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/announcements/screen/add_announcement.dart';
-import 'package:yaspo_staff/ui/app/announcements/widget/announcement_body.dart';
-import 'package:yaspo_staff/ui/common/border_container.dart';
-import 'package:yaspo_staff/ui/common/custom_padding.dart';
-import 'package:yaspo_staff/ui/common/message/empty_message.dart';
-import 'package:yaspo_staff/ui/common/message/error_message.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/model/announcement/announcement.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/announcements/screen/add_announcement.dart';
+import 'package:yaspo_mobile/ui/app/announcements/widget/announcement_body.dart';
+import 'package:yaspo_mobile/ui/common/border_container.dart';
+import 'package:yaspo_mobile/ui/common/custom_padding.dart';
+import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
+import 'package:yaspo_mobile/ui/common/message/error_message.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {
   const AnnouncementScreen({super.key});

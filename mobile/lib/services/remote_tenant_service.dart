@@ -1,5 +1,5 @@
-import 'package:yaspo_staff/abstract/tenant_service.dart';
-import 'package:yaspo_staff/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/abstract/tenant_service.dart';
+import 'package:yaspo_mobile/core/authenticated_dio.dart';
 
 class RemoteTenantService extends TenantService {
   @override

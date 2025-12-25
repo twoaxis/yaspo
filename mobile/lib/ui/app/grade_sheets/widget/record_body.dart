@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
-import 'package:yaspo_staff/model/grade_sheets/grade_sheet_record.dart';
-import 'package:yaspo_staff/model/student/student.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/options/option_tile.dart';
-import 'package:yaspo_staff/ui/common/options/options_item.dart';
-import 'package:yaspo_staff/ui/common/show_alert_dialog.dart';
-import 'package:yaspo_staff/util/student_helper.dart';
+import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
+import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
+import 'package:yaspo_mobile/ui/common/options/options_item.dart';
+import 'package:yaspo_mobile/ui/common/show_alert_dialog.dart';
+import 'package:yaspo_mobile/util/student_helper.dart';
 
 class RecordBody extends StatelessWidget {
   const RecordBody({

@@ -2,12 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/student_service.dart';
-import 'package:yaspo_staff/cubit/student/student_cubit.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/announcements/screen/announcements.dart';
-import 'package:yaspo_staff/ui/app/more/screen/more_screen.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/announcements/screen/announcements.dart';
+import 'package:yaspo_mobile/ui/app/more/screen/more_screen.dart';
 
 class App extends StatefulWidget {
   const App({super.key});

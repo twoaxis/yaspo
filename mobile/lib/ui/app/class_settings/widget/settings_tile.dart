@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_staff/ui/app/class_settings/widget/text_data.dart';
+import 'package:yaspo_mobile/ui/app/class_settings/widget/text_data.dart';
 
 class SettingsTile extends StatelessWidget {
   const SettingsTile({super.key, required this.title, required this.onTap});

@@ -1,5 +1,5 @@
 import 'package:hive/hive.dart';
-import 'package:yaspo_staff/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 
 class HiveTokenStorageService extends TokenStorageService {
   @override

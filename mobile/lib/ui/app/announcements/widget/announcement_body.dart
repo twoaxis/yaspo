@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/announcement_service.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/enums/permission.dart';
-import 'package:yaspo_staff/model/announcement/announcement.dart';
-import 'package:yaspo_staff/model/user/user.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/options/option_tile.dart';
-import 'package:yaspo_staff/ui/common/options/options_item.dart';
-import 'package:yaspo_staff/ui/common/show_alert_dialog.dart';
-import 'package:yaspo_staff/util/time_format.dart';
+import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/model/announcement/announcement.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
+import 'package:yaspo_mobile/ui/common/options/options_item.dart';
+import 'package:yaspo_mobile/ui/common/show_alert_dialog.dart';
+import 'package:yaspo_mobile/util/time_format.dart';
 
 class AnnouncementBody extends StatelessWidget {
   const AnnouncementBody({

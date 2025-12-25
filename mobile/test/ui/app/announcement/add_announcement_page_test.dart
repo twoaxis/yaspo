@@ -3,16 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
-import 'package:yaspo_staff/abstract/announcement_service.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/enums/permission.dart';
-import 'package:yaspo_staff/enums/tenant_type.dart';
-import 'package:yaspo_staff/enums/user_type.dart';
-import 'package:yaspo_staff/model/announcement/announcement.dart';
-import 'package:yaspo_staff/model/tenant/tenant.dart';
-import 'package:yaspo_staff/model/user/user.dart';
-import 'package:yaspo_staff/ui/app/announcements/screen/add_announcement.dart';
-import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
+import 'package:yaspo_mobile/enums/user_type.dart';
+import 'package:yaspo_mobile/model/announcement/announcement.dart';
+import 'package:yaspo_mobile/model/tenant/tenant.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/ui/app/announcements/screen/add_announcement.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 
 import '../../../mocks/announcement.mocks.dart';
 

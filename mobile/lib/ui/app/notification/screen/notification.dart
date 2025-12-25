@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/notification_service.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/app.dart';
-import 'package:yaspo_staff/ui/common/input/primary_button.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/abstract/notification_service.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/app.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});

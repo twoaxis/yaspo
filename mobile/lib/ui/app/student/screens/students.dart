@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/student_service.dart';
-import 'package:yaspo_staff/cubit/student/student_cubit.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/student/screens/add_student.dart';
-import 'package:yaspo_staff/ui/app/student/widget/student_body.dart';
-import 'package:yaspo_staff/ui/common/message/empty_message.dart';
-import 'package:yaspo_staff/ui/common/message/error_message.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/student/screens/add_student.dart';
+import 'package:yaspo_mobile/ui/app/student/widget/student_body.dart';
+import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
+import 'package:yaspo_mobile/ui/common/message/error_message.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentScreen extends StatefulWidget {
   const StudentScreen({super.key});

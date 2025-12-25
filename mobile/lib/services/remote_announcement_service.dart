@@ -1,6 +1,6 @@
-import 'package:yaspo_staff/abstract/announcement_service.dart';
-import 'package:yaspo_staff/core/authenticated_dio.dart';
-import 'package:yaspo_staff/model/announcement/announcement.dart';
+import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/model/announcement/announcement.dart';
 
 class RemoteAnnouncementService extends AnnouncementService {
   @override

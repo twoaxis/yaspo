@@ -1,4 +1,4 @@
-import 'package:yaspo_staff/model/student/student.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
 
 String getStudentNameById(String studentId, List<Student> students) {
   var match = students.firstWhere(

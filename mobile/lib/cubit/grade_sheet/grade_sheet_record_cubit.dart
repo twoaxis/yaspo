@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yaspo_staff/model/grade_sheets/grade_sheet_record.dart';
+import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 
 class GradeSheetRecordCubit extends Cubit<List<GradeSheetRecord>> {
   GradeSheetRecordCubit() : super([]);

@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:yaspo_staff/abstract/student_service.dart';
-import 'package:yaspo_staff/core/authenticated_dio.dart';
-import 'package:yaspo_staff/exceptions/student_exception.dart';
-import 'package:yaspo_staff/model/student/student.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
 
 class RemoteStudentService extends StudentService {
   @override

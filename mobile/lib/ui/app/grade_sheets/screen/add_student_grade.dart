@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
-import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
-import 'package:yaspo_staff/exceptions/grade_sheet_record_exception.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/exception_container.dart';
-import 'package:yaspo_staff/ui/common/input/primary_button.dart';
-import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
+import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
+import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/exception_container.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddStudentGradeScreen extends StatefulWidget {
   final String gradeSheetId;

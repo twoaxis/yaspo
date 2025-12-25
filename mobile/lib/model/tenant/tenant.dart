@@ -1,4 +1,4 @@
-import 'package:yaspo_staff/enums/tenant_type.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
 
 class Tenant {
   final String id;

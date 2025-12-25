@@ -1,4 +1,4 @@
-import 'package:yaspo_staff/model/announcement/announcement.dart';
+import 'package:yaspo_mobile/model/announcement/announcement.dart';
 
 abstract class AnnouncementService {
   Future<List<Announcement>> getAnnouncements();

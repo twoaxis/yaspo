@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_staff/abstract/token_storage_service.dart';
-import 'package:yaspo_staff/cubit/user/user_cubit.dart';
-import 'package:yaspo_staff/enums/permission.dart';
-import 'package:yaspo_staff/model/user/user.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/class_settings/screen/class_settings.dart';
-import 'package:yaspo_staff/ui/app/grade_sheets/screen/grade_sheets.dart';
-import 'package:yaspo_staff/ui/app/more/widget/row_item.dart';
-import 'package:yaspo_staff/ui/app/student/screens/students.dart';
-import 'package:yaspo_staff/ui/common/border_container.dart';
-import 'package:yaspo_staff/ui/common/custom_padding.dart';
-import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
-import 'package:yaspo_staff/values/spaces.dart';
-import 'package:yaspo_staff/values/version.dart';
+import 'package:yaspo_mobile/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/class_settings/screen/class_settings.dart';
+import 'package:yaspo_mobile/ui/app/grade_sheets/screen/grade_sheets.dart';
+import 'package:yaspo_mobile/ui/app/more/widget/row_item.dart';
+import 'package:yaspo_mobile/ui/app/student/screens/students.dart';
+import 'package:yaspo_mobile/ui/common/border_container.dart';
+import 'package:yaspo_mobile/ui/common/custom_padding.dart';
+import 'package:yaspo_mobile/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+import 'package:yaspo_mobile/values/version.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});

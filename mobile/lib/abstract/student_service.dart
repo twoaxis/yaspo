@@ -1,4 +1,4 @@
-import 'package:yaspo_staff/model/student/student.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
 
 abstract class StudentService {
   Future<List<Student>> getStudents();

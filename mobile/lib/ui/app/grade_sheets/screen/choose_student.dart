@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
-import 'package:yaspo_staff/cubit/student/student_cubit.dart';
-import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/app/grade_sheets/screen/add_student_grade.dart';
-import 'package:yaspo_staff/ui/common/custom_padding.dart';
-import 'package:yaspo_staff/ui/common/message/empty_message.dart';
-import 'package:yaspo_staff/values/spaces.dart';
+import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/grade_sheets/screen/add_student_grade.dart';
+import 'package:yaspo_mobile/ui/common/custom_padding.dart';
+import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class ChooseStudentScreen extends StatelessWidget {
   const ChooseStudentScreen({super.key, required this.gradeSheetId});
