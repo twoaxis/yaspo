@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "org.twoaxis.yaspo.staff"
+    namespace = "org.twoaxis.yaspo"
     compileSdk = 36
     ndkVersion = "29.0.13113456"
 
@@ -22,7 +22,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.twoaxis.yaspo.staff"
+        applicationId = "org.twoaxis.yaspo"
 
         minSdk = 24
         targetSdk = 36
