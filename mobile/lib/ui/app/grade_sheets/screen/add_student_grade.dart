@@ -6,8 +6,8 @@ import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_staff/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/common/exception_container.dart';
-import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddStudentGradeScreen extends StatefulWidget {
@@ -118,11 +118,9 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                   ],
                 ),
                 const SizedBox(height: 30),
-                const Text("Grade:", style: TextStyle(fontSize: 16)),
-                const SizedBox(height: 5),
-                CustomTextField(
+                ThemedInputField(
                   controller: gradeController,
-                  obscureText: false,
+                  labelText: "Grade",
                   textInputAction: TextInputAction.done,
                   hintText: "A+",
                   validator: (v) =>

@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 
-class InputField extends StatefulWidget {
-  const InputField({
+class ThemedInputField extends StatefulWidget {
+  const ThemedInputField({
     super.key,
     required this.labelText,
     required this.hintText,
-    required this.validator,
     required this.controller,
-    this.isPasswordField = false,
+    this.validator,
+    this.obscureText = false,
+    this.toggleVisibilityButton = false,
+    this.primaryColored = false,
     this.keyboardType = TextInputType.emailAddress,
     required this.textInputAction,
     this.testKey = "",
@@ -16,18 +18,20 @@ class InputField extends StatefulWidget {
 
   final String labelText;
   final String hintText;
-  final bool isPasswordField;
-  final FormFieldValidator<String> validator;
+  final bool obscureText;
+  final bool toggleVisibilityButton;
+  final FormFieldValidator<String>? validator;
   final TextInputType keyboardType;
   final TextEditingController controller;
   final TextInputAction textInputAction;
+  final bool primaryColored;
   final String testKey;
 
   @override
-  State<InputField> createState() => _InputFieldState();
+  State<ThemedInputField> createState() => _ThemedInputFieldState();
 }
 
-class _InputFieldState extends State<InputField> {
+class _ThemedInputFieldState extends State<ThemedInputField> {
   bool isVisible = false;
 
   @override
@@ -37,9 +41,9 @@ class _InputFieldState extends State<InputField> {
         Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            widget.labelText,
+            "${widget.labelText}:",
             style: TextStyle(
-              color: colorScheme.primary,
+              color: widget.primaryColored ? colorScheme.primary : Colors.black,
               fontSize: 14,
               fontWeight: FontWeight.w400,
             ),
@@ -57,7 +61,7 @@ class _InputFieldState extends State<InputField> {
               cursorColor: colorScheme.surfaceContainer,
               textInputAction: widget.textInputAction,
               autofocus: true,
-              obscureText: widget.isPasswordField && !isVisible,
+              obscureText: widget.obscureText && !isVisible,
               decoration: InputDecoration(
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 hintText: widget.hintText,
@@ -82,7 +86,7 @@ class _InputFieldState extends State<InputField> {
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                 ),
-                suffixIcon: widget.isPasswordField == true
+                suffixIcon: widget.obscureText && widget.toggleVisibilityButton
                     ? GestureDetector(
                         onTap: () {
                           setState(() {

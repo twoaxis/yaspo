@@ -3,8 +3,8 @@ import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:yaspo_staff/abstract/tenant_service.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_staff/ui/onboarding/login/screen/login_page.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
@@ -123,11 +123,10 @@ class _DeleteClassState extends State<DeleteClass> {
                 ),
               ),
               SizedBox(height: 48),
-              const Text("Password:"),
               const SizedBox(height: 5),
-              CustomTextField(
+              ThemedInputField(
+                labelText: "Password",
                 controller: textFieldController,
-                obscureText: true,
                 textInputAction: TextInputAction.next,
                 hintText: '••••••••••',
                 validator: (input) {

@@ -4,8 +4,8 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_staff/abstract/grade_sheet_service.dart';
 import 'package:yaspo_staff/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddGradeSheetScreen extends StatefulWidget {
@@ -101,12 +101,9 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
 
                 const SizedBox(height: 30),
 
-                const Text("Grade Sheet Name:", style: TextStyle(fontSize: 16)),
-                const SizedBox(height: 5),
-
-                CustomTextField(
+                ThemedInputField(
                   controller: gradeNameController,
-                  obscureText: false,
+                  labelText: "Grade Sheet Name",
                   textInputAction: TextInputAction.done,
                   hintText: "Math — Quiz 2 Grades",
                 ),

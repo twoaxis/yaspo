@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
-import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
+import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class AddStaffScreen extends StatefulWidget {
@@ -81,19 +81,16 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 ),
 
                 const SizedBox(height: 30),
-                const Text("Name:"),
-                const SizedBox(height: 5),
-                CustomTextField(
+                ThemedInputField(
                   controller: staffNameController,
-                  obscureText: false,
+                  labelText: "Name",
                   textInputAction: TextInputAction.next,
                   hintText: "Ahmed Elbelehy",
                 ),
                 const SizedBox(height: 20),
-                const Text("Email:"),
-                const SizedBox(height: 5),
-                CustomTextField(
+                ThemedInputField(
                   controller: staffEmailController,
+                  labelText: "E-mail",
                   obscureText: false,
                   textInputAction: TextInputAction.done,
                   hintText: "ahmedElbelehy@twoaxis.org",
@@ -126,11 +123,9 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 ),
 
                 if (!autoGeneratePassword) ...[
-                  const Text("Password:"),
-                  const SizedBox(height: 5),
-                  CustomTextField(
+                  ThemedInputField(
                     controller: staffPasswordController,
-                    obscureText: true,
+                    labelText: "Password",
                     textInputAction: TextInputAction.done,
                     hintText: "•••••••••••••••••",
                   ),

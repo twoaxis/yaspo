@@ -7,8 +7,8 @@ import 'package:yaspo_staff/model/tenant/tenant.dart';
 import 'package:yaspo_staff/model/user/user.dart';
 import 'package:yaspo_staff/theme/color_scheme.dart';
 import 'package:yaspo_staff/ui/app/class_settings/screen/delete_class.dart';
-import 'package:yaspo_staff/ui/common/input/custom_text_field.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
+import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_staff/values/spaces.dart';
 
 class ClassInfo extends StatefulWidget {
@@ -132,14 +132,12 @@ class _ClassInfoState extends State<ClassInfo> {
                 ],
               ),
               SizedBox(height: 27),
-              const Text("Name:"),
-              const SizedBox(height: 5),
               BlocBuilder<UserCubit, User?>(
                 builder: (context, state) {
-                  return CustomTextField(
+                  return ThemedInputField(
                     controller: textFieldController,
-                    obscureText: false,
                     textInputAction: TextInputAction.next,
+                    labelText: "Name",
                     hintText: 'Class Name',
                     validator: (input) {
                       if (input == null || input.isEmpty) {

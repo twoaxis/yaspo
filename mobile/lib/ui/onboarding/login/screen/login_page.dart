@@ -13,7 +13,7 @@ import 'package:yaspo_staff/ui/app/app.dart';
 import 'package:yaspo_staff/ui/app/notification/screen/notification.dart';
 import 'package:yaspo_staff/ui/common/exception_container.dart';
 import 'package:yaspo_staff/ui/common/input/primary_button.dart';
-import 'package:yaspo_staff/ui/onboarding/login/widgets/input_field.dart';
+import 'package:yaspo_staff/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_staff/ui/onboarding/login/widgets/tenant_error_widget.dart';
 import 'package:yaspo_staff/util/auth_validators.dart';
 import 'package:yaspo_staff/util/token_util.dart';
@@ -172,21 +172,24 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 SizedBox(height: 48),
-                InputField(
+                ThemedInputField(
                   controller: emailController,
-                  labelText: 'E-mail:',
+                  labelText: 'E-mail',
                   hintText: 'somename@example.edu.eg',
+                  primaryColored: true,
                   testKey: "email",
                   textInputAction: TextInputAction.next,
                   validator: (input) =>
                       AuthValidators.emailValidators(input, emailSubmitted),
                 ),
                 SizedBox(height: 10),
-                InputField(
-                  isPasswordField: true,
+                ThemedInputField(
+                  obscureText: true,
+                  toggleVisibilityButton: true,
                   controller: passwordController,
-                  labelText: 'Password:',
+                  labelText: 'Password',
                   testKey: "password",
+                  primaryColored: true,
                   textInputAction: TextInputAction.done,
                   hintText: '•••••••••••',
                   validator: (input) => AuthValidators.passwordValidators(
