@@ -11,8 +11,8 @@ import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/announcements/screen/announcements.dart';
-import 'package:yaspo_mobile/ui/app/announcements/widget/announcement_body.dart';
+import 'package:yaspo_mobile/ui/app/announcements/announcements_screen.dart';
+import 'package:yaspo_mobile/ui/app/announcements/announcement_widget.dart';
 
 import '../../../mocks/announcement.mocks.dart';
 
@@ -83,7 +83,7 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (widget) =>
-            widget is AnnouncementBody &&
+            widget is AnnouncementWidget &&
             widget.announcement.id == id &&
             widget.announcement.content == content &&
             widget.announcement.authorName == authorName,

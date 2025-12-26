@@ -11,7 +11,7 @@ import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/announcements/screen/add_announcement.dart';
+import 'package:yaspo_mobile/ui/app/announcements/add_announcement_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 
 import '../../../mocks/announcement.mocks.dart';
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: userCubit,
-        child: const MaterialApp(home: AddAnnouncement()),
+        child: const MaterialApp(home: AddAnnouncementScreen()),
       ),
     );
   }
@@ -91,7 +91,7 @@ void main() {
     verify(
       mockAnnouncementService.addAnnouncement(userName, announcementContent),
     ).called(1);
-    expect(find.byType(AddAnnouncement), findsNothing);
+    expect(find.byType(AddAnnouncementScreen), findsNothing);
   });
 
   testWidgets("Add announcement shows error on failure", (
@@ -119,6 +119,6 @@ void main() {
       mockAnnouncementService.addAnnouncement(userName, announcementContent),
     ).called(1);
     expect(find.text('sorry: Failed to add announcement'), findsOneWidget);
-    expect(find.byType(AddAnnouncement), findsOneWidget);
+    expect(find.byType(AddAnnouncementScreen), findsOneWidget);
   });
 }

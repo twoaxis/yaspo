@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/model/announcement/announcement.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/announcements/announcement_widget.dart';
+import 'package:yaspo_mobile/ui/app/announcements/announcements_header.dart';
+import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
+import 'package:yaspo_mobile/ui/common/message/error_message.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+
+class AnnouncementScreen extends StatefulWidget {
+  const AnnouncementScreen({super.key});
+
+  @override
+  State<AnnouncementScreen> createState() => _AnnouncementScreenState();
+}
+
+class _AnnouncementScreenState extends State<AnnouncementScreen> {
+  bool loading = false;
+  bool error = false;
+  List<Announcement> announcements = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchAnnouncements();
+  }
+
+  Future<void> fetchAnnouncements() async {
+    if (!mounted) return;
+
+    setState(() {
+      loading = true;
+      error = false;
+    });
+
+    try {
+      var data = await GetIt.I<AnnouncementService>().getAnnouncements();
+      if (mounted) {
+        setState(() {
+          announcements = data;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => loading = false);
+      }
+    }
+  }
+
+  void _addAnnouncement(Announcement announcement) {
+    setState(() {
+      announcements.insert(0, announcement);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+        child: Column(
+          children: [
+            AnnouncementsHeader(addAnnouncement: _addAnnouncement),
+            const SizedBox(height: 16),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: fetchAnnouncements,
+                color: colorScheme.primary,
+                backgroundColor: colorScheme.surface,
+                child: _buildContent(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    if (loading && announcements.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (error && announcements.isEmpty) {
+      return LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: Center(
+                child: ErrorMessage(
+                  text: 'Failed to load announcements.\nPlease try again later.',
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    if (announcements.isEmpty) {
+      return LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: Center(
+                child: EmptyMessage(
+                  text: 'No announcements available.',
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: announcements.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        var announcement = announcements[index];
+        return AnnouncementWidget(
+          announcement: announcement,
+          onDelete: () {
+            setState(() {
+              announcements.removeWhere((a) => a.id == announcement.id);
+            });
+          },
+        );
+      },
+    );
+  }
+}

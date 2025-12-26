@@ -6,7 +6,7 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/announcements/screen/announcements.dart';
+import 'package:yaspo_mobile/ui/app/announcements/announcements_screen.dart';
 import 'package:yaspo_mobile/ui/app/more/screen/more_screen.dart';
 
 class App extends StatefulWidget {
