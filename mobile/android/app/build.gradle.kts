@@ -10,7 +10,7 @@ plugins {
 android {
     namespace = "org.twoaxis.yaspo"
     compileSdk = 36
-    ndkVersion = "29.0.13113456"
+    ndkVersion = "29.0.14206865"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
