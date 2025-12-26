@@ -31,7 +31,7 @@ import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/app.dart';
-import 'package:yaspo_mobile/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 
 void main() async {
@@ -124,7 +124,7 @@ class _MyAppState extends State<MyApp> {
       ),
       home: BlocBuilder<UserCubit, User?>(
         builder: (context, user) => switch (user?.type) {
-          null => const LoginPage(),
+          null => const LoginScreen(),
           UserType.STAFF => const App(),
           UserType.STUDENT => const Scaffold(
             body: Center(child: Text('Students Home Page')),

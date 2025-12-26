@@ -12,7 +12,7 @@ import 'package:yaspo_mobile/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_mobile/ui/app/student/screens/students.dart';
 import 'package:yaspo_mobile/ui/common/border_container.dart';
 import 'package:yaspo_mobile/ui/common/custom_padding.dart';
-import 'package:yaspo_mobile/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/values/version.dart';
 
@@ -187,7 +187,7 @@ class MoreScreen extends StatelessWidget {
                   context.read<UserCubit>().setUserModel(null);
                   Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute(builder: (context) => const LoginPage()),
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
                     (route) => false,
                   );
                 }

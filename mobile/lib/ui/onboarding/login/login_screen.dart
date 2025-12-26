@@ -18,14 +18,14 @@ import 'package:yaspo_mobile/util/auth_validators.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginPageState extends State<LoginPage>
+class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController emailController = TextEditingController();
@@ -157,97 +157,98 @@ class _LoginPageState extends State<LoginPage>
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(fullscreenSpacing),
+        child: Padding(
+          padding: const EdgeInsets.all(fullscreenSpacing),
           child: Form(
             key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                SizedBox(height: 80),
-                Image.asset(
-                  'assets/images/yaspo_logo.png',
-                  width: 103,
-                  height: 56,
-                ),
-                SizedBox(height: 41),
-                Text(
-                  'Get back to learning!',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w400,
-                    color: colorScheme.onPrimary,
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        SizedBox(height: 30),
+                        Image.asset(
+                          'assets/images/yaspo_logo.png',
+                          width: 103,
+                          height: 56,
+                        ),
+                        SizedBox(height: 40),
+                        Text(
+                          'Get back to learning!',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w400,
+                            color: colorScheme.onPrimary,
+                          ),
+                        ),
+                        SizedBox(height: 48),
+                        ThemedInputField(
+                          controller: emailController,
+                          labelText: 'E-mail',
+                          hintText: 'somename@example.edu.eg',
+                          primaryColored: true,
+                          testKey: "email",
+                          textInputAction: TextInputAction.next,
+                          validator: (input) =>
+                              AuthValidators.emailValidators(input, emailSubmitted),
+                        ),
+                        SizedBox(height: 10),
+                        ThemedInputField(
+                          obscureText: true,
+                          toggleVisibilityButton: true,
+                          controller: passwordController,
+                          labelText: 'Password',
+                          testKey: "password",
+                          primaryColored: true,
+                          textInputAction: TextInputAction.done,
+                          hintText: '•••••••••••',
+                          validator: (input) => AuthValidators.passwordValidators(
+                            input,
+                            passwordSubmitted,
+                          ),
+                        ),
+                        SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
-                SizedBox(height: 48),
-                ThemedInputField(
-                  controller: emailController,
-                  labelText: 'E-mail',
-                  hintText: 'somename@example.edu.eg',
-                  primaryColored: true,
-                  testKey: "email",
-                  textInputAction: TextInputAction.next,
-                  validator: (input) =>
-                      AuthValidators.emailValidators(input, emailSubmitted),
-                ),
-                SizedBox(height: 10),
-                ThemedInputField(
-                  obscureText: true,
-                  toggleVisibilityButton: true,
-                  controller: passwordController,
-                  labelText: 'Password',
-                  testKey: "password",
-                  primaryColored: true,
-                  textInputAction: TextInputAction.done,
-                  hintText: '•••••••••••',
-                  validator: (input) => AuthValidators.passwordValidators(
-                    input,
-                    passwordSubmitted,
-                  ),
+
+                PrimaryButton(
+                  text: "Login",
+                  enabled: !loading,
+                  onPressed: login,
+                  testKey: "login_button",
                 ),
                 SizedBox(height: 20),
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: TextStyle(
+                      color: colorScheme.onPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    children: [
+                      TextSpan(text: 'By logging, you are agreeing to our '),
+                      TextSpan(
+                        text: 'Terms of\nService',
+                        style: TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = () {},
+                      ),
+                      TextSpan(text: ' and '),
+                      TextSpan(
+                        text: 'Privacy Policy.',
+                        style: TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = () {},
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PrimaryButton(
-              text: loading ? 'Loading...' : 'Log In',
-              enabled: !loading,
-              onPressed: login,
-              testKey: "login_button",
-            ),
-            SizedBox(height: 20),
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: TextStyle(
-                  color: colorScheme.onPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                ),
-                children: [
-                  TextSpan(text: 'By logging, you are agreeing to our '),
-                  TextSpan(
-                    text: 'Terms of\nService',
-                    style: TextStyle(decoration: TextDecoration.underline),
-                    recognizer: TapGestureRecognizer()..onTap = () {},
-                  ),
-                  TextSpan(text: ' and '),
-                  TextSpan(
-                    text: 'Privacy Policy.',
-                    style: TextStyle(decoration: TextDecoration.underline),
-                    recognizer: TapGestureRecognizer()..onTap = () {},
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

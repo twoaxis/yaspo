@@ -17,7 +17,7 @@ import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/app.dart';
-import 'package:yaspo_mobile/ui/onboarding/login/screen/login_page.dart';
+import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 
 import '../../../../mocks/auth.mocks.dart';
 import '../../../../mocks/notification.mocks.dart';
@@ -37,7 +37,7 @@ void main() {
           BlocProvider(create: (_) => StudentCubit()),
           BlocProvider(create: (_) => StudentCubit()),
         ],
-        child: const MaterialApp(home: LoginPage()),
+        child: const MaterialApp(home: LoginScreen()),
       ),
     );
   }
@@ -111,7 +111,7 @@ void main() {
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).called(1);
 
-    expect(find.byType(LoginPage), findsNothing);
+    expect(find.byType(LoginScreen), findsNothing);
     expect(find.byType(App), findsOne);
   });
 
@@ -137,7 +137,7 @@ void main() {
 
     verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
 
-    expect(find.byType(LoginPage), findsOne);
+    expect(find.byType(LoginScreen), findsOne);
     expect(find.text("Invalid email or password."), findsOne);
   });
 }
