@@ -11,10 +11,9 @@ import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/app.dart';
 import 'package:yaspo_mobile/ui/app/notification/screen/notification.dart';
-import 'package:yaspo_mobile/ui/common/exception_container.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
-import 'package:yaspo_mobile/ui/onboarding/login/widgets/tenant_error_widget.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/util/auth_validators.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -26,21 +25,20 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends State<LoginPage>
+    with SingleTickerProviderStateMixin {
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
-  String? errorException;
   bool loading = false;
 
   Future<void> login() async {
     setState(() {
       emailSubmitted = true;
       passwordSubmitted = true;
-      errorException = null;
     });
     if (!formKey.currentState!.validate()) return;
     setState(() {
@@ -71,9 +69,13 @@ class _LoginPageState extends State<LoginPage> {
 
       if (tenant == null) {
         if (mounted) {
-          showDialog(
+          showTimedModalNotice(
             context: context,
-            builder: (BuildContext context) => const TenantErrorDialog(),
+            duration: Duration(seconds: 3),
+            icon: Icons.error_outline_outlined,
+            iconColor: colorScheme.primary,
+            text: "You haven't finished creating your tenant",
+            onComplete: (_) {},
           );
         }
       } else {
@@ -104,13 +106,27 @@ class _LoginPageState extends State<LoginPage> {
         }
       }
     } on InvalidCredentialException {
-      setState(() {
-        errorException = 'Invalid email or password.';
-      });
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "Invalid E-mail or Password",
+          onComplete: (_) {},
+        );
+      }
     } catch (e) {
-      setState(() {
-        errorException = 'Something went wrong, try again.';
-      });
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "An error has occurred",
+          onComplete: (_) {},
+        );
+      }
     } finally {
       setState(() {
         loading = false;
@@ -127,19 +143,11 @@ class _LoginPageState extends State<LoginPage> {
         emailSubmitted = false;
         formKey.currentState?.validate();
       }
-
-      if (errorException != null) {
-        setState(() => errorException = null);
-      }
     });
     passwordController.addListener(() {
       if (passwordSubmitted) {
         passwordSubmitted = false;
         formKey.currentState?.validate();
-      }
-
-      if (errorException != null) {
-        setState(() => errorException = null);
       }
     });
   }
@@ -198,9 +206,6 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 SizedBox(height: 20),
-                errorException != null
-                    ? ExceptionContainer(loginException: errorException!)
-                    : Container(),
               ],
             ),
           ),

@@ -5,6 +5,7 @@ import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddAnnouncement extends StatefulWidget {
@@ -51,12 +52,13 @@ class _AddAnnouncementState extends State<AddAnnouncement> {
       if (mounted) Navigator.pop(context, newAnnouncement);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('sorry: Failed to add announcement'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "Failed to add announcement",
+          onComplete: (_) {},
         );
       }
     } finally {

@@ -21,9 +21,7 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      tenant: json['tenant'] != null && json['tenant'] is Map<String, dynamic>
-          ? Tenant.fromJson(json['tenant'])
-          : null,
+      tenant: json['tenant'].toString() == "{}" ? null : Tenant.fromJson(json['tenant']),
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       id: json['sub'] ?? '',

@@ -8,6 +8,7 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/exception_container.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddStudentScreen extends StatefulWidget {
@@ -72,15 +73,23 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       context.read<StudentCubit>().addStudent(newStudent);
       Navigator.pop(context);
     } on EmailAlreadyExist {
-      setState(() => emailErrorMessage = "Email already exist");
+      showTimedModalNotice(
+        context: context,
+        duration: Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: colorScheme.primary,
+        text: "E-mail is already used",
+        onComplete: (_) {},
+      );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Sorry: Failed to add student'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "An error has occurred",
+          onComplete: (_) {},
         );
       }
     } finally {

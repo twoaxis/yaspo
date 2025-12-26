@@ -6,6 +6,7 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddGradeSheetScreen extends StatefulWidget {
@@ -46,12 +47,13 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
       Navigator.pop(context, newGradeSheet);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to add grade sheet'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "An error has occurred",
+          onComplete: (_) {},
         );
       }
     } finally {

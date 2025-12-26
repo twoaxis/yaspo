@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/screen/delete_class.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ClassInfo extends StatefulWidget {
@@ -60,22 +61,24 @@ class _ClassInfoState extends State<ClassInfo> {
 
         userCubit.setUserModel(updatedUser);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Updated tenant successfully'),
-            backgroundColor: colorScheme.tertiary,
-            behavior: SnackBarBehavior.floating,
-          ),
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.check_circle_outline,
+          iconColor: Colors.green,
+          text: "Updated class name successfully",
+          onComplete: (_) {},
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to update tenant'),
-            backgroundColor: colorScheme.primary,
-            behavior: SnackBarBehavior.floating,
-          ),
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "An error has occurred",
+          onComplete: (_) {},
         );
       }
     } finally {

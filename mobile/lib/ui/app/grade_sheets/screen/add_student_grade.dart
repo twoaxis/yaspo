@@ -5,9 +5,9 @@ import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/common/exception_container.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddStudentGradeScreen extends StatefulWidget {
@@ -31,7 +31,6 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
   final TextEditingController gradeController = TextEditingController();
 
   bool isSubmitting = false;
-  String? errorMessage;
 
   bool get isFormValid => gradeController.text.trim().isNotEmpty;
 
@@ -52,7 +51,6 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
 
     setState(() {
       isSubmitting = true;
-      errorMessage = null;
     });
 
     try {
@@ -63,23 +61,34 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
       );
       if (!mounted) return;
       context.read<GradeSheetRecordCubit>().addStudentRecord(record);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Complete add student grade.'),
-          backgroundColor: colorScheme.tertiary,
-          behavior: SnackBarBehavior.floating,
-        ),
+      showTimedModalNotice(
+        context: context,
+        duration: Duration(seconds: 3),
+        icon: Icons.check_circle_outline,
+        iconColor: Colors.green,
+        text: "Added student grade successfully",
+        onComplete: (_) {},
       );
       Navigator.pop(context);
       Navigator.pop(context);
     } on NotGradeSheetFound {
-      setState(() {
-        errorMessage = "Grade sheet not found.";
-      });
+      showTimedModalNotice(
+        context: context,
+        duration: Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: colorScheme.primary,
+        text: "Grade Sheet not found",
+        onComplete: (_) {},
+      );
     } catch (_) {
-      setState(() {
-        errorMessage = "Failed to save grade. Please try again.";
-      });
+      showTimedModalNotice(
+        context: context,
+        duration: Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: colorScheme.primary,
+        text: "An error has occurred",
+        onComplete: (_) {},
+      );
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }
@@ -126,10 +135,6 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                   validator: (v) =>
                       v == null || v.isEmpty ? "Enter a grade" : null,
                 ),
-                if (errorMessage != null) ...[
-                  const SizedBox(height: 10),
-                  ExceptionContainer(loginException: errorMessage!),
-                ],
               ],
             ),
           ),
