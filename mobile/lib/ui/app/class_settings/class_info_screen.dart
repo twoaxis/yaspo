@@ -6,20 +6,20 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/class_settings/screen/delete_class.dart';
+import 'package:yaspo_mobile/ui/app/class_settings/delete_class_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class ClassInfo extends StatefulWidget {
-  const ClassInfo({super.key});
+class ClassInfoScreen extends StatefulWidget {
+  const ClassInfoScreen({super.key});
 
   @override
-  State<ClassInfo> createState() => _ClassInfoState();
+  State<ClassInfoScreen> createState() => _ClassInfoScreenState();
 }
 
-class _ClassInfoState extends State<ClassInfo> {
+class _ClassInfoScreenState extends State<ClassInfoScreen> {
   GlobalKey<FormState> formKey = GlobalKey();
   TextEditingController textFieldController = TextEditingController();
 
@@ -157,7 +157,7 @@ class _ClassInfoState extends State<ClassInfo> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => DeleteClass()),
+                      MaterialPageRoute(builder: (context) => DeleteClassScreen()),
                     );
                   },
                   child: Text(

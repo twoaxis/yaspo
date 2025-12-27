@@ -6,7 +6,7 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/class_settings/screen/class_settings.dart';
+import 'package:yaspo_mobile/ui/app/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/screen/grade_sheets.dart';
 import 'package:yaspo_mobile/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_mobile/ui/app/student/screens/students.dart';

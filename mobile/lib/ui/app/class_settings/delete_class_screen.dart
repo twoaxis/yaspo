@@ -8,14 +8,14 @@ import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class DeleteClass extends StatefulWidget {
-  const DeleteClass({super.key});
+class DeleteClassScreen extends StatefulWidget {
+  const DeleteClassScreen({super.key});
 
   @override
-  State<DeleteClass> createState() => _DeleteClassState();
+  State<DeleteClassScreen> createState() => _DeleteClassScreenState();
 }
 
-class _DeleteClassState extends State<DeleteClass> {
+class _DeleteClassScreenState extends State<DeleteClassScreen> {
   TextEditingController textFieldController = TextEditingController();
 
   GlobalKey<FormState> formKey = GlobalKey();
