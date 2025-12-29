@@ -9,7 +9,7 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
-import 'package:yaspo_mobile/ui/common/show_alert_dialog.dart';
+import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/util/time_format.dart';
 
 class AnnouncementWidget extends StatelessWidget {

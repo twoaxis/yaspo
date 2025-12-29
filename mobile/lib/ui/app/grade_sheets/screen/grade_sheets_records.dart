@@ -13,7 +13,7 @@ import 'package:yaspo_mobile/ui/app/grade_sheets/screen/choose_student.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/widget/record_body.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
-import 'package:yaspo_mobile/ui/common/show_alert_dialog.dart';
+import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/util/student_helper.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
