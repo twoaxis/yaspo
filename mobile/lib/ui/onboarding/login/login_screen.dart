@@ -10,7 +10,7 @@ import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/app.dart';
-import 'package:yaspo_mobile/ui/app/notification/screen/notification.dart';
+import 'package:yaspo_mobile/ui/app/notification/notification_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
