@@ -5,7 +5,6 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/common/exception_container.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -216,8 +215,18 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                         ),
                         if (emailErrorMessage != null) ...[
                           const SizedBox(height: 10),
-                          ExceptionContainer(
-                            loginException: emailErrorMessage!,
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                emailErrorMessage!,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ],
