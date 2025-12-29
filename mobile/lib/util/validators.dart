@@ -5,7 +5,7 @@ String? validateEmail(String? input, {bool isSubmitted = true}) {
     return 'Email address is required.';
   }
   
-  final emailRegex = RegExp(
+  var emailRegex = RegExp(
     r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
   );
   

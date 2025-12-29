@@ -207,9 +207,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Delete Announcement completed'), findsOneWidget);
+    expect(find.text("Announcement deleted successfully"), findsOneWidget);
 
     verify(
       mockAnnouncementService.deleteAnnouncement(announcementId),
