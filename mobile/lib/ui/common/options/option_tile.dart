@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/values/spaces.dart';
 
 class OptionTile extends StatelessWidget {
   const OptionTile({
@@ -33,8 +32,8 @@ class OptionTile extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: horizontalSpacing,
-              vertical: verticalSpacing,
+              horizontal: 15,
+              vertical: 12,
             ),
             child: Row(
               children: [

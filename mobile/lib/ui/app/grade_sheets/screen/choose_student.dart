@@ -74,7 +74,7 @@ class ChooseStudentScreen extends StatelessWidget {
                         ) {
                           var student = availableStudents[index];
                           return Padding(
-                            padding: EdgeInsets.symmetric(vertical: verticalSpacing),
+                            padding: EdgeInsets.symmetric(vertical: 12),
                             child: GestureDetector(
                               onTap: () {
                                 Navigator.push(
