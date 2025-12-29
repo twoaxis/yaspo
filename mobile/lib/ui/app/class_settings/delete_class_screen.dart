@@ -5,6 +5,7 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -54,12 +55,16 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
       await tokenBox.delete('access_token');
       await tokenBox.delete('refresh_token');
 
-      SnackBar(
-        content: Text('Successfully Deleted Tenant'),
-        backgroundColor: colorScheme.tertiary,
-        behavior: SnackBarBehavior.floating,
-      );
-
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.check_circle_outline,
+          iconColor: colorScheme.tertiary,
+          text: "Delete Tenant successfully",
+          onComplete: (_) {},
+        );
+      }
       if (mounted) {
         Navigator.pushAndRemoveUntil(
           context,
@@ -69,12 +74,13 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to delete tenant.'),
-            backgroundColor: colorScheme.primary,
-            behavior: SnackBarBehavior.floating,
-          ),
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "Failed to delete tenant",
+          onComplete: (_) {},
         );
       }
     } finally {

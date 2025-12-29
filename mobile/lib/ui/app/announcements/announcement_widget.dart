@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
@@ -84,8 +85,7 @@ class AnnouncementWidget extends StatelessWidget {
                             onTap: () async {
                               var confirm = await showCustomDialog(
                                 context: context,
-                                title:
-                                    "Are you sure you want to delete this announcement?",
+                                title: "Are you sure you want to delete this announcement?",
                                 message: "This action cannot be undone.",
                                 confirmText: "Delete",
                               );
@@ -95,26 +95,24 @@ class AnnouncementWidget extends StatelessWidget {
                                     .deleteAnnouncement(announcement.id);
                                 onDelete();
                                 if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Delete Announcement completed',
-                                      ),
-                                      backgroundColor: colorScheme.tertiary,
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
+                                  showTimedModalNotice(
+                                    context: context,
+                                    duration: const Duration(seconds: 3),
+                                    icon: Icons.check_circle_outline,
+                                    iconColor: colorScheme.tertiary,
+                                    text: "Announcement deleted successfully",
+                                    onComplete: (_) {},
                                   );
                                 }
                               } catch (e) {
                                 if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Failed to complete Delete Announcement',
-                                      ),
-                                      backgroundColor: colorScheme.primary,
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
+                                  showTimedModalNotice(
+                                    context: context,
+                                    duration: const Duration(seconds: 3),
+                                    icon: Icons.error_outline_outlined,
+                                    iconColor: colorScheme.primary,
+                                    text: "Failed to delete announcement",
+                                    onComplete: (_) {},
                                   );
                                 }
                               }
