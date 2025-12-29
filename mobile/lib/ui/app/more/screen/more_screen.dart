@@ -9,7 +9,7 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/screen/grade_sheets.dart';
 import 'package:yaspo_mobile/ui/app/more/widget/row_item.dart';
-import 'package:yaspo_mobile/ui/app/student/screens/students.dart';
+import 'package:yaspo_mobile/ui/app/students/students_screen.dart';
 import 'package:yaspo_mobile/ui/common/border_container.dart';
 import 'package:yaspo_mobile/ui/common/custom_padding.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
@@ -115,7 +115,7 @@ class MoreScreen extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const StudentScreen(),
+                              builder: (_) => const StudentsScreen(),
                             ),
                           );
                         },

@@ -5,15 +5,20 @@ import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/border_container.dart';
 import 'package:yaspo_mobile/ui/common/custom_padding.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 import 'package:yaspo_mobile/ui/common/show_alert_dialog.dart';
 
-class StudentBody extends StatelessWidget {
+class StudentWidget extends StatelessWidget {
   final Student student;
   final VoidCallback onDelete;
 
-  const StudentBody({super.key, required this.student, required this.onDelete});
+  const StudentWidget({
+    super.key,
+    required this.student,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -59,23 +64,15 @@ class StudentBody extends StatelessWidget {
                     try {
                       await GetIt.I<StudentService>().deleteStudent(student.id);
                       onDelete();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Delete Student completed'),
-                            backgroundColor: colorScheme.tertiary,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      }
                     } catch (e) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Failed to complete Delete Student'),
-                            backgroundColor: colorScheme.primary,
-                            behavior: SnackBarBehavior.floating,
-                          ),
+                        showTimedModalNotice(
+                          context: context,
+                          duration: Duration(seconds: 3),
+                          icon: Icons.error_outline_outlined,
+                          iconColor: colorScheme.primary,
+                          text: "An error has occurred",
+                          onComplete: (_) {},
                         );
                       }
                     }

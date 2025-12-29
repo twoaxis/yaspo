@@ -15,7 +15,7 @@ Future<void> showTimedModalNotice({
     isDismissible: true,
     enableDrag: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
-    builder: (_) {
+    builder: (modalContext) {
       return _TimedModalNotice(
         duration: duration,
         icon: icon,
@@ -23,7 +23,9 @@ Future<void> showTimedModalNotice({
         text: text,
         onComplete: () {
           dismissedManually = false;
-          Navigator.of(context).pop();
+          if (modalContext.mounted) {
+            Navigator.of(modalContext).pop();
+          }
         },
       );
     },
@@ -64,7 +66,9 @@ class _TimedModalNoticeState extends State<_TimedModalNotice>
 
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
-        widget.onComplete();
+        if (mounted) {
+          widget.onComplete();
+        }
       }
     });
   }

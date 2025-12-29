@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/students/add_student_screen.dart';
+
+class StudentsHeader extends StatelessWidget {
+  const StudentsHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: Icon(
+            Icons.arrow_back,
+            color: colorScheme.onPrimary,
+            size: 25,
+          ),
+        ),
+        Text(
+          'Students',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onPrimary,
+          ),
+        ),
+        const Spacer(),
+        IconButton(
+          icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
+          onPressed: () async {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AddStudentScreen(),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}

@@ -71,11 +71,23 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
       if (!mounted) return;
       context.read<StudentCubit>().addStudent(newStudent);
-      Navigator.pop(context);
+
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.check_circle_outline,
+        iconColor: Colors.green,
+        text: "Students added successfully",
+        onComplete: (_) {
+          Navigator.pop(context);
+        },
+      );
+
+
     } on EmailAlreadyExist {
       showTimedModalNotice(
         context: context,
-        duration: Duration(seconds: 3),
+        duration: const Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
         iconColor: colorScheme.primary,
         text: "E-mail is already used",
@@ -85,7 +97,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       if (mounted) {
         showTimedModalNotice(
           context: context,
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
           iconColor: colorScheme.primary,
           text: "An error has occurred",
@@ -156,7 +168,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: colorScheme.primary.withValues(alpha: 0.8),
+                  activeColor: colorScheme.primary.withAlpha(204),
                   checkColor: colorScheme.surface,
                   title: Text(
                     "Autogenerate a password",
@@ -185,13 +197,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: colorScheme.primary.withValues(alpha: 0.8),
+                  activeColor: colorScheme.primary.withAlpha(204),
                   checkColor: colorScheme.surface,
                   title: Text(
                     "Send user instructions on how to login.",
                     style: TextStyle(
                       color: autoGeneratePassword
-                          ? colorScheme.surfaceContainer.withValues(alpha: 0.5)
+                          ? colorScheme.surfaceContainer.withAlpha(127)
                           : colorScheme.onPrimary,
                       fontSize: 16,
                     ),

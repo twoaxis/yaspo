@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/students/student_widget.dart';
+import 'package:yaspo_mobile/ui/app/students/students_header.dart';
+import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
+import 'package:yaspo_mobile/ui/common/message/error_message.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+
+class StudentsScreen extends StatefulWidget {
+  const StudentsScreen({super.key});
+
+  @override
+  State<StudentsScreen> createState() => _StudentsScreenState();
+}
+
+class _StudentsScreenState extends State<StudentsScreen> {
+  bool loading = false;
+  bool error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchStudents();
+  }
+
+  Future<void> fetchStudents() async {
+    if (!mounted) return;
+
+    setState(() {
+      loading = true;
+      error = false;
+    });
+
+    try {
+      var data = await GetIt.I<StudentService>().getStudents();
+      if (mounted) {
+        context.read<StudentCubit>().setStudents(data);
+      }
+    } catch (_) {
+      if (mounted) setState(() => error = true);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+          child: Column(
+            children: [
+              const StudentsHeader(),
+              const SizedBox(height: 16),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: fetchStudents,
+                  color: colorScheme.primary,
+                  backgroundColor: colorScheme.surface,
+                  child: _buildContent(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    var students = context.watch<StudentCubit>().state;
+
+    if (loading && students.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if ((error || students.isEmpty) && !loading) {
+      return LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: error
+                  ? const ErrorMessage(
+                      text: 'Failed to load students. Please try again.',
+                    )
+                  : const EmptyMessage(text: 'No students available.'),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: students.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        var student = students[index];
+        return StudentWidget(
+          student: student,
+          onDelete: () {
+            context.read<StudentCubit>().deleteStudent(student.id);
+
+            showTimedModalNotice(
+              context: context,
+              duration: const Duration(seconds: 3),
+              icon: Icons.check_circle_outline,
+              iconColor: Colors.green,
+              text: "Students deleted successfully",
+              onComplete: (_) {},
+            );
+          },
+        );
+      },
+    );
+  }
+}
