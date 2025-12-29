@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/class_info_screen.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/class_settings_header.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/settings_tile.dart';

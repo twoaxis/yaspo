@@ -70,75 +70,77 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: SingleChildScrollView(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Form(
             key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 27),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: Icon(
+                                Icons.arrow_back,
+                                size: 24,
+                                color: colorScheme.onPrimary,
+                              ),
+                            ),
+                            Text(
+                              'New Grade Sheet',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                    
+                        const SizedBox(height: 20),
 
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: Icon(
-                        Icons.arrow_back,
-                        size: 24,
-                        color: colorScheme.onPrimary,
-                      ),
-                    ),
-                    Text(
-                      'New Grade Sheet',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 30),
-
-                ThemedInputField(
-                  controller: gradeNameController,
-                  labelText: "Grade Sheet Name",
-                  textInputAction: TextInputAction.done,
-                  hintText: "Math — Quiz 2 Grades",
-                ),
-
-                const SizedBox(height: 15),
-
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: colorScheme.primary.withValues(alpha: 0.8),
-                  checkColor: colorScheme.surface,
-                  title: Text(
-                    "Visible",
-                    style: TextStyle(
-                      color: colorScheme.onPrimary,
-                      fontSize: 16,
+                        ThemedInputField(
+                          controller: gradeNameController,
+                          labelText: "Grade Sheet Name",
+                          textInputAction: TextInputAction.done,
+                          hintText: "Math — Quiz 2 Grades",
+                        ),
+                    
+                        const SizedBox(height: 15),
+                    
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          activeColor: colorScheme.primary.withValues(alpha: 0.8),
+                          checkColor: colorScheme.surface,
+                          title: Text(
+                            "Visible",
+                            style: TextStyle(
+                              color: colorScheme.onPrimary,
+                              fontSize: 16,
+                            ),
+                          ),
+                          value: isVisible,
+                          onChanged: (v) => setState(() => isVisible = v!),
+                        ),
+                      ],
                     ),
                   ),
-                  value: isVisible,
-                  onChanged: (v) => setState(() => isVisible = v!),
+                ),
+                PrimaryButton(
+                  text: isSubmitting ? "Saving..." : "Save Grade Sheet",
+                  enabled: !isSubmitting && isFormValid,
+                  onPressed: submit,
                 ),
               ],
             ),
           ),
-        ),
-      ),
-
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: PrimaryButton(
-          text: isSubmitting ? "Saving..." : "Save Grade Sheet",
-          enabled: !isSubmitting && isFormValid,
-          onPressed: submit,
         ),
       ),
     );

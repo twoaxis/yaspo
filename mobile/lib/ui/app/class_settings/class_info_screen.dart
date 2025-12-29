@@ -104,79 +104,87 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 27),
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: colorScheme.onPrimary,
-                      size: 25,
-                    ),
-                  ),
-                  Text(
-                    'Class Info',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 27),
-              BlocBuilder<UserCubit, User?>(
-                builder: (context, state) {
-                  return ThemedInputField(
-                    controller: textFieldController,
-                    textInputAction: TextInputAction.next,
-                    labelText: "Name",
-                    hintText: 'Class Name',
-                    validator: (input) {
-                      if (input == null || input.isEmpty) {
-                        return 'Class name is required.';
-                      }
-                      return null;
-                    },
-                  );
-                },
-              ),
-              SizedBox(height: 59),
-              Center(
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => DeleteClassScreen()),
-                    );
-                  },
-                  child: Text(
-                    'Delete class permanently.',
-                    style: TextStyle(color: colorScheme.primary, fontSize: 15),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: Icon(
+                              Icons.arrow_back,
+                              color: colorScheme.onPrimary,
+                              size: 25,
+                            ),
+                          ),
+                          Text(
+                            'Class Info',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 27),
+                      BlocBuilder<UserCubit, User?>(
+                        builder: (context, state) {
+                          return ThemedInputField(
+                            controller: textFieldController,
+                            textInputAction: TextInputAction.next,
+                            labelText: "Name",
+                            hintText: 'Class Name',
+                            validator: (input) {
+                              if (input == null || input.isEmpty) {
+                                return 'Class name is required.';
+                              }
+                              return null;
+                            },
+                          );
+                        },
+                      ),
+                      SizedBox(height: 59),
+                      Center(
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => DeleteClassScreen(),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'Delete class permanently.',
+                            style: TextStyle(
+                              color: colorScheme.primary,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              Spacer(),
-            ],
+                PrimaryButton(
+                  text: isSubmitting ? "Saving..." : "Save Changes",
+                  onPressed: updateTenant,
+                  enabled: isButtonEnabled && !isSubmitting,
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: PrimaryButton(
-          text: isSubmitting ? "Saving..." : "Save Changes",
-          onPressed: updateTenant,
-          enabled: isButtonEnabled && !isSubmitting,
         ),
       ),
     );

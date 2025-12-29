@@ -30,7 +30,7 @@ class StudentsHeader extends StatelessWidget {
         const Spacer(),
         IconButton(
           icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
-          onPressed: () async {
+          onPressed: () {
             Navigator.push(
               context,
               MaterialPageRoute(

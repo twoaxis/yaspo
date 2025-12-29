@@ -85,67 +85,74 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 27),
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: colorScheme.onPrimary,
-                      size: 25,
-                    ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: Icon(
+                              Icons.arrow_back,
+                              color: colorScheme.onPrimary,
+                              size: 25,
+                            ),
+                          ),
+                          Text(
+                            'Delete Class',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 27),
+                      Center(
+                        child: Text(
+                          'All assignments, quizzes, grade sheets and\naccounts will be deleted.\nThis action cannot be undone. ',
+                          style: TextStyle(
+                            color: colorScheme.onPrimary,
+                            fontSize: 18,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 48),
+                      const SizedBox(height: 5),
+                      ThemedInputField(
+                        labelText: "Password",
+                        controller: textFieldController,
+                        textInputAction: TextInputAction.next,
+                        hintText: '••••••••••',
+                        validator: (input) {
+                          if (input == null || input.isEmpty) {
+                            return 'Password is required.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
                   ),
-                  Text(
-                    'Delete Class',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 27),
-              Center(
-                child: Text(
-                  'All assignments, quizzes, grade sheets and\naccounts will be deleted.\nThis action cannot be undone. ',
-                  style: TextStyle(color: colorScheme.onPrimary, fontSize: 18),
                 ),
-              ),
-              SizedBox(height: 48),
-              const SizedBox(height: 5),
-              ThemedInputField(
-                labelText: "Password",
-                controller: textFieldController,
-                textInputAction: TextInputAction.next,
-                hintText: '••••••••••',
-                validator: (input) {
-                  if (input == null || input.isEmpty) {
-                    return 'Password is required.';
-                  }
-                  return null;
-                },
-              ),
-            ],
+                PrimaryButton(
+                  text: isSubmitting ? "Deleting..." : "Delete Class",
+                  onPressed: deleteTenant,
+                  enabled: isButtonEnabled && !isSubmitting,
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: PrimaryButton(
-          text: isSubmitting ? "Deleting..." : "Delete Class",
-          onPressed: deleteTenant,
-          enabled: isButtonEnabled && !isSubmitting,
         ),
       ),
     );

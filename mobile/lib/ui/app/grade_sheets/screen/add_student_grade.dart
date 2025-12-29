@@ -97,55 +97,60 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: SingleChildScrollView(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Form(
             key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 27),
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: Icon(
-                        Icons.arrow_back,
-                        size: 24,
-                        color: colorScheme.onPrimary,
-                      ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: Icon(
+                                Icons.arrow_back,
+                                size: 24,
+                                color: colorScheme.onPrimary,
+                              ),
+                            ),
+                            Text(
+                              widget.studentName,
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        ThemedInputField(
+                          controller: gradeController,
+                          labelText: "Grade",
+                          textInputAction: TextInputAction.done,
+                          hintText: "A+",
+                          validator: (v) =>
+                              v == null || v.isEmpty ? "Enter a grade" : null,
+                        ),
+                        const SizedBox(height: 30),
+                      ],
                     ),
-                    Text(
-                      widget.studentName,
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onPrimary,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 30),
-                ThemedInputField(
-                  controller: gradeController,
-                  labelText: "Grade",
-                  textInputAction: TextInputAction.done,
-                  hintText: "A+",
-                  validator: (v) =>
-                      v == null || v.isEmpty ? "Enter a grade" : null,
+
+                PrimaryButton(
+                  text: isSubmitting ? "Saving..." : "Save Grade Student",
+                  enabled: !isSubmitting && isFormValid,
+                  onPressed: saveGrade,
                 ),
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: PrimaryButton(
-          text: isSubmitting ? "Saving..." : "Save Grade Student",
-          enabled: !isSubmitting && isFormValid,
-          onPressed: saveGrade,
         ),
       ),
     );

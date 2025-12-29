@@ -82,8 +82,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           Navigator.pop(context);
         },
       );
-
-
     } on EmailAlreadyExist {
       showTimedModalNotice(
         context: context,
@@ -120,114 +118,120 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: SingleChildScrollView(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Form(
             key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 27),
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: Icon(
-                        Icons.arrow_back,
-                        size: 24,
-                        color: colorScheme.onPrimary,
-                      ),
-                    ),
-                    Text(
-                      'New Student',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 30),
-                ThemedInputField(
-                  controller: nameController,
-                  labelText: "Name",
-                  textInputAction: TextInputAction.next,
-                  hintText: "Ahmed Elbelehy",
-                ),
-                const SizedBox(height: 20),
-                ThemedInputField(
-                  controller: emailController,
-                  obscureText: false,
-                  labelText: "E-mail",
-                  textInputAction: TextInputAction.next,
-                  hintText: "ahmedElbelehy@twoaxis.org",
-                ),
-                const SizedBox(height: 20),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: colorScheme.primary.withAlpha(204),
-                  checkColor: colorScheme.surface,
-                  title: Text(
-                    "Autogenerate a password",
-                    style: TextStyle(
-                      color: colorScheme.onPrimary,
-                      fontSize: 16,
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: Icon(
+                                Icons.arrow_back,
+                                size: 24,
+                                color: colorScheme.onPrimary,
+                              ),
+                            ),
+                            Text(
+                              'New Student',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        ThemedInputField(
+                          controller: nameController,
+                          labelText: "Name",
+                          textInputAction: TextInputAction.next,
+                          hintText: "Ahmed Elbelehy",
+                        ),
+                        const SizedBox(height: 20),
+                        ThemedInputField(
+                          controller: emailController,
+                          obscureText: false,
+                          labelText: "E-mail",
+                          textInputAction: TextInputAction.next,
+                          hintText: "ahmedElbelehy@twoaxis.org",
+                        ),
+                        const SizedBox(height: 20),
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          activeColor: colorScheme.primary.withAlpha(204),
+                          checkColor: colorScheme.surface,
+                          title: Text(
+                            "Autogenerate a password",
+                            style: TextStyle(
+                              color: colorScheme.onPrimary,
+                              fontSize: 16,
+                            ),
+                          ),
+                          value: autoGeneratePassword,
+                          onChanged: (value) {
+                            setState(() {
+                              autoGeneratePassword = value!;
+                              if (autoGeneratePassword) sendInstructions = true;
+                            });
+                          },
+                        ),
+                        if (!autoGeneratePassword) ...[
+                          ThemedInputField(
+                            controller: passwordController,
+                            labelText: "Password",
+                            textInputAction: TextInputAction.done,
+                            hintText: "•••••••••••••••••",
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          activeColor: colorScheme.primary.withAlpha(204),
+                          checkColor: colorScheme.surface,
+                          title: Text(
+                            "Send user instructions on how to login.",
+                            style: TextStyle(
+                              color: autoGeneratePassword
+                                  ? colorScheme.surfaceContainer.withAlpha(127)
+                                  : colorScheme.onPrimary,
+                              fontSize: 16,
+                            ),
+                          ),
+                          value: sendInstructions,
+                          onChanged: autoGeneratePassword
+                              ? null
+                              : (v) => setState(() => sendInstructions = v!),
+                        ),
+                        if (emailErrorMessage != null) ...[
+                          const SizedBox(height: 10),
+                          ExceptionContainer(
+                            loginException: emailErrorMessage!,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  value: autoGeneratePassword,
-                  onChanged: (value) {
-                    setState(() {
-                      autoGeneratePassword = value!;
-                      if (autoGeneratePassword) sendInstructions = true;
-                    });
-                  },
                 ),
-                if (!autoGeneratePassword) ...[
-                  ThemedInputField(
-                    controller: passwordController,
-                    labelText: "Password",
-                    textInputAction: TextInputAction.done,
-                    hintText: "•••••••••••••••••",
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: colorScheme.primary.withAlpha(204),
-                  checkColor: colorScheme.surface,
-                  title: Text(
-                    "Send user instructions on how to login.",
-                    style: TextStyle(
-                      color: autoGeneratePassword
-                          ? colorScheme.surfaceContainer.withAlpha(127)
-                          : colorScheme.onPrimary,
-                      fontSize: 16,
-                    ),
-                  ),
-                  value: sendInstructions,
-                  onChanged: autoGeneratePassword
-                      ? null
-                      : (v) => setState(() => sendInstructions = v!),
+                PrimaryButton(
+                  text: isSubmitting ? "Adding..." : "Add Student",
+                  onPressed: submitStudent,
+                  enabled: !isSubmitting && isFormValid,
                 ),
-                if (emailErrorMessage != null) ...[
-                  const SizedBox(height: 10),
-                  ExceptionContainer(loginException: emailErrorMessage!),
-                ],
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(fullscreenSpacing),
-        child: PrimaryButton(
-          text: isSubmitting ? "Adding..." : "Add Student",
-          onPressed: submitStudent,
-          enabled: !isSubmitting && isFormValid,
         ),
       ),
     );

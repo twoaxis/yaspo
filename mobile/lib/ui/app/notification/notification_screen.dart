@@ -12,7 +12,6 @@ class NotificationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var notificationService = GetIt.I<NotificationService>();
-    var height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       body: SafeArea(
@@ -64,7 +63,7 @@ class NotificationScreen extends StatelessWidget {
                   }
                 },
               ),
-        
+
               const SizedBox(height: 20),
 
               GestureDetector(
