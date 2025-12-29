@@ -10,7 +10,6 @@ import 'package:yaspo_mobile/ui/app/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/screen/grade_sheets.dart';
 import 'package:yaspo_mobile/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_mobile/ui/app/students/students_screen.dart';
-import 'package:yaspo_mobile/ui/common/border_container.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/values/version.dart';
@@ -40,7 +39,17 @@ class MoreScreen extends StatelessWidget {
                 },
               ),
               SizedBox(height: 24),
-              BorderedContainer(
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Theme
+                        .of(context)
+                        .colorScheme
+                        .onSecondary,
+                    width: 1,
+                  ),
+                ),
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                   child: Row(
@@ -99,7 +108,17 @@ class MoreScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 25),
-              BorderedContainer(
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Theme
+                        .of(context)
+                        .colorScheme
+                        .onSecondary,
+                    width: 1,
+                  ),
+                ),
                 child: BlocBuilder<UserCubit, User?>(
                   builder: (context, user) {
                     if (user == null) return const SizedBox.shrink();
@@ -192,7 +211,14 @@ class MoreScreen extends StatelessWidget {
                     );
                   }
                 },
-                child: BorderedContainer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                      width: 1,
+                    ),
+                  ),
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                     child: Row(
@@ -217,7 +243,17 @@ class MoreScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              BorderedContainer(
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Theme
+                        .of(context)
+                        .colorScheme
+                        .onSecondary,
+                    width: 1,
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

@@ -3,11 +3,10 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/common/border_container.dart';
+import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
-import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 
 class StudentWidget extends StatelessWidget {
   final Student student;
@@ -21,7 +20,14 @@ class StudentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BorderedContainer(
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.onSecondary,
+          width: 1,
+        ),
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
         child: Row(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/common/border_container.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class OptionTile extends StatelessWidget {
@@ -24,7 +23,14 @@ class OptionTile extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: BorderedContainer(
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.onSecondary,
+              width: 1,
+            ),
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: horizontalSpacing,

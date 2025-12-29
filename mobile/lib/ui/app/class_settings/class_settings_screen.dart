@@ -3,7 +3,6 @@ import 'package:yaspo_mobile/ui/app/class_settings/class_info_screen.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/class_settings_header.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/settings_tile.dart';
 import 'package:yaspo_mobile/ui/app/staff/screens/staff_screen.dart';
-import 'package:yaspo_mobile/ui/common/border_container.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ClassSettingsScreen extends StatelessWidget {
@@ -20,7 +19,14 @@ class ClassSettingsScreen extends StatelessWidget {
             children: [
               ClassSettingsHeader(),
               SizedBox(height: 15),
-              BorderedContainer(
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    width: 1,
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -37,7 +43,7 @@ class ClassSettingsScreen extends StatelessWidget {
                         );
                       },
                     ),
-        
+
                     Divider(
                       color: Theme.of(context).colorScheme.onSecondary,
                       height: 2,
@@ -47,11 +53,13 @@ class ClassSettingsScreen extends StatelessWidget {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => StaffScreen()),
+                          MaterialPageRoute(
+                            builder: (context) => StaffScreen(),
+                          ),
                         );
                       },
                     ),
-        
+
                     Divider(
                       color: Theme.of(context).colorScheme.onSecondary,
                       height: 2,
