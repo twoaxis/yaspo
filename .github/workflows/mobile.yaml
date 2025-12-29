@@ -4,8 +4,8 @@ on:
   pull_request:
     branches: ["development"]
     paths: 
-        - "mobile/staff/**"
-        - ".github/workflows/mobile-staff.yaml"
+        - "mobile/**"
+        - ".github/workflows/mobile.yaml"
 
 jobs:
   analyze:
@@ -23,15 +23,15 @@ jobs:
 
       - name: Install Dependencies
         run: flutter pub get
-        working-directory: ./mobile/staff
+        working-directory: ./mobile
 
       - name: Generate mocks
         run: dart run build_runner build
-        working-directory: ./mobile/staff
+        working-directory: ./mobile/
  
       - name: Analyze Code
         run: flutter analyze
-        working-directory: ./mobile/staff
+        working-directory: ./mobile/
 
   test:
     name: Run tests
@@ -48,15 +48,15 @@ jobs:
 
       - name: Install Dependencies
         run: flutter pub get
-        working-directory: ./mobile/staff
+        working-directory: ./mobile/
   
       - name: Generate mocks
         run: dart run build_runner build
-        working-directory: ./mobile/staff
+        working-directory: ./mobile/
 
       - name: Run tests
         run: flutter test
-        working-directory: ./mobile/staff
+        working-directory: ./mobile/
 
 
   # build-apk:
