@@ -118,7 +118,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
               context: context,
               duration: const Duration(seconds: 3),
               icon: Icons.check_circle_outline,
-              iconColor: Colors.green,
+              iconColor: colorScheme.tertiary,
               text: "Students deleted successfully",
               onComplete: (_) {},
             );

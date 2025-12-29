@@ -75,7 +75,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: Colors.green,
+        iconColor: colorScheme.tertiary,
         text: "Students added successfully",
         onComplete: (_) {
           Navigator.pop(context);

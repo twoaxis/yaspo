@@ -65,7 +65,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
           context: context,
           duration: Duration(seconds: 3),
           icon: Icons.check_circle_outline,
-          iconColor: Colors.green,
+          iconColor: colorScheme.tertiary,
           text: "Updated class name successfully",
           onComplete: (_) {},
         );

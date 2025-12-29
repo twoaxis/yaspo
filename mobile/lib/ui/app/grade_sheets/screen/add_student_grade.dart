@@ -65,7 +65,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         context: context,
         duration: Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: Colors.green,
+        iconColor: colorScheme.tertiary,
         text: "Added student grade successfully",
         onComplete: (_) {},
       );
