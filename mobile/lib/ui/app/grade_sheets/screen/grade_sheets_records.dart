@@ -11,8 +11,6 @@ import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/screen/choose_student.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/widget/record_body.dart';
-import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
-import 'package:yaspo_mobile/ui/common/message/error_message.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 import 'package:yaspo_mobile/ui/common/show_alert_dialog.dart';
@@ -267,22 +265,52 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                       if (loading)
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
-                          child: const Center(
-                            child: EmptyMessage(text: 'No students available.'),
+                          child: Center(
+                            child: Text(
+                              "No students available.",
+                              style: TextStyle(
+                                color: colorScheme.onPrimary.withValues(
+                                  alpha: 0.5,
+                                ),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         )
                       else if (errorMessage != null)
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
                           child: Center(
-                            child: ErrorMessage(text: errorMessage!),
+                            child: Text(
+                              errorMessage!,
+                              style: TextStyle(
+                                color: colorScheme.onPrimary.withValues(
+                                  alpha: 0.5,
+                                ),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         )
                       else if (filtered.isEmpty)
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
-                          child: const Center(
-                            child: EmptyMessage(text: 'No students available.'),
+                          child: Center(
+                            child: Text(
+                              "No students available.",
+                              style: TextStyle(
+                                color: colorScheme.onPrimary.withValues(
+                                  alpha: 0.5,
+                                ),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         )
                       else

@@ -5,8 +5,6 @@ import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/announcements/announcement_widget.dart';
 import 'package:yaspo_mobile/ui/app/announcements/announcements_header.dart';
-import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
-import 'package:yaspo_mobile/ui/common/message/error_message.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {
@@ -93,12 +91,16 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
           return SingleChildScrollView(
             physics: AlwaysScrollableScrollPhysics(),
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight,
-              ),
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: Center(
-                child: ErrorMessage(
-                  text: 'Failed to load announcements.\nPlease try again later.',
+                child: Text(
+                  "Failed to load announcements.\nPlease try again later.",
+                  style: TextStyle(
+                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),
@@ -113,12 +115,16 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
           return SingleChildScrollView(
             physics: AlwaysScrollableScrollPhysics(),
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight,
-              ),
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: Center(
-                child: EmptyMessage(
-                  text: 'No announcements available.',
+                child: Text(
+                  "No announcements available.",
+                  style: TextStyle(
+                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),

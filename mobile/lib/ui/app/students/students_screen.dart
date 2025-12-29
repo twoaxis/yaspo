@@ -6,8 +6,6 @@ import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/students/student_widget.dart';
 import 'package:yaspo_mobile/ui/app/students/students_header.dart';
-import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
-import 'package:yaspo_mobile/ui/common/message/error_message.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -87,11 +85,17 @@ class _StudentsScreenState extends State<StudentsScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
-              child: error
-                  ? const ErrorMessage(
-                      text: 'Failed to load students. Please try again.',
-                    )
-                  : const EmptyMessage(text: 'No students available.'),
+              child: Text(
+                error
+                    ? 'Failed to load students. Please try again.'
+                    : 'No students available.',
+                style: TextStyle(
+                  color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),

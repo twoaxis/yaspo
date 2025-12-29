@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/ui/common/custom_padding.dart';
 
 class RowItem extends StatelessWidget {
   const RowItem({
@@ -17,7 +16,8 @@ class RowItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: CustomPadding(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
         child: Row(
           children: [
             Icon(icon, color: Theme.of(context).colorScheme.onPrimary),

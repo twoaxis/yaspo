@@ -4,8 +4,6 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/screen/add_student_grade.dart';
-import 'package:yaspo_mobile/ui/common/custom_padding.dart';
-import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ChooseStudentScreen extends StatelessWidget {
@@ -55,9 +53,17 @@ class ChooseStudentScreen extends StatelessWidget {
                     ? Center(
                         child: SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
-                          child: const Center(
-                            child: EmptyMessage(
-                              text: 'All students already have grades.',
+                          child: Center(
+                            child: Text(
+                              "All students already have grades.",
+                              style: TextStyle(
+                                color: colorScheme.onPrimary.withValues(
+                                  alpha: 0.5,
+                                ),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
                           ),
                         ),
@@ -67,7 +73,8 @@ class ChooseStudentScreen extends StatelessWidget {
                           index,
                         ) {
                           var student = availableStudents[index];
-                          return CustomPadding(
+                          return Padding(
+                            padding: EdgeInsets.symmetric(vertical: verticalSpacing),
                             child: GestureDetector(
                               onTap: () {
                                 Navigator.push(

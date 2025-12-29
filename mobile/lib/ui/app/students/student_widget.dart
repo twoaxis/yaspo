@@ -4,7 +4,6 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/border_container.dart';
-import 'package:yaspo_mobile/ui/common/custom_padding.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
@@ -23,7 +22,8 @@ class StudentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BorderedContainer(
-      child: CustomPadding(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
         child: Row(
           children: [
             ClipRRect(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/common/custom_padding.dart';
 
 class SheetItem extends StatelessWidget {
   const SheetItem({super.key, required this.text, required this.onTap});
@@ -20,7 +19,8 @@ class SheetItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: colorScheme.onSecondary, width: 1),
             ),
-            child: CustomPadding(
+            child: Padding(
+              padding: EdgeInsets.all(12),
               child: Text(
                 text,
                 style: TextStyle(

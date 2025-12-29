@@ -11,7 +11,6 @@ import 'package:yaspo_mobile/ui/app/grade_sheets/screen/grade_sheets.dart';
 import 'package:yaspo_mobile/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_mobile/ui/app/students/students_screen.dart';
 import 'package:yaspo_mobile/ui/common/border_container.dart';
-import 'package:yaspo_mobile/ui/common/custom_padding.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/values/version.dart';
@@ -42,7 +41,8 @@ class MoreScreen extends StatelessWidget {
             ),
             SizedBox(height: 24),
             BorderedContainer(
-              child: CustomPadding(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                 child: Row(
                   children: [
                     ClipRRect(
@@ -193,7 +193,8 @@ class MoreScreen extends StatelessWidget {
                 }
               },
               child: BorderedContainer(
-                child: CustomPadding(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                   child: Row(
                     children: [
                       Icon(
@@ -220,7 +221,8 @@ class MoreScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CustomPadding(
+                  Padding(
+                    padding: EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -259,7 +261,8 @@ class MoreScreen extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSecondary,
                     height: 2,
                   ),
-                  CustomPadding(
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

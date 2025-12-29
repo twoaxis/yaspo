@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/staff/screens/add_staff_screen.dart';
-import 'package:yaspo_mobile/ui/common/custom_padding.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StaffScreen extends StatelessWidget {
@@ -59,7 +58,8 @@ class StaffScreen extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: List.generate(20, (index) {
-                    return CustomPadding(
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                       child: Row(
                         children: [
                           ClipRRect(

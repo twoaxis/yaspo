@@ -7,8 +7,6 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/screen/add_grade_sheet.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/screen/grade_sheets_records.dart';
 import 'package:yaspo_mobile/ui/app/grade_sheets/widget/sheet_item.dart';
-import 'package:yaspo_mobile/ui/common/message/empty_message.dart';
-import 'package:yaspo_mobile/ui/common/message/error_message.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class GradeSheets extends StatefulWidget {
@@ -120,19 +118,34 @@ class _GradeSheetsState extends State<GradeSheets> {
                       else if (error)
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
-                          child: const Center(
-                            child: ErrorMessage(
-                              text:
-                                  'Failed to load grade sheets. Please try again.',
+                          child: Center(
+                            child: Text(
+                              "Failed to load grade sheets. Please try again.",
+                              style: TextStyle(
+                                color: colorScheme.onPrimary.withValues(
+                                  alpha: 0.5,
+                                ),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
                           ),
                         )
                       else if (gradeSheets.isEmpty)
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.6,
-                          child: const Center(
-                            child: EmptyMessage(
-                              text: 'No grade sheets available.',
+                          child: Center(
+                            child: Text(
+                              "No grade sheets available.",
+                              style: TextStyle(
+                                color: colorScheme.onPrimary.withValues(
+                                  alpha: 0.5,
+                                ),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
                           ),
                         )
