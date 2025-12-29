@@ -14,7 +14,6 @@ import 'package:yaspo_mobile/ui/app/grade_sheets/widget/record_body.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
-import 'package:yaspo_mobile/util/student_helper.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class GradeSheetRecordScreen extends StatefulWidget {
@@ -81,7 +80,8 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
     var students = context.read<StudentCubit>().state;
 
     var filtered = records.where((r) {
-      var name = getStudentNameById(r.studentId, students).toLowerCase();
+      var name = context.read<StudentCubit>().getStudentById(r.studentId)!.name.toLowerCase();
+
       return name.contains(searchQuery.toLowerCase());
     }).toList();
 
@@ -221,7 +221,8 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
 
                         for (var r in records) {
                           rows.add([
-                            getStudentNameById(r.studentId, students),
+                            if(context.mounted) context.read<StudentCubit>().getStudentById(r.studentId)!.name.toLowerCase(),
+
                             r.grade,
                           ]);
                         }

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
-import 'package:yaspo_mobile/util/student_helper.dart';
 
 class RecordBody extends StatelessWidget {
   const RecordBody({
@@ -33,7 +34,7 @@ class RecordBody extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            getStudentNameById(record.studentId, students),
+            context.read<StudentCubit>().getStudentById(record.studentId)!.name.toLowerCase(),
             style: TextStyle(fontSize: 16, color: colorScheme.onPrimary),
           ),
         ),
