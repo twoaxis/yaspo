@@ -14,8 +14,8 @@ import 'package:yaspo_mobile/ui/app/notification/notification_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
-import 'package:yaspo_mobile/util/auth_validators.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
+import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -71,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen>
         if (mounted) {
           showTimedModalNotice(
             context: context,
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
             icon: Icons.error_outline_outlined,
             iconColor: colorScheme.primary,
             text: "You haven't finished creating your tenant",
@@ -86,9 +86,9 @@ class _LoginScreenState extends State<LoginScreen>
               MaterialPageRoute(
                 builder: (context) {
                   if (userType == UserType.STAFF) {
-                    return App();
+                    return const App();
                   } else {
-                    return Scaffold(
+                    return const Scaffold(
                       body: Center(child: Text('Students Home Page')),
                     );
                   }
@@ -109,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen>
       if (mounted) {
         showTimedModalNotice(
           context: context,
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
           iconColor: colorScheme.primary,
           text: "Invalid E-mail or Password",
@@ -120,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen>
       if (mounted) {
         showTimedModalNotice(
           context: context,
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
           iconColor: colorScheme.primary,
           text: "An error has occurred",
@@ -128,9 +128,11 @@ class _LoginScreenState extends State<LoginScreen>
         );
       }
     } finally {
-      setState(() {
-        loading = false;
-      });
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
     }
   }
 
@@ -168,13 +170,13 @@ class _LoginScreenState extends State<LoginScreen>
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        SizedBox(height: 30),
+                        const SizedBox(height: 30),
                         Image.asset(
                           'assets/images/yaspo_logo.png',
                           width: 103,
                           height: 56,
                         ),
-                        SizedBox(height: 40),
+                        const SizedBox(height: 40),
                         Text(
                           'Get back to learning!',
                           style: TextStyle(
@@ -183,7 +185,7 @@ class _LoginScreenState extends State<LoginScreen>
                             color: colorScheme.onPrimary,
                           ),
                         ),
-                        SizedBox(height: 48),
+                        const SizedBox(height: 48),
                         ThemedInputField(
                           controller: emailController,
                           labelText: 'E-mail',
@@ -192,9 +194,9 @@ class _LoginScreenState extends State<LoginScreen>
                           testKey: "email",
                           textInputAction: TextInputAction.next,
                           validator: (input) =>
-                              AuthValidators.emailValidators(input, emailSubmitted),
+                              validateEmail(input, isSubmitted: emailSubmitted),
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         ThemedInputField(
                           obscureText: true,
                           toggleVisibilityButton: true,
@@ -204,24 +206,23 @@ class _LoginScreenState extends State<LoginScreen>
                           primaryColored: true,
                           textInputAction: TextInputAction.done,
                           hintText: '•••••••••••',
-                          validator: (input) => AuthValidators.passwordValidators(
+                          validator: (input) => validatePassword(
                             input,
-                            passwordSubmitted,
+                            isSubmitted: passwordSubmitted,
                           ),
                         ),
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
                       ],
                     ),
                   ),
                 ),
-
                 PrimaryButton(
                   text: "Login",
                   enabled: !loading,
                   onPressed: login,
                   testKey: "login_button",
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
@@ -231,16 +232,16 @@ class _LoginScreenState extends State<LoginScreen>
                       fontWeight: FontWeight.w400,
                     ),
                     children: [
-                      TextSpan(text: 'By logging, you are agreeing to our '),
+                      const TextSpan(text: 'By logging, you are agreeing to our '),
                       TextSpan(
                         text: 'Terms of\nService',
-                        style: TextStyle(decoration: TextDecoration.underline),
+                        style: const TextStyle(decoration: TextDecoration.underline),
                         recognizer: TapGestureRecognizer()..onTap = () {},
                       ),
-                      TextSpan(text: ' and '),
+                      const TextSpan(text: ' and '),
                       TextSpan(
                         text: 'Privacy Policy.',
-                        style: TextStyle(decoration: TextDecoration.underline),
+                        style: const TextStyle(decoration: TextDecoration.underline),
                         recognizer: TapGestureRecognizer()..onTap = () {},
                       ),
                     ],
