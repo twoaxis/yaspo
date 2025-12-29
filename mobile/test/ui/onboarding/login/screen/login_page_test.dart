@@ -35,7 +35,6 @@ void main() {
         providers: [
           BlocProvider(create: (_) => UserCubit()),
           BlocProvider(create: (_) => StudentCubit()),
-          BlocProvider(create: (_) => StudentCubit()),
         ],
         child: const MaterialApp(home: LoginScreen()),
       ),
@@ -69,7 +68,7 @@ void main() {
     String fakeAccessToken = JWT(
       fakeUser.toJson(),
     ).sign(SecretKey("test-secret"));
-    String fakeRefreshToken = "fake refresh (token";
+    String fakeRefreshToken = "fake refresh token";
 
     when(mockAuthService.login(fakeEmail, fakePassword)).thenAnswer(
       (_) async => AuthResponse(
@@ -81,16 +80,6 @@ void main() {
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).thenAnswer((_) => Future.value());
     when(mockNotificationService.hasPermission()).thenAnswer((_) async => true);
-    when(mockAuthService.login(fakeEmail, fakePassword)).thenAnswer(
-      (_) async => AuthResponse(
-        accessToken: fakeAccessToken,
-        refreshToken: fakeRefreshToken,
-      ),
-    );
-    when(
-      mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
-    ).thenAnswer((_) => Future.value());
-
     when(mockStudentService.getStudents()).thenAnswer((_) async => []);
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
@@ -133,11 +122,17 @@ void main() {
     await tester.enterText(find.byKey(const Key("password")), fakePassword);
 
     await tester.tap(find.byKey(const Key("login_button")));
-    await tester.pumpAndSettle();
+
+    await tester.pump();
+
+    await tester.pump(const Duration(milliseconds: 500));
 
     verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
 
     expect(find.byType(LoginScreen), findsOne);
-    expect(find.text("Invalid email or password."), findsOne);
+    expect(find.text("Invalid E-mail or Password"), findsOne);
+
+    await tester.pumpAndSettle();
+    expect(find.text("Invalid E-mail or Password"), findsNothing);
   });
 }

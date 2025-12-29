@@ -155,7 +155,7 @@ void main() {
 
     expect(find.byType(AnnouncementScreen), findsOneWidget);
     expect(
-      find.text('Failed to load announcements. Please try again.'),
+      find.text('Failed to load announcements.\nPlease try again later.'),
       findsOneWidget,
     );
     verify(mockAnnouncementService.getAnnouncements()).called(1);
@@ -258,13 +258,11 @@ void main() {
     await tester.tap(find.byKey(const Key("$announcementId-options")));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key("$announcementId-delete")).last);
+    await tester.tap(find.byKey(const Key("$announcementId-delete")));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-
-    // expect(find.text('Failed to complete Delete Announcement'), findsOneWidget);
 
     verify(
       mockAnnouncementService.deleteAnnouncement(announcementId),
