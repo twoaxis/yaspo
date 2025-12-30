@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 
-class SheetItem extends StatelessWidget {
-  const SheetItem({super.key, required this.text, required this.onTap});
+class SheetItemWidget extends StatelessWidget {
+  const SheetItemWidget({super.key, required this.text, required this.onTap});
 
   final String text;
   final VoidCallback onTap;
@@ -11,7 +11,7 @@ class SheetItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        GestureDetector(
+        InkWell(
           onTap: onTap,
           child: Container(
             width: double.infinity,

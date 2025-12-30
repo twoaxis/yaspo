@@ -7,7 +7,7 @@ import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/class_settings/class_settings_screen.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/screen/grade_sheets.dart';
+import 'package:yaspo_mobile/ui/app/grade_sheets/grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/more/widget/row_item.dart';
 import 'package:yaspo_mobile/ui/app/students/students_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';

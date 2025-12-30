@@ -25,7 +25,7 @@ import 'package:yaspo_mobile/services/hive_token_storage_service.dart';
 import 'package:yaspo_mobile/services/remote_announcement_service.dart';
 import 'package:yaspo_mobile/services/remote_auth_service.dart';
 import 'package:yaspo_mobile/services/remote_download_csv_service.dart';
-import 'package:yaspo_mobile/services/remote_grade_sheet.dart';
+import 'package:yaspo_mobile/services/remote_grade_sheet_service.dart';
 import 'package:yaspo_mobile/services/remote_notification_service.dart';
 import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';

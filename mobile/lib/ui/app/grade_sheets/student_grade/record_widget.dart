@@ -3,15 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 
-class RecordBody extends StatelessWidget {
-  const RecordBody({
+class RecordWidget extends StatelessWidget {
+  const RecordWidget({
     super.key,
     required this.sheetId,
     required this.record,
@@ -71,20 +73,20 @@ class RecordBody extends StatelessWidget {
 
                 var newGrade = gradeController.text.trim();
                 if (newGrade.isEmpty && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("Grade cannot be empty"),
-                      backgroundColor: colorScheme.primary,
-                    ),
+                  showTimedModalNotice(
+                    context: context,
+                    duration: const Duration(seconds: 3),
+                    icon: Icons.error_outline_outlined,
+                    iconColor: colorScheme.primary,
+                    text: "Grade cannot be empty",
+                    onComplete: (_) {},
                   );
                   return;
                 }
 
                 try {
                   await GetIt.I<GradeSheetService>().updateStudentRecord(
-                    record.id,
-                    sheetId,
-                    newGrade,
+                    record.id, sheetId, newGrade,
                   );
 
                   onUpdate(
@@ -96,20 +98,24 @@ class RecordBody extends StatelessWidget {
                   );
 
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Grade updated successfully'),
-                        backgroundColor: colorScheme.tertiary,
-                      ),
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.check_circle_outline,
+                      iconColor: colorScheme.tertiary,
+                      text: "Grade update successfully",
+                      onComplete: (_) {},
                     );
                   }
                 } catch (_) {
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Failed to update grade"),
-                        backgroundColor: colorScheme.primary,
-                      ),
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.error_outline_outlined,
+                      iconColor: colorScheme.primary,
+                      text: "Failed to update grade",
+                      onComplete: (_) {},
                     );
                   }
                 }
@@ -123,8 +129,7 @@ class RecordBody extends StatelessWidget {
               onTap: () async {
                 var result = await showCustomDialog(
                   context: context,
-                  title:
-                      "Are you sure you want to delete this student's grade?",
+                  title: "Are you sure you want to delete this student's grade?",
                   message: "This action cannot be undone.",
                   confirmText: "Delete",
                 );
@@ -132,28 +137,39 @@ class RecordBody extends StatelessWidget {
                 if (result == null || !result.$1) return;
 
                 try {
-                  await GetIt.I<GradeSheetService>().deleteStudentRecord(
-                    sheetId,
-                    record.id,
-                  );
-
-                  onDelete();
-
+                  await GetIt.I<GradeSheetService>().deleteStudentRecord(sheetId, record.id);
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Record deleted successfully'),
-                        backgroundColor: colorScheme.tertiary,
-                      ),
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.check_circle_outline,
+                      iconColor: colorScheme.tertiary,
+                      text: "Record delete successfully",
+                      onComplete: (_) {},
                     );
                   }
-                } catch (_) {
+                  onDelete();
+                } on NotGradeSheetFound {
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Failed to delete record"),
-                        backgroundColor: colorScheme.primary,
-                      ),
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.error_outline_outlined,
+                      iconColor: colorScheme.primary,
+                      text: "Grade Sheet not found",
+                      onComplete: (_) {},
+                    );
+                  }
+                }
+                catch (_) {
+                  if (context.mounted) {
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.error_outline_outlined,
+                      iconColor: colorScheme.primary,
+                      text: "Failed to delete record",
+                      onComplete: (_) {},
                     );
                   }
                 }

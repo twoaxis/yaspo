@@ -2,96 +2,78 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
-import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
-import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
+import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class AddStudentGradeScreen extends StatefulWidget {
-  final String gradeSheetId;
-  final String studentId;
-  final String studentName;
-
-  const AddStudentGradeScreen({
-    super.key,
-    required this.gradeSheetId,
-    required this.studentId,
-    required this.studentName,
-  });
+class AddGradeSheetScreen extends StatefulWidget {
+  const AddGradeSheetScreen({super.key});
 
   @override
-  State<AddStudentGradeScreen> createState() => _AddStudentGradeScreenState();
+  State<AddGradeSheetScreen> createState() => _AddGradeSheetScreenState();
 }
 
-class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
+class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
   final formKey = GlobalKey<FormState>();
-  final TextEditingController gradeController = TextEditingController();
+  final TextEditingController gradeNameController = TextEditingController();
 
+  bool isVisible = false;
   bool isSubmitting = false;
 
-  bool get isFormValid => gradeController.text.trim().isNotEmpty;
+  bool get isFormValid => gradeNameController.text.trim().isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    gradeController.addListener(() => setState(() {}));
+    gradeNameController.addListener(() => setState(() {}));
   }
 
-  @override
-  void dispose() {
-    gradeController.dispose();
-    super.dispose();
-  }
-
-  Future<void> saveGrade() async {
+  Future<void> submit() async {
     if (!formKey.currentState!.validate()) return;
 
-    setState(() {
-      isSubmitting = true;
-    });
+    setState(() => isSubmitting = true);
 
     try {
-      var record = await GetIt.I<GradeSheetService>().addStudentRecord(
-        widget.studentId,
-        widget.gradeSheetId,
-        gradeController.text.trim(),
+      var newGradeSheet = await GetIt.I<GradeSheetService>().addGradeSheet(
+        gradeNameController.text.trim(),
+        isVisible,
       );
+
       if (!mounted) return;
-      context.read<GradeSheetRecordCubit>().addStudentRecord(record);
+      context.read<GradeSheetCubit>().addGradeSheet(newGradeSheet);
       showTimedModalNotice(
         context: context,
         duration: Duration(seconds: 3),
         icon: Icons.check_circle_outline,
         iconColor: colorScheme.tertiary,
-        text: "Added student grade successfully",
-        onComplete: (_) {},
+        text: "Added grade sheet successfully",
+        onComplete: (_) {
+          Navigator.pop(context);
+        },
       );
-      Navigator.pop(context);
-      Navigator.pop(context);
-    } on NotGradeSheetFound {
-      showTimedModalNotice(
-        context: context,
-        duration: Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
-        text: "Grade Sheet not found",
-        onComplete: (_) {},
-      );
-    } catch (_) {
-      showTimedModalNotice(
-        context: context,
-        duration: Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
-        text: "An error has occurred",
-        onComplete: (_) {},
-      );
+    } catch (e) {
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: "An error has occurred",
+          onComplete: (_) {},
+        );
+      }
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }
+  }
+
+  @override
+  void dispose() {
+    gradeNameController.dispose();
+    super.dispose();
   }
 
   @override
@@ -120,7 +102,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                               ),
                             ),
                             Text(
-                              widget.studentName,
+                              'New Grade Sheet',
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
@@ -129,24 +111,41 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                             ),
                           ],
                         ),
+                    
+                        const SizedBox(height: 20),
+
                         ThemedInputField(
-                          controller: gradeController,
-                          labelText: "Grade",
+                          controller: gradeNameController,
+                          labelText: "Grade Sheet Name",
                           textInputAction: TextInputAction.done,
-                          hintText: "A+",
-                          validator: (v) =>
-                              v == null || v.isEmpty ? "Enter a grade" : null,
+                          hintText: "Math — Quiz 2 Grades",
                         ),
-                        const SizedBox(height: 30),
+                    
+                        const SizedBox(height: 15),
+                    
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          activeColor: colorScheme.primary.withValues(alpha: 0.8),
+                          checkColor: colorScheme.surface,
+                          title: Text(
+                            "Visible",
+                            style: TextStyle(
+                              color: colorScheme.onPrimary,
+                              fontSize: 16,
+                            ),
+                          ),
+                          value: isVisible,
+                          onChanged: (v) => setState(() => isVisible = v!),
+                        ),
                       ],
                     ),
                   ),
                 ),
-
                 PrimaryButton(
-                  text: isSubmitting ? "Saving..." : "Save Grade Student",
+                  text: isSubmitting ? "Saving..." : "Save Grade Sheet",
                   enabled: !isSubmitting && isFormValid,
-                  onPressed: saveGrade,
+                  onPressed: submit,
                 ),
               ],
             ),

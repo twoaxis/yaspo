@@ -76,9 +76,7 @@ class RemoteGradeSheet extends GradeSheetService {
   @override
   Future<List<GradeSheetRecord>> getRecords(String gradeSheetId) async {
     try {
-      var response = await authenticatedDio.get(
-        '/grade-sheets/$gradeSheetId',
-      );
+      var response = await authenticatedDio.get('/grade-sheets/$gradeSheetId');
       if (response.statusCode == 200) {
         return (response.data as List)
             .map((e) => GradeSheetRecord.fromJson(e))
@@ -125,10 +123,7 @@ class RemoteGradeSheet extends GradeSheetService {
   }
 
   @override
-  Future<void> deleteStudentRecord(
-    String studentRecordId,
-    String gradeSheetId,
-  ) async {
+  Future<void> deleteStudentRecord(String gradeSheetId,String studentRecordId) async {
     try {
       var response = await authenticatedDio.delete(
         '/grade-sheets/$gradeSheetId/records/$studentRecordId',

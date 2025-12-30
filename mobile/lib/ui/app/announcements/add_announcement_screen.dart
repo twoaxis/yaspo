@@ -48,8 +48,17 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
             context.read<UserCubit>().state!.name,
             addController.text.trim(),
           );
-
-      if (mounted) Navigator.pop(context, newAnnouncement);
+      if (!mounted) return;
+      showTimedModalNotice(
+        context: context,
+        duration: Duration(seconds: 3),
+        icon: Icons.check_circle_outline,
+        iconColor: colorScheme.tertiary,
+        text: "Announcement added successfully",
+        onComplete: (_) {
+          Navigator.pop(context, newAnnouncement);
+        },
+      );
     } catch (e) {
       if (mounted) {
         showTimedModalNotice(
