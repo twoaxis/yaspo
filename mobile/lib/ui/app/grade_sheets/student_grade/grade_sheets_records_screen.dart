@@ -74,10 +74,11 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(fullscreenSpacing),
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
               RecordHeader(gradeSheet: widget.gradeSheet, onUpdatedVisibility: widget.onUpdatedVisibility),
+              const SizedBox(height: 10,),
               TextFormField(
                 controller: searchController,
                 onChanged: (v) => setState(() => searchQuery = v),

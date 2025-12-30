@@ -33,11 +33,9 @@ class RecordHeader extends StatelessWidget {
             size: 25,
           ),
         ),
-        SizedBox(
-          width: 165,
+        Expanded(
           child: Text(
             gradeSheet.name,
-            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 22,
@@ -46,6 +44,7 @@ class RecordHeader extends StatelessWidget {
             ),
           ),
         ),
+        const Spacer(),
         IconButton(
           icon: Icon(Icons.add, size: 30, color: colorScheme.onPrimary),
           onPressed: () {
