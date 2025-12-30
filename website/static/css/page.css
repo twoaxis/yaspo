@@ -167,13 +167,8 @@ table .true {
 	padding: 100px 0;
 	text-align: center;
 }
-img.in-transition{
-	margin-top: 50px;
-    margin-bottom: -5px;
-	width: 100%;
-}
-img.out-transition{
-	width: 100%;
+img.in-transition:nth-of-type(1) {
+	margin-top: -150px;
 }
 #teach h1{
 	color: white;
