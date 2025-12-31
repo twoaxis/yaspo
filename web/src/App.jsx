@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import { decodeToken } from "./util/token.util";
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
@@ -14,8 +14,13 @@ import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
 import { onLogout } from "./util/auth.util";
+import AuthService from "./services/auth.service";
 
 export default function App() {
+
+	const authService = new AuthService();
+
+	const hasFetched = useRef(false);
 
 	const [ loading, setLoading ] = useState(true);
 	const [ user, setUser ] = useState(null);
@@ -24,13 +29,22 @@ export default function App() {
 
 		onLogout(() => {
 			setUser(null);
-			console.log("SET NIGGA");
 		});
 
-		// TODO: Refresh token on app startup.
-		const token = localStorage.getItem("access_token");
-		if(token) setUser(decodeToken(token));
-		setLoading(false);
+		if(localStorage.getItem("refresh_token")) {
+			if(hasFetched.current) return;
+			hasFetched.current = true;
+
+			(async () => {
+				const token = await authService.forceRefresh();
+
+				setUser(decodeToken(token));
+				setLoading(false);
+
+			})();
+		} else {
+			setLoading(false);
+		}
 
 	}, []);
 
