@@ -49,6 +49,7 @@ void main() {
     GetIt.I.reset();
   });
 
+  // TODO: Split into 2 tests for either a student or a staff.
   testWidgets("Should navigate on success", (WidgetTester tester) async {
     String fakeEmail = "test@twoaxis.org";
     String fakePassword = "fakePassword";

@@ -31,6 +31,7 @@ import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 
@@ -126,9 +127,7 @@ class _MyAppState extends State<MyApp> {
         builder: (context, user) => switch (user?.type) {
           null => const LoginScreen(),
           UserType.STAFF => const StaffAppHost(),
-          UserType.STUDENT => const Scaffold(
-            body: Center(child: Text('Students Home Page')),
-          ),
+          UserType.STUDENT => const StudentAppHost(),
         },
       ),
     );
