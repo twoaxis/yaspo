@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/staff_service.dart';
+import 'package:yaspo_mobile/model/staff/staff.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_header.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_widget.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+
+class StaffScreen extends StatefulWidget {
+  const StaffScreen({super.key});
+
+  @override
+  State<StaffScreen> createState() => _StaffScreenState();
+}
+
+class _StaffScreenState extends State<StaffScreen> {
+  List<Staff> staffs = [];
+
+  bool loading = false;
+  bool error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchStaff();
+  }
+
+  Future<void> fetchStaff() async {
+    if (!mounted) return;
+
+    setState(() {
+      loading = true;
+      error = false;
+    });
+
+    try {
+      var data = await GetIt.I<StaffService>().getStaff();
+      if (mounted) {
+        setState(() {
+          staffs = data;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => error = true);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+  void _addStaff(Staff staff) {
+    setState(() {
+      staffs.insert(0, staff);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+          child: Column(
+            children: [
+              StaffHeader(addStaff: _addStaff),
+              const SizedBox(height: 16),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: fetchStaff,
+                  color: colorScheme.primary,
+                  backgroundColor: colorScheme.surface,
+                  child: _buildContent(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    if (loading && staffs.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if ((error || staffs.isEmpty) && !loading) {
+      return LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Text(
+                error
+                    ? 'Failed to load staff. Please try again.'
+                    : 'No staff available.',
+                style: TextStyle(
+                  color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: staffs.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        var staff = staffs[index];
+        return StaffWidget(
+          staff: staff,
+          onDelete: () {
+            setState(() {
+              staffs.removeWhere((s) => s.id == staff.id);
+            });
+          },
+        );
+      },
+    );
+  }
+}

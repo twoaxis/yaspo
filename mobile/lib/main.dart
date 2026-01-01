@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/download_csv_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
+import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
@@ -27,6 +28,7 @@ import 'package:yaspo_mobile/services/remote_auth_service.dart';
 import 'package:yaspo_mobile/services/remote_download_csv_service.dart';
 import 'package:yaspo_mobile/services/remote_grade_sheet_service.dart';
 import 'package:yaspo_mobile/services/remote_notification_service.dart';
+import 'package:yaspo_mobile/services/remote_staff_service.dart';
 import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
@@ -50,6 +52,7 @@ void main() async {
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
+  GetIt.I.registerSingleton<StaffService>(RemoteStaffService());
 
   var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 
