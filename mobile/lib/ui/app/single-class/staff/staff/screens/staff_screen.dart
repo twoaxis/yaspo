@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/staff/screens/add_staff_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff/screens/add_staff_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StaffScreen extends StatelessWidget {

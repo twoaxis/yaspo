@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/students/add_student_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/add_grade_sheet_screen.dart';
 
-class StudentsHeader extends StatelessWidget {
-  const StudentsHeader({super.key});
+class GradeSheetsHeader extends StatelessWidget {
+  const GradeSheetsHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +20,7 @@ class StudentsHeader extends StatelessWidget {
           ),
         ),
         Text(
-          'Students',
+          'Grade Sheets',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -34,7 +34,7 @@ class StudentsHeader extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const AddStudentScreen(),
+                builder: (_) => const AddGradeSheetScreen(),
               ),
             );
           },

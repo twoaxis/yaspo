@@ -8,7 +8,7 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/student_grade/choose_student_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/choose_student_screen.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';

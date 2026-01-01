@@ -11,9 +11,8 @@ import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/announcements/add_announcement_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/add_announcement_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
-
 import '../../../mocks/announcement.mocks.dart';
 
 void main() {

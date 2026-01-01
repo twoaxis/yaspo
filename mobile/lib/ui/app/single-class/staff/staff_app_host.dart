@@ -6,17 +6,17 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/announcements/announcements_screen.dart';
-import 'package:yaspo_mobile/ui/app/more/more_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcements_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/more/more_screen.dart';
 
-class App extends StatefulWidget {
-  const App({super.key});
+class StaffAppHost extends StatefulWidget {
+  const StaffAppHost({super.key});
 
   @override
-  State<App> createState() => _App();
+  State<StaffAppHost> createState() => _App();
 }
 
-class _App extends State<App> {
+class _App extends State<StaffAppHost> {
   @override
   void initState() {
     super.initState();

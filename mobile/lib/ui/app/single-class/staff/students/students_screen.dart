@@ -4,8 +4,8 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/students/student_widget.dart';
-import 'package:yaspo_mobile/ui/app/students/students_header.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/students/student_widget.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_header.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 

@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/student_grade/add_student_grade_screen.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/student_grade/choose_student_header.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/add_student_grade_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/choose_student_header.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ChooseStudentScreen extends StatelessWidget {

@@ -7,8 +7,8 @@ import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/student_grade/record_header.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/student_grade/record_widget.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/record_header.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/record_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class GradeSheetRecordScreen extends StatefulWidget {

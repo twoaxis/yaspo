@@ -9,11 +9,11 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/app.dart';
-import 'package:yaspo_mobile/ui/app/notification/notification_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -86,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen>
               MaterialPageRoute(
                 builder: (context) {
                   if (userType == UserType.STAFF) {
-                    return const App();
+                    return const StaffAppHost();
                   } else {
                     return const Scaffold(
                       body: Center(child: Text('Students Home Page')),

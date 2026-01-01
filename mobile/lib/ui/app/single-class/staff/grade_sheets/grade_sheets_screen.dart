@@ -4,9 +4,9 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/grade_sheets_header.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/student_grade/grade_sheets_records_screen.dart';
-import 'package:yaspo_mobile/ui/app/grade_sheets/sheet_item_widget.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_header.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/grade_sheets_records_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/sheet_item_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class GradeSheets extends StatefulWidget {

@@ -3,8 +3,8 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/announcements/announcement_widget.dart';
-import 'package:yaspo_mobile/ui/app/announcements/announcements_header.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcement_widget.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcements_header.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {

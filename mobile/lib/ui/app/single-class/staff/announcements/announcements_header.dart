@@ -4,7 +4,7 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/announcements/add_announcement_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/add_announcement_screen.dart';
 
 class AnnouncementsHeader extends StatelessWidget {
   final Function addAnnouncement;

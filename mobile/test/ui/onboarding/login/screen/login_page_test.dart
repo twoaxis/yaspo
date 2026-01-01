@@ -16,7 +16,7 @@ import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/app.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 
 import '../../../../mocks/auth.mocks.dart';
@@ -101,7 +101,7 @@ void main() {
     ).called(1);
 
     expect(find.byType(LoginScreen), findsNothing);
-    expect(find.byType(App), findsOne);
+    expect(find.byType(StaffAppHost), findsOne);
   });
 
   testWidgets("Should display error if email or password is incorrect", (

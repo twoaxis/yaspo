@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/app.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -57,7 +57,7 @@ class NotificationScreen extends StatelessWidget {
                   if (granted) {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (_) => const App()),
+                      MaterialPageRoute(builder: (_) => const StaffAppHost()),
                       (_) => false,
                     );
                   }
@@ -70,7 +70,7 @@ class NotificationScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (_) => const App()),
+                    MaterialPageRoute(builder: (_) => const StaffAppHost()),
                   );
                 },
                 child: Text(
