@@ -1,0 +1,135 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/download_csv_service.dart';
+import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
+import 'package:yaspo_mobile/abstract/notification_service.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/abstract/tenant_service.dart';
+import 'package:yaspo_mobile/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
+import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/user_type.dart';
+import 'package:yaspo_mobile/exceptions/auth_exception.dart';
+import 'package:yaspo_mobile/firebase_options.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/services/hive_token_storage_service.dart';
+import 'package:yaspo_mobile/services/remote_announcement_service.dart';
+import 'package:yaspo_mobile/services/remote_auth_service.dart';
+import 'package:yaspo_mobile/services/remote_download_csv_service.dart';
+import 'package:yaspo_mobile/services/remote_grade_sheet_service.dart';
+import 'package:yaspo_mobile/services/remote_notification_service.dart';
+import 'package:yaspo_mobile/services/remote_student_service.dart';
+import 'package:yaspo_mobile/services/remote_tenant_service.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
+import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
+import 'package:yaspo_mobile/util/token_util.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Hive.initFlutter();
+
+  var userCubit = UserCubit();
+
+  GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
+  GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
+  GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
+  GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
+  GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
+  GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
+  GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
+  GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
+
+  var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
+
+  if (accessToken != null && accessToken.isNotEmpty) {
+    userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
+  }
+
+  setupAuthenticatedDio();
+
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => userCubit),
+        BlocProvider(create: (context) => StudentCubit()),
+        BlocProvider(create: (context) => GradeSheetCubit()),
+        BlocProvider(create: (context) => GradeSheetRecordCubit()),
+      ],
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    refreshUserToken();
+  }
+
+  Future<void> refreshUserToken() async {
+    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+    if (refreshToken == null) return;
+
+    try {
+      var response = await GetIt.I<AuthService>().refresh(refreshToken);
+
+      await GetIt.I<TokenStorageService>().setTokens(
+        response.accessToken,
+        response.refreshToken,
+      );
+
+      if (mounted) {
+        context.read<UserCubit>().setUserModel(
+          TokenUtil.decodeToken(response.accessToken),
+        );
+      }
+    } on InvalidCredentialException {
+      await GetIt.I<TokenStorageService>().clearTokens();
+
+      if (mounted) context.read<UserCubit>().setUserModel(null);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'YASPO',
+      theme: ThemeData(
+        colorScheme: colorScheme,
+        textTheme: GoogleFonts.senTextTheme(),
+        textSelectionTheme: TextSelectionThemeData(
+          selectionColor: colorScheme.primary.withAlpha(128),
+          selectionHandleColor: colorScheme.primary,
+        ),
+      ),
+      home: BlocBuilder<UserCubit, User?>(
+        builder: (context, user) => switch (user?.type) {
+          null => const LoginScreen(),
+          UserType.STAFF => const StaffAppHost(),
+          UserType.STUDENT => const StudentAppHost(),
+        },
+      ),
+    );
+  }
+}

@@ -1,0 +1,1 @@
+class EmailAlreadyExist extends Error {}

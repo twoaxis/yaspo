@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+
+class ThemedInputField extends StatefulWidget {
+  const ThemedInputField({
+    super.key,
+    required this.labelText,
+    required this.hintText,
+    required this.controller,
+    this.validator,
+    this.obscureText = false,
+    this.toggleVisibilityButton = false,
+    this.primaryColored = false,
+    this.keyboardType = TextInputType.emailAddress,
+    required this.textInputAction,
+    this.testKey = "",
+  });
+
+  final String labelText;
+  final String hintText;
+  final bool obscureText;
+  final bool toggleVisibilityButton;
+  final FormFieldValidator<String>? validator;
+  final TextInputType keyboardType;
+  final TextEditingController controller;
+  final TextInputAction textInputAction;
+  final bool primaryColored;
+  final String testKey;
+
+  @override
+  State<ThemedInputField> createState() => _ThemedInputFieldState();
+}
+
+class _ThemedInputFieldState extends State<ThemedInputField> {
+  bool isVisible = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            "${widget.labelText}:",
+            style: TextStyle(
+              color: widget.primaryColored ? colorScheme.primary : Colors.black,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: SizedBox(
+            child: TextFormField(
+              controller: widget.controller,
+              validator: widget.validator,
+              key: Key(widget.testKey),
+              keyboardType: TextInputType.emailAddress,
+              autovalidateMode: AutovalidateMode.disabled,
+              cursorColor: colorScheme.surfaceContainer,
+              textInputAction: widget.textInputAction,
+              autofocus: true,
+              obscureText: widget.obscureText && !isVisible,
+              decoration: InputDecoration(
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                hintText: widget.hintText,
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: colorScheme.surfaceContainer),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: colorScheme.primary),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: colorScheme.primary),
+
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                hintStyle: TextStyle(
+                  color: Color(0xFFAAAAAA),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                ),
+                suffixIcon: widget.obscureText && widget.toggleVisibilityButton
+                    ? GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            isVisible = !isVisible;
+                          });
+                        },
+                        child: Icon(
+                          isVisible
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

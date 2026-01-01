@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "296905451129",
+    "project_id": "twoaxis-yaspo",
+    "storage_bucket": "twoaxis-yaspo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:296905451129:android:5af4f6545aa4ed16b4d6a8",
+        "android_client_info": {
+          "package_name": "org.twoaxis.yaspo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQ4fQG_3Z-6rgPcQOZi41QKMoE8zkGsP0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

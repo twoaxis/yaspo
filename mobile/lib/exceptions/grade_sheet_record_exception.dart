@@ -1,0 +1,1 @@
+class NotGradeSheetFound extends Error {}
