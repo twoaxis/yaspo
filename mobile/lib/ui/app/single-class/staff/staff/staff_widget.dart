@@ -4,15 +4,22 @@ import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/update_staff_screen.dart';
+import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 
 class StaffWidget extends StatelessWidget {
-  const StaffWidget({super.key, required this.staff, required this.onDelete});
+  const StaffWidget({
+    super.key,
+    required this.staff,
+    required this.onDelete,
+    required this.onUpdate,
+  });
 
   final Staff staff;
   final VoidCallback onDelete;
-
+  final Function onUpdate;
 
   @override
   Widget build(BuildContext context) {
@@ -46,59 +53,35 @@ class StaffWidget extends StatelessWidget {
                   label: 'Delete Staff',
                   icon: Icons.delete,
                   onTap: () async {
-                    var navigator = Navigator.of(
-                      context,
-                      rootNavigator: true,
+                    var confirm = await showCustomDialog(
+                      context: context,
+                      title: "Are you sure you want to delete this staff?",
+                      message: "This action cannot be undone.",
+                      confirmText: "Delete",
                     );
-
-                    var confirm = await showDialog<bool>(
-                      context: navigator.context,
-                      builder: (_) => AlertDialog(
-                        title: Text("Delete Staff"),
-                        content: Text(
-                          "Are you sure you want to delete this Staff",
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              navigator.pop(false);
-                              navigator.pop();
-                            },
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              navigator.pop(true);
-                              navigator.pop();
-                            },
-                            child: Text("Delete"),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm != true) return;
+                    if (confirm == null || !confirm.$1) return;
                     try {
                       await GetIt.I<StaffService>().deleteStaff(staff.id);
                       onDelete();
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Delete Staff completed'),
-                            backgroundColor: colorScheme.tertiary,
-                            behavior: SnackBarBehavior.floating,
-                          ),
+                        showTimedModalNotice(
+                          context: context,
+                          duration: const Duration(seconds: 3),
+                          icon: Icons.check_circle_outline,
+                          iconColor: colorScheme.tertiary,
+                          text: "Staff deleted successfully",
+                          onComplete: (_) {},
                         );
                       }
                     } catch (e) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Failed to complete Delete Staff',
-                            ),
-                            backgroundColor: colorScheme.primary,
-                            behavior: SnackBarBehavior.floating,
-                          ),
+                        showTimedModalNotice(
+                          context: context,
+                          duration: const Duration(seconds: 3),
+                          icon: Icons.error_outline_outlined,
+                          iconColor: colorScheme.primary,
+                          text: "Failed to delete staff",
+                          onComplete: (_) {},
                         );
                       }
                     }
@@ -108,13 +91,16 @@ class StaffWidget extends StatelessWidget {
                   optionKey: Key("${staff.id}-update"),
                   label: 'Update Staff',
                   icon: Icons.edit_outlined,
-                  onTap: () {
-                    Navigator.push(
+                  onTap: () async {
+                    var updatedStaff = await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => UpdateStaffScreen(),
+                        builder: (context) => UpdateStaffScreen(staff: staff),
                       ),
                     );
+                    if (updatedStaff != null && context.mounted) {
+                      onUpdate(updatedStaff);
+                    }
                   },
                 ),
               ],

@@ -17,19 +17,26 @@ class RemoteStaffService extends StaffService {
 
   @override
   Future<Staff> addStaff(
-    String name, String email,
-    bool autoGenerate, String? password,
+    String name,
+    String email,
+    bool autoGenerate,
+    String? password,
   ) async {
     Map<String, dynamic> data = {
       'name': name,
       'email': email,
-      'autogeneratePassword': autoGenerate,
+      'autogenerate_password': autoGenerate,
     };
     if (!autoGenerate) data['password'] = password;
     try {
       var response = await authenticatedDio.put('/staff', data: data);
       if (response.statusCode == 200) {
-        return Staff(id: response.data["id"], name: name);
+        return Staff(
+          id: response.data['id'],
+          name: name,
+          email: email,
+          permissions: [],
+        );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
@@ -44,7 +51,6 @@ class RemoteStaffService extends StaffService {
   @override
   Future<void> deleteStaff(String id) async {
     var response = await authenticatedDio.delete('/staff/$id');
-
     if (response.statusCode == 200) {
     } else {
       throw Exception('Failed to delete staff');
@@ -52,32 +58,35 @@ class RemoteStaffService extends StaffService {
   }
 
   @override
-  Future<Staff> updateStaff(
-    String id, String? name, String? email,
-    bool updatePermissions, List<String>? permissions,
-    bool regeneratePassword, bool autoGenerate,
-    String? password, bool sendInstructions,
-  ) async {
+  Future<void> updateStaff(
+    String id, {
+    String? name, String? email,
+    bool updatePermissions = false, List<String>? permissions,
+    bool changePassword = false, bool autoGeneratePassword = true,
+    String? password, bool sendInstructions = false,
+  }) async {
     Map<String, dynamic> data = {};
     if (name != null) data['name'] = name;
     if (email != null) data['email'] = email;
 
-    if (updatePermissions) data['permissions'] = permissions ?? [];
-
-    if (regeneratePassword) {
-      data['regeneratePassword'] = true;
-      data['autogeneratePassword'] = autoGenerate;
-
-      if (!autoGenerate) {
-        data['password'] = password;
-        data['sendInstructions'] = sendInstructions;
-      }
+    if (updatePermissions) {
+      data['permissions'] = permissions ?? [];
     }
 
-    var response = await authenticatedDio.patch('/staff/$id', data: data);
+    if (changePassword) {
+      data['autoGeneratePassword'] = autoGeneratePassword;
+
+      if (!autoGeneratePassword) {
+        data['password'] = password;
+      }
+      data['sendInstructions'] = sendInstructions;
+    }
+
     try {
+      var response = await authenticatedDio.patch('/staff/$id', data: data);
+
       if (response.statusCode == 200) {
-        return Staff.fromJson(response.data);
+        return;
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
@@ -86,6 +95,5 @@ class RemoteStaffService extends StaffService {
     } catch (e) {
       rethrow;
     }
-    return Staff.empty();
   }
 }

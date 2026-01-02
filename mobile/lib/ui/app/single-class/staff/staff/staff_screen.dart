@@ -47,10 +47,20 @@ class _StaffScreenState extends State<StaffScreen> {
       if (mounted) setState(() => loading = false);
     }
   }
+
   void _addStaff(Staff staff) {
     setState(() {
       staffs.insert(0, staff);
     });
+  }
+
+  void _updateStaff(Staff updatedStaff) {
+    var staffIndex = staffs.indexWhere((s) => s.id == updatedStaff.id);
+    if (staffIndex != -1) {
+      setState(() {
+        staffs[staffIndex] = updatedStaff;
+      });
+    }
   }
 
   @override
@@ -121,6 +131,7 @@ class _StaffScreenState extends State<StaffScreen> {
               staffs.removeWhere((s) => s.id == staff.id);
             });
           },
+          onUpdate: _updateStaff,
         );
       },
     );

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -10,7 +12,9 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class UpdateStaffScreen extends StatefulWidget {
-  const UpdateStaffScreen({super.key});
+  final Staff staff;
+
+  const UpdateStaffScreen({super.key, required this.staff});
 
   @override
   State<UpdateStaffScreen> createState() => _UpdateStaffScreenState();
@@ -19,45 +23,40 @@ class UpdateStaffScreen extends StatefulWidget {
 class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
   final formKey = GlobalKey<FormState>();
 
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
+  late final TextEditingController nameController;
+  late final TextEditingController emailController;
   final passwordController = TextEditingController();
 
-  bool autoGeneratePassword = false;
-  bool regeneratePassword = true;
+  bool changePassword = false;
+  bool autoGeneratePassword = true;
   bool sendInstructions = false;
   bool isSubmitting = false;
-  String? emailErrorMessage;
 
-  final Set<Permission> selectedPermissions = {
-    Permission.EDUCATOR,
-    Permission.MANAGE_TENANT,
-    Permission.MANAGE_BILLING,
-  };
+  late Set<Permission> selectedPermissions;
 
   bool get isFormValid {
-    if (nameController.text.trim().isEmpty) return false;
-    if (emailController.text.trim().isEmpty) return false;
-    if (regeneratePassword &&
-        !autoGeneratePassword &&
-        passwordController.text.trim().isEmpty) {
-      return false;
+    if (changePassword && !autoGeneratePassword) {
+      return passwordController.text.trim().isNotEmpty;
     }
     return true;
+  }
+
+  bool get hasChanges {
+    if (nameController.text.trim() != widget.staff.name) return true;
+    if (emailController.text.trim() != widget.staff.email) return true;
+    if (changePassword) return true;
+    if (!setEquals(selectedPermissions, widget.staff.permissions.toSet())) return true;
+    return false;
   }
 
   @override
   void initState() {
     super.initState();
-    for (var controller in [
-      nameController,
-      emailController,
-      passwordController,
-    ]) {
+    nameController = TextEditingController(text: widget.staff.name);
+    emailController = TextEditingController(text: widget.staff.email);
+    selectedPermissions = widget.staff.permissions.toSet();
+    for (var controller in [nameController, emailController, passwordController]) {
       controller.addListener(() {
-        if (emailErrorMessage != null) {
-          setState(() => emailErrorMessage = null);
-        }
         setState(() {});
       });
     }
@@ -69,14 +68,21 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
     setState(() => isSubmitting = true);
 
     try {
-      // await GetIt.I<StaffService>().updateStaff(
-      //   nameController.text.trim(),
-      //   emailController.text.trim(),
-      //   regeneratePassword,
-      //   autoGeneratePassword,
-      //   autoGeneratePassword ? null : passwordController.text.trim(),
-      //   selectedPermissions.toList(),
-      // );
+      await GetIt.I<StaffService>().updateStaff(
+        widget.staff.id,
+        name: nameController.text.trim() != widget.staff.name
+            ? nameController.text.trim()
+            : null,
+        email: emailController.text.trim() != widget.staff.email
+            ? emailController.text.trim()
+            : null,
+        updatePermissions: true,
+        permissions: selectedPermissions.map((e) => e.name).toList(),
+        changePassword: changePassword,
+        autoGeneratePassword: autoGeneratePassword,
+        password: autoGeneratePassword ? null : passwordController.text.trim(),
+        sendInstructions: sendInstructions,
+      );
 
       if (!mounted) return;
 
@@ -86,8 +92,16 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
         icon: Icons.check_circle_outline,
         iconColor: colorScheme.tertiary,
         text: "Staff updated successfully",
-        onComplete: (_) {
-          Navigator.pop(context, true);
+        onComplete: (_){
+          Navigator.pop(
+            context,
+            Staff(
+              id: widget.staff.id,
+              name: nameController.text.trim(),
+              email: emailController.text.trim(),
+              permissions: selectedPermissions.toList(),
+            ),
+          );
         },
       );
     } on EmailAlreadyExist {
@@ -100,16 +114,14 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
         onComplete: (_) {},
       );
     } catch (_) {
-      if (mounted) {
-        showTimedModalNotice(
-          context: context,
-          duration: const Duration(seconds: 3),
-          icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
-          text: "An error has occurred",
-          onComplete: (_) {},
-        );
-      }
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: colorScheme.primary,
+        text: "An error has occurred",
+        onComplete: (_) {},
+      );
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }
@@ -132,7 +144,6 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
           child: Form(
             key: formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: SingleChildScrollView(
@@ -142,15 +153,17 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                         Row(
                           children: [
                             IconButton(
-                              onPressed: () => Navigator.pop(context),
+                              onPressed: () {
+                                Navigator.pop(context);
+                                Navigator.pop(context);
+                              },
                               icon: Icon(
                                 Icons.arrow_back,
-                                size: 25,
                                 color: colorScheme.onPrimary,
                               ),
                             ),
                             Text(
-                              'Update Staff',
+                              widget.staff.name,
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
@@ -163,137 +176,97 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                         ThemedInputField(
                           controller: nameController,
                           labelText: "Name",
-                          textInputAction: TextInputAction.next,
-                          hintText: "Ahmed Elbelehy",
+                          hintText: '',
+                          textInputAction: TextInputAction.done,
                         ),
                         const SizedBox(height: 20),
                         ThemedInputField(
                           controller: emailController,
                           labelText: "E-mail",
-                          textInputAction: TextInputAction.next,
-                          hintText: "ahmedElbelehy@twoaxis.org",
+                          hintText: '',
+                          textInputAction: TextInputAction.done,
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
                         CheckboxListTile(
+                          checkColor: colorScheme.surface,
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor:
-                          colorScheme.primary.withValues(alpha: 0.8),
-                          checkColor: colorScheme.surface,
                           title: Text(
-                            "Regenerate Password",
-                            style: TextStyle(
-                              color: colorScheme.onPrimary,
-                              fontSize: 16,
-                            ),
+                            "Change password",
+                            style: TextStyle(color: colorScheme.onPrimary),
                           ),
-                          value: regeneratePassword,
-                          onChanged: (value) {
+                          value: changePassword,
+                          onChanged: (v) {
                             setState(() {
-                              regeneratePassword = value!;
-                              if (!regeneratePassword) {
-                                autoGeneratePassword = false;
-                                sendInstructions = false;
-                              }
+                              changePassword = v!;
+                              if (!changePassword) sendInstructions = false;
                             });
                           },
                         ),
-                        if (regeneratePassword) ...[
+                        if (changePassword) ...[
                           CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
                             controlAffinity: ListTileControlAffinity.leading,
-                            activeColor:
-                            colorScheme.primary.withValues(alpha: 0.8),
                             checkColor: colorScheme.surface,
+                            contentPadding: EdgeInsets.zero,
                             title: Text(
-                              "Autogenerate a password",
-                              style: TextStyle(
-                                color: colorScheme.onPrimary,
-                                fontSize: 16,
-                              ),
+                              "Auto-generate password",
+                              style: TextStyle(color: colorScheme.onPrimary),
                             ),
                             value: autoGeneratePassword,
-                            onChanged: (value) {
-                              setState(() {
-                                autoGeneratePassword = value!;
-                                if (!autoGeneratePassword) {
-                                  sendInstructions = false;
-                                }
-                              });
-                            },
+                            onChanged: (v) => setState(() => autoGeneratePassword = v!),
                           ),
-                          if (!autoGeneratePassword) ...[
+                          if (!autoGeneratePassword)
                             ThemedInputField(
                               controller: passwordController,
-                              labelText: "Password",
+                              labelText: "New Password",
+                              hintText: '',
                               textInputAction: TextInputAction.done,
-                              hintText: "•••••••••••••••••",
                             ),
-                            const SizedBox(height: 7),
-                            CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              controlAffinity:
-                              ListTileControlAffinity.leading,
-                              activeColor:
-                              colorScheme.primary.withValues(alpha: 0.8),
-                              checkColor: colorScheme.surface,
-                              title: Text(
-                                "Send E-mail Instructions.",
-                                style: TextStyle(
-                                  color: colorScheme.onPrimary,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              value: sendInstructions,
-                              onChanged: (v) {
-                                setState(() {
-                                  sendInstructions = v!;
-                                });
-                              },
+                          CheckboxListTile(
+                            controlAffinity: ListTileControlAffinity.leading,
+                            checkColor: colorScheme.surface,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              "Send instructions email",
+                              style: TextStyle(color: colorScheme.onPrimary),
                             ),
-                          ],
+                            value: sendInstructions,
+                            onChanged: (v) => setState(() => sendInstructions = v!),
+                          ),
                         ],
                         Divider(
-                          color:
-                          Theme.of(context).colorScheme.onSecondary,
-                          height: 2,
+                          color: Theme.of(context).colorScheme.onSecondary,
+                          height: 3,
                           thickness: 2.5,
                         ),
-                        const SizedBox(height: 22),
+                        const SizedBox(height: 10),
                         Text(
                           'Staff Permissions',
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onPrimary,
                           ),
                         ),
                         Column(
                           children: Permission.values.map((permission) {
-                            var label = permission.name
-                                .replaceAll('_', ' ')
-                                .toLowerCase().split(' ').map((e) =>
-                            e[0].toUpperCase() + e.substring(1)).join(' ');
-
                             return CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              controlAffinity:
-                              ListTileControlAffinity.leading,
-                              activeColor:
-                              colorScheme.primary.withValues(alpha: 0.8),
+                              controlAffinity: ListTileControlAffinity.leading,
                               checkColor: colorScheme.surface,
+                              contentPadding: EdgeInsets.zero,
                               title: Text(
-                                label,
-                                style: TextStyle(
-                                  color: colorScheme.onPrimary,
-                                  fontSize: 16,
-                                ),
+                                permission.name
+                                    .replaceAll('_', ' ')
+                                    .toLowerCase()
+                                    .split(' ')
+                                    .map((e) => e[0].toUpperCase() + e.substring(1))
+                                    .join(' '),
+                                style: TextStyle(color: colorScheme.onPrimary),
                               ),
-                              value:
-                              selectedPermissions.contains(permission),
-                              onChanged: (value) {
+                              value: selectedPermissions.contains(permission),
+                              onChanged: (v) {
                                 setState(() {
-                                  if (value == true) {
+                                  if (v == true) {
                                     selectedPermissions.add(permission);
                                   } else {
                                     selectedPermissions.remove(permission);
@@ -309,8 +282,8 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                 ),
                 PrimaryButton(
                   text: isSubmitting ? "Updating..." : "Update",
+                  enabled: !isSubmitting && isFormValid && hasChanges,
                   onPressed: submitUpdate,
-                  enabled: !isSubmitting && isFormValid,
                 ),
               ],
             ),
