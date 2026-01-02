@@ -4,7 +4,7 @@ info:
   version: Development - Unversioned
   
 servers:
-  - url: https://api.yaspo.twoaxis.org
+  - url: https://api.staging.yaspo.twoaxis.org
 
 components:
   securitySchemes:
