@@ -162,12 +162,15 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                                 color: colorScheme.onPrimary,
                               ),
                             ),
-                            Text(
-                              widget.staff.name,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: colorScheme.onPrimary,
+                            Expanded(
+                              child: Text(
+                                widget.staff.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: colorScheme.onPrimary,
+                                ),
                               ),
                             ),
                           ],
