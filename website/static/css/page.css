@@ -1,0 +1,206 @@
+@import url("master.css");
+
+header div#intro {
+	text-align: center;
+	margin-top: 120px;
+}
+
+header div#intro h1 {
+	font-size: 40px;
+	width: 400px;
+	margin: 0 auto;
+}
+
+header div#intro p {
+	font-size: 22px;
+	width: 500px;
+	margin: 0 auto;
+}
+header div#screenshot {
+	text-align: center;
+}
+header div#screenshot img {
+	width: 900px;
+}
+div#connect {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(to bottom, #a72222, rgb(94, 25, 25));
+	color: white;
+
+}
+
+div#connect div:nth-of-type(1) {
+	width: 600px;
+}
+div#connect div:nth-of-type(1) h1{
+	font-size: 64px;
+}
+div#connect div:nth-of-type(1) p{
+	font-size: 24px;
+}
+div#connect div:nth-of-type(2) {
+	width: 800px;
+	display: flex;
+	justify-content: flex-end;
+}
+div#connect div:nth-of-type(2) img {
+	width: 600px;
+}
+div#school{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 1200px;
+	margin: 100px auto;
+}
+div#school div:nth-of-type(1) h1 {
+	width: 600px;
+	font-size: 35px;
+}
+div#school div:nth-of-type(1) p{
+	width: 500px;
+	font-size: 16px;
+	margin-top: 30px;
+}
+div#school div:nth-of-type(1) button{
+	margin-top: 40px;
+}
+div#school div:nth-of-type(2) {
+	width: 500px;
+}
+div#school div:nth-of-type(2) img{
+	width: 100%;
+} 
+div#home{
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: space-between;
+	width: 1200px;
+	margin: 100px auto;
+}
+div#home div:nth-of-type(1) h1 {
+	width: 600px;
+	font-size: 35px;
+	margin-top: 50px;
+}
+div#home div:nth-of-type(1) p{
+	width: 500px;
+	font-size: 16px;
+	margin-top: 20px;
+}
+div#home div:nth-of-type(2) {
+	width: 500px;
+}
+div#home div:nth-of-type(2) img {
+	width: 100%;
+} 
+div#home div:nth-of-type(1) button{
+	margin-top: 40px;
+}
+div#latest-news {
+	margin: 0 auto;
+	width: 1200px;
+}
+div#latest-news div#news{
+	display: flex;
+	justify-content: center;
+}
+div#news div+div{
+	margin-left: 50px;
+}
+div#news div {
+	box-shadow: 0 4px 5px rgba(0,0,0,0.25);
+	border-radius: 10px;
+	flex: 1;
+	padding-bottom: 20px;
+}
+div#news img{
+	border-radius: 10px 10px 0 0;
+	width: 100%;
+}
+div#news h1 {
+	font-size:30px;
+	margin:20px;
+}
+div#news a{
+	color: #a72222;
+	text-decoration: none;
+	margin-left: 20px;
+} 
+div#table h1{
+	font-size:50px ;
+	margin-top: 150px;
+	text-align: center;
+}
+div#table table{
+	display: flex;
+	justify-content: center;
+	margin-top: 50px;
+}
+div#table table th{
+	font-size:36px ;
+    font-style: italic;
+    font-family: Knewave;
+    color: #A72222;
+    letter-spacing: 1px;
+}
+
+div#table table th,table td{
+	padding: 10px 0; 
+	border-bottom: 1px solid #ddd;
+} 
+div#table table td:first-child{
+	width: 500px;
+	font-size: 20px;
+	font-weight: bold;
+}
+table .true {
+	text-align: center;
+	font-size: 20px;
+} 
+#teach{
+	background: linear-gradient(to bottom, #a72222, rgb(94, 25, 25));
+	color: white;
+	margin-top: -10px;
+	padding: 100px 0;
+	text-align: center;
+}
+img.in-transition:nth-of-type(1) {
+	margin-top: -150px;
+}
+#teach h1{
+	color: white;
+	width:350px;
+	margin: 0 auto;
+}
+#teach button{
+	background-color: white;
+    color: black;
+    width:127px;
+    height: 45px; 
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+	margin-top: 20px;
+}
+div#footer h1{
+	font-size:36px ;
+    font-style: italic;
+    font-family: Knewave;
+    color: #A72222;
+    letter-spacing: 1px;
+	text-align: center;
+	margin-top: 30px;
+}
+div#footer div:nth-of-type(1){
+	display: flex;
+	justify-content: center;
+	gap: 5px;
+	margin: 0 auto;
+}
+div#footer  p{
+	font-size: 16px;
+	text-align: center;
+}
