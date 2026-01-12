@@ -1,3 +1,3 @@
 # Project YASPO
 
-This is project YASPO for graduation project
+This is project YASPO for graduation project.
