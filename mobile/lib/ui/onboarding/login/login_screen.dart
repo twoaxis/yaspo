@@ -34,7 +34,6 @@ class _LoginScreenState extends State<LoginScreen>
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
   bool loading = false;
-  String fcmToken = GetIt.I<NotificationService>().getFcmToken().toString();
 
   Future<void> login() async {
     setState(() {
@@ -47,10 +46,11 @@ class _LoginScreenState extends State<LoginScreen>
     });
 
     try {
+      String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
       var response = await GetIt.I<AuthService>().login(
         emailController.text.trim(),
         passwordController.text.trim(),
-        fcmToken,
+        fcmToken!,
       );
 
       var userData = TokenUtil.decodeToken(response.accessToken);
