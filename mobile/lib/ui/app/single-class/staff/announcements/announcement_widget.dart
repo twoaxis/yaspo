@@ -74,7 +74,10 @@ class AnnouncementWidget extends StatelessWidget {
                 ),
                 BlocBuilder<UserCubit, User?>(
                   builder: (BuildContext context, User? user) {
-                    if (user!.permissions.contains(Permission.EDUCATOR)) {
+                    if (user == null) {
+                      return const SizedBox.shrink();
+                    }
+                    if (user.permissions.contains(Permission.EDUCATOR)) {
                       return OptionsItem(
                         iconKey: Key("${announcement.id}-options"),
                         options: [
@@ -85,7 +88,8 @@ class AnnouncementWidget extends StatelessWidget {
                             onTap: () async {
                               var confirm = await showCustomDialog(
                                 context: context,
-                                title: "Are you sure you want to delete this announcement?",
+                                title:
+                                    "Are you sure you want to delete this announcement?",
                                 message: "This action cannot be undone.",
                                 confirmText: "Delete",
                               );

@@ -53,6 +53,7 @@ void main() {
   testWidgets("Should navigate on success", (WidgetTester tester) async {
     String fakeEmail = "test@twoaxis.org";
     String fakePassword = "fakePassword";
+    String fakeFcmToken = mockNotificationService.getFcmToken().toString();
     Tenant fakeTenant = Tenant(
       id: "test tenant Id",
       name: "test tenant name",
@@ -71,7 +72,9 @@ void main() {
     ).sign(SecretKey("test-secret"));
     String fakeRefreshToken = "fake refresh token";
 
-    when(mockAuthService.login(fakeEmail, fakePassword)).thenAnswer(
+    when(
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
+    ).thenAnswer(
       (_) async => AuthResponse(
         accessToken: fakeAccessToken,
         refreshToken: fakeRefreshToken,
@@ -96,7 +99,9 @@ void main() {
     await tester.tap(find.byKey(const Key("login_button")));
     await tester.pumpAndSettle();
 
-    verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
+    verify(
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
+    ).called(1);
     verify(
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).called(1);
@@ -110,9 +115,10 @@ void main() {
   ) async {
     String fakeEmail = "test@twoaxis.org";
     String fakePassword = "fakePassword";
+    String fakeFcmToken = "fakeFcmToken";
 
     when(
-      mockAuthService.login(fakeEmail, fakePassword),
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
     ).thenThrow(InvalidCredentialException());
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
@@ -128,7 +134,9 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 500));
 
-    verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
+    verify(
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
+    ).called(1);
 
     expect(find.byType(LoginScreen), findsOne);
     expect(find.text("Invalid E-mail or Password"), findsOne);

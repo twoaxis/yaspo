@@ -1,16 +1,16 @@
 import 'package:dio/dio.dart';
-import 'package:yaspo_staff/abstract/auth_service.dart';
-import 'package:yaspo_staff/core/api_url.dart';
-import 'package:yaspo_staff/exceptions/auth_exception.dart';
-import 'package:yaspo_staff/model/auth/auth_response_model.dart';
+import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/core/api_url.dart';
+import 'package:yaspo_mobile/exceptions/auth_exception.dart';
+import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 
 class RemoteAuthService extends AuthService {
   @override
-  Future<AuthResponse> login({
-    required String email,
-    required String password,
-    String? fcmToken,
-  }) async {
+  Future<AuthResponse> login(
+    String email,
+    String password,
+    String fcmToken,
+  ) async {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/login',
@@ -30,7 +30,7 @@ class RemoteAuthService extends AuthService {
   }
 
   @override
-  Future<AuthResponse> refresh({required String refreshToken}) async {
+  Future<AuthResponse> refresh(String refreshToken) async {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/refresh',
