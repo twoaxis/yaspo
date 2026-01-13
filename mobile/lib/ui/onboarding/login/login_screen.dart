@@ -46,9 +46,11 @@ class _LoginScreenState extends State<LoginScreen>
     });
 
     try {
+      String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
       var response = await GetIt.I<AuthService>().login(
         emailController.text.trim(),
         passwordController.text.trim(),
+        fcmToken!,
       );
 
       var userData = TokenUtil.decodeToken(response.accessToken);
@@ -232,16 +234,22 @@ class _LoginScreenState extends State<LoginScreen>
                       fontWeight: FontWeight.w400,
                     ),
                     children: [
-                      const TextSpan(text: 'By logging, you are agreeing to our '),
+                      const TextSpan(
+                        text: 'By logging, you are agreeing to our ',
+                      ),
                       TextSpan(
                         text: 'Terms of\nService',
-                        style: const TextStyle(decoration: TextDecoration.underline),
+                        style: const TextStyle(
+                          decoration: TextDecoration.underline,
+                        ),
                         recognizer: TapGestureRecognizer()..onTap = () {},
                       ),
                       const TextSpan(text: ' and '),
                       TextSpan(
                         text: 'Privacy Policy.',
-                        style: const TextStyle(decoration: TextDecoration.underline),
+                        style: const TextStyle(
+                          decoration: TextDecoration.underline,
+                        ),
                         recognizer: TapGestureRecognizer()..onTap = () {},
                       ),
                     ],

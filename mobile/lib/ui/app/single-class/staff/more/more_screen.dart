@@ -28,8 +28,11 @@ class MoreScreen extends StatelessWidget {
             children: [
               BlocBuilder<UserCubit, User?>(
                 builder: (context, user) {
+                  if (user == null || user.tenant == null) {
+                    return const SizedBox.shrink();
+                  }
                   return Text(
-                    user!.tenant!.name,
+                    user.tenant!.name,
                     style: TextStyle(
                       fontSize: 24,
                       color: colorScheme.primary,
@@ -43,10 +46,7 @@ class MoreScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme
-                        .of(context)
-                        .colorScheme
-                        .onSecondary,
+                    color: Theme.of(context).colorScheme.onSecondary,
                     width: 1,
                   ),
                 ),
@@ -70,8 +70,20 @@ class MoreScreen extends StatelessWidget {
                           children: [
                             BlocBuilder<UserCubit, User?>(
                               builder: (context, user) {
+                                if (user == null) {
+                                  return Text(
+                                    'You',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimary,
+                                    ),
+                                  );
+                                }
                                 return Text(
-                                  user!.name,
+                                  user.name,
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.bold,
@@ -94,7 +106,7 @@ class MoreScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-      
+
                       IconButton(
                         icon: Icon(
                           Icons.arrow_forward_ios_outlined,
@@ -112,19 +124,16 @@ class MoreScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme
-                        .of(context)
-                        .colorScheme
-                        .onSecondary,
+                    color: Theme.of(context).colorScheme.onSecondary,
                     width: 1,
                   ),
                 ),
                 child: BlocBuilder<UserCubit, User?>(
                   builder: (context, user) {
                     if (user == null) return const SizedBox.shrink();
-      
+
                     List<Widget> items = [];
-      
+
                     if (user.permissions.contains(Permission.MANAGE_STUDENTS)) {
                       items.add(
                         RowItem(
@@ -147,7 +156,7 @@ class MoreScreen extends StatelessWidget {
                         ),
                       );
                     }
-      
+
                     items.add(
                       RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
                     );
@@ -157,7 +166,7 @@ class MoreScreen extends StatelessWidget {
                         height: 2,
                       ),
                     );
-      
+
                     if (user.permissions.contains(Permission.EDUCATOR)) {
                       items.add(
                         RowItem(
@@ -178,7 +187,7 @@ class MoreScreen extends StatelessWidget {
                         ),
                       );
                     }
-      
+
                     items.add(
                       RowItem(
                         icon: Icons.settings,
@@ -193,7 +202,7 @@ class MoreScreen extends StatelessWidget {
                         },
                       ),
                     );
-      
+
                     return Column(children: items);
                   },
                 ),
@@ -206,7 +215,9 @@ class MoreScreen extends StatelessWidget {
                     context.read<UserCubit>().setUserModel(null);
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const LoginScreen()),
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
                       (route) => false,
                     );
                   }
@@ -247,10 +258,7 @@ class MoreScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme
-                        .of(context)
-                        .colorScheme
-                        .onSecondary,
+                    color: Theme.of(context).colorScheme.onSecondary,
                     width: 1,
                   ),
                 ),
@@ -275,7 +283,9 @@ class MoreScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w400,
-                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                               ),
                             ],
@@ -298,7 +308,10 @@ class MoreScreen extends StatelessWidget {
                       height: 2,
                     ),
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                      padding: EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 20,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -315,7 +328,9 @@ class MoreScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w400,
-                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                               ),
                             ],

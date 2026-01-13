@@ -29,7 +29,7 @@ void main() {
   late MockNotificationService mockNotificationService;
   late MockStudentService mockStudentService;
 
-  Future setupWidget(WidgetTester tester) async {
+  Future<void> setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
@@ -49,15 +49,21 @@ void main() {
     GetIt.I.reset();
   });
 
-  // TODO: Split into 2 tests for either a student or a staff.
   testWidgets("Should navigate on success", (WidgetTester tester) async {
-    String fakeEmail = "test@twoaxis.org";
-    String fakePassword = "fakePassword";
+    const fakeEmail = "test@twoaxis.org";
+    const fakePassword = "fakePassword";
+    const fakeFcmToken = "fakeFcmToken";
+
+    when(
+      mockNotificationService.getFcmToken(),
+    ).thenAnswer((_) async => fakeFcmToken);
+
     Tenant fakeTenant = Tenant(
       id: "test tenant Id",
       name: "test tenant name",
       type: TenantType.SINGLE_CLASS,
     );
+
     User fakeUser = User(
       tenant: fakeTenant,
       name: 'test user name',
@@ -66,21 +72,27 @@ void main() {
       id: '',
       permissions: [],
     );
+
     String fakeAccessToken = JWT(
       fakeUser.toJson(),
     ).sign(SecretKey("test-secret"));
     String fakeRefreshToken = "fake refresh token";
 
-    when(mockAuthService.login(fakeEmail, fakePassword)).thenAnswer(
+    when(
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
+    ).thenAnswer(
       (_) async => AuthResponse(
         accessToken: fakeAccessToken,
         refreshToken: fakeRefreshToken,
       ),
     );
+
     when(
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
-    ).thenAnswer((_) => Future.value());
+    ).thenAnswer((_) async {});
+
     when(mockNotificationService.hasPermission()).thenAnswer((_) async => true);
+
     when(mockStudentService.getStudents()).thenAnswer((_) async => []);
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
@@ -92,46 +104,54 @@ void main() {
 
     await tester.enterText(find.byKey(const Key("email")), fakeEmail);
     await tester.enterText(find.byKey(const Key("password")), fakePassword);
-
     await tester.tap(find.byKey(const Key("login_button")));
     await tester.pumpAndSettle();
 
-    verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
+    verify(
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
+    ).called(1);
+
     verify(
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).called(1);
 
     expect(find.byType(LoginScreen), findsNothing);
-    expect(find.byType(StaffAppHost), findsOne);
+    expect(find.byType(StaffAppHost), findsOneWidget);
   });
 
   testWidgets("Should display error if email or password is incorrect", (
     WidgetTester tester,
   ) async {
-    String fakeEmail = "test@twoaxis.org";
-    String fakePassword = "fakePassword";
+    const fakeEmail = "test@twoaxis.org";
+    const fakePassword = "fakePassword";
+    const fakeFcmToken = "fakeFcmToken";
 
     when(
-      mockAuthService.login(fakeEmail, fakePassword),
+      mockNotificationService.getFcmToken(),
+    ).thenAnswer((_) async => fakeFcmToken);
+
+    when(
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
     ).thenThrow(InvalidCredentialException());
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
+    GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
 
     await setupWidget(tester);
 
     await tester.enterText(find.byKey(const Key("email")), fakeEmail);
     await tester.enterText(find.byKey(const Key("password")), fakePassword);
-
     await tester.tap(find.byKey(const Key("login_button")));
 
     await tester.pump();
-
     await tester.pump(const Duration(milliseconds: 500));
 
-    verify(mockAuthService.login(fakeEmail, fakePassword)).called(1);
+    verify(
+      mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
+    ).called(1);
 
-    expect(find.byType(LoginScreen), findsOne);
-    expect(find.text("Invalid E-mail or Password"), findsOne);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text("Invalid E-mail or Password"), findsOneWidget);
 
     await tester.pumpAndSettle();
     expect(find.text("Invalid E-mail or Password"), findsNothing);
