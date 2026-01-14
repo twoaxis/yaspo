@@ -172,7 +172,16 @@ class _LoginScreenState extends State<LoginScreen>
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        const SizedBox(height: 30),
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            icon: const Icon(
+                              Icons.arrow_back_outlined,
+                              size: 25,
+                            ),
+                          ),
+                        ),
                         Image.asset(
                           'assets/images/yaspo_logo.png',
                           width: 103,
@@ -223,37 +232,6 @@ class _LoginScreenState extends State<LoginScreen>
                   enabled: !loading,
                   onPressed: login,
                   testKey: "login_button",
-                ),
-                const SizedBox(height: 20),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: TextStyle(
-                      color: colorScheme.onPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    children: [
-                      const TextSpan(
-                        text: 'By logging, you are agreeing to our ',
-                      ),
-                      TextSpan(
-                        text: 'Terms of\nService',
-                        style: const TextStyle(
-                          decoration: TextDecoration.underline,
-                        ),
-                        recognizer: TapGestureRecognizer()..onTap = () {},
-                      ),
-                      const TextSpan(text: ' and '),
-                      TextSpan(
-                        text: 'Privacy Policy.',
-                        style: const TextStyle(
-                          decoration: TextDecoration.underline,
-                        ),
-                        recognizer: TapGestureRecognizer()..onTap = () {},
-                      ),
-                    ],
-                  ),
                 ),
               ],
             ),
