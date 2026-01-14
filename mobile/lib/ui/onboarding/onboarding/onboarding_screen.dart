@@ -44,7 +44,7 @@ class OnboardingScreen extends StatelessWidget {
                   ),
                 ),
                 Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(height: 80),
                     Image.asset(
@@ -59,18 +59,16 @@ class OnboardingScreen extends StatelessWidget {
                       height: 56,
                     ),
                     const SizedBox(height: 16),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                        child: Text(
-                          'Transform your education journey with the best platform there is.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: colorScheme.onPrimary,
-                            fontWeight: FontWeight.w500,
-                            height: 1.4,
-                          ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                      child: Text(
+                        'Transform your education journey with the best platform there is.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: colorScheme.onPrimary,
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
                         ),
                       ),
                     ),
