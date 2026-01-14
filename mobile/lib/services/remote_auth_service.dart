@@ -6,11 +6,26 @@ import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 
 class RemoteAuthService extends AuthService {
   @override
-  Future<AuthResponse> login(
-    String email,
-    String password,
-    String fcmToken,
-  ) async {
+  Future<AuthResponse> signup(String name, String email, String password, String fcmToken) async {
+    try {
+      Response response = await Dio().post('$baseUrl/auth/signup',
+        data: {"name": name, "email": email, "password": password, "fcmToken": fcmToken}
+      );
+
+      if (response.statusCode == 200) {
+        return AuthResponse.fromJson(response.data);
+      }
+    } on DioException catch (e) {
+      if(e.response?.statusCode == 409){
+        throw UserExistException();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return AuthResponse.empty();
+  }
+  @override
+  Future<AuthResponse> login(String email,String password, String fcmToken) async {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/login',

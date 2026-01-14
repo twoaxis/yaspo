@@ -35,6 +35,7 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
+import 'package:yaspo_mobile/ui/onboarding/signup/signup_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 
 void main() async {
@@ -126,13 +127,14 @@ class _MyAppState extends State<MyApp> {
           selectionHandleColor: colorScheme.primary,
         ),
       ),
-      home: BlocBuilder<UserCubit, User?>(
-        builder: (context, user) => switch (user?.type) {
-          null => const LoginScreen(),
-          UserType.STAFF => const StaffAppHost(),
-          UserType.STUDENT => const StudentAppHost(),
-        },
-      ),
+      home: SignupScreen(),
+      // BlocBuilder<UserCubit, User?>(
+      //   builder: (context, user) => switch (user?.type) {
+      //     null => const LoginScreen(),
+      //     UserType.STAFF => const StaffAppHost(),
+      //     UserType.STUDENT => const StudentAppHost(),
+      //   },
+      // ),
     );
   }
 }
