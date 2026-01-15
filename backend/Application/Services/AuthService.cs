@@ -25,7 +25,6 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		var uuid = Guid.NewGuid().ToString();
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password, 10);
-		if(fcmToken != null) await _fcmTokenRepository.AddToken(existing!.Id, fcmToken);
 
 		List<Permission> permissions =
 		[
@@ -40,6 +39,8 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 
 		await _userRepository.CreateUser(uuid, name,email, hashedPassword, UserType.STAFF, null, permissions);
 		await _refreshTokenRepository.AddToken(refreshToken, uuid, DateTime.UtcNow.AddMonths(1));
+
+		if (fcmToken != null) await _fcmTokenRepository.AddToken(uuid, fcmToken);
 
 		var token = _userJwtProvider.CreateToken(uuid, name, email, null, UserType.STAFF, permissions);
 
