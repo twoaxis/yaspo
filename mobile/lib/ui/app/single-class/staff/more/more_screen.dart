@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
@@ -19,6 +21,25 @@ class MoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Future<void> logout() async {
+      String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
+
+      String? refreshToken = await GetIt.I<TokenStorageService>()
+          .getRefreshToken();
+
+      await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
+      await GetIt.I<TokenStorageService>().clearTokens();
+
+      if (context.mounted) {
+        context.read<UserCubit>().setUserModel(null);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+          (route) => false,
+        );
+      }
+    }
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
@@ -208,19 +229,9 @@ class MoreScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 15),
-              GestureDetector(
+              InkWell(
                 onTap: () async {
-                  await GetIt.I<TokenStorageService>().clearTokens();
-                  if (context.mounted) {
-                    context.read<UserCubit>().setUserModel(null);
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
-                      ),
-                      (route) => false,
-                    );
-                  }
+                  await logout();
                 },
                 child: Container(
                   decoration: BoxDecoration(
