@@ -6,17 +6,28 @@ import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 
 class RemoteAuthService extends AuthService {
   @override
-  Future<AuthResponse> signup(String name, String email, String password, String fcmToken) async {
+  Future<AuthResponse> signup(
+    String name,
+    String email,
+    String password,
+    String fcmToken,
+  ) async {
     try {
-      Response response = await Dio().post('$baseUrl/auth/signup',
-        data: {"name": name, "email": email, "password": password, "fcmToken": fcmToken}
+      Response response = await Dio().post(
+        '$baseUrl/auth/signup',
+        data: {
+          "name": name,
+          "email": email,
+          "password": password,
+          "fcmToken": fcmToken,
+        },
       );
 
       if (response.statusCode == 200) {
         return AuthResponse.fromJson(response.data);
       }
     } on DioException catch (e) {
-      if(e.response?.statusCode == 409){
+      if (e.response?.statusCode == 409) {
         throw UserExistException();
       }
     } catch (e) {
@@ -24,8 +35,13 @@ class RemoteAuthService extends AuthService {
     }
     return AuthResponse.empty();
   }
+
   @override
-  Future<AuthResponse> login(String email,String password, String fcmToken) async {
+  Future<AuthResponse> login(
+    String email,
+    String password,
+    String fcmToken,
+  ) async {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/login',
@@ -42,6 +58,22 @@ class RemoteAuthService extends AuthService {
       rethrow;
     }
     return AuthResponse.empty();
+  }
+
+  @override
+  Future<void> logout(String refreshToken, String fcmToken) async {
+    try {
+      await Dio().post(
+        '$baseUrl/auth/logout',
+        data: {'refresh_token': refreshToken, 'fcm_token': fcmToken},
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        return;
+      }
+    } catch (e) {
+      rethrow;
+    }
   }
 
   @override
