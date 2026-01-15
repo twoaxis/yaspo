@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -14,6 +13,7 @@ import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart';
+import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -25,8 +25,7 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen>
-    with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -77,7 +76,12 @@ class _LoginScreenState extends State<LoginScreen>
             icon: Icons.error_outline_outlined,
             iconColor: colorScheme.primary,
             text: "You haven't finished creating your tenant",
-            onComplete: (_) {},
+            onComplete: (_) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => TenantScreen()),
+              );
+            },
           );
         }
       } else {
@@ -172,7 +176,16 @@ class _LoginScreenState extends State<LoginScreen>
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        const SizedBox(height: 30),
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            icon: const Icon(
+                              Icons.arrow_back_outlined,
+                              size: 25,
+                            ),
+                          ),
+                        ),
                         Image.asset(
                           'assets/images/yaspo_logo.png',
                           width: 103,
@@ -223,37 +236,6 @@ class _LoginScreenState extends State<LoginScreen>
                   enabled: !loading,
                   onPressed: login,
                   testKey: "login_button",
-                ),
-                const SizedBox(height: 20),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: TextStyle(
-                      color: colorScheme.onPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    children: [
-                      const TextSpan(
-                        text: 'By logging, you are agreeing to our ',
-                      ),
-                      TextSpan(
-                        text: 'Terms of\nService',
-                        style: const TextStyle(
-                          decoration: TextDecoration.underline,
-                        ),
-                        recognizer: TapGestureRecognizer()..onTap = () {},
-                      ),
-                      const TextSpan(text: ' and '),
-                      TextSpan(
-                        text: 'Privacy Policy.',
-                        style: const TextStyle(
-                          decoration: TextDecoration.underline,
-                        ),
-                        recognizer: TapGestureRecognizer()..onTap = () {},
-                      ),
-                    ],
-                  ),
                 ),
               ],
             ),
