@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domain.Entities;
+
+public class Quiz
+{
+    public string Id { get;  set; } = null!;
+    public string Title { get; set; } = null!;
+    public bool IsPublished { get; set; } = false;
+    public string EducatorId { get; set; } = null!;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public int TimeLimitInMinutes { get; set; } = 0;
+    public string ClassId { get; set; } = null!;
+    public Class Class { get; set; } = null!;
+    public ICollection<Question> Questions { get; set; } = [];
+    public Quiz() { }
+
+    public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, int timeLimitInMinutes, string classId,ICollection<Question> questions)
+    {
+        Id = id;
+        Title = title;
+        IsPublished = isPublished;
+        EducatorId = educatorId;
+        CreatedAt = createdAt;
+        TimeLimitInMinutes = timeLimitInMinutes;
+        ClassId = classId;
+        Questions = questions;
+    }
+
+
+
+
+
+
+}

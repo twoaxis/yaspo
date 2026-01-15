@@ -1,0 +1,26 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+
+namespace Application.DTOs.Quiz;
+
+public class UpdateQuizRequestDto
+{
+   
+    [MaxLength(255)]
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = null!;
+    [JsonPropertyName("is_published")]
+    public bool IsPublished { get; set; } = false;
+    [JsonPropertyName("time_limit_in_minutes")]
+    [Range(1, int.MaxValue)]
+    public int TimeLimitInMinutes { get; set; } 
+
+    [MinLength(1)]
+    [JsonPropertyName("questions")]
+    public List<UpdateQuestionDto> Questions { get; set; } = new();
+}

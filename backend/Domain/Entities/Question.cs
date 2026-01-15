@@ -1,0 +1,31 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domain.Entities;
+
+public class Question
+{
+    public string Id { get;  set; } = null!;
+    public string QuizId { get; set; } = null!;
+    public Quiz Quiz { get; set; } = null!;
+    public string Title { get; set; } = null!;
+    public int CorrectAnswerIndex { get; set; } 
+    public int Points { get; set; }
+    public ICollection<Answer> Answers { get; set; } = [];
+
+    public Question() { }
+
+    public Question(string id, string quizId, string title, int correctAnswerIndex, int points, ICollection<Answer> answers)
+    {
+        Id = id;
+        QuizId = quizId;
+        Title = title;
+        CorrectAnswerIndex = correctAnswerIndex;
+        //OrderIndex = orderIndex;
+        Points = points;
+        Answers = answers;
+    }
+}

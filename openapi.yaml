@@ -982,6 +982,266 @@ paths:
         "200":
           description: Deleted staff successfully
 
+  
+  /quizzes:
+    get:
+      tags:
+        - Quizzes
+      description: Fetch all quizzes in a single class.
+      security:
+        - bearerAuth: []
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "403":
+          description: Missing educator permission.
+        "200":
+          description: Return all quizzes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    title:
+                      type: string
+                    is_published:
+                      type: boolean
+                    questions_count:
+                      type: integer
+              example:
+                - id: "4e7dd21d-ac70-4930-bd78-1a9f3486cdc4"
+                  title: "Midterm Quiz 1"
+                  is_published: false
+                  questions_count: 10
+
+    put:
+      tags:
+        - Quizzes
+      summary: Create a new quiz
+      description: Create a quiz in a single class. Quiz can be published or unpublished.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                is_published:
+                  type: boolean
+                time_limit_in_minutes:
+                  type: integer
+                  minimum: 1
+                questions:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    properties:
+                      title:
+                        type: string
+                      correct_answer:
+                        type: integer
+                      points:
+                        type: integer
+                        minimum: 1
+                      answers:
+                        type: array
+                        minItems: 2
+                        items:
+                          type: object
+                          properties:
+                            text:
+                              type: string
+            example:
+              title: "Midterm Quiz 1"
+              is_published: false
+              time_limit_in_minutes: 30
+              questions:
+                - title: "Who is the president of Egypt?"
+                  correct_answer: 1
+                  points: 1
+                  answers:
+                    - text: "El Sisi"
+                    - text: "Abdelfattah ElSisi"
+                    - text: "Sisi Elbalad"
+                    - text: "Hitler"
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401":
+          description: Invalid or missing authorization
+        "403":
+          description: Missing educator permission
+        "200":
+          description: Quiz created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+
+  /quizzes/{id}:
+    get:
+      tags:
+        - Quizzes
+      description: Fetch a quiz by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The quiz id to fetch
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      responses:
+        "401":
+          description: Invalid or missing authorization
+        "403":
+          description: Missing educator permission
+        "404":
+          description: Quiz not found
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
+                  is_published:
+                    type: boolean
+                  time_limit_in_minutes:
+                    type: integer
+                  questions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        correct_answer_index:
+                          type: integer
+                        points:
+                          type: integer
+                        answers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              text:
+                                type: string
+
+    patch:
+      tags:
+        - Quizzes
+      summary: Update a quiz
+      description: |
+        Update a quiz.
+        Existing questions can be edited and new questions can be added.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The quiz id to be updated
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                is_published:
+                  type: boolean
+                time_limit_in_minutes:
+                  type: integer
+                  minimum: 1
+                questions:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    properties:
+                      title:
+                        type: string
+                      correct_answer:
+                        type: integer
+                      points:
+                        type: integer
+                        minimum: 1
+                      answers:
+                        type: array
+                        minItems: 2
+                        items:
+                          type: object
+                          properties:
+                            text:
+                              type: string
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401":
+          description: Invalid or missing authorization
+        "403":
+          description: Missing educator permission
+        "404":
+          description: Quiz not found
+        "409":
+          description: Quiz cannot be updated
+        "200":
+          description: Quiz updated successfully
+
+    delete:
+      tags:
+        - Quizzes
+      summary: Delete a quiz
+      description: Delete a quiz in a single class
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The quiz id to be deleted
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      responses:
+        "401":
+          description: Invalid or missing authorization
+        "403":
+          description: Missing educator permission
+        "404":
+          description: Quiz not found
+        "200":
+          description: Quiz deleted successfully
+
+
   /assignments:
     put:
       tags:
