@@ -16,6 +16,5 @@ public class CreateAssignmentDTO
     [Required]
     [JsonPropertyName("due_date")]
     public DateTime DueDate { get; set; }
-    [JsonPropertyName("created_at")]
-    public DateTime CreatedAt { get; set; }= DateTime.UtcNow;
+    
 }
