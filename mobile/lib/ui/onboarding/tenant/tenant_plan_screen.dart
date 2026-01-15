@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_plan_widget.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_details_widget.dart';
+import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_details_widget.dart';
+import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_plan_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class TenantPlanScreen extends StatelessWidget {
