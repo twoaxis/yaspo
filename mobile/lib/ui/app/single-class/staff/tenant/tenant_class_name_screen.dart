@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
+import 'package:yaspo_mobile/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart';
+import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class TenantClassNameScreen extends StatefulWidget {
@@ -50,6 +56,8 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
         classNameController.text.trim(),
         widget.tenantPlan,
       );
+      
+      refreshUserToken();
 
       if (mounted) {
         showTimedModalNotice(
@@ -92,6 +100,30 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
     } finally {
       setState(() => isSubmitting = false);
     }
+  }
+
+  Future<void> refreshUserToken() async {
+    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+    if (refreshToken == null) return;
+
+    try {
+      var response = await GetIt.I<AuthService>().refresh(refreshToken);
+
+      await GetIt.I<TokenStorageService>().setTokens(
+        response.accessToken,
+        response.refreshToken,
+      );
+
+      if (mounted) {
+        context.read<UserCubit>().setUserModel(
+          TokenUtil.decodeToken(response.accessToken),
+        );
+      }
+    } on InvalidCredentialException {
+      await GetIt.I<TokenStorageService>().clearTokens();
+
+      if (mounted) context.read<UserCubit>().setUserModel(null);
+    } catch (_) {}
   }
 
   @override
