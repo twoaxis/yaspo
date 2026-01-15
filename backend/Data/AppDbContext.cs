@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<FcmToken> FcmTokens => Set<FcmToken>();
 	 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		base.OnModelCreating(modelBuilder);
 
@@ -137,6 +138,23 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 		});
 
 	}
+		modelBuilder.Entity<Assignment>(action =>
+        {
+            action.ToTable("assignments");
+            action.HasKey(a => a.Id);
+            action.Property(a => a.Id).HasColumnName("id").IsRequired();
+            action.Property(a => a.Title).HasColumnName("title").IsRequired();
+            action.Property(a => a.Description).HasColumnName("description").IsRequired();
+			action.Property(a => a.MaxGrade).HasColumnName("max_grade").IsRequired();
+            action.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
+            action.Property(a => a.DueDate).HasColumnName("due_date").IsRequired();
+            action.Property(a => a.ClassId).HasColumnName("class_id").IsRequired();
+            action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId);
+            action.Property(a => a.AuthorId).HasColumnName("author_id").IsRequired();
+            action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId);
+        });
+    }
+
 		modelBuilder.Entity<Assignment>(action =>
         {
             action.ToTable("assignments");
