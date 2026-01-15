@@ -12,7 +12,7 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_sett
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/row_item.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_screen.dart';
-import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
+import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/values/version.dart';
 
@@ -231,6 +231,17 @@ class MoreScreen extends StatelessWidget {
               SizedBox(height: 15),
               InkWell(
                 onTap: () async {
+                  await GetIt.I<TokenStorageService>().clearTokens();
+                  if (context.mounted) {
+                    context.read<UserCubit>().setUserModel(null);
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const OnboardingScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  }
                   await logout();
                 },
                 child: Container(
