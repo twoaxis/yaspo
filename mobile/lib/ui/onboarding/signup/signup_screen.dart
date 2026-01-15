@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -21,14 +22,12 @@ class SignupScreen extends StatefulWidget {
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
-class _SignupScreenState extends State<SignupScreen>
-    with SingleTickerProviderStateMixin {
+class _SignupScreenState extends State<SignupScreen> with SingleTickerProviderStateMixin {
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
 
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
@@ -68,16 +67,10 @@ class _SignupScreenState extends State<SignupScreen>
       if (mounted) {
         context.read<UserCubit>().setUserModel(userData);
       }
-
-      // Navigate to create tenant screen
       if (mounted) {
-        showTimedModalNotice(
-          context: context,
-          duration: const Duration(seconds: 3),
-          icon: Icons.check_circle_outline_outlined,
-          iconColor: colorScheme.tertiary,
-          text: "create user successfully",
-          onComplete: (_) {},
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => TenantScreen()),
         );
       }
     } on UserExistException {
@@ -160,7 +153,10 @@ class _SignupScreenState extends State<SignupScreen>
                           alignment: Alignment.topLeft,
                           child: IconButton(
                             onPressed: () => Navigator.pop(context),
-                            icon: const Icon(Icons.arrow_back_outlined, size: 25),
+                            icon: const Icon(
+                              Icons.arrow_back_outlined,
+                              size: 25,
+                            ),
                           ),
                         ),
                         Image.asset(

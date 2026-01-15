@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_plan_widget.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_details_widget.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+
+class TenantPlanScreen extends StatelessWidget {
+  const TenantPlanScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(fullscreenSpacing),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.arrow_back_outlined, size: 25),
+                      ),
+                    ),
+                    Text(
+                      "Select a plan",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w400,
+                        color: colorScheme.onPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+                TenantPlanWidget(
+                  tenantText: 'Basic',
+                  tenantPrice: '9.99',
+                  children: [
+                    TenantDetailsWidget(text: "3 staff members (educators)"),
+                    const SizedBox(height: 8),
+                    TenantDetailsWidget(text: "30 students."),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                TenantPlanWidget(
+                  tenantText: 'Pro',
+                  tenantPrice: '19.99',
+                  children: [
+                    TenantDetailsWidget(text: "10 staff members. (admin & educators)"),
+                    const SizedBox(height: 8),
+                    TenantDetailsWidget(text: "Add up to 100 students."),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                TenantPlanWidget(
+                  tenantText: 'Premium',
+                  tenantPrice: '49.99',
+                  children: [
+                    TenantDetailsWidget(text: "20 staff members. (admin & educators)"),
+                    const SizedBox(height: 8),
+                    TenantDetailsWidget(text: "Add up to 300 students."),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -33,7 +33,6 @@ import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
@@ -127,14 +126,13 @@ class _MyAppState extends State<MyApp> {
           selectionHandleColor: colorScheme.primary,
         ),
       ),
-      home: TenantScreen(),
-      // BlocBuilder<UserCubit, User?>(
-      //   builder: (context, user) => switch (user?.type) {
-      //     null => const OnboardingScreen(),
-      //     UserType.STAFF => const StaffAppHost(),
-      //     UserType.STUDENT => const StudentAppHost(),
-      //   },
-      // ),
+      home: BlocBuilder<UserCubit, User?>(
+        builder: (context, user) => switch (user?.type) {
+          null => const OnboardingScreen(),
+          UserType.STAFF => const StaffAppHost(),
+          UserType.STUDENT => const StudentAppHost(),
+        },
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_details_widget.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_plan_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -71,25 +72,27 @@ class TenantScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              TenantDetailsWidget(text: "No multiple classes."),
-                              const SizedBox(height: 8),
-                              TenantDetailsWidget(
-                                text: "Multiple staff/educators.",
-                              ),
-                              const SizedBox(height: 8),
-                              TenantDetailsWidget(
-                                text: "You can upgrade to organization later.",
-                              ),
-                            ],
+                          TenantDetailsWidget(text: "No multiple classes."),
+                          const SizedBox(height: 8),
+                          TenantDetailsWidget(
+                            text: "Multiple staff/educators.",
+                          ),
+                          const SizedBox(height: 8),
+                          TenantDetailsWidget(
+                            text: "You can upgrade to organization later.",
                           ),
                         ],
                       ),
                       PrimaryButton(
                         text: "Create a single class",
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TenantPlanScreen(),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -138,28 +141,30 @@ class TenantScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              TenantDetailsWidget(
-                                text:
-                                    "Manage multiple classes within the organization.",
-                              ),
-                              const SizedBox(height: 8),
-                              TenantDetailsWidget(
-                                text: "Multiple staff/educators.",
-                              ),
-                              const SizedBox(height: 8),
-                              TenantDetailsWidget(
-                                text: "Can not downgrade to a single class.",
-                              ),
-                            ],
+                          TenantDetailsWidget(
+                            text:
+                                "Manage multiple classes within the organization.",
+                          ),
+                          const SizedBox(height: 8),
+                          TenantDetailsWidget(
+                            text: "Multiple staff/educators.",
+                          ),
+                          const SizedBox(height: 8),
+                          TenantDetailsWidget(
+                            text: "Can not downgrade to a single class.",
                           ),
                         ],
                       ),
                       PrimaryButton(
                         text: "Create an organization",
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TenantPlanScreen(),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),

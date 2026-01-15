@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/tenant/tenant_class_name_screen.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+
+class TenantPlanWidget extends StatelessWidget {
+  const TenantPlanWidget({
+    super.key,
+    required this.tenantText,
+    required this.tenantPrice,
+    required this.children,
+  });
+
+  final String tenantText;
+  final String tenantPrice;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 360,
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: colorScheme.surfaceContainer.withValues(alpha: 0.2),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tenantText,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w400,
+                  color: colorScheme.onPrimary,
+                ),
+              ),
+              RichText(
+                text: TextSpan(
+                  style: TextStyle(color: colorScheme.onPrimary),
+                  children: [
+                    TextSpan(
+                      text: '\$$tenantPrice',
+                      style: TextStyle(
+                        fontSize: 64,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '/month',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Column(children: children),
+            ],
+          ),
+          PrimaryButton(
+            text: "Choose",
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => TenantClassNameScreen(
+                    tenantPlan: tenantText,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
