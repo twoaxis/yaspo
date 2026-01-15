@@ -24,8 +24,7 @@ class MoreScreen extends StatelessWidget {
     Future<void> logout() async {
       String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
 
-      String? refreshToken = await GetIt.I<TokenStorageService>()
-          .getRefreshToken();
+      String? refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
 
       await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
       await GetIt.I<TokenStorageService>().clearTokens();
@@ -34,7 +33,7 @@ class MoreScreen extends StatelessWidget {
         context.read<UserCubit>().setUserModel(null);
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
+          MaterialPageRoute(builder: (context) => const OnboardingScreen()),
           (route) => false,
         );
       }
