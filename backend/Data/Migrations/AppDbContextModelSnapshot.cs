@@ -432,6 +432,35 @@ namespace Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Domain.Entities.FcmToken", b =>
+            {
+                b.Property<string>("Token")
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("token");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Token");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("fcm_tokens", (string)null);
+            });
+
+            modelBuilder.Entity("Domain.Entities.FcmToken", b =>
+            {
+                b.HasOne("Domain.Entities.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
             modelBuilder.Entity("Domain.Entities.GradeSheet", b =>
                 {
                     b.Navigation("Grades");
