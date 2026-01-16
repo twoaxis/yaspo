@@ -1,0 +1,13 @@
+﻿using Domain.Enums;
+using System.Text.Json.Serialization;
+
+namespace Application.DTOs.User;
+
+public class UserProfileDTO
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = string.Empty;
+}

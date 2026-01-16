@@ -1,6 +1,7 @@
 using Api.Authorization;
 using Api.Filters;
 using Application.Services;
+using Application.Tests.Services;
 using Data;
 using Data.Repositories;
 using Domain.Enums;
@@ -53,6 +54,7 @@ builder.Services.AddScoped<GradeSheetService>();
 builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<AnnouncementService>();
 builder.Services.AddScoped<AssignmentService>();
+builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
@@ -111,6 +113,7 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireManageStudents", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STUDENTS)))
 	.AddPolicy("RequireManageStaff", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_STAFF)))
 	.AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)))
+	.AddPolicy("RequireManageSelfProfile", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_SELF_PROFILE)))
 	.AddPolicy("RequireStudentOrEducator", policy =>
 		policy.RequireAssertion(context =>
 		{
