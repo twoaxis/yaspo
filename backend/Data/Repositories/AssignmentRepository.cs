@@ -1,0 +1,42 @@
+﻿using Domain.Entities;
+using Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace Data.Repositories;
+
+public class AssignmentRepository : IAssignmentRepository
+{
+    private readonly AppDbContext _context;
+    public AssignmentRepository(AppDbContext context)
+    {
+        _context = context;
+    }
+    public async Task CreateAssignment(string assignmentId, string classId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string authorId)
+    {
+        _context.Assignments.Add(new Assignment(title, description, createdAt, maxGrade, dueDate, classId, authorId) { Id = assignmentId });
+        await _context.SaveChangesAsync();
+    }
+    public async Task UpdateAssignment(string id, string title, string description, DateTime dueDate, int maxGrade,string userId)
+    {
+        var rows = await _context.Assignments
+            .Where(a => a.Id == id)
+            .ExecuteUpdateAsync(a => a
+                .SetProperty(b => b.Title, title)
+                .SetProperty(b => b.Description, description)
+                .SetProperty(b => b.DueDate, dueDate)
+                .SetProperty(b => b.MaxGrade, maxGrade)
+                .SetProperty(b => b.AuthorId, userId)
+            );
+    }
+    public async Task DeleteAssignment(string id)
+    {
+        await _context.Assignments.Where(a => a.Id == id).ExecuteDeleteAsync();
+    }
+    public async Task<Assignment?> GetAssignment(string assignmentId)
+    {
+        return await _context.Assignments
+            .FirstOrDefaultAsync(a => a.Id == assignmentId);
+    }
+
+
+}
