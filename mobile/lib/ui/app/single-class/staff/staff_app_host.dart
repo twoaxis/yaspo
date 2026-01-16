@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcements_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignments_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/more_screen.dart';
 
 class StaffAppHost extends StatefulWidget {
@@ -42,7 +43,7 @@ class _App extends State<StaffAppHost> {
 
   final List<Widget> pages = [
     const AnnouncementScreen(),
-    const Center(child: Text('Assignments')),
+    const AssignmentsScreen(),
     const MoreScreen(),
   ];
 

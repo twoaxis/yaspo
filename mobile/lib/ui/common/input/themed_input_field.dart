@@ -14,6 +14,9 @@ class ThemedInputField extends StatefulWidget {
     this.keyboardType = TextInputType.emailAddress,
     required this.textInputAction,
     this.testKey = "",
+    this.readonly,
+    this.ontap,
+    this.suffixIcon,
   });
 
   final String labelText;
@@ -26,6 +29,9 @@ class ThemedInputField extends StatefulWidget {
   final TextInputAction textInputAction;
   final bool primaryColored;
   final String testKey;
+  final bool? readonly;
+  final VoidCallback? ontap;
+  final IconData? suffixIcon;
 
   @override
   State<ThemedInputField> createState() => _ThemedInputFieldState();
@@ -53,10 +59,14 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: SizedBox(
             child: TextFormField(
+              readOnly: widget.readonly ?? false,
+              onTap: widget.readonly == true ? widget.ontap : null,
+              onTapUpOutside: (event) => FocusScope.of(context).unfocus(),
+              maxLines: widget.keyboardType == TextInputType.multiline ? 5 : 1,
               controller: widget.controller,
               validator: widget.validator,
               key: Key(widget.testKey),
-              keyboardType: TextInputType.emailAddress,
+              keyboardType: widget.keyboardType,
               autovalidateMode: AutovalidateMode.disabled,
               cursorColor: colorScheme.surfaceContainer,
               textInputAction: widget.textInputAction,
@@ -99,6 +109,8 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
                               : Icons.visibility_off_outlined,
                         ),
                       )
+                    : widget.suffixIcon != null
+                    ? Icon(widget.suffixIcon)
                     : null,
               ),
             ),
