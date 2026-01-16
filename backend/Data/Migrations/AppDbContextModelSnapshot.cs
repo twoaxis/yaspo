@@ -72,7 +72,8 @@ namespace Data.Migrations
                         .HasColumnName("class_id");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -84,7 +85,8 @@ namespace Data.Migrations
                         .HasColumnName("due_date");
 
                     b.Property<int>("MaxGrade")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("max_grade");
 
                     b.Property<string>("Title")
                         .IsRequired()

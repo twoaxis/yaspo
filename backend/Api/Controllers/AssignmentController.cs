@@ -40,30 +40,37 @@ public class AssignmentController(AssignmentService assignmentService) : Control
         {
             return BadRequest(ModelState);
         }
+        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
         var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         try
         {
-            await _assignmentService.UpdateAssignment( id, request.Title, request.Description, request.DueDate, request.MaxGrade, userId);
+            await _assignmentService.UpdateAssignment(tenant!.Id, id, request.Title, request.Description, request.DueDate, request.MaxGrade, userId);
             return Ok();
         }
         catch (AssignmentNotFoundException)
         {
             return NotFound();
         }
+        catch (InvalidTenantException)
+        {
+            return NotFound();
+        }
     }
-
     [HttpDelete("{id}")]
     [Authorize(Policy = "RequireEducator")]
     public async Task<IActionResult> DeleteAssignment([FromRoute] string id)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-        var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         try
         {
             await _assignmentService.DeleteAssignment(tenant!.Id, id);
             return NoContent();
         }
         catch (AssignmentNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidTenantException)
         {
             return NotFound();
         }

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251207083455_CreateAssignmentsTable")]
-    partial class CreateAssignmentsTable
+    [Migration("20260115184533_AssignmentsTable")]
+    partial class AssignmentsTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -75,7 +75,8 @@ namespace Data.Migrations
                         .HasColumnName("class_id");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -87,7 +88,8 @@ namespace Data.Migrations
                         .HasColumnName("due_date");
 
                     b.Property<int>("MaxGrade")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("max_grade");
 
                     b.Property<string>("Title")
                         .IsRequired()

@@ -17,12 +17,12 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
         return uuid;
     }
 
-    public async Task UpdateAssignment(string assignmentId, string title, string description, DateTime dueDate, int maxGrade, string userId)
+    public async Task UpdateAssignment(string tenantId ,string assignmentId, string title, string description, DateTime dueDate, int maxGrade, string userId)
     {
         var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
-        await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade, userId);
-        var classes = await _classRepository.GetAllClassesByTenantId(assignment.Class.TenantId);
+        var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
         if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
+        await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade, userId);
     }
 
     public async Task DeleteAssignment(string tenantId, string assignmentId)
