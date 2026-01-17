@@ -130,7 +130,6 @@ class RecordHeader extends StatelessWidget {
               label: 'Download as CSV',
               icon: Icons.download,
               onTap: () async {
-
                 if (records.isEmpty) {
                   showTimedModalNotice(
                     context: context,
@@ -140,8 +139,10 @@ class RecordHeader extends StatelessWidget {
                     text: "No students record in this grade sheet",
                     onComplete: (_) {},
                   );
+                  return;
                 }
-                else {
+
+                try {
                   var nameController = TextEditingController();
 
                   var result = await showCustomDialog(
@@ -167,22 +168,43 @@ class RecordHeader extends StatelessWidget {
 
                   for (var r in records) {
                     rows.add([
-                      if(context.mounted) context
-                          .read<StudentCubit>()
-                          .getStudentById(r.studentId)!
-                          .name.toLowerCase(),
+                      if (context.mounted)
+                        context.read<StudentCubit>().getStudentById(r.studentId)!.name.toLowerCase(),
                       r.grade,
                     ]);
                   }
-                  await GetIt.I<DownloadCsvService>().downloadCSV(
-                      fileName, rows);
+
+                  var didSave = await GetIt.I<DownloadCsvService>().downloadCSV(fileName, rows);
+
+                  if (!context.mounted) return;
+
+                  if (didSave) {
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.check_circle_outline,
+                      iconColor: colorScheme.tertiary,
+                      text: "Download grade sheet CSV successfully",
+                      onComplete: (_) {},
+                    );
+                  } else {
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.error_outline_outlined,
+                      iconColor: colorScheme.primary,
+                      text: "Download canceled",
+                      onComplete: (_) {},
+                    );
+                  }
+                } catch (_) {
                   if (!context.mounted) return;
                   showTimedModalNotice(
                     context: context,
-                    duration: Duration(seconds: 3),
-                    icon: Icons.check_circle_outline,
-                    iconColor: colorScheme.tertiary,
-                    text: "Download grade sheet CSV successfully",
+                    duration: const Duration(seconds: 3),
+                    icon: Icons.error_outline_outlined,
+                    iconColor: colorScheme.primary,
+                    text: "Download grade sheet CSV failed",
                     onComplete: (_) {},
                   );
                 }

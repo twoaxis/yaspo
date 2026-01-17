@@ -1,5 +1,5 @@
 abstract class DownloadCsvService {
   String convertToCSV(List<List<dynamic>> data);
 
-  Future<void> downloadCSV(String fileName, List<List<dynamic>> rows);
+  Future<bool> downloadCSV(String fileName, List<List<dynamic>> rows);
 }
