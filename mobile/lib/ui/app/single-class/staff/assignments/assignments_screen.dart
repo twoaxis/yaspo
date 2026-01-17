@@ -31,7 +31,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                   Spacer(),
                   IconButton(
                     onPressed: () async {
-                      final result = await Navigator.push(
+                      var result = await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const CreateAssignmentScreen(),
@@ -64,7 +64,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                     : ListView.builder(
                         itemCount: assignments.length,
                         itemBuilder: (context, index) {
-                          final assignment = assignments[index];
+                          var assignment = assignments[index];
                           return AssignmentWidget(
                             title: assignment['title']!,
                             dueDate: assignment['dueDate']!,

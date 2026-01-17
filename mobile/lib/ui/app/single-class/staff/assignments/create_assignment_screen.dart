@@ -129,7 +129,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                         dueDateController.text.isNotEmpty &&
                         totalMarksController.text.isNotEmpty &&
                         _selectedDueDate != null) {
-                      final newAssignment = {
+                      var newAssignment = {
                         'title': assignmentController.text,
                         'description': descriptionController.text,
                         'dueDate': _selectedDueDate,
