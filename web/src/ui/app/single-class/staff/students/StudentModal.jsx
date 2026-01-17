@@ -6,7 +6,7 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
-import { EmailAlreadyExistsError , UserDoesNotExistError } from "../../../../../errors/student.errors";
+import { EmailAlreadyExistsError } from "../../../../../errors/student.errors";
 
 export const Form = styled.form`
 	z-index: 2;

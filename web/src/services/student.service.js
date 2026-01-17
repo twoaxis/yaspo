@@ -1,19 +1,12 @@
 import authenticatedAxios from "../lib/authenticated-client";
-import { EmailAlreadyExistsError , UserDoesNotExistError } from "../errors/student.errors";
+import { EmailAlreadyExistsError } from "../errors/student.errors";
 
 
 
 class StudentService {
 	async getStudents() {
-		try {
 			const response = await authenticatedAxios.get("/students");
 			return response.data;
-		} catch (err) {
-			if (err.response?.status === 404) {
-				throw new UserDoesNotExistError();
-			}
-			throw err;
-		}
 	}
 
 	async addStudent(data) {
@@ -30,14 +23,7 @@ class StudentService {
 	}
 
 	async deleteStudent(id) {
-		try {
 			await authenticatedAxios.delete(`/students/${id}`);
-		} catch (err) {
-			if (err.response?.status === 404) {
-				throw new UserDoesNotExistError();
-			}
-			throw err;
-		}
 	}
 
 }
