@@ -1,10 +1,66 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/more/more_screen.dart';
 
-class StudentAppHost extends StatelessWidget {
+
+
+class StudentAppHost extends StatefulWidget {
   const StudentAppHost({super.key});
 
   @override
+  State<StudentAppHost> createState() => _App();
+}
+
+class _App extends State<StudentAppHost> {
+
+
+  int selectedIndex = 0;
+
+  final List<Widget> pages = [
+    const AnnouncementScreen(),
+    const Center(child: Text('Assignments')),
+    const MoreScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    if (index == selectedIndex) return;
+    setState(() {
+      selectedIndex = index;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(body: Center(child: Text("test")));
+    return Scaffold(
+      body: IndexedStack(index: selectedIndex, children: pages),
+      bottomNavigationBar: Container(
+        height: 120,
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: colorScheme.outline, width: 2)),
+        ),
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          currentIndex: selectedIndex,
+          selectedItemColor: colorScheme.primary,
+          unselectedItemColor: colorScheme.onPrimary.withValues(alpha: 0.4),
+          onTap: _onItemTapped,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.chat_bubble_outline),
+              label: 'Announcements',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.check_box_outlined),
+              label: 'Assignments',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.menu_outlined),
+              label: 'More',
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
