@@ -97,7 +97,7 @@ export const CheckBoxInput = styled.input`
   accent-color: var(--color-primary);
 `;
 
-export default function CreateNewAssignment({onFinish}) {
+export default function CreateNewAssignment({onFinish,onCancel}) {
   const [openDate, setOpenDate] = useState(false);
   const [date, setDate] = useState("10/9/2025");
 
@@ -150,7 +150,7 @@ export default function CreateNewAssignment({onFinish}) {
         </Checkbox>
       </Form>
       <Actions>
-        <button className="cancel">
+        <button className="cancel" onClick={() => onCancel && onCancel()}>
           <FiX size={18} style={{ marginRight: "8px", color: "#999393" }} />
           Cancel
         </button>
