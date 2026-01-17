@@ -13,9 +13,10 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
-import StudentContextProvider from "./ui/app/single-class/staff/students/StudentContextProvider";
+import StudentContext from "./context/StudentContext";
 import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
+
 
 export default function App() {
 
@@ -24,7 +25,8 @@ export default function App() {
 	const hasFetched = useRef(false);
 
 	const [ loading, setLoading ] = useState(true);
-	const [ user, setUser ] = useState(null);
+	const [user, setUser] = useState(null);
+	const [pupil, setpupil] = useState([]);
 
 	useEffect(() => {
 
@@ -123,9 +125,9 @@ export default function App() {
 
 	return (
     <UserContext.Provider value={{ user, setUser }}>
-      <StudentContextProvider>
+      <StudentContext.Provider value={{ pupil, setpupil }}>
         <RouterProvider router={router} />
-      </StudentContextProvider>
+      </StudentContext.Provider>
     </UserContext.Provider>
   );
 }

@@ -7,6 +7,7 @@ const ErrorNotice = styled("p")`
 	border: 1px solid rgb(170, 0, 0);
 	padding: 10px;
 	border-radius: 10px;
+	width: 100%;
 `;
 
 export default ErrorNotice;
