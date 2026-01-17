@@ -4,11 +4,8 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/core/api_url.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 
-final authenticatedDio = Dio(
-  BaseOptions(
-    baseUrl: baseUrl,
-    headers: {'Content-Type': 'application/json'},
-  ),
+var authenticatedDio = Dio(
+  BaseOptions(baseUrl: baseUrl, headers: {'Content-Type': 'application/json'}),
 );
 
 Completer<void>? _refreshCompleter;
@@ -23,7 +20,9 @@ Future<void> _refreshToken() async {
   try {
     var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
 
-    if (refreshToken == null) throw Exception();
+    if (refreshToken == null) {
+      throw Exception('No refresh token');
+    }
 
     var response = await Dio().post(
       '$baseUrl/auth/refresh',
@@ -52,10 +51,10 @@ void setupAuthenticatedDio() {
           await _refreshCompleter!.future;
         }
 
-        var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
+        var token = await GetIt.I<TokenStorageService>().getAccessToken();
 
-        if (accessToken != null) {
-          options.headers['Authorization'] = 'Bearer $accessToken';
+        if (token != null) {
+          options.headers['Authorization'] = 'Bearer $token';
         }
 
         handler.next(options);
@@ -63,16 +62,15 @@ void setupAuthenticatedDio() {
       onError: (err, handler) async {
         var request = err.requestOptions;
 
-        if (err.response?.statusCode == 401 &&
-            request.extra['retry'] != true) {
+        if (err.response?.statusCode == 401 && request.extra['retry'] != true) {
           request.extra['retry'] = true;
 
           try {
             await _refreshToken();
 
-            var newToken = await GetIt.I<TokenStorageService>().getAccessToken();
+            var token = await GetIt.I<TokenStorageService>().getAccessToken();
 
-            request.headers['Authorization'] = 'Bearer $newToken';
+            request.headers['Authorization'] = 'Bearer $token';
 
             var response = await authenticatedDio.fetch(request);
             return handler.resolve(response);
@@ -80,7 +78,6 @@ void setupAuthenticatedDio() {
             return handler.reject(err);
           }
         }
-
         handler.next(err);
       },
     ),
