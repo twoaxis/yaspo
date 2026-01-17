@@ -130,45 +130,62 @@ class RecordHeader extends StatelessWidget {
               label: 'Download as CSV',
               icon: Icons.download,
               onTap: () async {
-                var nameController = TextEditingController();
 
-                var result = await showCustomDialog(
-                  context: context,
-                  title: "Download grades as CSV",
-                  message: "Enter file name",
-                  confirmText: "Download",
-                  hasInput: true,
-                  controller: nameController,
-                  hintText: "Enter file name",
-                );
-
-                if (result == null) return;
-                var (confirmed, _) = result;
-                if (!confirmed) return;
-
-                var fileName = nameController.text.trim();
-                if (fileName.isEmpty) return;
-
-                var rows = [
-                  ["Student Name", "Grade"],
-                ];
-
-                for (var r in records) {
-                  rows.add([
-                    if(context.mounted) context.read<StudentCubit>().getStudentById(r.studentId)!.name.toLowerCase(),
-                    r.grade,
-                  ]);
+                if (records.isEmpty) {
+                  showTimedModalNotice(
+                    context: context,
+                    duration: const Duration(seconds: 3),
+                    icon: Icons.warning_amber_rounded,
+                    iconColor: Colors.yellow.shade700,
+                    text: "No students record in this grade sheet",
+                    onComplete: (_) {},
+                  );
                 }
-                await GetIt.I<DownloadCsvService>().downloadCSV(fileName, rows);
-                if (!context.mounted) return;
-                showTimedModalNotice(
-                  context: context,
-                  duration: Duration(seconds: 3),
-                  icon: Icons.check_circle_outline,
-                  iconColor: colorScheme.tertiary,
-                  text: "Download grade sheet CSV successfully",
-                  onComplete: (_) {},
-                );
+                else {
+                  var nameController = TextEditingController();
+
+                  var result = await showCustomDialog(
+                    context: context,
+                    title: "Download grades as CSV",
+                    message: "Enter file name",
+                    confirmText: "Download",
+                    hasInput: true,
+                    controller: nameController,
+                    hintText: "Enter file name",
+                  );
+
+                  if (result == null) return;
+                  var (confirmed, _) = result;
+                  if (!confirmed) return;
+
+                  var fileName = nameController.text.trim();
+                  if (fileName.isEmpty) return;
+
+                  var rows = [
+                    ["Student Name", "Grade"],
+                  ];
+
+                  for (var r in records) {
+                    rows.add([
+                      if(context.mounted) context
+                          .read<StudentCubit>()
+                          .getStudentById(r.studentId)!
+                          .name.toLowerCase(),
+                      r.grade,
+                    ]);
+                  }
+                  await GetIt.I<DownloadCsvService>().downloadCSV(
+                      fileName, rows);
+                  if (!context.mounted) return;
+                  showTimedModalNotice(
+                    context: context,
+                    duration: Duration(seconds: 3),
+                    icon: Icons.check_circle_outline,
+                    iconColor: colorScheme.tertiary,
+                    text: "Download grade sheet CSV successfully",
+                    onComplete: (_) {},
+                  );
+                }
               },
             ),
           ],
