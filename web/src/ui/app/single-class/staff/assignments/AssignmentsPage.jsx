@@ -1,9 +1,10 @@
 import React from 'react'
-
+import Button from '../../../../common/input/Button'
+import CreateNewAssignment from './CreateNewAssignment'
 export default function Assignments() {
     return (
         <>
-            <h2>Assignments</h2>
+            <CreateNewAssignment></CreateNewAssignment>
         </>
     )
 }
