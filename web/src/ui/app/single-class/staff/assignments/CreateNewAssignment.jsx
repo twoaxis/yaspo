@@ -7,9 +7,9 @@ import { FiCalendar, FiX } from "react-icons/fi";
 
 export const Wrapper = styled.div`
   padding: 40px 60px;
-  height:100vh;
-  display:flex;
-  flex-direction:column;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
 `;
 
 export const Title = styled.p`
@@ -19,7 +19,7 @@ export const Title = styled.p`
 
 export const Form = styled.div`
   max-width: 700px;
-  flex:1;
+  flex: 1;
 `;
 
 export const Group = styled.div`
@@ -97,7 +97,7 @@ export const CheckBoxInput = styled.input`
   accent-color: var(--color-primary);
 `;
 
-export default function CreateNewAssignment() {
+export default function CreateNewAssignment({onFinish}) {
   const [openDate, setOpenDate] = useState(false);
   const [date, setDate] = useState("10/9/2025");
 
@@ -154,7 +154,9 @@ export default function CreateNewAssignment() {
           <FiX size={18} style={{ marginRight: "8px", color: "#999393" }} />
           Cancel
         </button>
-        <Button>Create Assignment</Button>
+        <Button onClick={() => onFinish && onFinish()}>
+          Create Assignment
+        </Button>
       </Actions>
 
       {openDate && (
