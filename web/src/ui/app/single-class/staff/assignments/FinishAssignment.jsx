@@ -33,20 +33,20 @@ const Message = styled.p`
 
 export default function FinishAssignment({ onFinish }) {
   return (
-    <Wrapper>
-      <Content>
-        <IconBox>
-          <FiCheck size={40} color="var(--color-background)" />
-        </IconBox>
+	<Wrapper>
+	  <Content>
+		<IconBox>
+		  <FiCheck size={40} color="var(--color-background)" />
+		</IconBox>
 
-        <Message>
-          Your assignment has been
-          <br />
-          created successfully!
-        </Message>
+		<Message>
+		  Your assignment has been
+		  <br />
+		  created successfully!
+		</Message>
 
-        <Button>View Assignment</Button>
-      </Content>
-    </Wrapper>
+		<Button>View Assignment</Button>
+	  </Content>
+	</Wrapper>
   );
 }
