@@ -98,18 +98,17 @@ export const Toggle = styled.button`
 export default function StudentsPage() {
 	const studentservice = new StudentService();
 
-	const { pupil, setpupil} = useContext(StudentContext);
+	const { students, setStudents } = useContext(StudentContext);
 	const [openedOptions, setOpenedOptions] = useState(null);
 	const [showModal, setShowModal] = useState(false);
 	const [Error, setError] = useState(false);
-		const [pending, setPending] = useState(true);
-	
+	const [pending, setPending] = useState(true);
 
 
 	const handleDeleteStudent = async (student) => {
 		try {
 			await studentservice.deleteStudent(student.id);
-			setpupil((prev) => prev.filter((s) => s.id !== student.id));
+			setStudents((prev) => prev.filter((s) => s.id !== student.id));
 		} catch (err) {
 			console.error(err);
 		}
@@ -126,7 +125,7 @@ export default function StudentsPage() {
 
 		(async () => {
 			try {
-				setpupil( await studentservice.getStudents());
+				setStudents( await studentservice.getStudents());
 			} catch {
 				setError(true);
 			}finally {
@@ -146,7 +145,7 @@ export default function StudentsPage() {
         </BtnAdd>
         <AddContainer>
           {pending && <Loading icon={faSpinner} spin={true} />}
-          {pupil.map((student, index) => (
+          {students.map((student, index) => (
             <List key={index}>
               {Error && <ErrorNotice>Failed to load students</ErrorNotice>}
 

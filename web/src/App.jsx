@@ -25,8 +25,8 @@ export default function App() {
 	const hasFetched = useRef(false);
 
 	const [ loading, setLoading ] = useState(true);
-	const [user, setUser] = useState(null);
-	const [pupil, setpupil] = useState([]);
+	const [ user, setUser ] = useState(null);
+	const [ students , setStudents ] = useState([]);
 
 	useEffect(() => {
 
@@ -124,10 +124,10 @@ export default function App() {
 	}
 
 	return (
-    <UserContext.Provider value={{ user, setUser }}>
-      <StudentContext.Provider value={{ pupil, setpupil }}>
-        <RouterProvider router={router} />
-      </StudentContext.Provider>
-    </UserContext.Provider>
+	<UserContext.Provider value={{ user, setUser }}>
+		<StudentContext.Provider value={{ students, setStudents }}>
+			<RouterProvider router={router} />
+		</StudentContext.Provider>
+	</UserContext.Provider>
   );
 }

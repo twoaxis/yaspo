@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
-import StudentService from "../../../../../services/student.service";
-import StudentContext from "../../../../../context/StudentContext";
+import StudentService from "../../services/student.service";
+import StudentContext from "../StudentContext";
 
 export default function StudentContextProvider({ children }) {
-	const [pupil, setpupil] = useState([]);
+	const [ students, setStudents ] = useState([]);
 	const studentservice = new StudentService();
 
 	const fetchStudents = async () => {
-		setpupil(await studentservice.getStudents());
+		setStudents(await studentservice.getStudents());
 	};
 
 	useEffect(() => {
@@ -15,7 +15,7 @@ export default function StudentContextProvider({ children }) {
 	}, []);
 
 	return (
-		<StudentContext.Provider value={{ pupil, setpupil, fetchStudents }}>
+		<StudentContext.Provider value={{ students, setStudents, fetchStudents }}>
 			{children}
 		</StudentContext.Provider>
 	);

@@ -39,7 +39,7 @@ export const CreationDiv = styled.div`
 `;
 export default function StudentModal({ onDismiss }) {
 	const studentservice = new StudentService();
-	const { setpupil } = useContext(StudentContext);
+	const { setStudents } = useContext(StudentContext);
 	const [serverError, setServerError] = useState("");
 	const [sendInstruct, setSendInstruct] = useState(true);
 	const [student, setStudent] = useState({
@@ -106,7 +106,7 @@ export default function StudentModal({ onDismiss }) {
 
 		try {
 			await studentservice.addStudent(AutoPass);
-			setpupil((prev) => [...prev, AutoPass]);
+			setStudents((prev) => [...prev, AutoPass]);
 			onDismiss();
 		} catch (err) {
 			if (err instanceof EmailAlreadyExistsError) {
