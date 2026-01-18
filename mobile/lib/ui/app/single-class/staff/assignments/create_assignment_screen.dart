@@ -69,88 +69,93 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                ThemedInputField(
-                  labelText: 'Assignment Title',
-                  hintText: 'Algebra Worksheet 1',
-                  controller: assignmentController,
-                  textInputAction: TextInputAction.next,
-                ),
-                ThemedInputField(
-                  labelText: 'Description',
-                  hintText: 'Assignment Content',
-                  controller: descriptionController,
-                  textInputAction: TextInputAction.next,
-                  keyboardType: TextInputType.multiline,
-                ),
-                ThemedInputField(
-                  labelText: 'Due Date',
-                  hintText: '10/10/2025',
-                  controller: dueDateController,
-                  textInputAction: TextInputAction.next,
-                  suffixIcon: Icons.calendar_today_outlined,
-                  readonly: true,
-                  ontap: () => _pickDate(context),
-                ),
-                ThemedInputField(
-                  labelText: 'Total Marks',
-                  hintText: '100',
-                  controller: totalMarksController,
-                  textInputAction: TextInputAction.next,
-                  keyboardType: TextInputType.number,
-                ),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: colorScheme.primary.withAlpha(204),
-                  checkColor: colorScheme.surface,
-                  title: Text(
-                    "Visible",
-                    style: TextStyle(
-                      color: colorScheme.onPrimary,
-                      fontSize: 16,
-                    ),
-                  ),
-                  value: visible,
-                  onChanged: (value) {
-                    setState(() {
-                      visible = value!;
-                    });
-                  },
-                ),
-                SizedBox(height: 130),
-                PrimaryButton(
-                  text: 'Create Assignment',
-                  onPressed: () {
-                    if (assignmentController.text.isNotEmpty &&
-                        descriptionController.text.isNotEmpty &&
-                        dueDateController.text.isNotEmpty &&
-                        totalMarksController.text.isNotEmpty &&
-                        _selectedDueDate != null) {
-                      var newAssignment = {
-                        'title': assignmentController.text,
-                        'description': descriptionController.text,
-                        'dueDate': _selectedDueDate,
-                        'totalMarks': totalMarksController.text,
-                        'isCompleted': false,
-                      };
-
-                      Navigator.pop(context, newAssignment);
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Please fill all fields'),
-                          backgroundColor: Colors.red,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SingleChildScrollView(
+                child: Expanded(
+                  child: Column(
+                    children: [
+                      ThemedInputField(
+                        labelText: 'Assignment Title',
+                        hintText: 'Algebra Worksheet 1',
+                        controller: assignmentController,
+                        textInputAction: TextInputAction.next,
+                      ),
+                      ThemedInputField(
+                        labelText: 'Description',
+                        hintText: 'Assignment Content',
+                        controller: descriptionController,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.multiline,
+                      ),
+                      ThemedInputField(
+                        labelText: 'Due Date',
+                        hintText: '10/10/2025',
+                        controller: dueDateController,
+                        textInputAction: TextInputAction.next,
+                        suffixIcon: Icons.calendar_today_outlined,
+                        readonly: true,
+                        ontap: () => _pickDate(context),
+                      ),
+                      ThemedInputField(
+                        labelText: 'Total Marks',
+                        hintText: '100',
+                        controller: totalMarksController,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.number,
+                      ),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: colorScheme.primary.withAlpha(204),
+                        checkColor: colorScheme.surface,
+                        title: Text(
+                          "Visible",
+                          style: TextStyle(
+                            color: colorScheme.onPrimary,
+                            fontSize: 16,
+                          ),
                         ),
-                      );
-                    }
-                  },
+                        value: visible,
+                        onChanged: (value) {
+                          setState(() {
+                            visible = value!;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 34),
-              ],
-            ),
+              ),
+              PrimaryButton(
+                text: 'Create Assignment',
+                onPressed: () {
+                  if (assignmentController.text.isNotEmpty &&
+                      descriptionController.text.isNotEmpty &&
+                      dueDateController.text.isNotEmpty &&
+                      totalMarksController.text.isNotEmpty &&
+                      _selectedDueDate != null) {
+                    var newAssignment = {
+                      'title': assignmentController.text,
+                      'description': descriptionController.text,
+                      'dueDate': _selectedDueDate,
+                      'totalMarks': totalMarksController.text,
+                      'isCompleted': false,
+                    };
+
+                    Navigator.pop(context, newAssignment);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Please fill all fields'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
           ),
         ),
       ),
