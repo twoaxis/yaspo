@@ -48,7 +48,7 @@ void main() async {
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
   GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
   GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
-  GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
+  var tokens = GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
@@ -61,21 +61,18 @@ void main() async {
   }
 
   setupAuthenticatedDio();
+  var refreshToken = await tokens.getRefreshToken();
+  if (refreshToken == null) return;
+
   try {
-    await refreshTokenIfNeeded();
+    var response = await GetIt.I<AuthService>().refresh(refreshToken);
+    await tokens.setTokens(response.accessToken, response.refreshToken);
 
-    var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
-
-    if (accessToken != null && accessToken.isNotEmpty) {
-      userCubit.setUserModel(
-        TokenUtil.decodeToken(accessToken),
-      );
-    }
-  } catch (_) {
-    await GetIt.I<TokenStorageService>().clearTokens();
+    userCubit.setUserModel(TokenUtil.decodeToken(response.accessToken));
+  } on InvalidCredentialException {
+    await tokens.clearTokens();
     userCubit.setUserModel(null);
-  }
-
+  } catch (_) {}
 
   runApp(
     MultiBlocProvider(
@@ -98,34 +95,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   refreshUserToken();
-  // }
-  //
-  // Future<void> refreshUserToken() async {
-  //   var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-  //   if (refreshToken == null) return;
-  //
-  //   try {
-  //     var response = await GetIt.I<AuthService>().refresh(refreshToken);
-  //     await GetIt.I<TokenStorageService>().setTokens(
-  //       response.accessToken,
-  //       response.refreshToken,
-  //     );
-  //
-  //     if (mounted) {
-  //       context.read<UserCubit>().setUserModel(
-  //         TokenUtil.decodeToken(response.accessToken),
-  //       );
-  //     }
-  //   } on InvalidCredentialException {
-  //     await GetIt.I<TokenStorageService>().clearTokens();
-  //
-  //     if (mounted) context.read<UserCubit>().setUserModel(null);
-  //   } catch (_) {}
-  // }
 
   @override
   Widget build(BuildContext context) {
