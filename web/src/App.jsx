@@ -13,8 +13,10 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
+import StudentContext from "./context/StudentContext";
 import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
+
 
 export default function App() {
 
@@ -24,6 +26,7 @@ export default function App() {
 
 	const [ loading, setLoading ] = useState(true);
 	const [ user, setUser ] = useState(null);
+	const [ students , setStudents ] = useState([]);
 
 	useEffect(() => {
 
@@ -121,9 +124,10 @@ export default function App() {
 	}
 
 	return (
-		<UserContext.Provider value={{ user, setUser }}>
+	<UserContext.Provider value={{ user, setUser }}>
+		<StudentContext.Provider value={{ students, setStudents }}>
 			<RouterProvider router={router} />
-		</UserContext.Provider>
-
-	);
+		</StudentContext.Provider>
+	</UserContext.Provider>
+  );
 }

@@ -1,4 +1,4 @@
-import{ useState }from "react";
+import { React, useState, useEffect, useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
@@ -6,13 +6,17 @@ import {
 	faEllipsisV,
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
-import Button from "../../../../common/input/Button";
-import Modal from "../../../../common/prompts/Modal";
-import InputField from "../../../../common/input/InputField";
+import StudentService from "../../../../../services/student.service";
+import StudentContext from "../../../../../context/StudentContext";
+import StudentModal from "./StudentModal";
+import ErrorNotice from "../../../../common/notice/Error";
+import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+
 
 export const AddContainer = styled.div`
-	width: 700px;
-	margin: 50px auto;
+	width: 100%;
+	height: 100%;
+	padding: 30px;
 `;
 
 export const BtnAdd = styled.div`
@@ -42,6 +46,7 @@ export const List = styled.div`
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	position: relative;
 `;
 export const Profilediv = styled.div`
 	width: calc(100%-48px);
@@ -54,136 +59,125 @@ export const Icon = styled(FontAwesomeIcon)`
 	height: auto;
 	margin-left: 12px;
 `;
+export const Loading = styled(FontAwesomeIcon)`
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	margin: auto;
+	font-size: 40px;
+`;
 export const Name = styled.p`
 	font-size: 18px;
 	font-weight: 100;
 	margin: 0 20px;
 `;
 
-export const Form = styled.form`
-	z-index: 2;
-	background-color: white;
-	border-radius: 15px;
-`;
-export const Text = styled.p`
-	font-size: 24px;
-`;
-export const CheckBox = styled.input`
-	accent-color: #a72222;
-	width: 15px;
-	height: 15px;
-	margin-right: 10px;
-`;
-export const CheckDiv = styled.div`
-	display: flex;
-	align-items: center;
-	padding-top: 20px;
-`;
-export const Disabled = styled.div`
-	opacity: 0.2;
-`;
-export const LoginButton = styled(Button)`
-	margin-top: 20px;
-`;
-export const LoginDiv = styled.div`
+export const Toggle = styled.button`
+	position: absolute;
+	border: solid 1px var(--color-border);
+	right: 40px;
+	bottom: 8px;
+	height: 30px;
+	width: 100px;
+	box-shadow: 0 0 10px #0003;
+	background: white;
 	display: flex;
 	justify-content: center;
+	align-items: center;
+	border-radius: 5px;
+	color: black;
+	cursor: pointer;
+	&:hover {
+		background: #eee;
+	}
 `;
 
 
 export default function StudentsPage() {
-	const [ showModal, setShowModal ] = useState(false);
-	return (
-		<>
-			{showModal && <Modal onDismiss={() => setShowModal(false)}>
-				<Form>
-					<Text>Add Student</Text>
-					<InputField
-						id="name"
-						label="Name"
-						name="name"
-						type="text"
-						placeholder="Enter your name"
-					/>
-					<InputField
-						id="email"
-						label="Email"
-						name="email"
-						type="email"
-						placeholder="Enter your email"
-					/>
-					<CheckDiv>
-						<CheckBox
-							id="autoGenerate"
-							type="checkbox"
-							onClick={() => {
-								// setischecked(!ischecked);
-							}}
-						></CheckBox>
-						<label htmlFor="autoGenerate">Auto generate password</label>
-					</CheckDiv>
-					{true ? (
-						<>
-							<InputField
-								id="password"
-								label="Password"
-								name="password"
-								type="password"
-								placeholder="•••••••••••••••••"
-							/>
-							<CheckDiv>
-								<CheckBox
-									id="send-instruct"
-									type="checkbox"
-									checked
-								></CheckBox>
-								<label htmlFor="send-instruct">
-									Send user instructions on how to login
-								</label>
-							</CheckDiv>
-							<LoginDiv>
-								<LoginButton>Create Student</LoginButton>
-							</LoginDiv>
-						</>
-					) : (
-						<>
-							<Disabled>
-								<CheckDiv>
-									<CheckBox
-										id="send-instruct"
-										type="checkbox"
-										checked
-										readOnly
-									></CheckBox>
-									<label htmlFor="send-instruct">
-										Send user instructions via email on how to login
-									</label>
-								</CheckDiv>
-							</Disabled>
-							<LoginDiv>
-								<LoginButton>Create Student</LoginButton>
-							</LoginDiv>
-						</>
-					)}
-				</Form>
+	const studentservice = new StudentService();
 
-			</Modal>}
-			<AddContainer>
-				<BtnAdd>
-					<BtnDiv onClick={()=>setShowModal(true)}>
-						<FontAwesomeIcon icon={faAdd} size="2xl" />
-					</BtnDiv>
-				</BtnAdd>
-				<List>
-					<Profilediv>
-						<Icon icon={faCircleUser}></Icon>
-						<Name>Rodina Hazem </Name>
-					</Profilediv>
-					<BtnDiv>
-						<FontAwesomeIcon icon={faEllipsisV} size="xl" />
-					</BtnDiv>
-				</List>
-			</AddContainer>
-		</>
-	);
+	const { students, setStudents } = useContext(StudentContext);
+	const [openedOptions, setOpenedOptions] = useState(null);
+	const [showModal, setShowModal] = useState(false);
+	const [Error, setError] = useState(false);
+	const [pending, setPending] = useState(true);
+
+
+	const handleDeleteStudent = async (student) => {
+		try {
+			await studentservice.deleteStudent(student.id);
+			setStudents((prev) => prev.filter((s) => s.id !== student.id));
+		} catch (err) {
+			console.error(err);
+		}
+	};
+	const handleToggleOptions = (index) => {
+		if (openedOptions === index) {
+			setOpenedOptions(null);
+		} else {
+			setOpenedOptions(index);
+		}
+	};
+
+	useEffect(() => {
+
+		(async () => {
+			try {
+				setStudents( await studentservice.getStudents());
+			} catch {
+				setError(true);
+			}finally {
+				setPending(false);
+			} 
+		})();
+	}, []);
+	return (
+    <>
+      {showModal && <StudentModal onDismiss={() => setShowModal(false)} />}
+
+      <AddContainer onClick={() => setOpenedOptions(null)}>
+        <BtnAdd>
+          <BtnDiv onClick={() => setShowModal(true)}>
+            <FontAwesomeIcon icon={faAdd} size="2xl" />
+          </BtnDiv>
+        </BtnAdd>
+        <AddContainer>
+          {pending && <Loading icon={faSpinner} spin={true} />}
+          {students.map((student, index) => (
+            <List key={index}>
+              {Error && <ErrorNotice>Failed to load students</ErrorNotice>}
+
+              <Profilediv>
+                <Icon icon={faCircleUser}></Icon>
+                <Name>{student.name}</Name>
+              </Profilediv>
+              <BtnDiv>
+                <FontAwesomeIcon
+                  icon={faEllipsisV}
+                  size="xl"
+                  onClick={(e) => {
+                    handleToggleOptions(index);
+                    e.stopPropagation();
+                  }}
+                />
+                {openedOptions === index ? (
+                  <Toggle
+                    onClick={() => {
+                      handleDeleteStudent(student);
+                    }}
+                  >
+                    Delete
+                  </Toggle>
+                ) : (
+                  ""
+                )}
+              </BtnDiv>
+            </List>
+          ))}
+        </AddContainer>
+      </AddContainer>
+    </>
+  );
 }
