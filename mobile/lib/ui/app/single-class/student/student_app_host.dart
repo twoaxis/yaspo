@@ -3,8 +3,6 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/more/more_screen.dart';
 
-
-
 class StudentAppHost extends StatefulWidget {
   const StudentAppHost({super.key});
 

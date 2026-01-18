@@ -1,12 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/notification_service.dart';
+import 'package:yaspo_mobile/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/more/row_item.dart';
+import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
+import 'package:yaspo_mobile/values/version.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    Future<void> logout() async {
+      String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
+
+      String? refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+      await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
+      await GetIt.I<TokenStorageService>().clearTokens();
+
+      if (context.mounted) {
+        context.read<UserCubit>().setUserModel(null);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const OnboardingScreen()),
+          (route) => false,
+        );
+      }
+    }
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
@@ -14,32 +41,35 @@ class MoreScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-              Text(
-                'Math 2025',
-                style: TextStyle(
-                  fontSize: 24,
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
+              BlocBuilder<UserCubit, User?>(
+                builder: (context, user) {
+                  if (user == null || user.tenant == null) {
+                    return const SizedBox.shrink();
+                  }
+                  return Text(
+                    user.tenant!.name,
+                    style: TextStyle(
+                      fontSize: 24,
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  );
+                },
               ),
-              const SizedBox(height: 24),
-
-
+              SizedBox(height: 24),
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: colorScheme.onSecondary,
+                    color: Theme.of(context).colorScheme.onSecondary,
                     width: 1,
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                   child: Row(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(25),
                         child: Image.asset(
                           "assets/images/profile_picture.png",
                           width: 50,
@@ -47,19 +77,37 @@ class MoreScreen extends StatelessWidget {
                           fit: BoxFit.contain,
                         ),
                       ),
-                      const SizedBox(width: 15),
+                      SizedBox(width: 15),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Mr. Mohamed Eldahoury',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: colorScheme.onPrimary,
-                              ),
+                            BlocBuilder<UserCubit, User?>(
+                              builder: (context, user) {
+                                if (user == null) {
+                                  return Text(
+                                    'You',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimary,
+                                    ),
+                                  );
+                                }
+                                return Text(
+                                  user.name,
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
+                                  ),
+                                );
+                              },
                             ),
                             const SizedBox(height: 1),
                             Text(
@@ -67,67 +115,70 @@ class MoreScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w400,
                                 fontSize: 12,
-                                color: colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Icon(
-                        Icons.arrow_forward_ios_outlined,
-                        size: 24,
-                        color: colorScheme.onPrimary,
+
+                      IconButton(
+                        icon: Icon(
+                          Icons.arrow_forward_ios_outlined,
+                          size: 24,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                        onPressed: () {},
                       ),
                     ],
                   ),
                 ),
               ),
-
               const SizedBox(height: 25),
-
-
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: colorScheme.onSecondary,
+                    color: Theme.of(context).colorScheme.onSecondary,
                     width: 1,
                   ),
                 ),
                 child: Column(
                   children: [
-                    _RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
-                    Divider(color: colorScheme.onSecondary, height: 2),
-                    _RowItem(icon: Icons.file_copy_outlined, title: 'Grades', onTap: () {}),
-                    Divider(color: colorScheme.onSecondary, height: 2),
-
+                    RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
+                    Divider(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                      height: 2,
+                    ),
+                    RowItem(
+                      icon: Icons.file_copy_outlined,
+                      title: 'Grade Sheets',
+                      onTap: () {},
+                    ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 15),
-
-
-              GestureDetector(
-                onTap: () {
-
+              SizedBox(height: 24),
+              InkWell(
+                onTap: () async {
+                  await logout();
                 },
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: colorScheme.onSecondary,
+                      color: Theme.of(context).colorScheme.onSecondary,
                       width: 1,
                     ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                    padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                     child: Row(
                       children: [
                         Icon(
                           Icons.logout,
                           size: 20,
-                          color: colorScheme.primary,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -135,7 +186,7 @@ class MoreScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
-                            color: colorScheme.primary,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ],
@@ -143,14 +194,12 @@ class MoreScreen extends StatelessWidget {
                   ),
                 ),
               ),
-
               const SizedBox(height: 20),
-
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: colorScheme.onSecondary,
+                    color: Theme.of(context).colorScheme.onSecondary,
                     width: 1,
                   ),
                 ),
@@ -158,63 +207,83 @@ class MoreScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.build, size: 20, color: colorScheme.onPrimary),
+                              Icon(
+                                Icons.build,
+                                size: 20,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 'App Version',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w400,
-                                  color: colorScheme.onPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            '1.0.0',
+                          Text(
+                            VERSION,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
-                              color: Color(0x99000000),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimary.withValues(alpha: 0.6),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Divider(color: colorScheme.onSecondary, height: 2),
+                    Divider(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                      height: 2,
+                    ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                      padding: EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 20,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.build, size: 20, color: colorScheme.onPrimary),
+                              Icon(
+                                Icons.build,
+                                size: 20,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 'Build Number',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w400,
-                                  color: colorScheme.onPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            '15',
+                          Text(
+                            BUILD_NUMBER.toString(),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
-                              color: Color(0x99000000),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimary.withValues(alpha: 0.6),
                             ),
                           ),
                         ],
@@ -225,44 +294,6 @@ class MoreScreen extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RowItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  const _RowItem({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        alignment: Alignment.centerLeft,
-        child: Row(
-          children: [
-            Icon(icon, color: colorScheme.onPrimary),
-            const SizedBox(width: 15),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
-                color: colorScheme.onPrimary,
-              ),
-            ),
-          ],
         ),
       ),
     );
