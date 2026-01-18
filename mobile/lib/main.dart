@@ -61,6 +61,21 @@ void main() async {
   }
 
   setupAuthenticatedDio();
+  try {
+    await refreshTokenIfNeeded();
+
+    var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
+
+    if (accessToken != null && accessToken.isNotEmpty) {
+      userCubit.setUserModel(
+        TokenUtil.decodeToken(accessToken),
+      );
+    }
+  } catch (_) {
+    await GetIt.I<TokenStorageService>().clearTokens();
+    userCubit.setUserModel(null);
+  }
+
 
   runApp(
     MultiBlocProvider(
@@ -83,35 +98,34 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  @override
-  void initState() {
-    super.initState();
-    refreshUserToken();
-  }
-
-  Future<void> refreshUserToken() async {
-    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-    if (refreshToken == null) return;
-
-    try {
-      var response = await GetIt.I<AuthService>().refresh(refreshToken);
-
-      await GetIt.I<TokenStorageService>().setTokens(
-        response.accessToken,
-        response.refreshToken,
-      );
-
-      if (mounted) {
-        context.read<UserCubit>().setUserModel(
-          TokenUtil.decodeToken(response.accessToken),
-        );
-      }
-    } on InvalidCredentialException {
-      await GetIt.I<TokenStorageService>().clearTokens();
-
-      if (mounted) context.read<UserCubit>().setUserModel(null);
-    } catch (_) {}
-  }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   refreshUserToken();
+  // }
+  //
+  // Future<void> refreshUserToken() async {
+  //   var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+  //   if (refreshToken == null) return;
+  //
+  //   try {
+  //     var response = await GetIt.I<AuthService>().refresh(refreshToken);
+  //     await GetIt.I<TokenStorageService>().setTokens(
+  //       response.accessToken,
+  //       response.refreshToken,
+  //     );
+  //
+  //     if (mounted) {
+  //       context.read<UserCubit>().setUserModel(
+  //         TokenUtil.decodeToken(response.accessToken),
+  //       );
+  //     }
+  //   } on InvalidCredentialException {
+  //     await GetIt.I<TokenStorageService>().clearTokens();
+  //
+  //     if (mounted) context.read<UserCubit>().setUserModel(null);
+  //   } catch (_) {}
+  // }
 
   @override
   Widget build(BuildContext context) {

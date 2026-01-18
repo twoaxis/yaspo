@@ -10,7 +10,7 @@ var authenticatedDio = Dio(
 
 Completer<void>? _refreshCompleter;
 
-Future<void> _refreshToken() async {
+Future<void> refreshTokenIfNeeded() async {
   if (_refreshCompleter != null) {
     return _refreshCompleter!.future;
   }
@@ -19,10 +19,7 @@ Future<void> _refreshToken() async {
 
   try {
     var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-
-    if (refreshToken == null) {
-      throw Exception('No refresh token');
-    }
+    if (refreshToken == null) throw Exception();
 
     var response = await Dio().post(
       '$baseUrl/auth/refresh',
@@ -52,7 +49,6 @@ void setupAuthenticatedDio() {
         }
 
         var token = await GetIt.I<TokenStorageService>().getAccessToken();
-
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
@@ -66,18 +62,16 @@ void setupAuthenticatedDio() {
           request.extra['retry'] = true;
 
           try {
-            await _refreshToken();
-
+            await refreshTokenIfNeeded();
             var token = await GetIt.I<TokenStorageService>().getAccessToken();
-
             request.headers['Authorization'] = 'Bearer $token';
-
             var response = await authenticatedDio.fetch(request);
             return handler.resolve(response);
           } catch (_) {
             return handler.reject(err);
           }
         }
+
         handler.next(err);
       },
     ),
