@@ -75,12 +75,15 @@ class AssignmentWidget extends StatelessWidget {
       ),
       child: Center(
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              title,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
+              ),
             ),
-            Spacer(),
+            SizedBox(width: 15,),
             Text(
               statusText,
               style: TextStyle(
