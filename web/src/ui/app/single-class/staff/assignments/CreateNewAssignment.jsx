@@ -1,0 +1,174 @@
+import Modal from "../../../../common/prompts/Modal";
+import Button from "../../../../common/input/Button";
+import styled from "styled-components";
+import { useState } from "react";
+import DateModal from "./DateModel";
+import { FiCalendar, FiX } from "react-icons/fi";
+
+export const Wrapper = styled.div`
+	padding: 40px 60px;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+`;
+
+export const Title = styled.p`
+	font-size: 30px;
+	margin-bottom: 30px;
+`;
+
+export const Form = styled.div`
+	max-width: 700px;
+	flex: 1;
+`;
+
+export const Group = styled.div`
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	margin-bottom: 22px;
+`;
+
+export const Label = styled.label`
+	display: block;
+	margin-bottom: 8px;
+	font-size: 14px;
+	width: 20%;
+`;
+export const Input = styled.input`
+	width: 50%;
+	height: 48px;
+	border-radius: 8px;
+	border: 1px solid black;
+	padding: 0 14px;
+	font-size: 14px;
+`;
+
+export const TextArea = styled.textarea`
+	width: 70%;
+	height: 150px;
+	border-radius: 8px;
+	border: 1px solid black;
+	padding: 14px;
+	resize: none;
+`;
+
+export const DateField = styled.div`
+	position: relative;
+	cursor: pointer;
+	width: 50%;
+`;
+
+export const CalendarIcon = styled.span`
+	position: absolute;
+	left: 300px;
+	top: 50%;
+	transform: translateY(-50%);
+`;
+export const Checkbox = styled.label`
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 25px 0;
+	font-size: 14px;
+`;
+
+export const Actions = styled.div`
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+
+	.cancel {
+		height: 52px;
+		padding: 0 25px;
+		border-radius: 7px;
+		border: none;
+		background: var(--color-background-secondary);
+		cursor: pointer;
+		font-size: 16px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #5e5d5d;
+	}
+`;
+
+export const CheckBoxInput = styled.input`
+	accent-color: var(--color-primary);
+`;
+
+export default function CreateNewAssignment({onFinish,onCancel}) {
+	const [openDate, setOpenDate] = useState(false);
+	const [date, setDate] = useState("10/9/2025");
+
+	return (
+		<Wrapper>
+			<Title>Create New Assignment</Title>
+
+			<Form>
+				<Group>
+					<Label>Assignment Title:</Label>
+					<Input placeholder="Algebra Worksheet 1" />
+				</Group>
+
+				<Group>
+					<Label
+						style={{
+							height: "150px",
+							display: "flex",
+							justifyContent: "flex-start",
+						}}
+					>
+						Description:
+					</Label>
+					<TextArea placeholder="Assignment Content" />
+				</Group>
+
+				<Group>
+					<Label>Due Date:</Label>
+					<DateField onClick={() => setOpenDate(true)}>
+						<Input
+							value={date.date}
+							placeholder="10/9/2025"
+							readOnly
+							style={{ width: "100%" }}
+						/>
+						<CalendarIcon>
+							<FiCalendar size={18} />
+						</CalendarIcon>
+					</DateField>
+				</Group>
+
+				<Group>
+					<Label>Total Marks:</Label>
+					<Input placeholder="100" style={{ width: "70px" }} />
+				</Group>
+
+				<Checkbox>
+					<CheckBoxInput type="checkbox"/>
+					<span>Visible to Students</span>
+				</Checkbox>
+			</Form>
+			<Actions>
+				<button className="cancel" onClick={() => onCancel && onCancel()}>
+					<FiX size={18} style={{ marginRight: "8px", color: "#999393" }} />
+					Cancel
+				</button>
+				<Button onClick={() => onFinish && onFinish()}>
+					Create Assignment
+				</Button>
+			</Actions>
+
+			{openDate && (
+				<Modal width={420} onDismiss={() => setOpenDate(false)}>
+					<DateModal
+						onSet={(d) => {
+							setDate(d);
+							setOpenDate(false);
+						}}
+					/>
+				</Modal>
+			)}
+		</Wrapper>
+	);
+}
