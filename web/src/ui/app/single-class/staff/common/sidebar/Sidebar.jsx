@@ -94,49 +94,47 @@ export const SettingsIcon = styled(FontAwesomeIcon)`
 export default function Sidebar() {
 	const {user, setUser}=useContext(UserContext);
 	return (
-		<>
-			<SidebarContainer>
-				<SidebarTitle>
-					<Title>{user?.tenant?.name}</Title>
-				</SidebarTitle>
-				<SidebarList>
-					<ListItem to="/staff/announcements">
-						<ItemIcon icon={faMessage} />
-						<ItemName>Announcements</ItemName>
-					</ListItem>
-					<ListItem to="/staff/quizzes">
-						<ItemIcon icon={faBars} />
-						<ItemName>Quizzes</ItemName>
-					</ListItem>
-					<ListItem to="/staff/gradesheets">
-						<ItemIcon icon={faFile} />
-						<ItemName>Grade Sheet</ItemName>
-					</ListItem>
-					<ListItem to="/staff/assignments">
-						<ItemIcon icon={faSquareCheck} />
-						<ItemName>Assignments</ItemName>
-					</ListItem>
-					<ListItem to="/staff/students">
-						<ItemIcon icon={faPeopleGroup} />
-						<ItemName>Students</ItemName>
-					</ListItem>
-					<ListItem to="/staff/settings">
-						<ItemIcon icon={faGear} />
-						<ItemName>Settings</ItemName>
-					</ListItem>
-				</SidebarList>
-				<SidebarProfile>
-					<SidebarProfileDetails>
-						<ProfileAvatar icon={faCircleUser}/>
-						<ProfileName>
-							John Smith
-						</ProfileName>
-					</SidebarProfileDetails>
-					<SidebarProfileSettings>
-						<SettingsIcon  icon={faGear} />
-					</SidebarProfileSettings>
-				</SidebarProfile>
-			</SidebarContainer>
-		</>
-	)
+    <>
+      <SidebarContainer>
+        <SidebarTitle>
+          <Title>{user?.tenant?.name}</Title>
+        </SidebarTitle>
+        <SidebarList>
+          <ListItem to="/staff/announcements">
+            <ItemIcon icon={faMessage} />
+            <ItemName>Announcements</ItemName>
+          </ListItem>
+          <ListItem to="/staff/quizzes">
+            <ItemIcon icon={faBars} />
+            <ItemName>Quizzes</ItemName>
+          </ListItem>
+          <ListItem to="/staff/gradesheets">
+            <ItemIcon icon={faFile} />
+            <ItemName>Grade Sheet</ItemName>
+          </ListItem>
+          <ListItem to="/staff/assignments">
+            <ItemIcon icon={faSquareCheck} />
+            <ItemName>Assignments</ItemName>
+          </ListItem>
+          <ListItem to="/staff/students">
+            <ItemIcon icon={faPeopleGroup} />
+            <ItemName>Students</ItemName>
+          </ListItem>
+          <ListItem to="/staff/settings">
+            <ItemIcon icon={faGear} />
+            <ItemName>Settings</ItemName>
+          </ListItem>
+        </SidebarList>
+        <SidebarProfile>
+          <SidebarProfileDetails>
+            <ProfileAvatar icon={faCircleUser} />
+            <ProfileName>{user?.name}</ProfileName>
+          </SidebarProfileDetails>
+          <SidebarProfileSettings>
+            <SettingsIcon icon={faGear} />
+          </SidebarProfileSettings>
+        </SidebarProfile>
+      </SidebarContainer>
+    </>
+  );
 }
