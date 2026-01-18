@@ -3,7 +3,8 @@ import Button from "../../../../common/input/Button";
 import styled from "styled-components";
 import { useState } from "react";
 import DateModal from "./DateModel";
-import { FiCalendar, FiX } from "react-icons/fi";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCalendar, faCalendarAlt, faX } from "@fortawesome/free-solid-svg-icons";
 
 export const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -134,7 +135,7 @@ export default function CreateNewAssignment({onFinish,onCancel}) {
 							style={{ width: "100%" }}
 						/>
 						<CalendarIcon>
-							<FiCalendar size={18} />
+							<FontAwesomeIcon icon={faCalendarAlt} size={18} />
 						</CalendarIcon>
 					</DateField>
 				</Group>
@@ -151,7 +152,7 @@ export default function CreateNewAssignment({onFinish,onCancel}) {
 			</Form>
 			<Actions>
 				<button className="cancel" onClick={() => onCancel && onCancel()}>
-					<FiX size={18} style={{ marginRight: "8px", color: "#999393" }} />
+					<FontAwesomeIcon icon={faX} size="18"/>
 					Cancel
 				</button>
 				<Button onClick={() => onFinish && onFinish()}>
