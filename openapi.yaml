@@ -902,3 +902,124 @@ paths:
           description: Invalid or missing authorization
         "200":
           description: Deleted staff successfully
+
+  /assignments:
+    put:
+      tags: 
+        - Assignments
+      summary: Publish an assignment to a single class
+      description: Publish an assignment - Single class only.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema: 
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "Math"
+                description:
+                  type: string
+                  example: "Solve this assignment"
+                max_grade:
+                  type: integer
+                  example: 100
+                due_date:
+                  type: string
+                  example: "2026-01-17T18:50:40.412Z"
+                created_at:
+                  type: string
+                  example: "2026-01-17T18:50:40.412Z"
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing permission to publish an assignment
+        "400":
+          description: Invalid or missing fields
+        "201": 
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: "715a0fbe-3780-40e8-a1c9-8d35eea7d77c"
+  /assignments/{id}:
+    post: 
+      tags: 
+        - Assignments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user Id to be updated
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      security:
+        - bearerAuth: []
+      summary: Update an assignment
+      description: Update an assignment in a single class
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema: 
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "Math"
+                description:
+                  type: string
+                  example: "Solve this assignment"
+                max_grade:
+                  type: integer
+                  example: 100
+                due_date:
+                  type: string
+                  example: "2026-01-17T18:50:40.412Z"
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing educator permission.
+        "404":
+          description: Assignment not found
+        "200":
+          description: Updated assignment successsfully
+          
+    delete: 
+      tags: 
+        - Assignments
+      summary: Delete an assignment
+      description: Delete tenant
+      security:
+        - bearerAuth: []
+        
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user Id to be deleted
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+            
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "403": 
+          description: Missing permission to delete tenant.
+        "400":
+          description: Invalid or missing fields
+        "204":
+          description: Deleted assignment successfully.
+
