@@ -1,9 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class AnnouncementScreen extends StatelessWidget {
+class AnnouncementScreen extends StatefulWidget {
   const AnnouncementScreen({super.key});
+
+  @override
+  State<AnnouncementScreen> createState() => _AnnouncementScreenState();
+}
+
+class _AnnouncementScreenState extends State<AnnouncementScreen> {
+  bool loading = false;
+  bool error = false;
+  List<Announcement> announcements = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchAnnouncements();
+  }
+
+  Future<void> fetchAnnouncements() async {
+    if (!mounted) return;
+
+    setState(() {
+      loading = true;
+      error = false;
+    });
+
+    try {
+      var data = await GetIt.I<AnnouncementService>().getAnnouncements();
+      if (mounted) {
+        setState(() {
+          announcements = data;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => loading = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,26 +58,21 @@ class AnnouncementScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            const Text(
+            Text(
               'Announcements',
               style: TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onPrimary,
               ),
             ),
-
-            const SizedBox(height: 24),
-
-
+            const SizedBox(height: 28),
             Expanded(
-              child: ListView.separated(
-                itemCount: 3,
-                separatorBuilder: (_, _) =>
-                const SizedBox(height: 16),
-                itemBuilder: (context, index) {
-                  return const AnnouncementCard();
-                },
+              child: RefreshIndicator(
+                onRefresh: fetchAnnouncements,
+                color: colorScheme.primary,
+                backgroundColor: colorScheme.surface,
+                child: _buildContent(),
               ),
             ),
           ],
@@ -40,79 +80,71 @@ class AnnouncementScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class AnnouncementCard extends StatelessWidget {
-  const AnnouncementCard({super.key});
+  Widget _buildContent() {
+    if (loading && announcements.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSecondary,
-          width: 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-
-            Row(
-              children: [
-                Image.asset(
-                  "assets/images/profile_picture.png",
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.contain,
-                ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Mr. Mohamed Eldahoury',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onPrimary,
-                        ),
-                      ),
-                      Text(
-                        '5 minutes ago',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: colorScheme.onPrimary,
-                        ),
-                      ),
-                    ],
+    if (error && announcements.isEmpty) {
+      return LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Text(
+                  "Failed to load announcements.\nPlease try again later.",
+                  style: TextStyle(
+                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
                   ),
+                  textAlign: TextAlign.center,
                 ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-
-            Text(
-              'This is the newest announcement. New.',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: colorScheme.onPrimary,
               ),
             ),
-          ],
-        ),
-      ),
+          );
+        },
+      );
+    }
+
+    if (announcements.isEmpty) {
+      return LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Text(
+                  "No announcements available.",
+                  style: TextStyle(
+                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: announcements.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        var announcement = announcements[index];
+        return AnnouncementWidget(
+          announcement: announcement,
+        );
+      },
     );
   }
 }
