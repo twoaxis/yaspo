@@ -16,9 +16,17 @@ import Login from "./ui/onboarding/auth/Login";
 import StudentContext from "./context/StudentContext";
 import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
+import Announcementstudent from "./ui/app/single-class/student/announcements/Announcements";
+import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
 
 
 export default function App() {
+		const Redirect = () => {
+			if (!user) return "/auth/login";
+			if (Object.keys(user.tenant).length === 0) return "/onboarding/";
+			if (user.type === "STUDENT") return "/student/";
+			return "/staff/announcements";
+		};
 
 	const authService = new AuthService();
 
@@ -54,15 +62,20 @@ export default function App() {
 	const router = createBrowserRouter([
 		{
 			path: "/",
-			element: user ? (user.type === "STUDENT" ? <Navigate to="/student/" /> : (Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <Navigate to="/staff/announcements" />)) : <Navigate to="/auth/login" />
+			element: <Navigate to={Redirect()} />,
 		},
 		{
 			path: "/staff",
-			element: <StaffLayout />,
+			element:
+				user && user.type === "STAFF" ? (
+					<StaffLayout />
+				) : (
+					<Navigate to="/auth/login" />
+				),
 			children: [
 				{
 					index: true,
-					element: <Navigate to="/staff/announcements" />
+					element: <Navigate to="/staff/announcements" />,
 				},
 				{
 					path: "announcements",
@@ -95,26 +108,49 @@ export default function App() {
 			],
 		},
 		{
+			path: "/student",
+			element:
+				user && user.type === "STUDENT" ? (
+					<StudentLayout />
+				) : (
+					<Navigate to="/staff/announcements" />
+				),
+			children: [
+				{
+					index: true,
+					element: <Navigate to="/student/announcements" />,
+				},
+				{
+					path: "announcements",
+					element: <Announcementstudent />,
+				},
+			],
+		},
+		{
 			path: "/auth",
 			children: [
 				{
 					index: true,
-					element: user ? <Navigate to="/" /> : <Navigate to="/auth/login" />
+					element: user ? (
+						<Navigate to="/" />
+					) : (
+						<Navigate to="/auth/login" />
+					),
 				},
 				{
 					path: "/auth/login",
-					element: user ? <Navigate to="/" /> : <Login/>
+					element: user ? <Navigate to="/" /> : <Login />,
 				},
 				{
 					path: "/auth/signup",
-					element: user ? <Navigate to="/" /> : <Signup />
+					element: user ? <Navigate to="/" /> : <Signup />,
 				},
-			]
+			],
 		},
 		{
 			path: "/onboarding",
-			element: <OnboardingFlow />
-		}
+			element: <OnboardingFlow />,
+		},
 	]);
 
 	if(loading) {
