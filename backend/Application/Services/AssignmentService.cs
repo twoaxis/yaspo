@@ -8,12 +8,12 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
     private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
     private readonly IClassRepository _classRepository = classRepository;
 
-    public async Task<string> CreateAssignment(string tenantId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string userId)
+    public async Task<string> CreateAssignment(string tenantId, string title, string description, int maxGrade, DateTime dueDate, string userId)
     {
         var uuid = Guid.NewGuid().ToString();
         var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-        await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, createdAt, maxGrade, dueDate, userId);
+        await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, DateTime.UtcNow, maxGrade, dueDate, userId);
         return uuid;
     }
 

@@ -28,7 +28,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.CreatedAt, request.MaxGrade, request.DueDate, userId);
+        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.MaxGrade, request.DueDate, userId);
         return StatusCode(StatusCodes.Status201Created, new { id });
     }
 
