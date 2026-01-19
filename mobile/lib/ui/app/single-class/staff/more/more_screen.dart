@@ -229,20 +229,7 @@ class MoreScreen extends StatelessWidget {
               ),
               SizedBox(height: 15),
               InkWell(
-                onTap: () async {
-                  await GetIt.I<TokenStorageService>().clearTokens();
-                  if (context.mounted) {
-                    context.read<UserCubit>().setUserModel(null);
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const OnboardingScreen(),
-                      ),
-                      (route) => false,
-                    );
-                  }
-                  await logout();
-                },
+                onTap: logout,
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),

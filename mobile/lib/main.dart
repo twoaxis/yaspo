@@ -62,17 +62,22 @@ void main() async {
 
   setupAuthenticatedDio();
   var refreshToken = await tokens.getRefreshToken();
-  if (refreshToken == null) return;
 
-  try {
-    var response = await GetIt.I<AuthService>().refresh(refreshToken);
-    await tokens.setTokens(response.accessToken, response.refreshToken);
-
-    userCubit.setUserModel(TokenUtil.decodeToken(response.accessToken));
-  } on InvalidCredentialException {
-    await tokens.clearTokens();
+  if (refreshToken != null) {
+    try {
+      var response = await GetIt.I<AuthService>().refresh(refreshToken);
+      await tokens.setTokens(response.accessToken, response.refreshToken);
+      userCubit.setUserModel(
+        TokenUtil.decodeToken(response.accessToken),
+      );
+    } on InvalidCredentialException {
+      await tokens.clearTokens();
+      userCubit.setUserModel(null);
+    } catch (_) {}
+  } else {
     userCubit.setUserModel(null);
-  } catch (_) {}
+  }
+
 
   runApp(
     MultiBlocProvider(
