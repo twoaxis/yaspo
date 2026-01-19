@@ -18,7 +18,19 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 {
     public readonly AssignmentService _assignmentService = assignmentService;
 
-    [HttpPut]
+    [HttpGet]
+	[Authorize(Policy = "RequireStudentOrEducator")]
+    public async Task<IActionResult> GetAssignments()
+    {
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!.Id);
+
+		return Ok(assignments);
+	}
+
+
+	[HttpPut]
     [Authorize(Policy = "RequireEducator")]
     public async Task<IActionResult> CreateAssignment([FromBody] CreateAssignmentDTO request)
     {
@@ -28,7 +40,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.CreatedAt, request.MaxGrade, request.DueDate, userId);
+        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.MaxGrade, request.DueDate, userId);
         return StatusCode(StatusCodes.Status201Created, new { id });
     }
 
