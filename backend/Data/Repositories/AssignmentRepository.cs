@@ -4,14 +4,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Data.Repositories;
 
-public class AssignmentRepository : IAssignmentRepository
+public class AssignmentRepository(AppDbContext context) : IAssignmentRepository
 {
-    private readonly AppDbContext _context;
-    public AssignmentRepository(AppDbContext context)
-    {
-        _context = context;
-    }
-    public async Task CreateAssignment(string assignmentId, string classId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string authorId)
+    private readonly AppDbContext _context = context;
+
+	public async Task<List<Assignment>> GetAssignmentsByClassId(string classId)
+	{
+		return await _context.Assignments
+			.Where(a => a.ClassId == classId)
+			.Include(a => a.Author)
+			.OrderByDescending(a => a.CreatedAt)
+			.ToListAsync();
+	}
+	public async Task CreateAssignment(string assignmentId, string classId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string authorId)
     {
         _context.Assignments.Add(new Assignment(title, description, createdAt, maxGrade, dueDate, classId, authorId) { Id = assignmentId });
         await _context.SaveChangesAsync();

@@ -18,7 +18,19 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 {
     public readonly AssignmentService _assignmentService = assignmentService;
 
-    [HttpPut]
+    [HttpGet]
+	[Authorize(Policy = "RequireStudentOrEducator")]
+    public async Task<IActionResult> GetAssignments()
+    {
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!.Id);
+
+		return Ok(assignments);
+	}
+
+
+	[HttpPut]
     [Authorize(Policy = "RequireEducator")]
     public async Task<IActionResult> CreateAssignment([FromBody] CreateAssignmentDTO request)
     {
