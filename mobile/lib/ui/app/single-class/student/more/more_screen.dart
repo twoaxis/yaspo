@@ -152,7 +152,7 @@ class MoreScreen extends StatelessWidget {
                     ),
                     RowItem(
                       icon: Icons.file_copy_outlined,
-                      title: 'Grade Sheets',
+                      title: 'Grades',
                       onTap: () {},
                     ),
                   ],
