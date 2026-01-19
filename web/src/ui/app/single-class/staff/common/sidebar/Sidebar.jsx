@@ -127,16 +127,14 @@ export default function Sidebar() {
 				</SidebarList>
 				<SidebarProfile>
 					<SidebarProfileDetails>
-						<ProfileAvatar icon={faCircleUser}/>
-						<ProfileName>
-							John Smith
-						</ProfileName>
+						<ProfileAvatar icon={faCircleUser} />
+						<ProfileName>{user?.name}</ProfileName>
 					</SidebarProfileDetails>
 					<SidebarProfileSettings>
-						<SettingsIcon  icon={faGear} />
+						<SettingsIcon icon={faGear} />
 					</SidebarProfileSettings>
 				</SidebarProfile>
 			</SidebarContainer>
 		</>
-	)
+	);
 }
