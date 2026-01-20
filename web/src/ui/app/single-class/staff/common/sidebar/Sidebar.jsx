@@ -63,33 +63,33 @@ export const ItemName = styled("p")`
 `;
 export const SidebarProfile = styled("div")`
 	width: 100%;
-	height: 60px;
+	height: 80px;
 	padding: 0 10px 0 5px;
 	display: flex;
 	align-items: center;
-	`;
+`;
 export const SidebarProfileDetails = styled("div")`
 	width: 50%;
 	height: auto;
 	display: flex;  
 	flex: 1;
 	align-items: center;
-	`;
+`;
 export const ProfileAvatar = styled(FontAwesomeIcon)`
 	width: 35px;
 	height: auto;
-	margin: 0 30px 0 0;
-	`;
+	margin: 0 15px 0 0;
+`;
 export const ProfileName = styled("p")`
-	font-size: 12px;
-	`;
+	font-size: 15px;
+`;
 export const SidebarProfileSettings = styled("div")`
 	width: 10%;
-	`;
+`;
 export const SettingsIcon = styled(FontAwesomeIcon)`
 	width: 18px;
 	height: auto;
-	`;
+`;
 
 export default function Sidebar() {
 	const {user, setUser}=useContext(UserContext);
