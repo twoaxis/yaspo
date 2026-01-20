@@ -142,29 +142,91 @@ class RecordHeader extends StatelessWidget {
               label: 'Download as CSV',
               icon: Icons.download,
               onTap: () async {
-                var nameController = TextEditingController();
+                if (records.isEmpty) {
+                  showTimedModalNotice(
+                    context: context,
+                    duration: const Duration(seconds: 3),
+                    icon: Icons.warning_amber_rounded,
+                    iconColor: Colors.yellow.shade700,
+                    text: "No students record in this grade sheet",
+                    onComplete: (_) {},
+                  );
+                  return;
+                }
 
-                var result = await showCustomDialog(
-                  context: context,
-                  title: "Download grades as CSV",
-                  message: "Enter file name",
-                  confirmText: "Download",
-                  hasInput: true,
-                  controller: nameController,
-                  hintText: "Enter file name",
-                );
+                try {
+                  var nameController = TextEditingController();
 
-                if (result == null) return;
-                var (confirmed, _) = result;
-                if (!confirmed) return;
+                  var result = await showCustomDialog(
+                    context: context,
+                    title: "Download grades as CSV",
+                    message: "Enter file name",
+                    confirmText: "Download",
+                    hasInput: true,
+                    controller: nameController,
+                    hintText: "Enter file name",
+                  );
 
-                var fileName = nameController.text.trim();
-                if (fileName.isEmpty) return;
+                  if (result == null) return;
+                  var (confirmed, _) = result;
+                  if (!confirmed) return;
 
-                var rows = [
-                  ["Student Name", "Grade"],
-                ];
+                  var fileName = nameController.text.trim();
+                  if (fileName.isEmpty) return;
 
+                  var rows = [
+                    ["Student Name", "Grade"],
+                  ];
+
+                  for (var r in records) {
+                    rows.add([
+                      if (context.mounted)
+                        context
+                            .read<StudentCubit>()
+                            .getStudentById(r.studentId)!
+                            .name
+                            .toLowerCase(),
+                      r.grade,
+                    ]);
+                  }
+
+                  var didSave = await GetIt.I<DownloadCsvService>().downloadCSV(
+                    fileName,
+                    rows,
+                  );
+
+                  if (!context.mounted) return;
+
+                  if (didSave) {
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.check_circle_outline,
+                      iconColor: colorScheme.tertiary,
+                      text: "Download grade sheet CSV successfully",
+                      onComplete: (_) {},
+                    );
+                  } else {
+                    showTimedModalNotice(
+                      context: context,
+                      duration: const Duration(seconds: 3),
+                      icon: Icons.error_outline_outlined,
+                      iconColor: colorScheme.primary,
+                      text: "Download canceled",
+                      onComplete: (_) {},
+                    );
+                  }
+                } catch (_) {
+                  if (!context.mounted) return;
+                  showTimedModalNotice(
+                    context: context,
+                    duration: const Duration(seconds: 3),
+                    icon: Icons.error_outline_outlined,
+                    iconColor: colorScheme.primary,
+                    text: "Download grade sheet CSV failed",
+                    onComplete: (_) {},
+                  );
+                }
                 for (var r in records) {
                   rows.add([
                     if (context.mounted)
