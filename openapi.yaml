@@ -930,9 +930,6 @@ paths:
                 due_date:
                   type: string
                   example: "2026-01-17T18:50:40.412Z"
-                created_at:
-                  type: string
-                  example: "2026-01-17T18:50:40.412Z"
       responses: 
         "401":
           description: Invalid or missing authorization.
