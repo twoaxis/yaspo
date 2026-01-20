@@ -950,6 +950,51 @@ paths:
                   id:
                     type: string
                     example: "715a0fbe-3780-40e8-a1c9-8d35eea7d77c"
+
+    get: 
+      tags:
+        - Assignments
+      description: Fetch all assignments.
+      security:
+        - bearerAuth: []
+      responses: 
+        "401":
+          description: Invalid or missing authorization.
+        "200":
+          description: Return all assignments
+          content:
+            application/json:
+              schema: 
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    title:
+                      type: string
+                    description:
+                      type: string
+                    author:
+                      type: string
+                    max_grade:
+                      type: integer
+                    due_date:
+                      type: string
+                example:
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    title: "Math"
+                    description: "Solve it!"
+                    author: "John Smith"
+                    max_grade: 100
+                    due_date: "2026-01-20T07:44:10.944Z"
+                  - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                    title: "physics"
+                    description: "Solve it!"
+                    author: "Bill Gates"
+                    max_grade: 200
+                    due_date: "2026-01-20T07:44:10.944Z"
+                    
   /assignments/{id}:
     post: 
       tags: 
