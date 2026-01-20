@@ -54,10 +54,31 @@ void main() async {
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
   GetIt.I.registerSingleton<StaffService>(RemoteStaffService());
 
-  var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
+  var tokenStorage = GetIt.I<TokenStorageService>();
+  var authService = GetIt.I<AuthService>();
+
+  var refreshToken = await tokenStorage.getRefreshToken();
+  String? accessToken;
+
+  if (refreshToken != null) {
+    try {
+      var response = await authService.refresh(refreshToken);
+      await tokenStorage.setTokens(response.accessToken, response.refreshToken);
+      accessToken = response.accessToken;
+    } on InvalidCredentialException {
+      await tokenStorage.clearTokens();
+    } catch (_) {}
+  }
+
+  accessToken ??= await tokenStorage.getAccessToken();
 
   if (accessToken != null && accessToken.isNotEmpty) {
-    userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
+    try {
+      userCubit.setUserModel(TokenUtil.decodeToken(accessToken));
+    } catch (_) {
+      await tokenStorage.clearTokens();
+      userCubit.setUserModel(null);
+    }
   }
 
   setupAuthenticatedDio();
@@ -83,36 +104,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  @override
-  void initState() {
-    super.initState();
-    refreshUserToken();
-  }
-
-  Future<void> refreshUserToken() async {
-    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-    if (refreshToken == null) return;
-
-    try {
-      var response = await GetIt.I<AuthService>().refresh(refreshToken);
-
-      await GetIt.I<TokenStorageService>().setTokens(
-        response.accessToken,
-        response.refreshToken,
-      );
-
-      if (mounted) {
-        context.read<UserCubit>().setUserModel(
-          TokenUtil.decodeToken(response.accessToken),
-        );
-      }
-    } on InvalidCredentialException {
-      await GetIt.I<TokenStorageService>().clearTokens();
-
-      if (mounted) context.read<UserCubit>().setUserModel(null);
-    } catch (_) {}
-  }
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

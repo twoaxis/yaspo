@@ -30,7 +30,6 @@ class RemoteAuthService extends AuthService {
       if (e.response?.statusCode == 409) {
         throw UserExistException();
       }
-    } catch (e) {
       rethrow;
     }
     return AuthResponse.empty();
@@ -54,7 +53,6 @@ class RemoteAuthService extends AuthService {
       if (e.response?.statusCode == 401) {
         throw InvalidCredentialException();
       }
-    } catch (e) {
       rethrow;
     }
     return AuthResponse.empty();
@@ -71,7 +69,6 @@ class RemoteAuthService extends AuthService {
       if (e.response?.statusCode == 401) {
         return;
       }
-    } catch (e) {
       rethrow;
     }
   }
@@ -90,7 +87,6 @@ class RemoteAuthService extends AuthService {
       if (e.response?.statusCode == 401) {
         throw InvalidCredentialException();
       }
-    } catch (e) {
       rethrow;
     }
     return AuthResponse.empty();
