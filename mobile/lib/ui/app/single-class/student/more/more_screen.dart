@@ -152,7 +152,7 @@ class MoreScreen extends StatelessWidget {
                     ),
                     RowItem(
                       icon: Icons.file_copy_outlined,
-                      title: 'Grade Sheets',
+                      title: 'Grades',
                       onTap: () {},
                     ),
                   ],
@@ -160,9 +160,7 @@ class MoreScreen extends StatelessWidget {
               ),
               SizedBox(height: 24),
               InkWell(
-                onTap: () async {
-                  await logout();
-                },
+                onTap: logout,
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
