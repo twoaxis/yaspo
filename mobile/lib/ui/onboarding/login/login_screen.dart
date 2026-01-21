@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -94,9 +95,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   if (userType == UserType.STAFF) {
                     return const StaffAppHost();
                   } else {
-                    return const Scaffold(
-                      body: Center(child: Text('Students Home Page')),
-                    );
+                    return const StudentAppHost();
                   }
                 },
               ),
