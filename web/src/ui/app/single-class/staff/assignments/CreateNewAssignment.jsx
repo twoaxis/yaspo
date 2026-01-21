@@ -6,37 +6,37 @@ import DateModal from "./DateModel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendar, faCalendarAlt, faX } from "@fortawesome/free-solid-svg-icons";
 
-export const Wrapper = styled.div`
+const Wrapper = styled.div`
 	padding: 40px 60px;
 	height: 100vh;
 	display: flex;
 	flex-direction: column;
 `;
 
-export const Title = styled.p`
+const Title = styled.p`
 	font-size: 30px;
 	margin-bottom: 30px;
 `;
 
-export const Form = styled.div`
+const Form = styled.div`
 	max-width: 700px;
 	flex: 1;
 `;
 
-export const Group = styled.div`
+const Group = styled.div`
 	display: flex;
 	align-items: center;
 	gap: 15px;
 	margin-bottom: 22px;
 `;
 
-export const Label = styled.label`
+const Label = styled.label`
 	display: block;
 	margin-bottom: 8px;
 	font-size: 14px;
 	width: 20%;
 `;
-export const Input = styled.input`
+const Input = styled.input`
 	width: 50%;
 	height: 48px;
 	border-radius: 8px;
@@ -45,7 +45,7 @@ export const Input = styled.input`
 	font-size: 14px;
 `;
 
-export const TextArea = styled.textarea`
+const TextArea = styled.textarea`
 	width: 70%;
 	height: 150px;
 	border-radius: 8px;
@@ -54,19 +54,19 @@ export const TextArea = styled.textarea`
 	resize: none;
 `;
 
-export const DateField = styled.div`
+const DateField = styled.div`
 	position: relative;
 	cursor: pointer;
 	width: 50%;
 `;
 
-export const CalendarIcon = styled.span`
+const CalendarIcon = styled.span`
 	position: absolute;
 	left: 300px;
 	top: 50%;
 	transform: translateY(-50%);
 `;
-export const Checkbox = styled.label`
+const Checkbox = styled.label`
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -74,7 +74,7 @@ export const Checkbox = styled.label`
 	font-size: 14px;
 `;
 
-export const Actions = styled.div`
+const Actions = styled.div`
 	display: flex;
 	justify-content: flex-end;
 	gap: 10px;
@@ -94,7 +94,7 @@ export const Actions = styled.div`
 	}
 `;
 
-export const CheckBoxInput = styled.input`
+const CheckBoxInput = styled.input`
 	accent-color: var(--color-primary);
 `;
 

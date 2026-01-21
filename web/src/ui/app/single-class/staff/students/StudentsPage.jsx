@@ -13,13 +13,13 @@ import ErrorNotice from "../../../../common/notice/Error";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 
 
-export const AddContainer = styled.div`
+const AddContainer = styled.div`
 	width: 100%;
 	height: 100%;
 	padding: 30px;
 `;
 
-export const BtnAdd = styled.div`
+const BtnAdd = styled.div`
 	width: 630px;
 	margin: auto;
 	padding: 0 30px;
@@ -28,7 +28,7 @@ export const BtnAdd = styled.div`
 	justify-content: flex-end;
 `;
 
-export const BtnDiv = styled.button`
+const BtnDiv = styled.button`
 	width: 48px;
 	height: 48px;
 	display: flex;
@@ -38,7 +38,7 @@ export const BtnDiv = styled.button`
 	align-items: center;
 `;
 
-export const List = styled.div`
+const List = styled.div`
 	width: 600px;
 	height: 48px;
 	margin: 10px auto;
@@ -48,18 +48,18 @@ export const List = styled.div`
 	justify-content: space-between;
 	position: relative;
 `;
-export const Profilediv = styled.div`
+const Profilediv = styled.div`
 	width: calc(100%-48px);
 	height: 48px;
 	display: flex;
 	align-items: center;
 `;
-export const Icon = styled(FontAwesomeIcon)`
+const Icon = styled(FontAwesomeIcon)`
 	width: 30px;
 	height: auto;
 	margin-left: 12px;
 `;
-export const Loading = styled(FontAwesomeIcon)`
+const Loading = styled(FontAwesomeIcon)`
 	position: absolute;
 	left: 0;
 	right: 0;
@@ -68,13 +68,13 @@ export const Loading = styled(FontAwesomeIcon)`
 	margin: auto;
 	font-size: 40px;
 `;
-export const Name = styled.p`
+const Name = styled.p`
 	font-size: 18px;
 	font-weight: 100;
 	margin: 0 20px;
 `;
 
-export const Toggle = styled.button`
+const Toggle = styled.button`
 	position: absolute;
 	border: solid 1px var(--color-border);
 	right: 40px;

@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-export const InputFields = styled.input`
+const InputFields = styled.input`
 	width: ${(props) => (props.width ? props.width : "420px")};
 	height: 40px;
 	display: block;
@@ -16,7 +16,7 @@ export const InputFields = styled.input`
 		font-size: 15px;
 	}
 `;
-export const StyledDiv = styled.div`
+const StyledDiv = styled.div`
 	padding-block: 15px;
 `;
 export default function InputField({ ...props }) {

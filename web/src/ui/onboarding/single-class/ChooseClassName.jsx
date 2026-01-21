@@ -1,12 +1,31 @@
 import styled from "styled-components";
-import { Header } from "./ChoosePlan";
-import { BackArrow } from "./ChoosePlan";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import { Main } from "./ChoosePlan";
 import { useState } from "react";
 import Button from "../../common/input/Button";
-import { useNavigate } from "react-router-dom";
+
+
+
+const Main = styled.div`
+	background: rgba(255, 255, 255, 1);
+	position: relative;
+`;
+const Header = styled.div`
+	margin-top: 37px;
+	display: flex;
+	align-items: center;
+`;
+const BackArrow = styled.button`
+	font-size: 30px;
+	position: absolute;
+	width: 44px;
+	height: 44px;
+	border: none;
+	background: none;
+	left: 37px;
+	margin-top: 15px;
+	cursor: pointer;
+`;
 
 const Content = styled.form`
 	display: flex;

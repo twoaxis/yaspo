@@ -13,7 +13,7 @@ const StudentPages = styled("div")`
 	overflow-y: scroll;
 `;
 
-export const navItems = [
+const navItems = [
 	{
 		route: "/student/announcements",
 		label: "Announcements",

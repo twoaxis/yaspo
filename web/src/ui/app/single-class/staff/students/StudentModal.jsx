@@ -8,32 +8,32 @@ import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
 import { EmailAlreadyExistsError } from "../../../../../errors/student.errors";
 
-export const Form = styled.form`
+const Form = styled.form`
 	z-index: 2;
 	background-color: white;
 	border-radius: 15px;
 `;
-export const Text = styled.p`
+const Text = styled.p`
 	font-size: 24px;
 `;
-export const CheckBox = styled.input`
+const CheckBox = styled.input`
 	accent-color: #a72222;
 	width: 15px;
 	height: 15px;
 	margin-right: 10px;
 `;
-export const CheckDiv = styled.div`
+const CheckDiv = styled.div`
 	display: flex;
 	align-items: center;
 	padding-top: 20px;
 `;
-export const Disabled = styled.div`
+const Disabled = styled.div`
 	opacity: 0.2;
 `;
-export const CreationButton = styled(Button)`
+const CreationButton = styled(Button)`
 	margin-top: 20px;
 `;
-export const CreationDiv = styled.div`
+const CreationDiv = styled.div`
 	display: flex;
 	justify-content: center;
 `;

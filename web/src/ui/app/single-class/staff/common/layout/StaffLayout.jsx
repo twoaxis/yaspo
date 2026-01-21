@@ -14,7 +14,7 @@ const AdminPages = styled("div")`
 `
 
 
-export const navItems = [
+const navItems = [
 	{
 		route: "/staff/announcements",
 		label: "Announcements",
