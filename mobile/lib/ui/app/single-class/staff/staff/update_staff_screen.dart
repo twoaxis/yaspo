@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class UpdateStaffScreen extends StatefulWidget {
@@ -22,7 +23,6 @@ class UpdateStaffScreen extends StatefulWidget {
 
 class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
   final formKey = GlobalKey<FormState>();
-
   late final TextEditingController nameController;
   late final TextEditingController emailController;
   final passwordController = TextEditingController();
@@ -31,6 +31,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
   bool autoGeneratePassword = true;
   bool sendInstructions = false;
   bool isSubmitting = false;
+  bool emailSubmitted = false;
 
   late Set<Permission> selectedPermissions;
 
@@ -38,6 +39,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
     if (changePassword && !autoGeneratePassword) {
       return passwordController.text.trim().isNotEmpty;
     }
+    if (emailController.text.trim().isEmpty) return false;
     return true;
   }
 
@@ -55,18 +57,23 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
     nameController = TextEditingController(text: widget.staff.name);
     emailController = TextEditingController(text: widget.staff.email);
     selectedPermissions = widget.staff.permissions.toSet();
-    for (var controller in [nameController, emailController, passwordController]) {
-      controller.addListener(() {
-        setState(() {});
-      });
+
+    emailController.addListener(() {
+      if (emailSubmitted) {
+        emailSubmitted = false;
+        formKey.currentState?.validate();
+      }
+    });
+
+    for (var controller in [nameController, passwordController]) {
+      controller.addListener(() => setState(() {}));
     }
   }
 
   Future<void> submitUpdate() async {
+    setState(() => emailSubmitted = true);
     if (!formKey.currentState!.validate()) return;
-
     setState(() => isSubmitting = true);
-
     try {
       await GetIt.I<StaffService>().updateStaff(
         widget.staff.id,
@@ -102,6 +109,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
               permissions: selectedPermissions.toList(),
             ),
           );
+          Navigator.pop(context);
         },
       );
     } on EmailAlreadyExist {
@@ -188,6 +196,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                           labelText: "E-mail",
                           hintText: '',
                           textInputAction: TextInputAction.done,
+                          validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
                         ),
                         const SizedBox(height: 6),
                         CheckboxListTile(

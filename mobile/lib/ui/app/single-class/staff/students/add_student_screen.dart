@@ -8,6 +8,7 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddStudentScreen extends StatefulWidget {
@@ -19,7 +20,6 @@ class AddStudentScreen extends StatefulWidget {
 
 class _AddStudentScreenState extends State<AddStudentScreen> {
   final formKey = GlobalKey<FormState>();
-
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -27,7 +27,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   bool autoGeneratePassword = false;
   bool sendInstructions = true;
   bool isSubmitting = false;
-  String? emailErrorMessage;
+  bool emailSubmitted = false;
 
   bool get isFormValid {
     if (nameController.text.trim().isEmpty) return false;
@@ -41,25 +41,20 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   @override
   void initState() {
     super.initState();
-    for (var controller in [
-      nameController,
-      emailController,
-      passwordController,
-    ]) {
-      controller.addListener(() {
-        if (emailErrorMessage != null) {
-          setState(() => emailErrorMessage = null);
-        }
-        setState(() {});
-      });
-    }
+    emailController.addListener(() {
+      if (emailSubmitted) {
+        emailSubmitted = false;
+        formKey.currentState?.validate();
+      }
+    });
+    nameController.addListener(() => setState(() {}));
+    passwordController.addListener(() => setState(() {}));
   }
 
   Future<void> submitStudent() async {
+    setState(() => emailSubmitted = true);
     if (!formKey.currentState!.validate()) return;
-
     setState(() => isSubmitting = true);
-
     try {
       var newStudent = await GetIt.I<StudentService>().addStudent(
         nameController.text.trim(),
@@ -163,6 +158,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                           labelText: "E-mail",
                           textInputAction: TextInputAction.next,
                           hintText: "ahmedElbelehy@twoaxis.org",
+                          validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
                         ),
                         const SizedBox(height: 20),
                         CheckboxListTile(
@@ -213,22 +209,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                               ? null
                               : (v) => setState(() => sendInstructions = v!),
                         ),
-                        if (emailErrorMessage != null) ...[
-                          const SizedBox(height: 10),
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                emailErrorMessage!,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
