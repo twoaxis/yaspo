@@ -1,10 +1,10 @@
-import React from "react";
-import Sidebar from "../sidebar/Sidebar";
-import { Navigate, Outlet } from "react-router-dom";
+import Sidebar from "../../../../../common/sidebar/Sidebar";
+import { Outlet } from "react-router-dom";
 import styled from "styled-components";
 import UserContext from "../../../../../../context/UserContext";
+import { faBars, faFile, faMessage, faSquareCheck } from "@fortawesome/free-solid-svg-icons";
 
-export const StudentPages = styled("div")`
+const StudentPages = styled("div")`
 	width: calc(100% - 350px);
 	height: 100vh;
 	position: fixed;
@@ -12,23 +12,42 @@ export const StudentPages = styled("div")`
 	top: 0;
 	overflow-y: scroll;
 `;
+
+export const navItems = [
+	{
+		route: "/student/announcements",
+		label: "Announcements",
+		icon: faMessage,
+	},
+	{
+		route: "/student/quizzes",
+		label: "Quizzes",
+		icon: faBars,
+	},
+	{
+		route: "/student/gradesheets",
+		label: "Grades",
+		icon: faFile,
+	},
+	{
+		route: "/student/assignments",
+		label: "Assignments",
+		icon: faSquareCheck,
+	},
+];
+
 export default function StaffLayout() {
 	return (
 		<>
 			<UserContext.Consumer>
 				{({ user }) =>
-					user ? (
-						user.type != "STAFF" ? (
-							<Navigate to="/student/" />
-						) : (
-							user.tenant == {} && <Navigate to="/onboarding/" />
-						)
-					) : (
-						<Navigate to="/auth/login" />
-					)
+					<Sidebar 
+						tenant={user?.tenant?.name}
+						name={user?.name}
+						routes={navItems}
+					/>
 				}
 			</UserContext.Consumer>
-			<Sidebar />
 			<StudentPages>
 				<Outlet></Outlet>
 			</StudentPages>
