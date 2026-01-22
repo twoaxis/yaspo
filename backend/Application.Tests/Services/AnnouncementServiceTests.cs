@@ -14,6 +14,8 @@ public class AnnouncementServiceTests
 {
 	private readonly Mock<IClassRepository> _mockClassRepository = new();
 	private readonly Mock<IAnnouncementRepository> _mockAnnouncementRepository = new();
+	private readonly Mock<IFcmTokenRepository> _mockFcmTokenRepository = new();
+	private readonly Mock<INotificationProvider> _mockNotificationProvider = new();
 
 	private readonly AnnouncementService _announcementService;
 
@@ -21,7 +23,9 @@ public class AnnouncementServiceTests
 	{
 		_announcementService = new AnnouncementService(
 			_mockAnnouncementRepository.Object,
-			_mockClassRepository.Object
+			_mockClassRepository.Object,
+			_mockFcmTokenRepository.Object, 
+			_mockNotificationProvider.Object
 		);
 	}
 
