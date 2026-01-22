@@ -71,6 +71,14 @@ builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>
 	return new UserJwtProvider(secret!);
 });
 
+builder.Services.AddScoped<INotificationProvider, NotificationProvider>(sp =>
+{
+	var config = sp.GetRequiredService<IConfiguration>();
+	var secret = config["Firebase:ServiceAccount"];
+	Console.WriteLine(secret);
+	return new NotificationProvider(secret!);
+});
+
 // TODO: Update in production to E-mail
 builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
 {

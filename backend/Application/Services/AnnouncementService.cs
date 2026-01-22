@@ -5,10 +5,12 @@ using Domain.Exceptions;
 
 namespace Application.Services;
 
-public class AnnouncementService(IAnnouncementRepository announcementRepository, IClassRepository classRepository)
+public class AnnouncementService(IAnnouncementRepository announcementRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider)
 {
 	private readonly IAnnouncementRepository _announcementRepository = announcementRepository;
 	private readonly IClassRepository _classRepository = classRepository;
+	private readonly IFcmTokenRepository _fcmRepository = fcmRepository;
+	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
 	public async Task<string> CreateSingleClassAnnouncement(string tenantId, string content, string authorId)
 	{
@@ -16,6 +18,10 @@ public class AnnouncementService(IAnnouncementRepository announcementRepository,
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
 		await _announcementRepository.CreateAnnouncement(uuid, classes[0].Id, content, authorId, DateTime.UtcNow);
+
+		var tokens = await _fcmRepository.GetStudentsTokensByClassId(classes[0].Id);
+
+		await _notificationProvider.SendNotifications(tokens, "New Announcement", content);
 
 		return uuid;
 	}
