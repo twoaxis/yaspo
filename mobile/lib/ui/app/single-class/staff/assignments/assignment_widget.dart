@@ -29,43 +29,24 @@ class AssignmentWidget extends StatelessWidget {
   String _calculateStatus() {
     var due = _parseDueDate();
     var now = DateTime.now();
+    var diff = due.difference(now).inDays;
 
-    if (now.isAfter(due)) {
-      return 'Overdue';
+    if (diff <= 0) return 'Done';
+
+    if (diff < 7) {
+      return 'Due in $diff ${diff == 1 ? 'day' : 'days'}';
     }
 
-    var difference = due.difference(now);
-
-    if (difference.inDays == 0) {
-      return 'Due Today';
-    }
-
-    if (difference.inDays < 7) {
-      return 'Due in ${difference.inDays} ''${difference.inDays == 1 ? 'day' : 'days'}';
-    }
-
-    var weeks = difference.inDays ~/ 7;
-    var remainingDays = difference.inDays % 7;
-
-    if (remainingDays == 0) {
-      return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'}';
-    }
-
-    return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'} ';
+    var weeks = (diff / 7).ceil();
+    return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'}';
   }
 
   Color _getStatusColor() {
-    var due = _parseDueDate();
-    var now = DateTime.now();
-    var diff = due.difference(now).inDays;
+    var diff = _parseDueDate().difference(DateTime.now()).inDays;
 
-    if (diff == 0) {
-      return colorScheme.tertiary;
-    } else if (diff < 7 || diff < 0) {
-      return colorScheme.primary;
-    } else {
-      return colorScheme.onPrimary;
-    }
+    if (diff <= 0) return colorScheme.tertiary;
+    if (diff < 7) return colorScheme.primary;
+    return colorScheme.onPrimary;
   }
 
   @override

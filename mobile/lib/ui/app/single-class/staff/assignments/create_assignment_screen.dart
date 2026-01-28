@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/assignment_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class CreateAssignmentScreen extends StatefulWidget {
@@ -12,13 +17,47 @@ class CreateAssignmentScreen extends StatefulWidget {
 }
 
 class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
+  final TextEditingController assignmentController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController dueDateController = TextEditingController();
+  final TextEditingController totalMarksController = TextEditingController();
+
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   bool visible = true;
-  TextEditingController assignmentController = TextEditingController();
-  TextEditingController descriptionController = TextEditingController();
-  TextEditingController dueDateController = TextEditingController();
-  TextEditingController totalMarksController = TextEditingController();
+  bool isButtonEnabled = false;
+  bool isSubmitting = false;
 
   DateTime? _selectedDueDate;
+
+  @override
+  void initState() {
+    super.initState();
+    assignmentController.addListener(checkInput);
+    descriptionController.addListener(checkInput);
+    dueDateController.addListener(checkInput);
+    totalMarksController.addListener(checkInput);
+  }
+
+  void checkInput() {
+    setState(() {
+      isButtonEnabled =
+          assignmentController.text.trim().isNotEmpty &&
+              descriptionController.text.trim().isNotEmpty &&
+              dueDateController.text.trim().isNotEmpty &&
+              totalMarksController.text.trim().isNotEmpty &&
+              _selectedDueDate != null;
+    });
+  }
+
+  @override
+  void dispose() {
+    assignmentController.dispose();
+    descriptionController.dispose();
+    dueDateController.dispose();
+    totalMarksController.dispose();
+    super.dispose();
+  }
 
   Future<void> _pickDate(BuildContext context) async {
     DateTime? picked = await showDatePicker(
@@ -37,7 +76,9 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
               onSurface: colorScheme.onSurface,
             ),
             textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(foregroundColor: colorScheme.primary),
+              style: TextButton.styleFrom(
+                foregroundColor: colorScheme.primary,
+              ),
             ),
           ),
           child: child!,
@@ -48,9 +89,55 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
     if (picked != null) {
       _selectedDueDate = picked;
       dueDateController.text =
-          '${picked.day.toString().padLeft(2, '0')}/'
+      '${picked.day.toString().padLeft(2, '0')}/'
           '${picked.month.toString().padLeft(2, '0')}/'
           '${picked.year}';
+      checkInput();
+    }
+  }
+
+  Future<void> submitAssignment() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => isSubmitting = true);
+
+    try {
+      var user = context.read<UserCubit>().state!;
+      var dueDate = _selectedDueDate!.toIso8601String();
+
+      var newAssignment = await GetIt.I<AssignmentService>().addAssignment(
+        assignmentController.text.trim(),
+        descriptionController.text.trim(),
+        int.parse(totalMarksController.text.trim()),
+        dueDate,
+        user.name,
+      );
+
+      if (!mounted) return;
+
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.check_circle_outline,
+        iconColor: colorScheme.tertiary,
+        text: 'Assignment created successfully',
+        onComplete: (_) {
+          Navigator.pop(context, newAssignment);
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: colorScheme.primary,
+          text: 'Failed to create assignment',
+          onComplete: (_) {},
+        );
+      }
+    } finally {
+      setState(() => isSubmitting = false);
     }
   }
 
@@ -61,14 +148,12 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                     icon: Icon(
                       Icons.arrow_back,
                       color: colorScheme.onPrimary,
@@ -88,8 +173,10 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-                Expanded(
-                  child: SingleChildScrollView(
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Form(
+                    key: formKey,
                     child: Column(
                       children: [
                         ThemedInputField(
@@ -148,32 +235,11 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                     ),
                   ),
                 ),
+              ),
               PrimaryButton(
-                text: 'Create Assignment',
-                onPressed: () {
-                  if (assignmentController.text.isNotEmpty &&
-                      descriptionController.text.isNotEmpty &&
-                      dueDateController.text.isNotEmpty &&
-                      totalMarksController.text.isNotEmpty &&
-                      _selectedDueDate != null) {
-                    var newAssignment = {
-                      'title': assignmentController.text,
-                      'description': descriptionController.text,
-                      'dueDate': _selectedDueDate,
-                      'totalMarks': totalMarksController.text,
-                      'isCompleted': false,
-                    };
-
-                    Navigator.pop(context, newAssignment);
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Please fill all fields'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
-                },
+                text: isSubmitting ? 'Creating...' : 'Create Assignment',
+                onPressed: submitAssignment,
+                enabled: isButtonEnabled && !isSubmitting,
               ),
               const SizedBox(height: 24),
             ],

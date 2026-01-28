@@ -15,9 +15,30 @@ class RemoteAssignmentService extends AssignmentService {
   }
 
   @override
-  Future<Assignment> addAssignment(String title, String description, int maxGrade, String dueDate) {
-    // TODO: implement addAssignment
-    throw UnimplementedError();
+  Future<Assignment> addAssignment(String title, String description, int maxGrade, String dueDate , String author) async {
+    var response = await authenticatedDio.put( "/assignments",
+      data: {
+        "title": title,
+        "description": description,
+        "max_grade": maxGrade,
+        "due_date": dueDate
+      },
+    );
+
+    if (response.statusCode == 201) {
+      var data = response.data;
+
+      return Assignment(
+        id: data['id'],
+        title: title,
+        description: description,
+        maxGrade: maxGrade,
+        dueDate: dueDate,
+        author: author,
+      );
+    } else {
+      throw Exception('Failed to add assignment');
+    }
   }
 
   @override
