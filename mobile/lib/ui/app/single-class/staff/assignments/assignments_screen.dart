@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignment_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignment_widget.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/create_assignment_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AssignmentsScreen extends StatefulWidget {
@@ -13,6 +13,12 @@ class AssignmentsScreen extends StatefulWidget {
 class _AssignmentsScreenState extends State<AssignmentsScreen> {
   List<Map<String, dynamic>> assignments = [];
 
+  void _createAssignment(Map<String, dynamic> assignment) {
+    setState(() {
+      assignments.insert(0, assignment);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,37 +27,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              Row(
-                children: [
-                  Text(
-                    'Assignments ',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  Spacer(),
-                  IconButton(
-                    onPressed: () async {
-                      var result = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const CreateAssignmentScreen(),
-                        ),
-                      );
-
-                      if (result != null) {
-                        setState(() {
-                          assignments.add(result);
-                        });
-                      }
-                    },
-                    icon: Icon(
-                      Icons.add,
-                      size: 32,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-
+              AssignmentHeader(createAssignment: _createAssignment,),
               Expanded(
                 child: assignments.isEmpty
                     ? Center(
