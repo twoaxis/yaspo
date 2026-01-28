@@ -46,6 +46,7 @@ class MoreScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(height: 15),
               BlocBuilder<UserCubit, User?>(
                 builder: (context, user) {
                   if (user == null || user.tenant == null) {
@@ -359,6 +360,7 @@ class MoreScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              SizedBox(height: 24)
             ],
           ),
         ),

@@ -147,6 +147,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                   enabled: !isSubmitting && isFormValid,
                   onPressed: submit,
                 ),
+                SizedBox(height: 24)
               ],
             ),
           ),

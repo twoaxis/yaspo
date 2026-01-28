@@ -174,7 +174,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                 onPressed: submitAnnouncement,
                 enabled: isButtonEnabled && !isSubmitting,
               ),
-              SizedBox(height: 30)
+              SizedBox(height: 24)
             ],
           ),
         ),

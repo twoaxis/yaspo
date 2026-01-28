@@ -216,6 +216,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onPressed: submitStaff,
                   enabled: !isSubmitting && isFormValid,
                 ),
+                SizedBox(height: 24)
               ],
             ),
           ),

@@ -156,6 +156,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
                   onPressed: deleteTenant,
                   enabled: isButtonEnabled && !isSubmitting,
                 ),
+                SizedBox(height: 24)
               ],
             ),
           ),

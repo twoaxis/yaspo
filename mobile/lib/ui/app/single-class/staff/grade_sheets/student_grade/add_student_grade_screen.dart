@@ -149,6 +149,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                   enabled: !isSubmitting && isFormValid,
                   onPressed: saveGrade,
                 ),
+                SizedBox(height: 24)
               ],
             ),
           ),

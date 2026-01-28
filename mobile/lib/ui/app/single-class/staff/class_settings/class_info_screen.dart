@@ -182,6 +182,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
                   onPressed: updateTenant,
                   enabled: isButtonEnabled && !isSubmitting,
                 ),
+                SizedBox(height: 24)
               ],
             ),
           ),

@@ -297,6 +297,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                   enabled: !isSubmitting && isFormValid && hasChanges,
                   onPressed: submitUpdate,
                 ),
+                SizedBox(height: 24)
               ],
             ),
           ),
