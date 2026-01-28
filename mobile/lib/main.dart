@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
+import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/download_csv_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
@@ -24,6 +25,7 @@ import 'package:yaspo_mobile/firebase_options.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/services/hive_token_storage_service.dart';
 import 'package:yaspo_mobile/services/remote_announcement_service.dart';
+import 'package:yaspo_mobile/services/remote_assignment_service.dart';
 import 'package:yaspo_mobile/services/remote_auth_service.dart';
 import 'package:yaspo_mobile/services/remote_download_csv_service.dart';
 import 'package:yaspo_mobile/services/remote_grade_sheet_service.dart';
@@ -52,6 +54,7 @@ void main() async {
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
+  GetIt.I.registerSingleton<AssignmentService>(RemoteAssignmentService());
   GetIt.I.registerSingleton<StaffService>(RemoteStaffService());
 
   var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();

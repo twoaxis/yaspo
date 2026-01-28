@@ -1,60 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/assignment_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/model/assignment/assignment.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
+import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 
 class AssignmentWidget extends StatelessWidget {
   const AssignmentWidget({
     super.key,
-    required this.title,
-    required this.dueDate,
-    this.isCompleted = false,
+    required this.assignment,
+    required this.onDelete,
   });
 
-  final String title;
-  final DateTime dueDate;
-  final bool isCompleted;
+  final Assignment assignment;
+  final VoidCallback onDelete;
+
+  DateTime _parseDueDate() {
+    return DateTime.parse(assignment.dueDate);
+  }
 
   String _calculateStatus() {
-    if (isCompleted) {
-      return 'Done';
-    }
+    var due = _parseDueDate();
     var now = DateTime.now();
-    var today = DateTime(now.year, now.month, now.day);
-    var due = DateTime(dueDate.year, dueDate.month, dueDate.day);
 
-    var difference = due.difference(today).inDays;
-    if (difference < 0) {
+    if (now.isAfter(due)) {
       return 'Overdue';
-    } else if (difference == 0) {
-      return 'Due Today';
-    } else if (difference < 7) {
-      return 'Due in $difference ${difference == 1 ? 'day' : 'days'}';
-    } else {
-      var weeks = (difference / 7).floor();
-      var remainingDays = difference % 7;
-      if (remainingDays == 0) {
-        return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'}';
-      } else {
-        return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'} $remainingDays ${remainingDays == 1 ? 'day' : 'days'}';
-      }
     }
+
+    var difference = due.difference(now);
+
+    if (difference.inDays == 0) {
+      return 'Due Today';
+    }
+
+    if (difference.inDays < 7) {
+      return 'Due in ${difference.inDays} ''${difference.inDays == 1 ? 'day' : 'days'}';
+    }
+
+    var weeks = difference.inDays ~/ 7;
+    var remainingDays = difference.inDays % 7;
+
+    if (remainingDays == 0) {
+      return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'}';
+    }
+
+    return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'} ';
   }
 
   Color _getStatusColor() {
-    if (isCompleted) {
-      return Color(0xff116E36);
-    }
-
+    var due = _parseDueDate();
     var now = DateTime.now();
-    var today = DateTime(now.year, now.month, now.day);
-    var due = DateTime(dueDate.year, dueDate.month, dueDate.day);
-    var difference = due.difference(today).inDays;
+    var diff = due.difference(now).inDays;
 
-    if (difference < 0) {
-      return Colors.red;
-    } else if (difference < 7) {
+    if (diff == 0) {
+      return colorScheme.tertiary;
+    } else if (diff < 7 || diff < 0) {
       return colorScheme.primary;
     } else {
-      return Colors.black;
+      return colorScheme.onPrimary;
     }
   }
 
@@ -64,36 +74,93 @@ class AssignmentWidget extends StatelessWidget {
     var statusColor = _getStatusColor();
 
     return Container(
-      margin: EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      height: 48,
-      width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
+          color: Theme.of(context).colorScheme.onSecondary,
           width: 1,
         ),
       ),
-      child: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
               child: Text(
-                title,
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
+                assignment.title,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  color: colorScheme.onPrimary,
+                ),
               ),
             ),
-            SizedBox(width: 15),
+            const SizedBox(width : 10),
             Text(
               statusText,
               style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
                 color: statusColor,
               ),
+            ),
+            const SizedBox(width: 8),
+            BlocBuilder<UserCubit, User?>(
+              builder: (context, user) {
+                if (user == null) return const SizedBox.shrink();
+                if (!user.permissions.contains(Permission.EDUCATOR)) {
+                  return const SizedBox.shrink();
+                }
+
+                return OptionsItem(
+                  iconKey: Key('${assignment.id}-options'),
+                  options: [
+                    OptionTile(
+                      optionKey: Key('${assignment.id}-delete'),
+                      label: 'Delete Assignment',
+                      icon: Icons.delete,
+                      onTap: () async {
+                        var confirm = await showCustomDialog(
+                          context: context,
+                          title: 'Are you sure you want to delete this assignment?',
+                          message: 'This action cannot be undone.',
+                          confirmText: 'Delete',
+                        );
+
+                        if (confirm == null || !confirm.$1) return;
+
+                        try {
+                          await GetIt.I<AssignmentService>().deleteAssignment(assignment.id);
+                          onDelete();
+
+                          if (context.mounted) {
+                            showTimedModalNotice(
+                              context: context,
+                              duration: const Duration(seconds: 3),
+                              icon: Icons.check_circle_outline,
+                              iconColor: colorScheme.tertiary,
+                              text: 'Assignment deleted successfully',
+                              onComplete: (_) {},
+                            );
+                          }
+                        } catch (_) {
+                          if (context.mounted) {
+                            showTimedModalNotice(
+                              context: context,
+                              duration: const Duration(seconds: 3),
+                              icon: Icons.error_outline_outlined,
+                              iconColor: colorScheme.primary,
+                              text: 'Failed to delete assignment',
+                              onComplete: (_) {},
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),
