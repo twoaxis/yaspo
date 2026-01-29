@@ -74,6 +74,18 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
   Future<void> submitUpdate() async {
     setState(() => emailSubmitted = true);
     if (!formKey.currentState!.validate()) return;
+
+    if (selectedPermissions.isEmpty) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: colorScheme.primary,
+        text: "Staff must have at least one permission",
+        onComplete: (_) {},
+      );
+      return;
+    }
     setState(() => isSubmitting = true);
     try {
       await GetIt.I<StaffService>().updateStaff(
@@ -277,6 +289,9 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                             return CheckboxListTile(
                               controlAffinity: ListTileControlAffinity.leading,
                               checkColor: Theme.of(context).colorScheme.surface,
+                              controlAffinity:
+                              ListTileControlAffinity.leading,
+                              checkColor: colorScheme.surface,
                               contentPadding: EdgeInsets.zero,
                               title: Text(
                                 permission.name
@@ -294,7 +309,8 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                                   ).colorScheme.onSurface,
                                 ),
                               ),
-                              value: selectedPermissions.contains(permission),
+                              value:
+                              selectedPermissions.contains(permission),
                               onChanged: (v) {
                                 setState(() {
                                   if (v == true) {
