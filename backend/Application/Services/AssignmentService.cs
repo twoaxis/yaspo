@@ -5,10 +5,12 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository)
+public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider)
 {
     private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
     private readonly IClassRepository _classRepository = classRepository;
+	private readonly IFcmTokenRepository _fcmRepository = fcmRepository;
+	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
 	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId)
 	{
@@ -38,6 +40,11 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
 		await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, DateTime.UtcNow, maxGrade, dueDate, userId);
+
+		var tokens = await _fcmRepository.GetStudentsTokensByClassId(classes[0].Id);
+
+		await _notificationProvider.SendNotifications(tokens, "New Assignment", title);
+
 		return uuid;
 	}
 
