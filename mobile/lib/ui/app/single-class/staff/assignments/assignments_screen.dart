@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignment_widget.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/create_assignment_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
