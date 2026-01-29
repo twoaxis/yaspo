@@ -12,7 +12,7 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	private readonly IFcmTokenRepository _fcmRepository = fcmRepository;
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
-public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId)
+	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 		var announcements = await _assignmentRepository.GetAssignmentsByClassId(classes[0].Id);
