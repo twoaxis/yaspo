@@ -41,7 +41,7 @@ public class StaffController(StaffService staffService) : ControllerBase
         }
         try
         {
-            var id = await _staffService.AddStaff(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
+            var id = await _staffService.AddStaff(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions, request.Permissions);
 			return Ok(new
 			{
 				id,

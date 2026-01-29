@@ -65,15 +65,15 @@ public class StaffServiceTests
             Password = "hashedpassword",
             Type = UserType.STAFF,
             TenantId = testTenantId,
-            Permissions = []
-        };
+			Permissions = new List<Permission>()
+		};
 
         _mockUserRepository.Setup(repo => repo.GetUserByEmail(testEmail))
             .ReturnsAsync(existingUser);
 
         await Assert.ThrowsAsync<UserExistsException>(async () =>
            await _staffService.AddStaff(testTenantName, testTenantId, testTenantType,
-           testName, testEmail, true, "", true));
+           testName, testEmail, true, "", true, [PermissionType.MANAGE_STAFF.ToString()]));
        
 
         _mockUserRepository.Verify(repo => repo.GetUserByEmail(testEmail), Times.Once);
@@ -98,9 +98,8 @@ public class StaffServiceTests
             Password = BCrypt.Net.BCrypt.HashPassword(password, 10),
             Type = UserType.STAFF,
             TenantId = "tenant-123",
-            Permissions = []
-
-        };
+			Permissions = new List<Permission>()
+		};
 
         _mockUserRepository.Setup(repo => repo.GetUserByEmail(testEmail))
             .ReturnsAsync((User?)null);

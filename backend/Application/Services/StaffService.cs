@@ -37,7 +37,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		return list;
 	}
 
-	public async Task<string> AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions)
+	public async Task<string> AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions, ICollection<string> permissions)
     {
 
         var existingStaff = await _userRepository.GetUserByEmail(email);
@@ -63,7 +63,30 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
         var uuid = Guid.NewGuid().ToString();
         var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
-        await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow, []);
+
+		List<Permission> Permissions = new List<Permission>();
+
+		if (permissions == null || permissions.Count == 0)
+		{
+			Permissions = existingStaff.Permissions.ToList();
+		}
+		else
+		{
+			foreach (var p in permissions)
+			{
+				if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
+					throw new InvalidPermissionException();
+
+				Permissions.Add(new Permission
+				{
+					Type = parsed,
+					UserId = uuid
+				});
+			}
+
+		}
+		
+        await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow,Permissions);
 		await _userRepository.AddUserToClass(uuid, classes[0].Id);
 
 		if (autogeneratePassword || sendInstructions)

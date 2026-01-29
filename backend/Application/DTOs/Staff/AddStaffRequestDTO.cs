@@ -23,4 +23,6 @@ public class AddStaffRequestDTO
     public string Password { get; set; } = string.Empty;
     [JsonPropertyName("send_instructions")]
     public bool SendInstructions { get; set; } = false;
+	[JsonPropertyName("permissions")]
+	public List<string> Permissions { get; set; } = [];
 }
