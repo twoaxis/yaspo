@@ -5,11 +5,13 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUserRepository userRepository, IClassRepository classRepository)
+public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUserRepository userRepository, IClassRepository classRepository, IFcmTokenRepository fcmTokenRepository, INotificationProvider notificationProvider)
 {
 	private readonly IGradeSheetRepository _gradeSheetRepository = gradeSheetRepository;
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IClassRepository _classRepository = classRepository;
+	private readonly IFcmTokenRepository _fcmTokenRepository = fcmTokenRepository;
+	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
 	public async Task<List<GradeSheetDTO>> GetSingleClassGradeSheets(string tenantId)
 	{
@@ -82,7 +84,17 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 
 		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
 
+		bool wasHidden = !sheet.IsVisible;
+		bool becomingVisible = visible && wasHidden;
+
 		await _gradeSheetRepository.SetGradeSheetVisibility(id, visible);
+
+		if (becomingVisible && sheet.Grades.Any())
+		{
+			var studentIds = sheet.Grades.Select(g => g.StudentId).Distinct().ToList();
+			var tokens = await _fcmTokenRepository.GetStudentsTokensByClassId(classes[0].Id);
+			await _notificationProvider.SendNotifications(tokens, "Grade Sheet Visible", $"Grade sheet {sheet.Name} is now visible");
+		}
 	}
 
 	public async Task<string> AddSingleClassStudentGrade(string tenantId, string gradeSheetId, string studentId, string grade)
@@ -100,6 +112,13 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		else if (student.Type != UserType.STUDENT) throw new InvalidUserTypeException();
 
 		await _gradeSheetRepository.AddStudentRecord(uuid, gradeSheetId, studentId, grade);
+
+		
+		if (sheet.IsVisible)
+		{
+			var tokens = await _fcmTokenRepository.GetStudentsTokensByClassId(classes[0].Id); ;
+			await _notificationProvider.SendNotifications(tokens, "New Grade Added", $"A new grade has been added to {sheet.Name}");
+		}
 
 		return uuid;
 	}
@@ -128,6 +147,12 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 
 		await _gradeSheetRepository.UpdateStudentRecord(recordId, grade);
 
+		
+		if (sheet.IsVisible)
+		{
+			var tokens = await _fcmTokenRepository.GetStudentsTokensByClassId(classes[0].Id);
+			await _notificationProvider.SendNotifications(tokens, "Grade Updated", $"Your grade in {sheet.Name} has been updated");
+		}
 	}
 
 }
