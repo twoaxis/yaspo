@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -70,7 +69,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: colorScheme.tertiary,
+        iconColor: Theme.of(context).colorScheme.tertiary,
         text: "Students added successfully",
         onComplete: (_) {
           Navigator.pop(context);
@@ -81,7 +80,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
+        iconColor: Theme.of(context).colorScheme.primary,
         text: "E-mail is already used",
         onComplete: (_) {},
       );
@@ -91,7 +90,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           context: context,
           duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
           text: "An error has occurred",
           onComplete: (_) {},
         );
@@ -131,7 +130,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                               icon: Icon(
                                 Icons.arrow_back,
                                 size: 24,
-                                color: colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
                             Text(
@@ -158,18 +157,21 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                           labelText: "E-mail",
                           textInputAction: TextInputAction.next,
                           hintText: "ahmedElbelehy@twoaxis.org",
-                          validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
+                          validator: (input) =>
+                              validateEmail(input, isSubmitted: emailSubmitted),
                         ),
                         const SizedBox(height: 20),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: colorScheme.primary.withAlpha(204),
-                          checkColor: colorScheme.surface,
+                          activeColor: Theme.of(
+                            context,
+                          ).colorScheme.primary.withAlpha(204),
+                          checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Autogenerate a password",
                             style: TextStyle(
-                              color: colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onPrimary,
                               fontSize: 16,
                             ),
                           ),
@@ -193,14 +195,19 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: colorScheme.primary.withAlpha(204),
-                          checkColor: colorScheme.surface,
+                          activeColor: Theme.of(
+                            context,
+                          ).colorScheme.primary.withAlpha(204),
+                          checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Send user instructions on how to login.",
                             style: TextStyle(
                               color: autoGeneratePassword
-                                  ? colorScheme.surfaceContainer.withAlpha(127)
-                                  : colorScheme.onPrimary,
+                                  ? Theme.of(context)
+                                        .colorScheme
+                                        .surfaceContainer
+                                        .withAlpha(127)
+                                  : Theme.of(context).colorScheme.onPrimary,
                               fontSize: 16,
                             ),
                           ),

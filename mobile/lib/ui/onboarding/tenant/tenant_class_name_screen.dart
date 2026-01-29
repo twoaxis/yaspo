@@ -7,7 +7,6 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -56,7 +55,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
         classNameController.text.trim(),
         widget.tenantPlan,
       );
-      
+
       refreshUserToken();
 
       if (mounted) {
@@ -64,10 +63,11 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
           context: context,
           duration: Duration(seconds: 3),
           icon: Icons.check_circle_outline,
-          iconColor: colorScheme.tertiary,
+          iconColor: Theme.of(context).colorScheme.tertiary,
           text: "Add Tenant successfully",
           onComplete: (_) async {
-            bool hasPermission = await GetIt.I<NotificationService>().hasPermission();
+            bool hasPermission = await GetIt.I<NotificationService>()
+                .hasPermission();
             if (!hasPermission && mounted) {
               Navigator.pushAndRemoveUntil(
                 context,
@@ -92,7 +92,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
           context: context,
           duration: Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
           text: "An error has occurred",
           onComplete: (_) {},
         );
@@ -149,7 +149,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w400,
-                      color: colorScheme.onPrimary,
+                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
                 ],

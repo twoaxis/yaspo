@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/more/more_screen.dart';
 
@@ -11,8 +10,6 @@ class StudentAppHost extends StatefulWidget {
 }
 
 class _App extends State<StudentAppHost> {
-
-
   int selectedIndex = 0;
 
   final List<Widget> pages = [
@@ -35,13 +32,20 @@ class _App extends State<StudentAppHost> {
       bottomNavigationBar: Container(
         height: 120,
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colorScheme.outline, width: 2)),
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outline,
+              width: 2,
+            ),
+          ),
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           currentIndex: selectedIndex,
-          selectedItemColor: colorScheme.primary,
-          unselectedItemColor: colorScheme.onPrimary.withValues(alpha: 0.4),
+          selectedItemColor: Theme.of(context).colorScheme.primary,
+          unselectedItemColor: Theme.of(
+            context,
+          ).colorScheme.onPrimary.withValues(alpha: 0.4),
           onTap: _onItemTapped,
           items: const [
             BottomNavigationBarItem(

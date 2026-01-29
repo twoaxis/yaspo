@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/student_widget.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_header.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -59,8 +58,8 @@ class _StudentsScreenState extends State<StudentsScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: fetchStudents,
-                  color: colorScheme.primary,
-                  backgroundColor: colorScheme.surface,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   child: _buildContent(),
                 ),
               ),
@@ -90,7 +89,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
                     ? 'Failed to load students. Please try again.'
                     : 'No students available.',
                 style: TextStyle(
-                  color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onPrimary.withValues(alpha: 0.5),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),
@@ -118,7 +119,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
               context: context,
               duration: const Duration(seconds: 3),
               icon: Icons.check_circle_outline,
-              iconColor: colorScheme.tertiary,
+              iconColor: Theme.of(context).colorScheme.tertiary,
               text: "Students deleted successfully",
               onComplete: (_) {},
             );

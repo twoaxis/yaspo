@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_class_name_screen.dart';
 
@@ -22,10 +21,12 @@ class TenantPlanWidget extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: colorScheme.surfaceContainer.withValues(alpha: 0.2),
+          color: Theme.of(
+            context,
+          ).colorScheme.surfaceContainer.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -40,12 +41,14 @@ class TenantPlanWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w400,
-                  color: colorScheme.onPrimary,
+                  color: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
               RichText(
                 text: TextSpan(
-                  style: TextStyle(color: colorScheme.onPrimary),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  ),
                   children: [
                     TextSpan(
                       text: '\$$tenantPrice',
@@ -74,9 +77,8 @@ class TenantPlanWidget extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => TenantClassNameScreen(
-                    tenantPlan: tenantText,
-                  ),
+                  builder: (context) =>
+                      TenantClassNameScreen(tenantPlan: tenantText),
                 ),
               );
             },

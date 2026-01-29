@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 class ClassSettingsHeader extends StatelessWidget {
   const ClassSettingsHeader({super.key});
@@ -14,7 +13,7 @@ class ClassSettingsHeader extends StatelessWidget {
           },
           icon: Icon(
             Icons.arrow_back,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onPrimary,
             size: 25,
           ),
         ),

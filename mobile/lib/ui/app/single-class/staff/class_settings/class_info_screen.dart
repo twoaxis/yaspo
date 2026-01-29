@@ -5,7 +5,6 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/delete_class_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -65,7 +64,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
           context: context,
           duration: Duration(seconds: 3),
           icon: Icons.check_circle_outline,
-          iconColor: colorScheme.tertiary,
+          iconColor: Theme.of(context).colorScheme.tertiary,
           text: "Updated class name successfully",
           onComplete: (_) {},
         );
@@ -76,7 +75,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
           context: context,
           duration: Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
           text: "An error has occurred",
           onComplete: (_) {},
         );
@@ -123,7 +122,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
                             },
                             icon: Icon(
                               Icons.arrow_back,
-                              color: colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onPrimary,
                               size: 25,
                             ),
                           ),
@@ -168,7 +167,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
                           child: Text(
                             'Delete class permanently.',
                             style: TextStyle(
-                              color: colorScheme.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontSize: 15,
                             ),
                           ),

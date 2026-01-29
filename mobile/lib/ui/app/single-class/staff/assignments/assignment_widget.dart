@@ -23,7 +23,7 @@ class AssignmentWidget extends StatelessWidget {
 
     var difference = due.difference(today).inDays;
     if (difference < 0) {
-      return 'Overdue'; 
+      return 'Overdue';
     } else if (difference == 0) {
       return 'Due Today';
     } else if (difference < 7) {
@@ -43,18 +43,18 @@ class AssignmentWidget extends StatelessWidget {
     if (isCompleted) {
       return Color(0xff116E36);
     }
-    
+
     var now = DateTime.now();
     var today = DateTime(now.year, now.month, now.day);
     var due = DateTime(dueDate.year, dueDate.month, dueDate.day);
     var difference = due.difference(today).inDays;
-    
+
     if (difference < 0) {
-      return Colors.red; 
+      return Colors.red;
     } else if (difference < 7) {
-      return colorScheme.primary; 
+      return colorScheme.primary;
     } else {
-      return Colors.black; 
+      return Colors.black;
     }
   }
 
@@ -71,7 +71,10 @@ class AssignmentWidget extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
 
-        border: Border.all(color: colorScheme.outline, width: 1),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline,
+          width: 1,
+        ),
       ),
       child: Center(
         child: Row(
@@ -83,7 +86,7 @@ class AssignmentWidget extends StatelessWidget {
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
               ),
             ),
-            SizedBox(width: 15,),
+            SizedBox(width: 15),
             Text(
               statusText,
               style: TextStyle(

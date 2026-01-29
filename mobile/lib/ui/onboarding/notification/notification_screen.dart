@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -27,7 +26,7 @@ class NotificationScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 23,
                         fontWeight: FontWeight.w700,
-                        color: colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.onPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -35,7 +34,7 @@ class NotificationScreen extends StatelessWidget {
                       "Get reminders, course updates, and important announcements. You can change your notification settings anytime.",
                       style: TextStyle(
                         fontSize: 16,
-                        color: colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.onPrimary,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -49,11 +48,11 @@ class NotificationScreen extends StatelessWidget {
                 text: "Turn On Notifications",
                 onPressed: () async {
                   await notificationService.requestPermission();
-        
+
                   var granted = await notificationService.hasPermission();
-        
+
                   if (!context.mounted) return;
-        
+
                   if (granted) {
                     Navigator.pushAndRemoveUntil(
                       context,
@@ -77,7 +76,7 @@ class NotificationScreen extends StatelessWidget {
                   "Maybe Later",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: colorScheme.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                   ),

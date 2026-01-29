@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -65,7 +64,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         context: context,
         duration: Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: colorScheme.tertiary,
+        iconColor: Theme.of(context).colorScheme.tertiary,
         text: "Added student grade successfully",
         onComplete: (_) {
           Navigator.pop(context);
@@ -77,7 +76,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         context: context,
         duration: Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
+        iconColor: Theme.of(context).colorScheme.primary,
         text: "Grade Sheet not found",
         onComplete: (_) {},
       );
@@ -86,7 +85,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         context: context,
         duration: Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
+        iconColor: Theme.of(context).colorScheme.primary,
         text: "An error has occurred",
         onComplete: (_) {},
       );
@@ -117,7 +116,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                               icon: Icon(
                                 Icons.arrow_back,
                                 size: 24,
-                                color: colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
                             Text(
@@ -125,7 +124,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
                           ],
