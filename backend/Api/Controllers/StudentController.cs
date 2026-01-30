@@ -28,19 +28,38 @@ public class StudentController(StudentService studentService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
+		var students = await _studentService.GetStudents(tenant!.Id);
+
+		return Ok(students);
+	}
+	[HttpGet("{id}")]
+	[Authorize(Policy = "RequireStaff")]
+	public async Task<IActionResult> GetStudent([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
 		try
 		{
-			var students = await _studentService.GetStudents(tenant!.Id);
+			var students = await _studentService.GetStudent(tenant!.Id, id);
 
 			return Ok(students);
 		}
-		catch (UserExistsException)
+		catch (UserNotFoundException)
 		{
-			return Conflict();
+			return NotFound();
 		}
-		catch (InvalidCredentialsException)
+		catch (InvalidTenantException)
 		{
-			return BadRequest();
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
 		}
 	}
 	[HttpPut]

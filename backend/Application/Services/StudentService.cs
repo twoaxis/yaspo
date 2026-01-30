@@ -24,10 +24,30 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 			list.Add(new StudentDTO() { 
 				Id = student.Id,
 				Name = student.Name,
+				Email = student.Email,
+				CreatedAt = student.CreatedAt
 			});
 		}
 
 		return list;
+	}
+	public async Task<StudentDTO> GetStudent(string tenantId, string studentId)
+	{
+		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
+
+		if(student.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if(student.Type != UserType.STUDENT) 
+			throw new InvalidUserTypeException();
+
+		return new StudentDTO()
+		{
+			Id = student.Id,
+			Name = student.Name,
+			Email = student.Email,
+			CreatedAt = student.CreatedAt
+		};
 	}
 	public async Task<string> AddStudent(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions)
 	{
