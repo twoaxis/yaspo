@@ -40,10 +40,10 @@ const SendButton = styled(Button)`
 	padding: 0 18px;
 	border-radius: 10px;
 	font-weight: 600;
-	width:100%;
+	width: 100%;
 `;
 
-export default function AnnouncementCreateForm({ addAnnouncement }) {
+export default function AnnouncementCreateModal({ addAnnouncement }) {
 	const announcementService = new AnnouncementService();
 	const { user } = useContext(UserContext);
 
@@ -63,9 +63,12 @@ export default function AnnouncementCreateForm({ addAnnouncement }) {
 		setError(false);
 
 		try {
-			await announcementService.createAnnouncement(content);
+			const created =
+				await announcementService.createAnnouncement(content);
+			console.log("created announcement:", created);
 
 			addAnnouncement({
+				id: created.id,
 				content,
 				author: user.name,
 				created_at: new Date(),
@@ -87,6 +90,7 @@ export default function AnnouncementCreateForm({ addAnnouncement }) {
 			<TextArea
 				ref={textareaRef}
 				placeholder="What do you wish to announce?"
+				value={content}
 				onChange={(e) => setContent(e.target.value)}
 				disabled={pending}
 			/>
