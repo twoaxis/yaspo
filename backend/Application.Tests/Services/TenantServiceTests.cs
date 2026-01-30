@@ -72,7 +72,7 @@ public class TenantServiceTests
 		string testTenantId = "test-tenant";
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
 			.ReturnsAsync((Tenant?) null);
@@ -90,7 +90,7 @@ public class TenantServiceTests
 		string hashedPassword = BCrypt.Net.BCrypt.HashPassword("test_password");
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
 			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
@@ -108,7 +108,7 @@ public class TenantServiceTests
 		string hashedPassword = BCrypt.Net.BCrypt.HashPassword("test_password");
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
 			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));

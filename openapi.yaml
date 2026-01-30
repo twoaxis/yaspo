@@ -229,6 +229,43 @@ paths:
                     type: string
          
   /students/{id}:
+    patch:
+      tags: 
+        - Students Management
+      description: Update a student's info
+      security: 
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The student Id to be edited
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      requestBody:
+        required: true
+        content:
+          application/json: 
+            schema:
+              type: object
+              properties:
+                name: 
+                  type: string
+                  example: "John Smith"
+                email: 
+                  type: string
+                  example: johnsmith@test.edu.eg
+                  
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid or missing authorization
+        "409": 
+          description: E-mail already exists
+        "200":
+          description: Updated user successfully
     delete: 
       tags: 
         - Students Management
@@ -252,6 +289,53 @@ paths:
         "200":
           description: Deleted user successfully
           
+  /students/{id}/password: 
+    post:
+      tags: 
+        - Students Management
+      description: Reset a student's
+      security: 
+        - bearerAuth: []
+        
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The student id whose password to be reset
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      requestBody:
+        required: true
+        content:
+          application/json: 
+            examples:
+              autogen:
+                summary: Autogenerate password
+                description: Creates a student with an auto generate password and force send with E-mail.
+                value:
+                  name: "John Smith"
+                  email: johnsmith@test.edu.eg
+                  autogeneratePassword: true
+              no-autogen:
+                summary: Manual password
+                description: Creates a student with a custom password and optionally send with E-mail.
+                value:
+                  name: "John Smith"
+                  email: johnsmith@test.edu.eg
+                  autogeneratePassword: false
+                  password: "myPassword123"
+                  sendInstructions: true
+                  
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401": 
+          description: Invalid or missing authorization
+        "409": 
+          description: E-mail already exists
+        "200":
+          description: Reset password was successful
   /tenant/single:
     put: 
       tags: 

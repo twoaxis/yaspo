@@ -69,9 +69,9 @@ public class AnnouncementServiceTests
 
 		var mockAnnouncements = new List<Announcement>
 		{
-			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, []) },
-			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, []) },
-			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, []) }
+			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) },
+			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) },
+			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) }
 		};
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
