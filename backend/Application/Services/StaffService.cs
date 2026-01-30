@@ -67,7 +67,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
         var uuid = Guid.NewGuid().ToString();
         var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
-        await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), []);
+        await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow, []);
 
         if (autogeneratePassword || sendInstructions)
         {

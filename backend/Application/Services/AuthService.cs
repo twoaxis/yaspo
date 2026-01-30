@@ -37,7 +37,7 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 		];
 
 
-		await _userRepository.CreateUser(uuid, name,email, hashedPassword, UserType.STAFF, null, permissions);
+		await _userRepository.CreateUser(uuid, name,email, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, permissions);
 		await _refreshTokenRepository.AddToken(refreshToken, uuid, DateTime.UtcNow.AddMonths(1));
 
 		if (fcmToken != null) await _fcmTokenRepository.AddToken(uuid, fcmToken);

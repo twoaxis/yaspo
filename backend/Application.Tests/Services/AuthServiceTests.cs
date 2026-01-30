@@ -62,7 +62,8 @@ public class AuthServiceTests
 			testEmail,
 			It.IsAny<string>(),
 			UserType.STAFF,
-			null,
+			null, 
+			DateTime.UtcNow,
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == testPermissions.Count &&
 				testPermissions.All(ep => perms.Any(p => p.Type == ep.Type))
@@ -82,11 +83,11 @@ public class AuthServiceTests
 		string testEmail = "existing@twoaxis.org";
 
 		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []));
 
 		await Assert.ThrowsAsync<UserExistsException>(() => _authService.Signup("Test", testEmail, "password123", null));
 
-		_mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<ICollection<Permission>>()), Times.Never);
+		_mockUserRepo.Verify(r => r.CreateUser(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserType>(), It.IsAny<string?>(), It.IsAny<DateTime>(), It.IsAny<ICollection<Permission>>()), Times.Never);
 		_mockRefreshRepo.Verify(r => r.AddToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
 	}
 
@@ -104,6 +105,7 @@ public class AuthServiceTests
 			password: hashedPassword,
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
@@ -146,6 +148,7 @@ public class AuthServiceTests
 			password: BCrypt.Net.BCrypt.HashPassword("correct_password"),
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
@@ -167,6 +170,7 @@ public class AuthServiceTests
 			password: "",
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
@@ -191,6 +195,7 @@ public class AuthServiceTests
 			password: "",
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
@@ -215,6 +220,7 @@ public class AuthServiceTests
 			password: "",
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
@@ -241,6 +247,7 @@ public class AuthServiceTests
 			password: "",
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
@@ -270,6 +277,7 @@ public class AuthServiceTests
 			password: "",
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
@@ -298,6 +306,7 @@ public class AuthServiceTests
 			password: "",
 			type: UserType.STAFF,
 			tenantId: null,
+			createdAt: DateTime.UtcNow,
 			permissions: []
 		);
 
