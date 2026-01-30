@@ -89,11 +89,11 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 
 		await _gradeSheetRepository.SetGradeSheetVisibility(id, visible);
 
-		if (becomingVisible && sheet.Grades.Any())
+		if (becomingVisible)
 		{
-			var studentIds = sheet.Grades.Select(g => g.StudentId).Distinct().ToList();
-			var tokens = await _fcmTokenRepository.GetStudentsTokensByClassId(classes[0].Id);
-			await _notificationProvider.SendNotifications(tokens, "Grade Sheet Visible", $"Grade sheet {sheet.Name} is now visible");
+			var studentIds = sheet.Grades.Select(g => g.StudentId).ToList();
+			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(classes[0].Id, studentIds);
+			await _notificationProvider.SendNotifications(tokens, "Grades are in!", $"Your grade in \"{sheet.Name}\" is now available.");
 		}
 	}
 
@@ -116,7 +116,7 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		
 		if (sheet.IsVisible)
 		{
-			var tokens = await _fcmTokenRepository.GetStudentsTokensByClassId(classes[0].Id); ;
+			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(classes[0].Id, [studentId]);
 			await _notificationProvider.SendNotifications(tokens, "New Grade Added", $"A new grade has been added to {sheet.Name}");
 		}
 
@@ -146,11 +146,10 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		if (record.GradeSheetId != gradeSheetId) throw new InvalidGradeSheetException();
 
 		await _gradeSheetRepository.UpdateStudentRecord(recordId, grade);
-
 		
 		if (sheet.IsVisible)
 		{
-			var tokens = await _fcmTokenRepository.GetStudentsTokensByClassId(classes[0].Id);
+			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(classes[0].Id, [record.StudentId]);
 			await _notificationProvider.SendNotifications(tokens, "Grade Updated", $"Your grade in {sheet.Name} has been updated");
 		}
 	}
