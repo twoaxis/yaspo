@@ -238,7 +238,25 @@ namespace Data.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
-            modelBuilder.Entity("Domain.Entities.Tenant", b =>
+			modelBuilder.Entity("Domain.Entities.FcmToken", b =>
+				{
+					b.Property<string>("Token")
+						.HasColumnType("varchar(255)")
+						.HasColumnName("token");
+
+					b.Property<string>("UserId")
+						.IsRequired()
+						.HasColumnType("varchar(255)")
+						.HasColumnName("user_id");
+
+					b.HasKey("Token");
+
+					b.HasIndex("UserId");
+
+					b.ToTable("fcm_tokens", (string)null);
+				});
+
+			modelBuilder.Entity("Domain.Entities.Tenant", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("varchar(255)")
@@ -359,7 +377,18 @@ namespace Data.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("Domain.Entities.GradeRecord", b =>
+			modelBuilder.Entity("Domain.Entities.FcmToken", b =>
+				{
+					b.HasOne("Domain.Entities.User", "User")
+						.WithMany()
+						.HasForeignKey("UserId")
+						.OnDelete(DeleteBehavior.Cascade)
+						.IsRequired();
+
+					b.Navigation("User");
+				});
+
+			modelBuilder.Entity("Domain.Entities.GradeRecord", b =>
                 {
                     b.HasOne("Domain.Entities.GradeSheet", "GradeSheet")
                         .WithMany("Grades")
