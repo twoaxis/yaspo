@@ -14,6 +14,8 @@ public class GradeSheetServiceTests
 	private readonly Mock<IGradeSheetRepository> _mockGradeSheetRepository = new();
 	private readonly Mock<IUserRepository> _mockUserRepository = new();
 	private readonly Mock<IClassRepository> _mockClassRepository = new();
+	private readonly Mock<IFcmTokenRepository> _mockFcmTokenRepository = new();
+	private readonly Mock<INotificationProvider> _mockNotificationProvider = new();
 
 	private readonly GradeSheetService _gradeSheetService;
 
@@ -22,7 +24,9 @@ public class GradeSheetServiceTests
 		_gradeSheetService = new GradeSheetService(
 			_mockGradeSheetRepository.Object,
 			_mockUserRepository.Object,
-			_mockClassRepository.Object
+			_mockClassRepository.Object,
+			_mockFcmTokenRepository.Object,
+			_mockNotificationProvider.Object
 		);
 	}
 
