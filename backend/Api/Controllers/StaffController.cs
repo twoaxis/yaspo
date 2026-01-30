@@ -55,6 +55,10 @@ public class StaffController(StaffService staffService) : ControllerBase
         {
             return BadRequest();
         }
+		catch(InvalidPermissionException)
+		{
+			return BadRequest();
+		}
     }
 
     [HttpPatch("{id}")]
