@@ -200,16 +200,16 @@ paths:
                 value:
                   name: "John Smith"
                   email: johnsmith@test.edu.eg
-                  autogeneratePassword: true
+                  autogenerate_password: true
               no-autogen:
                 summary: Manual password
                 description: Creates a student with a custom password and optionally send with E-mail.
                 value:
                   name: "John Smith"
                   email: johnsmith@test.edu.eg
-                  autogeneratePassword: false
+                  autogenerate_password: false
                   password: "myPassword123"
-                  sendInstructions: true
+                  send_instructions: true
                   
       responses:
         "400":
@@ -1143,7 +1143,7 @@ paths:
         "401":
           description: Invalid or missing authorization.
         "403": 
-          description: Missing permission to delete tenant.
+          description: Missing permission to delete tesnant.
         "400":
           description: Invalid or missing fields
         "204":
