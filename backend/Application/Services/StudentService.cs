@@ -90,6 +90,58 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		return uuid;
 	}
 
+	public async Task UpdateInfo(string tenantId, string studentId, string name, string email)
+	{
+		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
+
+		if (student.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if (student.Type != UserType.STUDENT)
+			throw new InvalidUserTypeException();
+
+		var existingStudent = await _userRepository.GetUserByEmail(email);
+		if (existingStudent != null && existingStudent.Id != studentId)
+		{
+			throw new UserExistsException();
+		}
+		await _userRepository.UpdateUser(studentId, name, email, student.Password, student.Permissions);
+	}
+
+	public async Task ResetPassword(string tenantId, string studentId, bool autoGenerate, string password, bool sendInstructions)
+	{
+		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
+
+		if (student.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if (student.Type != UserType.STUDENT)
+			throw new InvalidUserTypeException();
+
+		string userPassword;
+		if (autoGenerate)
+		{
+			userPassword = GenerateRandomPassword();
+		}
+		else
+		{
+			if (string.IsNullOrEmpty(password))
+			{
+				throw new InvalidCredentialsException();
+			}
+			userPassword = password;
+		}
+		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
+
+		if (autoGenerate || sendInstructions)
+		{
+			_emailProvider.SendEmail(student.Email, "Password Changed", $"Your password for has changed. Here's your new password: {userPassword}");
+		}
+
+		await _userRepository.UpdateUser(studentId, student.Name, student.Email, hashedPassword, []);
+
+	}
+
 	public async Task DeleteStudent(string tenantId, string studentId)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();

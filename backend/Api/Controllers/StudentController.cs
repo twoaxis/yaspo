@@ -92,6 +92,77 @@ public class StudentController(StudentService studentService) : ControllerBase
 			return BadRequest();
 		}
 	}
+
+	[HttpPatch("{id}")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> UpdateStudentInfo([FromRoute] string id, [FromBody] UpdateStudentRequestDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _studentService.UpdateInfo(tenant!.Id, id, request.Name, request.Email);
+
+			return Ok();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
+		}
+		catch (UserExistsException)
+		{
+			return Conflict();
+		}
+	}
+	[HttpPost("{id}/password")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> ResetStudentPassword([FromRoute] string id, [FromBody] ResetStudentPasswordRequestDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _studentService.ResetPassword(tenant!.Id, id, request.AutogeneratePassword, request.Password, request.SendInstructions);
+
+			return Ok();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
+		}
+		catch (InvalidCredentialsException)
+		{
+			return BadRequest();
+		}
+	}
 	[HttpDelete("{id}")]
     [Authorize(Policy = "RequireStaff")]
     [Authorize(Policy = "RequireManageStudents")]
