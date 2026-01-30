@@ -15,19 +15,20 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		var announcements = await _assignmentRepository.GetAssignmentsByClassId(classes[0].Id);
+		var assignments = await _assignmentRepository.GetAssignmentsByClassId(classes[0].Id);
 
 		List<AssignmentDTO> list = [];
 
-		foreach (var announcement in announcements)
+		foreach (var assignment in assignments)
 		{
 			list.Add(new AssignmentDTO()
 			{
-				Id = announcement.Id,
-				Title = announcement.Title,
-				Description = announcement.Description,
-				AuthorName = announcement.Author.Name,
-				DueDate = announcement.DueDate.ToUniversalTime()
+				Id = assignment.Id,
+				Title = assignment.Title,
+				Description = assignment.Description,
+				AuthorName = assignment.Author.Name,
+				MaxGrade = assignment.MaxGrade,
+				DueDate = assignment.DueDate.ToUniversalTime()
 			});
 		}
 

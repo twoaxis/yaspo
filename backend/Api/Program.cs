@@ -75,7 +75,6 @@ builder.Services.AddScoped<INotificationProvider, NotificationProvider>(sp =>
 {
 	var config = sp.GetRequiredService<IConfiguration>();
 	var secret = config["Firebase:ServiceAccount"];
-	Console.WriteLine(secret);
 	return new NotificationProvider(secret!);
 });
 
