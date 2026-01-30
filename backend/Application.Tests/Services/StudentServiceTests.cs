@@ -110,10 +110,10 @@ public class StudentServiceTests
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
-			testTenantId, 
-			DateTime.UtcNow,
+			testTenantId,
+			It.IsAny<DateTime>(),
 			It.IsAny<ICollection<Permission>>()
-		)).Callback<string, string, string, string, UserType, string, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, perms) =>
+		)).Callback<string, string, string, string, UserType, string, DateTime, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, createdAt, perms) =>
 		{
 			capturedHashedPassword = hashedPassword;
 		});
@@ -131,8 +131,8 @@ public class StudentServiceTests
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
-			testTenantId, 
-			DateTime.UtcNow,
+			testTenantId,
+			It.Is<DateTime>(d => (DateTime.UtcNow - d).TotalSeconds < 5), // Grace period
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == 0
 			)),
@@ -173,10 +173,10 @@ public class StudentServiceTests
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
-			testTenantId, 
-			DateTime.UtcNow,
+			testTenantId,
+			It.IsAny<DateTime>(),
 			It.IsAny<ICollection<Permission>>()
-		)).Callback<string, string, string, string, UserType, string, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, perms) =>
+		)).Callback<string, string, string, string, UserType, string, DateTime, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, createdAt, perms) =>
 		{
 			capturedHashedPassword = hashedPassword;
 		});
@@ -195,7 +195,7 @@ public class StudentServiceTests
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId, 
-			DateTime.UtcNow,
+			It.Is<DateTime>(d => (DateTime.UtcNow - d).TotalSeconds < 5), // Grace period
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == 0
 			)),
@@ -241,7 +241,7 @@ public class StudentServiceTests
 			It.Is<string>(password => password != testPassword),
 			UserType.STUDENT,
 			testTenantId, 
-			DateTime.UtcNow,
+			It.Is<DateTime>(d => (DateTime.UtcNow - d).TotalSeconds < 5), // Grace period
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == 0
 			)),

@@ -63,7 +63,7 @@ public class AuthServiceTests
 			It.IsAny<string>(),
 			UserType.STAFF,
 			null, 
-			DateTime.UtcNow,
+			It.Is<DateTime>(d => (DateTime.UtcNow - d).TotalSeconds < 5), // Grace period
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == testPermissions.Count &&
 				testPermissions.All(ep => perms.Any(p => p.Type == ep.Type))
