@@ -70,7 +70,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
               child: RefreshIndicator(
                 onRefresh: fetchAssignments,
                 color: colorScheme.primary,
-                backgroundColor: colorScheme.surface,
+                backgroundColor: Theme.of(context).colorScheme.surface,
                 child: _buildContent(),
               ),
             ),
@@ -97,7 +97,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                   "Failed to load assignments.\nPlease try again later.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -121,7 +121,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                   "No assignments yet. Create one!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),

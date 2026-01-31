@@ -6,7 +6,6 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
@@ -36,29 +35,28 @@ class AssignmentWidget extends StatelessWidget {
     if (diff < 7) {
       return 'Due in $diff ${diff == 1 ? 'day' : 'days'}';
     }
-
     var weeks = (diff / 7).ceil();
     return 'Due in $weeks ${weeks == 1 ? 'week' : 'weeks'}';
   }
 
-  Color _getStatusColor() {
+  Color _getStatusColor(BuildContext context) {
     var diff = _parseDueDate().difference(DateTime.now()).inDays;
 
-    if (diff <= 0) return colorScheme.tertiary;
-    if (diff < 7) return colorScheme.primary;
-    return colorScheme.onPrimary;
+    if (diff <= 0) return Theme.of(context).colorScheme.tertiary;
+    if (diff < 7) return Theme.of(context).colorScheme.primary;
+    return Theme.of(context).colorScheme.onSurface;
   }
 
   @override
   Widget build(BuildContext context) {
     var statusText = _calculateStatus();
-    var statusColor = _getStatusColor();
+    var statusColor = _getStatusColor(context);
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Theme.of(context).colorScheme.onSecondary,
+          color: Theme.of(context).colorScheme.outline,
           width: 1,
         ),
       ),
@@ -73,7 +71,7 @@ class AssignmentWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w400,
-                  color: colorScheme.onPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -120,7 +118,7 @@ class AssignmentWidget extends StatelessWidget {
                               context: context,
                               duration: const Duration(seconds: 3),
                               icon: Icons.check_circle_outline,
-                              iconColor: colorScheme.tertiary,
+                              iconColor: Theme.of(context).colorScheme.tertiary,
                               text: 'Assignment deleted successfully',
                               onComplete: (_) {},
                             );
@@ -131,7 +129,7 @@ class AssignmentWidget extends StatelessWidget {
                               context: context,
                               duration: const Duration(seconds: 3),
                               icon: Icons.error_outline_outlined,
-                              iconColor: colorScheme.primary,
+                              iconColor: Theme.of(context).colorScheme.primary,
                               text: 'Failed to delete assignment',
                               onComplete: (_) {},
                             );

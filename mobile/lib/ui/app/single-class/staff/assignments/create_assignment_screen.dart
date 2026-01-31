@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -69,15 +68,15 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: colorScheme.primary,
-              onPrimary: Colors.white,
-              secondary: colorScheme.secondary,
-              surface: colorScheme.surface,
-              onSurface: colorScheme.onSurface,
+              primary: Theme.of(context).colorScheme.primary,
+              onPrimary: Theme.of(context).colorScheme.surface,
+              secondary: Theme.of(context).colorScheme.secondary,
+              surface: Theme.of(context).colorScheme.surface,
+              onSurface: Theme.of(context).colorScheme.onSurface,
             ),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
-                foregroundColor: colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.primary,
               ),
             ),
           ),
@@ -119,7 +118,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: colorScheme.tertiary,
+        iconColor: Theme.of(context).colorScheme.tertiary,
         text: 'Assignment created successfully',
         onComplete: (_) {
           Navigator.pop(context, newAssignment);
@@ -131,7 +130,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
           context: context,
           duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
           text: 'Failed to create assignment',
           onComplete: (_) {},
         );
@@ -156,7 +155,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                     onPressed: () => Navigator.pop(context),
                     icon: Icon(
                       Icons.arrow_back,
-                      color: colorScheme.onPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                       size: 25,
                     ),
                   ),
@@ -166,7 +165,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -215,12 +214,12 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: colorScheme.primary.withAlpha(204),
-                          checkColor: colorScheme.surface,
+                          activeColor: Theme.of(context).colorScheme.primary.withAlpha(204),
+                          checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Visible",
                             style: TextStyle(
-                              color: colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
                           ),

@@ -20,7 +20,7 @@ class AssignmentHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         BlocBuilder<UserCubit, User?>(
@@ -30,7 +30,7 @@ class AssignmentHeader extends StatelessWidget {
                 icon: Icon(
                   Icons.add,
                   size: 32,
-                  color: colorScheme.onPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 onPressed: () async {
                   var newAssignment = await Navigator.push(
