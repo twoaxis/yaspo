@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 class OptionTile extends StatelessWidget {
   const OptionTile({
@@ -31,10 +30,7 @@ class OptionTile extends StatelessWidget {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 15,
-              vertical: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
             child: Row(
               children: [
                 Icon(icon, size: 22),
@@ -43,7 +39,7 @@ class OptionTile extends StatelessWidget {
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: colorScheme.onPrimary,
+                      color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 16,
                     ),
                   ),

@@ -7,7 +7,6 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/choose_student_screen.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -15,7 +14,11 @@ import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 
 class RecordHeader extends StatelessWidget {
-  const RecordHeader({super.key, required this.gradeSheet, required this.onUpdatedVisibility});
+  const RecordHeader({
+    super.key,
+    required this.gradeSheet,
+    required this.onUpdatedVisibility,
+  });
 
   final GradeSheet gradeSheet;
   final Function(bool newVisibility) onUpdatedVisibility;
@@ -29,7 +32,7 @@ class RecordHeader extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
           icon: Icon(
             Icons.arrow_back,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onPrimary,
             size: 25,
           ),
         ),
@@ -40,20 +43,23 @@ class RecordHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: colorScheme.onPrimary,
+              color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
         ),
         const Spacer(),
         IconButton(
-          icon: Icon(Icons.add, size: 30, color: colorScheme.onPrimary),
+          icon: Icon(
+            Icons.add,
+            size: 30,
+            color: Theme.of(context).colorScheme.onPrimary,
+          ),
           onPressed: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => ChooseStudentScreen(
-                  gradeSheetId: gradeSheet.id,
-                ),
+                builder: (_) =>
+                    ChooseStudentScreen(gradeSheetId: gradeSheet.id),
               ),
             );
           },
@@ -74,14 +80,16 @@ class RecordHeader extends StatelessWidget {
                 );
                 if (result == null || !result.$1) return;
 
-                await GetIt.I<GradeSheetService>().deleteGradeSheet(gradeSheet.id);
+                await GetIt.I<GradeSheetService>().deleteGradeSheet(
+                  gradeSheet.id,
+                );
                 if (!context.mounted) return;
                 context.read<GradeSheetCubit>().removeGradeSheet(gradeSheet.id);
                 showTimedModalNotice(
                   context: context,
                   duration: Duration(seconds: 3),
                   icon: Icons.check_circle_outline,
-                  iconColor: colorScheme.tertiary,
+                  iconColor: Theme.of(context).colorScheme.tertiary,
                   text: "Delete grade sheet successfully",
                   onComplete: (_) {
                     Navigator.pop(context);
@@ -95,13 +103,15 @@ class RecordHeader extends StatelessWidget {
               icon: Icons.edit_outlined,
               onTap: () async {
                 var liveSheet = context
-                    .read<GradeSheetCubit>().state
+                    .read<GradeSheetCubit>()
+                    .state
                     .firstWhere((s) => s.id == gradeSheet.id);
 
                 var result = await showCustomDialog(
                   context: context,
                   title: "Change Visibility",
-                  message: "Choose whether this grade is visible to the student.",
+                  message:
+                      "Choose whether this grade is visible to the student.",
                   confirmText: "Update",
                   hasCheckbox: true,
                   initialCheckboxValue: liveSheet.visible,
@@ -111,15 +121,17 @@ class RecordHeader extends StatelessWidget {
                 var (confirmed, newVisibility) = result;
                 if (!confirmed) return;
 
-                await GetIt.I<GradeSheetService>()
-                    .updateGradeSheetVisibility(gradeSheet.id, newVisibility);
+                await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
+                  gradeSheet.id,
+                  newVisibility,
+                );
                 onUpdatedVisibility(newVisibility);
                 if (!context.mounted) return;
                 showTimedModalNotice(
                   context: context,
                   duration: Duration(seconds: 3),
                   icon: Icons.check_circle_outline,
-                  iconColor: colorScheme.tertiary,
+                  iconColor: Theme.of(context).colorScheme.tertiary,
                   text: "Update grade sheet visibility successfully",
                   onComplete: (_) {},
                 );
@@ -155,7 +167,12 @@ class RecordHeader extends StatelessWidget {
 
                 for (var r in records) {
                   rows.add([
-                    if(context.mounted) context.read<StudentCubit>().getStudentById(r.studentId)!.name.toLowerCase(),
+                    if (context.mounted)
+                      context
+                          .read<StudentCubit>()
+                          .getStudentById(r.studentId)!
+                          .name
+                          .toLowerCase(),
                     r.grade,
                   ]);
                 }
@@ -165,7 +182,7 @@ class RecordHeader extends StatelessWidget {
                   context: context,
                   duration: Duration(seconds: 3),
                   icon: Icons.check_circle_outline,
-                  iconColor: colorScheme.tertiary,
+                  iconColor: Theme.of(context).colorScheme.tertiary,
                   text: "Download grade sheet CSV successfully",
                   onComplete: (_) {},
                 );

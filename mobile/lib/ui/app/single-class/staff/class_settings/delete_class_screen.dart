@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -60,8 +59,8 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
           context: context,
           duration: const Duration(seconds: 3),
           icon: Icons.check_circle_outline,
-          iconColor: colorScheme.tertiary,
-          text: "Delete Tenant successfully",
+          iconColor: Theme.of(context).colorScheme.tertiary,
+          text: "Tenant Deleted successfully",
           onComplete: (_) {},
         );
       }
@@ -78,7 +77,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
           context: context,
           duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
           text: "Failed to delete tenant",
           onComplete: (_) {},
         );
@@ -110,7 +109,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
                             },
                             icon: Icon(
                               Icons.arrow_back,
-                              color: colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onPrimary,
                               size: 25,
                             ),
                           ),
@@ -129,7 +128,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
                         child: Text(
                           'All assignments, quizzes, grade sheets and\naccounts will be deleted.\nThis action cannot be undone. ',
                           style: TextStyle(
-                            color: colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             fontSize: 18,
                           ),
                         ),

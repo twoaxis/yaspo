@@ -7,7 +7,6 @@ import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/row_item.dart';
@@ -24,7 +23,8 @@ class MoreScreen extends StatelessWidget {
     Future<void> logout() async {
       String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
 
-      String? refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+      String? refreshToken = await GetIt.I<TokenStorageService>()
+          .getRefreshToken();
 
       await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
       await GetIt.I<TokenStorageService>().clearTokens();
@@ -55,7 +55,7 @@ class MoreScreen extends StatelessWidget {
                     user.tenant!.name,
                     style: TextStyle(
                       fontSize: 24,
-                      color: colorScheme.primary,
+                      color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   );

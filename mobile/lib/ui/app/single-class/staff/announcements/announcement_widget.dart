@@ -6,7 +6,6 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
@@ -58,7 +57,7 @@ class AnnouncementWidget extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onPrimary,
                         ),
                       ),
                       Text(
@@ -66,7 +65,7 @@ class AnnouncementWidget extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
-                          color: colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onPrimary,
                         ),
                       ),
                     ],
@@ -103,7 +102,9 @@ class AnnouncementWidget extends StatelessWidget {
                                     context: context,
                                     duration: const Duration(seconds: 3),
                                     icon: Icons.check_circle_outline,
-                                    iconColor: colorScheme.tertiary,
+                                    iconColor: Theme.of(
+                                      context,
+                                    ).colorScheme.tertiary,
                                     text: "Announcement deleted successfully",
                                     onComplete: (_) {},
                                   );
@@ -114,7 +115,9 @@ class AnnouncementWidget extends StatelessWidget {
                                     context: context,
                                     duration: const Duration(seconds: 3),
                                     icon: Icons.error_outline_outlined,
-                                    iconColor: colorScheme.primary,
+                                    iconColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                     text: "Failed to delete announcement",
                                     onComplete: (_) {},
                                   );
@@ -136,7 +139,7 @@ class AnnouncementWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
           ],

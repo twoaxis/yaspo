@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/grade_sheets_records_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/sheet_item_widget.dart';
@@ -44,14 +43,13 @@ class _GradeSheetsState extends State<GradeSheets> {
       if (mounted) setState(() => loading = false);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: fullscreenSpacing,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
               GradeSheetsHeader(),
@@ -59,8 +57,8 @@ class _GradeSheetsState extends State<GradeSheets> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: fetchGradeSheets,
-                  color: colorScheme.primary,
-                  backgroundColor: colorScheme.surface,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   child: _buildContent(),
                 ),
               ),
@@ -74,9 +72,7 @@ class _GradeSheetsState extends State<GradeSheets> {
   Widget _buildContent() {
     var gradeSheets = context.watch<GradeSheetCubit>().state;
     if (loading && gradeSheets.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if ((error || gradeSheets.isEmpty) && !loading) {
@@ -84,17 +80,16 @@ class _GradeSheetsState extends State<GradeSheets> {
         builder: (context, constraints) => SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: ConstrainedBox(
-            constraints:
-            BoxConstraints(minHeight: constraints.maxHeight),
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
               child: Text(
                 error
                     ? 'Failed to load grade sheets. Please try again.'
                     : 'No grade sheets available.',
                 style: TextStyle(
-                  color: colorScheme.onPrimary.withValues(
-                    alpha: 0.5,
-                  ),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onPrimary.withValues(alpha: 0.5),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),

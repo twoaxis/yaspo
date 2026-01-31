@@ -6,7 +6,6 @@ import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
@@ -36,8 +35,15 @@ class RecordWidget extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            context.read<StudentCubit>().getStudentById(record.studentId)!.name.toLowerCase(),
-            style: TextStyle(fontSize: 16, color: colorScheme.onPrimary),
+            context
+                .read<StudentCubit>()
+                .getStudentById(record.studentId)!
+                .name
+                .toLowerCase(),
+            style: TextStyle(
+              fontSize: 16,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
           ),
         ),
         Text(
@@ -45,7 +51,7 @@ class RecordWidget extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
         const SizedBox(width: 10),
@@ -77,7 +83,7 @@ class RecordWidget extends StatelessWidget {
                     context: context,
                     duration: const Duration(seconds: 3),
                     icon: Icons.error_outline_outlined,
-                    iconColor: colorScheme.primary,
+                    iconColor: Theme.of(context).colorScheme.primary,
                     text: "Grade cannot be empty",
                     onComplete: (_) {},
                   );
@@ -86,7 +92,9 @@ class RecordWidget extends StatelessWidget {
 
                 try {
                   await GetIt.I<GradeSheetService>().updateStudentRecord(
-                    record.id, sheetId, newGrade,
+                    record.id,
+                    sheetId,
+                    newGrade,
                   );
 
                   onUpdate(
@@ -102,7 +110,7 @@ class RecordWidget extends StatelessWidget {
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.check_circle_outline,
-                      iconColor: colorScheme.tertiary,
+                      iconColor: Theme.of(context).colorScheme.tertiary,
                       text: "Grade update successfully",
                       onComplete: (_) {},
                     );
@@ -113,7 +121,7 @@ class RecordWidget extends StatelessWidget {
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.error_outline_outlined,
-                      iconColor: colorScheme.primary,
+                      iconColor: Theme.of(context).colorScheme.primary,
                       text: "Failed to update grade",
                       onComplete: (_) {},
                     );
@@ -129,7 +137,8 @@ class RecordWidget extends StatelessWidget {
               onTap: () async {
                 var result = await showCustomDialog(
                   context: context,
-                  title: "Are you sure you want to delete this student's grade?",
+                  title:
+                      "Are you sure you want to delete this student's grade?",
                   message: "This action cannot be undone.",
                   confirmText: "Delete",
                 );
@@ -137,13 +146,16 @@ class RecordWidget extends StatelessWidget {
                 if (result == null || !result.$1) return;
 
                 try {
-                  await GetIt.I<GradeSheetService>().deleteStudentRecord(sheetId, record.id);
+                  await GetIt.I<GradeSheetService>().deleteStudentRecord(
+                    sheetId,
+                    record.id,
+                  );
                   if (context.mounted) {
                     showTimedModalNotice(
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.check_circle_outline,
-                      iconColor: colorScheme.tertiary,
+                      iconColor: Theme.of(context).colorScheme.tertiary,
                       text: "Record delete successfully",
                       onComplete: (_) {},
                     );
@@ -155,19 +167,18 @@ class RecordWidget extends StatelessWidget {
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.error_outline_outlined,
-                      iconColor: colorScheme.primary,
+                      iconColor: Theme.of(context).colorScheme.primary,
                       text: "Grade Sheet not found",
                       onComplete: (_) {},
                     );
                   }
-                }
-                catch (_) {
+                } catch (_) {
                   if (context.mounted) {
                     showTimedModalNotice(
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.error_outline_outlined,
-                      iconColor: colorScheme.primary,
+                      iconColor: Theme.of(context).colorScheme.primary,
                       text: "Failed to delete record",
                       onComplete: (_) {},
                     );

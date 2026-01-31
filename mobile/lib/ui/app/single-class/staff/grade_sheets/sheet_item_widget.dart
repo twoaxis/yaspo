@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 class SheetItemWidget extends StatelessWidget {
   const SheetItemWidget({super.key, required this.text, required this.onTap});
@@ -17,7 +16,10 @@ class SheetItemWidget extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: colorScheme.onSecondary, width: 1),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.onSecondary,
+                width: 1,
+              ),
             ),
             child: Padding(
               padding: EdgeInsets.all(12),
@@ -26,7 +28,7 @@ class SheetItemWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w400,
-                  color: colorScheme.onPrimary,
+                  color: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
             ),

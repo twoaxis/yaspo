@@ -122,8 +122,8 @@ class _MyAppState extends State<MyApp> {
         colorScheme: colorScheme,
         textTheme: GoogleFonts.senTextTheme(),
         textSelectionTheme: TextSelectionThemeData(
-          selectionColor: colorScheme.primary.withAlpha(128),
-          selectionHandleColor: colorScheme.primary,
+          selectionColor: Theme.of(context).colorScheme.primary.withAlpha(128),
+          selectionHandleColor: Theme.of(context).colorScheme.primary,
         ),
       ),
       home: BlocBuilder<UserCubit, User?>(

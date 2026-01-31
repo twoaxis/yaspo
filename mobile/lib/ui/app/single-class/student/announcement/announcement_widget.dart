@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/util/time_format.dart';
 
 class AnnouncementWidget extends StatelessWidget {
@@ -43,7 +42,7 @@ class AnnouncementWidget extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onPrimary,
                         ),
                       ),
                       Text(
@@ -51,7 +50,7 @@ class AnnouncementWidget extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
-                          color: colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onPrimary,
                         ),
                       ),
                     ],
@@ -65,7 +64,7 @@ class AnnouncementWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
           ],

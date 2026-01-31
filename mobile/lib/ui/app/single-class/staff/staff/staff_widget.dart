@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/update_staff_screen.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -68,7 +67,7 @@ class StaffWidget extends StatelessWidget {
                           context: context,
                           duration: const Duration(seconds: 3),
                           icon: Icons.check_circle_outline,
-                          iconColor: colorScheme.tertiary,
+                          iconColor: Theme.of(context).colorScheme.tertiary,
                           text: "Staff deleted successfully",
                           onComplete: (_) {},
                         );
@@ -79,7 +78,7 @@ class StaffWidget extends StatelessWidget {
                           context: context,
                           duration: const Duration(seconds: 3),
                           icon: Icons.error_outline_outlined,
-                          iconColor: colorScheme.primary,
+                          iconColor: Theme.of(context).colorScheme.primary,
                           text: "Failed to delete staff",
                           onComplete: (_) {},
                         );

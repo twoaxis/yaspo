@@ -6,7 +6,6 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/record_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/record_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -48,7 +47,9 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
     });
 
     try {
-      var records = await GetIt.I<GradeSheetService>().getRecords(widget.gradeSheet.id);
+      var records = await GetIt.I<GradeSheetService>().getRecords(
+        widget.gradeSheet.id,
+      );
 
       if (mounted) {
         context.read<GradeSheetRecordCubit>().setGradeSheetRecords(records);
@@ -61,8 +62,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
     } catch (_) {
       setState(() {
         error = true;
-        errorMessage =
-        "Failed to load grade sheet records. Please try again.";
+        errorMessage = "Failed to load grade sheet records. Please try again.";
       });
     } finally {
       if (mounted) setState(() => loading = false);
@@ -77,14 +77,19 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              RecordHeader(gradeSheet: widget.gradeSheet, onUpdatedVisibility: widget.onUpdatedVisibility),
-              const SizedBox(height: 10,),
+              RecordHeader(
+                gradeSheet: widget.gradeSheet,
+                onUpdatedVisibility: widget.onUpdatedVisibility,
+              ),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: searchController,
                 onChanged: (v) => setState(() => searchQuery = v),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: colorScheme.surfaceContainer.withAlpha(30),
+                  fillColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainer.withAlpha(30),
                   hintText: "Search by student name",
                   prefixIcon: const Icon(Icons.search),
                   border: OutlineInputBorder(
@@ -97,8 +102,8 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: fetchRecords,
-                  color: colorScheme.primary,
-                  backgroundColor: colorScheme.surface,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   child: _buildContent(),
                 ),
               ),
@@ -126,13 +131,14 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
         builder: (context, constraints) => SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: ConstrainedBox(
-            constraints:
-            BoxConstraints(minHeight: constraints.maxHeight),
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
               child: Text(
                 errorMessage ?? "No students available.",
                 style: TextStyle(
-                  color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onPrimary.withValues(alpha: 0.5),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),
@@ -156,10 +162,14 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
           record: record,
           students: context.read<StudentCubit>().state,
           onDelete: () {
-            context.read<GradeSheetRecordCubit>().deleteStudentRecord(record.id);
+            context.read<GradeSheetRecordCubit>().deleteStudentRecord(
+              record.id,
+            );
           },
           onUpdate: (updatedRecord) {
-            context.read<GradeSheetRecordCubit>().updateStudentRecord(updatedRecord);
+            context.read<GradeSheetRecordCubit>().updateStudentRecord(
+              updatedRecord,
+            );
           },
         );
       },

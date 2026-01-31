@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 class TenantDetailsWidget extends StatelessWidget {
   const TenantDetailsWidget({super.key, required this.text});
@@ -16,7 +15,7 @@ class TenantDetailsWidget extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w400,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
         Expanded(
@@ -25,7 +24,7 @@ class TenantDetailsWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w400,
-              color: colorScheme.onPrimary,
+              color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
         ),

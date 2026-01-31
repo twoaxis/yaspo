@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcement_widget.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcements_header.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -69,8 +68,8 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: fetchAnnouncements,
-                color: colorScheme.primary,
-                backgroundColor: colorScheme.surface,
+                color: Theme.of(context).colorScheme.primary,
+                backgroundColor: Theme.of(context).colorScheme.surface,
                 child: _buildContent(),
               ),
             ),
@@ -96,7 +95,9 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                 child: Text(
                   "Failed to load announcements.\nPlease try again later.",
                   style: TextStyle(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onPrimary.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -120,7 +121,9 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                 child: Text(
                   "No announcements available.",
                   style: TextStyle(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onPrimary.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),

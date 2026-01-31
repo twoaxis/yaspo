@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -24,15 +23,17 @@ class PrimaryButton extends StatelessWidget {
         key: Key(testKey),
         style: ElevatedButton.styleFrom(
           backgroundColor: enabled
-              ? colorScheme.primary
-              : colorScheme.surfaceContainer,
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).colorScheme.surfaceContainer,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: enabled ? onPressed : null,
         child: Text(
           text,
           style: TextStyle(
-            color: enabled ? colorScheme.surface : colorScheme.surfaceContainer,
+            color: enabled
+                ? Theme.of(context).colorScheme.surface
+                : Theme.of(context).colorScheme.surfaceContainer,
             fontSize: 16,
             fontWeight: FontWeight.w400,
           ),

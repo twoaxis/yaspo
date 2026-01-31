@@ -5,7 +5,6 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcements_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignments_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/more_screen.dart';
@@ -61,13 +60,20 @@ class _App extends State<StaffAppHost> {
       bottomNavigationBar: Container(
         height: 120,
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colorScheme.outline, width: 2)),
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outline,
+              width: 2,
+            ),
+          ),
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           currentIndex: selectedIndex,
-          selectedItemColor: colorScheme.primary,
-          unselectedItemColor: colorScheme.onPrimary.withValues(alpha: 0.4),
+          selectedItemColor: Theme.of(context).colorScheme.primary,
+          unselectedItemColor: Theme.of(
+            context,
+          ).colorScheme.onPrimary.withValues(alpha: 0.4),
           onTap: _onItemTapped,
           items: const [
             BottomNavigationBarItem(

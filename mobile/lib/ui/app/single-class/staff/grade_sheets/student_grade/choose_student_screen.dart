@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/add_student_grade_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/choose_student_header.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -17,9 +16,7 @@ class ChooseStudentScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: fullscreenSpacing,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
               ChooseStudentHeader(),
@@ -27,8 +24,8 @@ class ChooseStudentScreen extends StatelessWidget {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {},
-                  color: colorScheme.primary,
-                  backgroundColor: colorScheme.surface,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   child: _buildContent(context),
                 ),
               ),
@@ -43,7 +40,9 @@ class ChooseStudentScreen extends StatelessWidget {
     var students = context.watch<StudentCubit>().state;
     var records = context.watch<GradeSheetRecordCubit>().state;
     var gradedIds = records.map((r) => r.studentId).toSet();
-    var availableStudents = students.where((s) => !gradedIds.contains(s.id)).toList();
+    var availableStudents = students
+        .where((s) => !gradedIds.contains(s.id))
+        .toList();
 
     if (availableStudents.isEmpty) {
       return LayoutBuilder(
@@ -55,7 +54,9 @@ class ChooseStudentScreen extends StatelessWidget {
               child: Text(
                 'All students already have grades.',
                 style: TextStyle(
-                  color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onPrimary.withValues(alpha: 0.5),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),

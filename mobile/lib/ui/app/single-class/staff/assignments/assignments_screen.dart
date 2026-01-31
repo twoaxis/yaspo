@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignment_widget.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/create_assignment_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -47,7 +46,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                     icon: Icon(
                       Icons.add,
                       size: 32,
-                      color: colorScheme.onPrimary,
+                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
                 ],
