@@ -20,7 +20,7 @@ class AnnouncementsHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         BlocBuilder<UserCubit, User?>(
@@ -30,7 +30,7 @@ class AnnouncementsHeader extends StatelessWidget {
                 icon: Icon(
                   Icons.add,
                   size: 32,
-                  color: Theme.of(context).colorScheme.onPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 onPressed: () async {
                   var newAnnouncement = await Navigator.push(

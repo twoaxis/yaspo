@@ -27,7 +27,7 @@ class ClassSettingsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.onSecondary,
+                    color: Theme.of(context).colorScheme.outline,
                     width: 1,
                   ),
                 ),
@@ -49,12 +49,15 @@ class ClassSettingsScreen extends StatelessWidget {
                     ),
 
                     Divider(
-                      color: Theme.of(context).colorScheme.onSecondary,
+                      color: Theme.of(context).colorScheme.outline,
                       height: 2,
                     ),
                     BlocBuilder<UserCubit, User?>(
                       builder: (context, user) {
-                        if (user?.permissions.contains(Permission.MANAGE_STAFF) ?? false) {
+                        if (user?.permissions.contains(
+                              Permission.MANAGE_STAFF,
+                            ) ??
+                            false) {
                           return Column(
                             children: [
                               SettingsTile(
@@ -69,7 +72,7 @@ class ClassSettingsScreen extends StatelessWidget {
                                 },
                               ),
                               Divider(
-                                color: Theme.of(context).colorScheme.onSecondary,
+                                color: Theme.of(context).colorScheme.outline,
                                 height: 2,
                               ),
                             ],

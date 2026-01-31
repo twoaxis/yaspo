@@ -94,7 +94,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                           },
                           icon: Icon(
                             Icons.arrow_back,
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                             size: 25,
                           ),
                         ),
@@ -103,7 +103,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -121,7 +121,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                           hintStyle: TextStyle(
                             color: Theme.of(
                               context,
-                            ).colorScheme.onPrimary.withValues(alpha: 0.5),
+                            ).colorScheme.onSurface.withValues(alpha: 0.5),
                             fontSize: 16,
                             fontWeight: FontWeight.w400,
                           ),
@@ -129,7 +129,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                             borderSide: BorderSide(
                               color: Theme.of(
                                 context,
-                              ).colorScheme.onPrimary.withValues(alpha: 0.5),
+                              ).colorScheme.onSurface.withValues(alpha: 0.5),
                               width: 1.0,
                             ),
                             borderRadius: BorderRadius.circular(8.0),
@@ -138,7 +138,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                             borderSide: BorderSide(
                               color: Theme.of(
                                 context,
-                              ).colorScheme.onPrimary.withValues(alpha: 0.5),
+                              ).colorScheme.onSurface.withValues(alpha: 0.5),
                               width: 1.0,
                             ),
                             borderRadius: BorderRadius.circular(8.0),

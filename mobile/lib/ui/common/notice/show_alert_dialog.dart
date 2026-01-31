@@ -35,7 +35,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             content: Column(
@@ -48,7 +48,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                     fontSize: 14,
                     color: Theme.of(
                       context,
-                    ).colorScheme.onPrimary.withValues(alpha: 0.8),
+                    ).colorScheme.onSurface.withValues(alpha: 0.8),
                   ),
                 ),
                 hasCheckbox
@@ -85,7 +85,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                         "Visibility",
                         style: TextStyle(
                           fontSize: 14,
-                          color: Theme.of(context).colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -103,7 +103,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(
                           context,
-                        ).colorScheme.primaryContainer,
+                        ).colorScheme.surfaceContainerHighest,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -116,7 +116,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                         'Cancel',
                         style: TextStyle(
                           fontSize: 14,
-                          color: Theme.of(context).colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),

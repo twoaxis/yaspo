@@ -109,7 +109,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
                             },
                             icon: Icon(
                               Icons.arrow_back,
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                               size: 25,
                             ),
                           ),
@@ -118,7 +118,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -128,7 +128,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
                         child: Text(
                           'All assignments, quizzes, grade sheets and\naccounts will be deleted.\nThis action cannot be undone. ',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 18,
                           ),
                         ),

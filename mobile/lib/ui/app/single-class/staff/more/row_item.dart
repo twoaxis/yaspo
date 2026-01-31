@@ -20,14 +20,14 @@ class RowItem extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
         child: Row(
           children: [
-            Icon(icon, color: Theme.of(context).colorScheme.onPrimary),
+            Icon(icon, color: Theme.of(context).colorScheme.onSurface),
             const SizedBox(width: 10),
             Text(
               title,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w400,
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],

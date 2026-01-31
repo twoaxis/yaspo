@@ -171,7 +171,7 @@ class _SignupScreenState extends State<SignupScreen>
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w400,
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 48),

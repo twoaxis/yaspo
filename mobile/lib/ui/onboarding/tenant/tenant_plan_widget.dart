@@ -24,9 +24,7 @@ class TenantPlanWidget extends StatelessWidget {
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Theme.of(
-            context,
-          ).colorScheme.surfaceContainer.withValues(alpha: 0.2),
+          color: Theme.of(context).colorScheme.outline,
           width: 1,
         ),
       ),
@@ -41,13 +39,13 @@ class TenantPlanWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w400,
-                  color: Theme.of(context).colorScheme.onPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               RichText(
                 text: TextSpan(
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                   children: [
                     TextSpan(

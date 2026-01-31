@@ -18,5 +18,5 @@ final ColorScheme colorScheme = ColorScheme.fromSeed(
   onSurfaceVariant: Color(0xFF838383),
   outline: Color(0xFF838383),
   outlineVariant: Color(0xFFD3D3D3),
-  tertiary: Color(0xFFBCFFA8),
+  tertiary: Color(0xFF4CAF50),
 );
