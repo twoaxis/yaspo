@@ -1,0 +1,1 @@
+class AssignmentNotFound extends Error {}

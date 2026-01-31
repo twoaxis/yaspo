@@ -1,9 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/exceptions/assignment_exception.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
 
 class RemoteAssignmentService extends AssignmentService {
-
   @override
   Future<List<Assignment>> getAssignment() async {
     var response = await authenticatedDio.get("/assignments");
@@ -15,13 +16,14 @@ class RemoteAssignmentService extends AssignmentService {
   }
 
   @override
-  Future<Assignment> addAssignment(String title, String description, int maxGrade, String dueDate , String author) async {
-    var response = await authenticatedDio.put( "/assignments",
-      data: {
+  Future<Assignment> addAssignment(
+    String title, String description,
+    int maxGrade, String dueDate, String author) async {
+    var response = await authenticatedDio.put("/assignments", data: {
         "title": title,
         "description": description,
         "max_grade": maxGrade,
-        "due_date": dueDate
+        "due_date": dueDate,
       },
     );
 
@@ -47,6 +49,31 @@ class RemoteAssignmentService extends AssignmentService {
 
     if (response.statusCode != 204) {
       throw Exception('Failed to delete assignment');
+    }
+  }
+
+  @override
+  Future<void> updateAssignment(
+      String assignmentId, String title,
+      String description, int maxGrade, String dueDate) async {
+    var data = {
+      "title": title,
+      "description": description,
+      "max_grade": maxGrade,
+      "due_date": dueDate,
+    };
+
+    try {
+      var response = await authenticatedDio.post(
+        "/assignments/$assignmentId",
+        data: data,
+      );
+      if (response.statusCode == 200) return;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw AssignmentNotFound;
+      }
+      rethrow;
     }
   }
 }

@@ -56,6 +56,15 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
       assignments.insert(0, assignment);
     });
   }
+  
+  void _updateAssignment(Assignment updatedAssignment) {
+    var assignmentIndex = assignments.indexWhere((s) => s.id == updatedAssignment.id);
+    if (assignmentIndex != -1) {
+      setState(() {
+        assignments[assignmentIndex] = updatedAssignment;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +155,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
             setState(() {
               assignments.removeWhere((a) => a.id == assignment.id);
             });
-          },
+          }, onUpdate: _updateAssignment,
         );
       },
     );

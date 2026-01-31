@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/update_assignment_screen.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
@@ -16,22 +18,26 @@ class AssignmentWidget extends StatelessWidget {
     super.key,
     required this.assignment,
     required this.onDelete,
+    required this.onUpdate,
   });
 
   final Assignment assignment;
   final VoidCallback onDelete;
+  final Function onUpdate;
 
   DateTime _parseDueDate() {
-    return DateTime.parse(assignment.dueDate);
+    try {
+      return DateTime.parse(assignment.dueDate);
+    } catch (_) {
+      return DateFormat('dd/MM/yyyy').parse(assignment.dueDate.trim());
+    }
   }
 
   String _calculateStatus() {
     var due = _parseDueDate();
     var now = DateTime.now();
     var diff = due.difference(now).inDays;
-
     if (diff <= 0) return 'Done';
-
     if (diff < 7) {
       return 'Due in $diff ${diff == 1 ? 'day' : 'days'}';
     }
@@ -41,7 +47,6 @@ class AssignmentWidget extends StatelessWidget {
 
   Color _getStatusColor(BuildContext context) {
     var diff = _parseDueDate().difference(DateTime.now()).inDays;
-
     if (diff <= 0) return Theme.of(context).colorScheme.tertiary;
     if (diff < 7) return Theme.of(context).colorScheme.primary;
     return Theme.of(context).colorScheme.onSurface;
@@ -51,7 +56,6 @@ class AssignmentWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     var statusText = _calculateStatus();
     var statusColor = _getStatusColor(context);
-
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
@@ -75,7 +79,7 @@ class AssignmentWidget extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width : 10),
+            const SizedBox(width: 10),
             Text(
               statusText,
               style: TextStyle(
@@ -91,7 +95,6 @@ class AssignmentWidget extends StatelessWidget {
                 if (!user.permissions.contains(Permission.EDUCATOR)) {
                   return const SizedBox.shrink();
                 }
-
                 return OptionsItem(
                   iconKey: Key('${assignment.id}-options'),
                   options: [
@@ -106,13 +109,10 @@ class AssignmentWidget extends StatelessWidget {
                           message: 'This action cannot be undone.',
                           confirmText: 'Delete',
                         );
-
                         if (confirm == null || !confirm.$1) return;
-
                         try {
                           await GetIt.I<AssignmentService>().deleteAssignment(assignment.id);
                           onDelete();
-
                           if (context.mounted) {
                             showTimedModalNotice(
                               context: context,
@@ -134,6 +134,22 @@ class AssignmentWidget extends StatelessWidget {
                               onComplete: (_) {},
                             );
                           }
+                        }
+                      },
+                    ),
+                    OptionTile(
+                      optionKey: Key("${assignment.id}-update"),
+                      label: 'Update Assignment',
+                      icon: Icons.edit_outlined,
+                      onTap: () async {
+                        var updateAssignment = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => UpdateAssignmentScreen(assignments: assignment),
+                          ),
+                        );
+                        if (updateAssignment != null && context.mounted) {
+                          onUpdate(updateAssignment);
                         }
                       },
                     ),

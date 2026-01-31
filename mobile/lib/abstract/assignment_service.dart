@@ -4,4 +4,5 @@ abstract class AssignmentService{
   Future<List<Assignment>> getAssignment();
   Future<Assignment> addAssignment(String title, String description, int maxGrade, String dueDate, String author);
   Future deleteAssignment(String assignmentId);
+  Future<void> updateAssignment(String assignmentId, String title, String description, int maxGrade, String dueDate);
 }
