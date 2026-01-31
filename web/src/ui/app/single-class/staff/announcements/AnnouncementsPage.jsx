@@ -1,16 +1,46 @@
-import { useEffect, useState } from 'react';
-import styled from 'styled-components';
-import  Button  from '../../../../common/input/Button';
-import Announcement from './Announcement';
-import AnnouncementCreateForm from './AnnouncementCreateForm';
-import AnnouncementService from '../../../../../services/announcement.service';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSpinner } from '@fortawesome/free-solid-svg-icons';
-import ErrorNotice from '../../../../common/notice/Error';
+import { useEffect, useState } from "react";
+import styled from "styled-components";
+import AnnouncementCard from "./AnnouncementCard";
+import AnnouncementService from "../../../../../services/announcement.service";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSpinner, faPlus } from "@fortawesome/free-solid-svg-icons";
+import ErrorNotice from "../../../../common/notice/Error";
+import Modal from "../../../../common/prompts/Modal";
+import AnnouncementCreateModal from "./AnnouncementCreateModal";
 
-const Container = styled("section")`
-	width: 500px;
-	margin: 50px auto;
+const Page = styled("section")`
+	width: 100%;
+	min-height: 100vh;
+`;
+
+const Container = styled("div")`
+	width: min(900px, 92%);
+	margin-left: 20px;
+	padding: 40px;
+`;
+
+const Header = styled("div")`
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 18px;
+`;
+
+const Title = styled("p")`
+	font-size: 30px;
+	margin-bottom: 5px;
+`;
+
+const AddButton = styled("button")`
+	width: 34px;
+	height: 34px;
+	border-radius: 9px;
+	border: 1px solid var(--color-border);
+	background: var(--color-primary);
+	color: white;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
 `;
 
 const LoadingSpinner = styled(FontAwesomeIcon)`
@@ -18,83 +48,106 @@ const LoadingSpinner = styled(FontAwesomeIcon)`
 	margin: 0 auto;
 	display: block;
 	margin-top: 30px;
-	font-size: 60px;
+	font-size: 55px;
 `;
 
 const PostsSection = styled("div")`
 	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
 `;
-
 
 const InvisibleTrigger = styled("div")`
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	z-index: 3; 
+	inset: 0;
+	z-index: 3;
 `;
 
-
 export default function AnnouncementsPage() {
-	
 	const announcementService = new AnnouncementService();
 
-	const [ pending, setPending ] = useState(true);
-	const [ announcements, setAnnouncements ] = useState([]);
-	const [ error, setError ] = useState(false);
-	const [ openedOptions, setOpenedOptions ] = useState(null);
+	const [pending, setPending] = useState(true);
+	const [announcements, setAnnouncements] = useState([]);
+	const [error, setError] = useState(false);
+	const [openedOptions, setOpenedOptions] = useState(null);
+
+	const [openCreateModal, setOpenCreateModal] = useState(false);
 
 	useEffect(() => {
 		(async () => {
 			try {
 				setAnnouncements(await announcementService.getAnnouncements());
-			}	
-			catch {
+			} catch {
 				setError(true);
-			}
-			finally {
+			} finally {
 				setPending(false);
 			}
 		})();
 	}, []);
 
 	const addAnnouncement = (announcement) => {
-		setAnnouncements([
-			announcement,
-			...announcements
-		]);
-	}
+		setAnnouncements((prev) => [announcement, ...prev]);
+	};
+
 	const removeAnnouncement = (idx) => {
 		setOpenedOptions(null);
-		setAnnouncements(announcements.filter((_, i) => idx != i));
-	}
+		setAnnouncements((prev) => prev.filter((_, i) => i !== idx));
+	};
 
 	const toggleOpenedOptions = (idx) => {
-		if(openedOptions === idx) {
-			setOpenedOptions(null);
-		}
-		else {
-			setOpenedOptions(idx);
-		}
-	}
+		if (openedOptions === idx) setOpenedOptions(null);
+		else setOpenedOptions(idx);
+	};
 
 	return (
-		<Container>
-			<AnnouncementCreateForm addAnnouncement={addAnnouncement} />
-			<PostsSection>
-				{pending && <LoadingSpinner icon={faSpinner} spin={true}/>}
-				{error && <ErrorNotice>Error loading announcements.</ErrorNotice>}
-				{openedOptions != null && <InvisibleTrigger onClick={() => setOpenedOptions(null)}/>	}
-				{announcements.map((announcement, idx) =>
-					<Announcement 
-						announcement={announcement} 
-						showOptions={openedOptions === idx} 
-						setShowOptions={() => toggleOpenedOptions(idx)} 
-						removeAnnouncement={() => removeAnnouncement(idx)}
+		<Page>
+			<Container>
+				<Header>
+					<Title>Announcements</Title>
+
+					<AddButton
+						type="button"
+						onClick={() => setOpenCreateModal(true)}
+					>
+						<FontAwesomeIcon icon={faPlus} />
+					</AddButton>
+				</Header>
+
+				<PostsSection>
+					{pending && <LoadingSpinner icon={faSpinner} spin={true} />}
+					{error && (
+						<ErrorNotice>Error loading announcements.</ErrorNotice>
+					)}
+
+					{openedOptions != null && (
+						<InvisibleTrigger
+							onClick={() => setOpenedOptions(null)}
+						/>
+					)}
+
+					{announcements.map((announcement, idx) => (
+						<AnnouncementCard
+							key={announcement.id ?? idx}
+							announcement={announcement}
+							showOptions={openedOptions === idx}
+							setShowOptions={() => toggleOpenedOptions(idx)}
+							removeAnnouncement={() => removeAnnouncement(idx)}
+						/>
+					))}
+				</PostsSection>
+			</Container>
+
+			{openCreateModal && (
+				<Modal onDismiss={() => setOpenCreateModal(false)} width={400}>
+					<AnnouncementCreateModal
+						addAnnouncement={(a) => {
+							addAnnouncement(a);
+							setOpenCreateModal(false);
+						}}
 					/>
-				)}
-			</PostsSection>
-		</Container>
-	)
+				</Modal>
+			)}
+		</Page>
+	);
 }
