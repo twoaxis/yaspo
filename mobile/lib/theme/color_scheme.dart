@@ -6,8 +6,8 @@ final ColorScheme colorScheme = ColorScheme.fromSeed(
   secondary: Color(0xFF5E1919),
   primaryContainer: Color(0xFFF49A9A),
   secondaryContainer: Color(0xFF793D3D),
-  onPrimary: Color(0xFFFFFFFF),
-  onSecondary: Color(0xFFFFFFFF),
+  onPrimary: Color(0xFF000000),
+  onSecondary: Color(0xFFDEDEDE),
   onPrimaryContainer: Color(0xFFA72222),
   onSecondaryContainer: Color(0xFFE4A0A0),
   surface: Color(0xFFFFFFFF),
@@ -18,5 +18,5 @@ final ColorScheme colorScheme = ColorScheme.fromSeed(
   onSurfaceVariant: Color(0xFF838383),
   outline: Color(0xFF838383),
   outlineVariant: Color(0xFFD3D3D3),
-  tertiary: Color(0xFFBCFFA8),
+  tertiary: Color(0xFF4CAF50),
 );
