@@ -102,8 +102,8 @@ The Single Class module is the core functional unit of the web application, tail
 
 - Automatic Session Recovery (Axios Interceptors)
   Silent Refresh: If a request fails with a 401 Unauthorized error, a custom interceptor pauses the request, attempts to refresh the tokens via the /auth/refresh endpoint, and retries the original request if successful.
-  <img width="670" height="340" alt="Authenticated Client" src="../docs-assets/Authenticated Client.png" />
-  <img width="670" height="340" alt="Authenticated Client2" src="../docs-assets/Authenticated Client2.png" />
+  <img width="699" height="648" alt="Authenticated Client1" src="https://github.com/user-attachments/assets/cdb0890b-548e-46fd-936e-00886197d010" />
+  <img width="934" height="789" alt="Authenticated Client2" src="https://github.com/user-attachments/assets/04b2200b-b43d-4868-95f3-8c33bb245d9a" />
 
 Request Queueing: During an active refresh operation, concurrent API requests are added to a failedQueue and processed once the new token is obtained.
 
@@ -115,8 +115,8 @@ Executes the global logOut callback to clear the **UserContext** and redirect th
 
 - Error Handling
   The service layer transforms standard HTTP errors into domain-specific exceptions, such as **UserExistsError** for 409 status codes during signup, to allow the UI to provide clear, actionable feedback.
-
-<img width="670" height="340" alt="Error" src="../docs-assets/Error.png" />
+  
+ <img width="340" height="110" alt="Error" src="https://github.com/user-attachments/assets/d6c41ae3-e033-4163-bb93-1b92ea5ae819" />
 
 User Action
 ↓
@@ -145,8 +145,8 @@ The application uses React’s native Context API for efficient global state dis
 ## 5. System Architecture & Folder Structure
 
 We follow a **Modular Architecture**, where the project is split into folders based on their specific purpose and responsibility.
+<img width="402" height="808" alt="Structure" src="https://github.com/user-attachments/assets/85d33418-02f0-49c9-a5b2-e95f1e5d0baf" />
 
-<img width="670" height="340" alt="Folder Structure" src="../docs-assets/Structure.png" />
 
 ### 5.1 Folder Structure
 
@@ -227,10 +227,10 @@ src/
 - Logic Isolation: UI components call methods like AuthService.login() or TenantService.deleteTenant() without knowing the endpoint URLs or header configurations.
 
 - Error Transformation: Services catch raw Axios errors and throw custom exceptions, allowing the UI to handle specific failure cases gracefully.
+<img width="656" height="689" alt="AuthService1" src="https://github.com/user-attachments/assets/f02a0f6d-08b1-4e88-b509-b1b7c245b0d5" />
+<img width="656" height="466" alt="AuthService2" src="https://github.com/user-attachments/assets/2a408f2b-69dd-42df-8170-88d4a4d0a93d" />
+<img width="944" height="743" alt="Tenant Service" src="https://github.com/user-attachments/assets/a17712a4-6d76-4eec-9378-1bca4bf5728b" />
 
-<img width="241" height="234" alt="AuthService" src="../docs-assets/AuthService1.png" />
-<img width="241" height="234" alt="AuthService" src="../docs-assets/AuthService2.png" />
-<img width="241" height="234" alt="Tenant Service" src="../docs-assets/Tenant Service.png" />
 ---
 
 ### 5.2.2 The Network Client (Authenticated Axios)
@@ -315,8 +315,8 @@ Unauthenticated: If no tokens exist, the user is navigated to the Login page (/a
 Staff Actions: Operations like creating announcements or updating grades trigger calls to the Service Layer (e.g., AnnouncementService). Upon success, the UI reflects the changes through local state updates or re-fetching data.
 
 **_Session Expiry:_** If a 401 error occurs during any action, the Axios Interceptor attempts a background refresh. If it fails, the onLogout callback clears the UserContext and redirects the user to login.
+![Data Flow](https://github.com/user-attachments/assets/1fd1d854-7acd-4ea7-8da2-96fe9bad5fdf)
 
-<img width="241" height="234" alt="Data Flow" src="../docs-assets/Data Flow.jpeg" />
 
 ---
 
