@@ -57,10 +57,7 @@ class RecordHeader extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    ChooseStudentScreen(gradeSheetId: gradeSheet.id),
-              ),
+              MaterialPageRoute(builder: (_) => ChooseStudentScreen(gradeSheetId: gradeSheet.id)),
             );
           },
         ),
@@ -80,9 +77,7 @@ class RecordHeader extends StatelessWidget {
                 );
                 if (result == null || !result.$1) return;
 
-                await GetIt.I<GradeSheetService>().deleteGradeSheet(
-                  gradeSheet.id,
-                );
+                await GetIt.I<GradeSheetService>().deleteGradeSheet(gradeSheet.id);
                 if (!context.mounted) return;
                 context.read<GradeSheetCubit>().removeGradeSheet(gradeSheet.id);
                 showTimedModalNotice(
@@ -103,15 +98,12 @@ class RecordHeader extends StatelessWidget {
               icon: Icons.edit_outlined,
               onTap: () async {
                 var liveSheet = context
-                    .read<GradeSheetCubit>()
-                    .state
-                    .firstWhere((s) => s.id == gradeSheet.id);
+                    .read<GradeSheetCubit>().state.firstWhere((s) => s.id == gradeSheet.id);
 
                 var result = await showCustomDialog(
                   context: context,
                   title: "Change Visibility",
-                  message:
-                      "Choose whether this grade is visible to the student.",
+                  message: "Choose whether this grade is visible to the student.",
                   confirmText: "Update",
                   hasCheckbox: true,
                   initialCheckboxValue: liveSheet.visible,
@@ -121,10 +113,7 @@ class RecordHeader extends StatelessWidget {
                 var (confirmed, newVisibility) = result;
                 if (!confirmed) return;
 
-                await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
-                  gradeSheet.id,
-                  newVisibility,
-                );
+                await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(gradeSheet.id, newVisibility);
                 onUpdatedVisibility(newVisibility);
                 if (!context.mounted) return;
                 showTimedModalNotice(
@@ -156,7 +145,6 @@ class RecordHeader extends StatelessWidget {
 
                 try {
                   var nameController = TextEditingController();
-
                   var result = await showCustomDialog(
                     context: context,
                     title: "Download grades as CSV",
@@ -181,19 +169,12 @@ class RecordHeader extends StatelessWidget {
                   for (var r in records) {
                     rows.add([
                       if (context.mounted)
-                        context
-                            .read<StudentCubit>()
-                            .getStudentById(r.studentId)!
-                            .name
-                            .toLowerCase(),
+                        context.read<StudentCubit>().getStudentById(r.studentId)!.name.toLowerCase(),
                       r.grade,
                     ]);
                   }
 
-                  var didSave = await GetIt.I<DownloadCsvService>().downloadCSV(
-                    fileName,
-                    rows,
-                  );
+                  var didSave = await GetIt.I<DownloadCsvService>().downloadCSV(fileName, rows);
 
                   if (!context.mounted) return;
 
@@ -202,7 +183,7 @@ class RecordHeader extends StatelessWidget {
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.check_circle_outline,
-                      iconColor: colorScheme.tertiary,
+                      iconColor: Theme.of(context).colorScheme.tertiary,
                       text: "Download grade sheet CSV successfully",
                       onComplete: (_) {},
                     );
@@ -211,7 +192,7 @@ class RecordHeader extends StatelessWidget {
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.error_outline_outlined,
-                      iconColor: colorScheme.primary,
+                      iconColor: Theme.of(context).colorScheme.primary,
                       text: "Download canceled",
                       onComplete: (_) {},
                     );
@@ -222,32 +203,11 @@ class RecordHeader extends StatelessWidget {
                     context: context,
                     duration: const Duration(seconds: 3),
                     icon: Icons.error_outline_outlined,
-                    iconColor: colorScheme.primary,
+                    iconColor: Theme.of(context).colorScheme.primary,
                     text: "Download grade sheet CSV failed",
                     onComplete: (_) {},
                   );
                 }
-                for (var r in records) {
-                  rows.add([
-                    if (context.mounted)
-                      context
-                          .read<StudentCubit>()
-                          .getStudentById(r.studentId)!
-                          .name
-                          .toLowerCase(),
-                    r.grade,
-                  ]);
-                }
-                await GetIt.I<DownloadCsvService>().downloadCSV(fileName, rows);
-                if (!context.mounted) return;
-                showTimedModalNotice(
-                  context: context,
-                  duration: Duration(seconds: 3),
-                  icon: Icons.check_circle_outline,
-                  iconColor: Theme.of(context).colorScheme.tertiary,
-                  text: "Download grade sheet CSV successfully",
-                  onComplete: (_) {},
-                );
               },
             ),
           ],
