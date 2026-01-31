@@ -13,7 +13,7 @@ class ClassSettingsHeader extends StatelessWidget {
           },
           icon: Icon(
             Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 25,
           ),
         ),
@@ -22,7 +22,7 @@ class ClassSettingsHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],

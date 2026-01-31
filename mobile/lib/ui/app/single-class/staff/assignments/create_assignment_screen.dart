@@ -113,7 +113,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                         title: Text(
                           "Visible",
                           style: TextStyle(
-                            color: colorScheme.onPrimary,
+                            color: colorScheme.onSurface,
                             fontSize: 16,
                           ),
                         ),

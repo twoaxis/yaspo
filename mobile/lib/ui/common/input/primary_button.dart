@@ -33,7 +33,7 @@ class PrimaryButton extends StatelessWidget {
           style: TextStyle(
             color: enabled
                 ? Theme.of(context).colorScheme.surface
-                : Theme.of(context).colorScheme.surfaceContainer,
+                : Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 16,
             fontWeight: FontWeight.w400,
           ),

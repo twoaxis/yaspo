@@ -122,7 +122,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
                             },
                             icon: Icon(
                               Icons.arrow_back,
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                               size: 25,
                             ),
                           ),
@@ -131,7 +131,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ],

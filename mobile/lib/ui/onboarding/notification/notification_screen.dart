@@ -26,7 +26,7 @@ class NotificationScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 23,
                         fontWeight: FontWeight.w700,
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -34,7 +34,7 @@ class NotificationScreen extends StatelessWidget {
                       "Get reminders, course updates, and important announcements. You can change your notification settings anytime.",
                       style: TextStyle(
                         fontSize: 16,
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w400,
                       ),
                     ),

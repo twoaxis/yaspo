@@ -130,7 +130,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                               icon: Icon(
                                 Icons.arrow_back,
                                 size: 24,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Text(
@@ -138,7 +138,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -164,14 +164,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(
-                            context,
-                          ).colorScheme.primary.withAlpha(204),
+                          activeColor: Theme.of(context).colorScheme.primary,
                           checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Autogenerate a password",
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
                           ),
@@ -195,19 +193,16 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(
-                            context,
-                          ).colorScheme.primary.withAlpha(204),
+                          activeColor: Theme.of(context).colorScheme.primary,
                           checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Send user instructions on how to login.",
                             style: TextStyle(
                               color: autoGeneratePassword
-                                  ? Theme.of(context)
-                                        .colorScheme
-                                        .surfaceContainer
-                                        .withAlpha(127)
-                                  : Theme.of(context).colorScheme.onPrimary,
+                                  ? Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant
+                                  : Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
                           ),

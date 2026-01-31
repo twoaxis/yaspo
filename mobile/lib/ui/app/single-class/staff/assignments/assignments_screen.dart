@@ -46,7 +46,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                     icon: Icon(
                       Icons.add,
                       size: 32,
-                      color: Theme.of(context).colorScheme.onPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],

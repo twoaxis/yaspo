@@ -14,7 +14,7 @@ class OptionsItem extends StatelessWidget {
       icon: Icon(
         Icons.more_vert,
         size: 24,
-        color: Theme.of(context).colorScheme.onPrimary,
+        color: Theme.of(context).colorScheme.onSurface,
       ),
       onPressed: () {
         showModalBottomSheet(

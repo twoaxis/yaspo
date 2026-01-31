@@ -42,7 +42,7 @@ class RecordWidget extends StatelessWidget {
                 .toLowerCase(),
             style: TextStyle(
               fontSize: 16,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -51,7 +51,7 @@ class RecordWidget extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(width: 10),

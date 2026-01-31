@@ -106,7 +106,7 @@ class _StaffScreenState extends State<StaffScreen> {
                 style: TextStyle(
                   color: Theme.of(
                     context,
-                  ).colorScheme.onPrimary.withValues(alpha: 0.5),
+                  ).colorScheme.onSurface.withValues(alpha: 0.5),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),

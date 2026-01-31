@@ -61,7 +61,7 @@ class MoreScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.onSecondary,
+                    color: Theme.of(context).colorScheme.outline,
                     width: 1,
                   ),
                 ),
@@ -93,7 +93,7 @@ class MoreScreen extends StatelessWidget {
                                       fontWeight: FontWeight.bold,
                                       color: Theme.of(
                                         context,
-                                      ).colorScheme.onPrimary,
+                                      ).colorScheme.onSurface,
                                     ),
                                   );
                                 }
@@ -104,7 +104,7 @@ class MoreScreen extends StatelessWidget {
                                     fontWeight: FontWeight.bold,
                                     color: Theme.of(
                                       context,
-                                    ).colorScheme.onPrimary,
+                                    ).colorScheme.onSurface,
                                   ),
                                 );
                               },
@@ -115,7 +115,7 @@ class MoreScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w400,
                                 fontSize: 12,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -126,7 +126,7 @@ class MoreScreen extends StatelessWidget {
                         icon: Icon(
                           Icons.arrow_forward_ios_outlined,
                           size: 24,
-                          color: Theme.of(context).colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                         onPressed: () {},
                       ),
@@ -139,7 +139,7 @@ class MoreScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.onSecondary,
+                    color: Theme.of(context).colorScheme.outline,
                     width: 1,
                   ),
                 ),
@@ -147,7 +147,7 @@ class MoreScreen extends StatelessWidget {
                   children: [
                     RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
                     Divider(
-                      color: Theme.of(context).colorScheme.onSecondary,
+                      color: Theme.of(context).colorScheme.outline,
                       height: 2,
                     ),
                     RowItem(
@@ -165,7 +165,7 @@ class MoreScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.onSecondary,
+                      color: Theme.of(context).colorScheme.outline,
                       width: 1,
                     ),
                   ),
@@ -197,7 +197,7 @@ class MoreScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.onSecondary,
+                    color: Theme.of(context).colorScheme.outline,
                     width: 1,
                   ),
                 ),
@@ -214,7 +214,7 @@ class MoreScreen extends StatelessWidget {
                               Icon(
                                 Icons.build,
                                 size: 20,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -224,7 +224,7 @@ class MoreScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w400,
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onPrimary,
+                                  ).colorScheme.onSurface,
                                 ),
                               ),
                             ],
@@ -236,14 +236,14 @@ class MoreScreen extends StatelessWidget {
                               fontWeight: FontWeight.w400,
                               color: Theme.of(
                                 context,
-                              ).colorScheme.onPrimary.withValues(alpha: 0.6),
+                              ).colorScheme.onSurface.withValues(alpha: 0.6),
                             ),
                           ),
                         ],
                       ),
                     ),
                     Divider(
-                      color: Theme.of(context).colorScheme.onSecondary,
+                      color: Theme.of(context).colorScheme.outline,
                       height: 2,
                     ),
                     Padding(
@@ -259,7 +259,7 @@ class MoreScreen extends StatelessWidget {
                               Icon(
                                 Icons.build,
                                 size: 20,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -269,7 +269,7 @@ class MoreScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w400,
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onPrimary,
+                                  ).colorScheme.onSurface,
                                 ),
                               ),
                             ],
@@ -281,7 +281,7 @@ class MoreScreen extends StatelessWidget {
                               fontWeight: FontWeight.w400,
                               color: Theme.of(
                                 context,
-                              ).colorScheme.onPrimary.withValues(alpha: 0.6),
+                              ).colorScheme.onSurface.withValues(alpha: 0.6),
                             ),
                           ),
                         ],

@@ -32,7 +32,7 @@ class RecordHeader extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
           icon: Icon(
             Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 25,
           ),
         ),
@@ -43,7 +43,7 @@ class RecordHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -52,7 +52,7 @@ class RecordHeader extends StatelessWidget {
           icon: Icon(
             Icons.add,
             size: 30,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           onPressed: () {
             Navigator.push(

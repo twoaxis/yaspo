@@ -97,7 +97,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                               icon: Icon(
                                 Icons.arrow_back,
                                 size: 24,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Text(
@@ -105,7 +105,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -132,7 +132,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                           title: Text(
                             "Visible",
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
                           ),

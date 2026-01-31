@@ -25,7 +25,7 @@ class OptionTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: Theme.of(context).colorScheme.onSecondary,
+              color: Theme.of(context).colorScheme.outline,
               width: 1,
             ),
           ),
@@ -39,7 +39,7 @@ class OptionTile extends StatelessWidget {
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 16,
                     ),
                   ),

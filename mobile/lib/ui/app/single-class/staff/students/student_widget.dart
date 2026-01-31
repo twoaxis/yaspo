@@ -23,7 +23,7 @@ class StudentWidget extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Theme.of(context).colorScheme.onSecondary,
+          color: Theme.of(context).colorScheme.outline,
           width: 1,
         ),
       ),
@@ -44,7 +44,8 @@ class StudentWidget extends StatelessWidget {
             Expanded(
               child: Text(
                 student.name,
-                style: const TextStyle(
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 20,
                   fontWeight: FontWeight.w400,
                 ),

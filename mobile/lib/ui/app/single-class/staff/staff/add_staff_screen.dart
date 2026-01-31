@@ -127,7 +127,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                               icon: Icon(
                                 Icons.arrow_back,
                                 size: 24,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Text(
@@ -135,7 +135,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -167,7 +167,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                           title: Text(
                             "Autogenerate a password",
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
                           ),
@@ -203,7 +203,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                                         .colorScheme
                                         .surfaceContainer
                                         .withAlpha(127)
-                                  : Theme.of(context).colorScheme.onPrimary,
+                                  : Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
                           ),

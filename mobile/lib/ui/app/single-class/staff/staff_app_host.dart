@@ -73,7 +73,7 @@ class _App extends State<StaffAppHost> {
           selectedItemColor: Theme.of(context).colorScheme.primary,
           unselectedItemColor: Theme.of(
             context,
-          ).colorScheme.onPrimary.withValues(alpha: 0.4),
+          ).colorScheme.onSurface.withValues(alpha: 0.4),
           onTap: _onItemTapped,
           items: const [
             BottomNavigationBarItem(

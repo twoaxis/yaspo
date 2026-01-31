@@ -51,7 +51,7 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
               color: widget.primaryColored
                   ? Theme.of(context).colorScheme.primary
                   : Colors.black,
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -69,7 +69,7 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
               key: Key(widget.testKey),
               keyboardType: widget.keyboardType,
               autovalidateMode: AutovalidateMode.disabled,
-              cursorColor: Theme.of(context).colorScheme.surfaceContainer,
+              cursorColor: Theme.of(context).colorScheme.outline,
               textInputAction: widget.textInputAction,
               autofocus: true,
               obscureText: widget.obscureText && !isVisible,
@@ -78,7 +78,7 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
                 hintText: widget.hintText,
                 enabledBorder: OutlineInputBorder(
                   borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
+                    color: Theme.of(context).colorScheme.outline,
                   ),
                   borderRadius: BorderRadius.circular(8),
                 ),

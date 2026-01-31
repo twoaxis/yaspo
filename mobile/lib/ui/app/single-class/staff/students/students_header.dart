@@ -14,7 +14,7 @@ class StudentsHeader extends StatelessWidget {
           },
           icon: Icon(
             Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 25,
           ),
         ),
@@ -23,7 +23,7 @@ class StudentsHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const Spacer(),
@@ -31,7 +31,7 @@ class StudentsHeader extends StatelessWidget {
           icon: Icon(
             Icons.add,
             size: 32,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           onPressed: () {
             Navigator.push(

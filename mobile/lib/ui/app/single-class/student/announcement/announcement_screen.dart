@@ -62,7 +62,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 28),
@@ -98,7 +98,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                   style: TextStyle(
                     color: Theme.of(
                       context,
-                    ).colorScheme.onPrimary.withValues(alpha: 0.5),
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -124,7 +124,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                   style: TextStyle(
                     color: Theme.of(
                       context,
-                    ).colorScheme.onPrimary.withValues(alpha: 0.5),
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),

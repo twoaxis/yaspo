@@ -116,7 +116,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                               icon: Icon(
                                 Icons.arrow_back,
                                 size: 24,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Text(
@@ -124,7 +124,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],

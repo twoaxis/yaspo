@@ -168,7 +168,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                               },
                               icon: Icon(
                                 Icons.arrow_back,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Expanded(
@@ -180,7 +180,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                                   fontWeight: FontWeight.bold,
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onPrimary,
+                                  ).colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -210,7 +210,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                           title: Text(
                             "Change password",
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           value: changePassword,
@@ -229,7 +229,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                             title: Text(
                               "Auto-generate password",
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             value: autoGeneratePassword,
@@ -250,7 +250,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                             title: Text(
                               "Send instructions email",
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             value: sendInstructions,
@@ -259,7 +259,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                           ),
                         ],
                         Divider(
-                          color: Theme.of(context).colorScheme.onSecondary,
+                          color: Theme.of(context).colorScheme.outline,
                           height: 3,
                           thickness: 2.5,
                         ),
@@ -269,7 +269,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         Column(
@@ -291,7 +291,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                                 style: TextStyle(
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onPrimary,
+                                  ).colorScheme.onSurface,
                                 ),
                               ),
                               value: selectedPermissions.contains(permission),
