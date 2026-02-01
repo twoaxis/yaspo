@@ -27,7 +27,7 @@ class RemoteStudentService extends StudentService {
     Map<String, dynamic> data = {
       'name': name,
       'email': email,
-      'autogeneratePassword': autoGenerate,
+      'autogenerate_password': autoGenerate,
     };
     if (!autoGenerate) data['password'] = password;
     try {
