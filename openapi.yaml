@@ -314,12 +314,12 @@ paths:
                 summary: Autogenerate password
                 description: Creates a student with an auto generate password and force send with E-mail.
                 value:
-                  autogeneratePassword: true
+                  autogenerate_password: true
               no-autogen:
                 summary: Manual password
                 description: Creates a student with a custom password and optionally send with E-mail.
                 value:
-                  autogeneratePassword: false
+                  autogenerate_password: false
                   password: "myPassword123"
                   sendInstructions: true
                   
@@ -1144,4 +1144,3 @@ paths:
           description: Invalid or missing fields
         "204":
           description: Deleted assignment successfully.
-

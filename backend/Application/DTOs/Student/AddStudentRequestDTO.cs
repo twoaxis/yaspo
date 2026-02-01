@@ -17,7 +17,7 @@ public class AddStudentRequestDTO
     public bool AutogeneratePassword { get; set; } = false;
 	[JsonPropertyName("password")]
     public string Password { get; set; } = string.Empty;
-	[JsonPropertyName("send_instruction")]
+	[JsonPropertyName("send_instructions")]
     public bool SendInstructions { get; set; } = true;
 
 }
