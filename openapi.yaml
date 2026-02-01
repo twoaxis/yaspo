@@ -314,15 +314,11 @@ paths:
                 summary: Autogenerate password
                 description: Creates a student with an auto generate password and force send with E-mail.
                 value:
-                  name: "John Smith"
-                  email: johnsmith@test.edu.eg
                   autogeneratePassword: true
               no-autogen:
                 summary: Manual password
                 description: Creates a student with a custom password and optionally send with E-mail.
                 value:
-                  name: "John Smith"
-                  email: johnsmith@test.edu.eg
                   autogeneratePassword: false
                   password: "myPassword123"
                   sendInstructions: true
