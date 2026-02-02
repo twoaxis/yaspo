@@ -44,7 +44,7 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 		var tokens = await _fcmRepository.GetStudentsTokensByClassId(classes[0].Id);
 
-		await _notificationProvider.SendNotifications(tokens, "New Assignment", title);
+		await _notificationProvider.SendNotifications(tokens, classes[0].Name, $"Assignment: {title}");
 
 		return uuid;
 	}

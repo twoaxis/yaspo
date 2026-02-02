@@ -12,16 +12,17 @@ public class AnnouncementService(IAnnouncementRepository announcementRepository,
 	private readonly IFcmTokenRepository _fcmRepository = fcmRepository;
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
-	public async Task<string> CreateSingleClassAnnouncement(string tenantId, string content, string authorId)
+	public async Task<string> CreateSingleClassAnnouncement(string tenantId, string content, string authorId, string authorName)
 	{
 		var uuid = Guid.NewGuid().ToString();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+	
 
 		await _announcementRepository.CreateAnnouncement(uuid, classes[0].Id, content, authorId, DateTime.UtcNow);
 
 		var tokens = await _fcmRepository.GetStudentsTokensByClassId(classes[0].Id);
 
-		await _notificationProvider.SendNotifications(tokens, "New Announcement", content);
+		await _notificationProvider.SendNotifications(tokens, classes[0].Name, $"{authorName}: {content}");
 
 		return uuid;
 	}

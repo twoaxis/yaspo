@@ -30,7 +30,7 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 			return BadRequest(ModelState);
 		}
 
-		var id = await _announcementService.CreateSingleClassAnnouncement(tenant!.Id, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+		var id = await _announcementService.CreateSingleClassAnnouncement(tenant!.Id, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
 
 		return StatusCode(StatusCodes.Status201Created, new {
 			id
