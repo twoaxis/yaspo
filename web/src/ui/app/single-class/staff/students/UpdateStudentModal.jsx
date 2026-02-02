@@ -25,7 +25,11 @@ const CreationDiv = styled.div`
 	justify-content: center;
 `;
 
-export default function UpdateStudentModal({ onDismiss, studentData,setSelectedStudent }) {
+export default function UpdateStudentModal({
+	onDismiss,
+	studentData,
+	setSelectedStudent,
+}) {
 	const studentservice = new StudentService();
 	const { setStudents } = useContext(StudentContext);
 	const [serverError, setServerError] = useState("");
@@ -76,7 +80,7 @@ export default function UpdateStudentModal({ onDismiss, studentData,setSelectedS
 					label="Name"
 					name="name"
 					type="text"
-					value={student.name} // ربط القيمة
+					value={student.name}
 					onChange={(e) =>
 						setStudent({ ...student, name: e.target.value })
 					}
@@ -88,7 +92,7 @@ export default function UpdateStudentModal({ onDismiss, studentData,setSelectedS
 					label="E-mail"
 					name="email"
 					type="email"
-					value={student.email} // ربط القيمة
+					value={student.email}
 					onChange={(e) =>
 						setStudent({ ...student, email: e.target.value })
 					}
