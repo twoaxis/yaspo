@@ -2,9 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
-	faCircleUser,
 	faSearch,
-	faUserCircle,
 	faTrashAlt,
 	faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
@@ -12,9 +10,11 @@ import styled from "styled-components";
 import StudentService from "../../../../../services/student.service";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentModal from "./StudentModal";
+import UpdateStudentModal from "./UpdateStudentModal";
+import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
 import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
-
+import { faUser } from "@fortawesome/free-regular-svg-icons";
 export default function StudentsPage() {
 	const studentservice = new StudentService();
 	const { students, setStudents } = useContext(StudentContext);
@@ -22,6 +22,8 @@ export default function StudentsPage() {
 	const [selectedStudent, setSelectedStudent] = useState(null);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [showModal, setShowModal] = useState(false);
+	const [showUpdateModal, setShowUpdateModal] = useState(false);
+	const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
 	const [error, setError] = useState(false);
 	const [pending, setPending] = useState(true);
 	const [showAlert, setShowAlert] = useState(false);
@@ -62,7 +64,7 @@ export default function StudentsPage() {
 	if (pending)
 		return (
 			<LoadingWrapper>
-				<FontAwesomeIcon icon={faSpinner} spin size="2x" />
+				<FontAwesomeIcon icon={faSpinner} spin />
 			</LoadingWrapper>
 		);
 	if (error) return <ErrorNotice />;
@@ -98,18 +100,20 @@ export default function StudentsPage() {
 							active={selectedStudent?.id === student.id}
 							onClick={() => setSelectedStudent(student)}
 						>
-							<UserIcon icon={faCircleUser} />
+							<SmallAvatarContainer>
+								<FontAwesomeIcon icon={faUser} />
+							</SmallAvatarContainer>
+
 							<span>{student.name}</span>
 						</StudentItem>
 					))}
 				</ListBody>
 			</StudentsListSection>
-
 			<DetailsSection>
 				{!selectedStudent ? (
 					<EmptyState>
 						<LargeAvatarContainer>
-							<FontAwesomeIcon icon={faUserCircle} />
+							<FontAwesomeIcon icon={faUser} />
 						</LargeAvatarContainer>
 						<h3>Select a student</h3>
 						<p>
@@ -121,7 +125,7 @@ export default function StudentsPage() {
 					<ProfileCard>
 						<ProfileHeader>
 							<LargeAvatarContainer>
-								<FontAwesomeIcon icon={faUserCircle} />
+								<FontAwesomeIcon icon={faUser} />
 							</LargeAvatarContainer>
 							<StudentName>{selectedStudent.name}</StudentName>
 							<StudentEmail>{selectedStudent.email}</StudentEmail>
@@ -134,8 +138,14 @@ export default function StudentsPage() {
 						</ProfileHeader>
 
 						<ActionButtonsGroup>
-							<UpdateBtn>Update Info</UpdateBtn>
-							<ResetBtn>Reset Password</ResetBtn>
+							<UpdateBtn onClick={() => setShowUpdateModal(true)}>
+								Update Info
+							</UpdateBtn>
+							<ResetBtn
+								onClick={() => setShowResetPasswordModal(true)}
+							>
+								Reset Password
+							</ResetBtn>
 							<DeleteBtn onClick={() => setShowAlert(true)}>
 								<FontAwesomeIcon icon={faTrashAlt} />
 							</DeleteBtn>
@@ -143,10 +153,23 @@ export default function StudentsPage() {
 					</ProfileCard>
 				)}
 			</DetailsSection>
-
 			{showModal && (
 				<StudentModal onDismiss={() => setShowModal(false)} />
 			)}
+			{showUpdateModal && (
+				<UpdateStudentModal
+					onDismiss={() => setShowUpdateModal(false)}
+					studentData={selectedStudent}
+					setSelectedStudent={setSelectedStudent}
+				/>
+			)}
+			{showResetPasswordModal && (
+				<ResetPasswordStudentModal
+					onDismiss={() => setShowResetPasswordModal(false)}
+					studentData={selectedStudent}
+					setSelectedStudent={setSelectedStudent}
+				/>
+			)}{" "}
 			{showAlert && (
 				<Alert
 					title="Delete student"
@@ -168,15 +191,15 @@ const PageContainer = styled.div`
 `;
 
 const StudentsListSection = styled.div`
-	width: 350px;
-	border-right: 1px solid #eee;
+	flex: 1;
+	border-right: 1px solid #d3d3d3;
 	display: flex;
 	flex-direction: column;
 `;
 
 const Header = styled.div`
 	padding: 20px;
-	border-bottom: 1px solid #eee;
+	border-bottom: 1px solid #d3d3d3;
 `;
 
 const TitleContainer = styled.div`
@@ -221,7 +244,7 @@ const SearchWrapper = styled.div`
 const SearchInput = styled.input`
 	width: 100%;
 	padding: 10px 10px 10px 35px;
-	border: 1px solid #ddd;
+	border: 1px solid #838383;
 	border-radius: 8px;
 	outline: none;
 `;
@@ -235,25 +258,47 @@ const StudentItem = styled.div`
 	display: flex;
 	align-items: center;
 	padding: 15px 20px;
-	border-bottom: 1px solid #f9f9f9;
+	border-bottom: 1px solid #d3d3d3;
 	cursor: pointer;
-	background-color: ${(props) => (props.active ? "#f0f0f0" : "transparent")};
+
+	background-color: ${({ active }) =>
+		active ? "var(--color-primary)" : "#fff"};
+
+	color: ${({ active }) => (active ? "var(--color-background)" : "#222")};
+
+	transition: all 0.2s ease;
+
 	&:hover {
-		background-color: #f5f5f5;
+		background-color: ${({ active }) =>
+			active ? "var(--color-primary)" : "#f5f5f5"};
+		color: ${({ active }) => (active ? "var(--color-background)" : "#222")};
 	}
 	span {
 		font-size: 1rem;
-		color: #333;
 		font-weight: 500;
+		color: inherit;
 	}
 `;
 
-const UserIcon = styled(FontAwesomeIcon)`
-	color: #9b72cf;
+const SmallAvatarContainer = styled.div`
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	background-color: #eaddff;
+	border-radius: 50%;
 	margin-right: 15px;
-	font-size: 1.8rem;
+	flex-shrink: 0;
+	position: relative;
+	overflow: hidden;
+	svg {
+		font-size: 1.7rem;
+		color: #4f378a;
+		position: absolute;
+		top: 10px;
+	}
 `;
-
 const DetailsSection = styled.div`
 	flex: 1;
 	display: flex;
@@ -281,9 +326,22 @@ const ProfileHeader = styled.div`
 `;
 
 const LargeAvatarContainer = styled.div`
-	font-size: 10rem;
-	color: #f2a4a4;
-	margin-bottom: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 150px;
+	height: 150px;
+	background-color: #f49a9a;
+	border-radius: 50%;
+	margin: 0 auto 20px auto;
+	overflow: hidden;
+	position: relative;
+	svg {
+		font-size: 7rem;
+		color: #a72222;
+		position: absolute;
+		top: 37px;
+	}
 `;
 
 const StudentName = styled.h2`
@@ -293,12 +351,12 @@ const StudentName = styled.h2`
 `;
 
 const StudentEmail = styled.p`
-	color: #666;
+	color: #838383;
 	margin: 0;
 `;
 
 const AddedDate = styled.p`
-	color: #999;
+	color: #838383;
 	font-size: 13px;
 	margin-top: 5px;
 `;
@@ -322,7 +380,7 @@ const UpdateBtn = styled.button`
 
 const ResetBtn = styled.button`
 	background-color: white;
-	border: 1px solid #ccc;
+	border: 1px solid #838383;
 	padding: 10px 20px;
 	border-radius: 8px;
 	flex: 2;
@@ -331,7 +389,7 @@ const ResetBtn = styled.button`
 
 const DeleteBtn = styled.button`
 	background-color: white;
-	border: 1px solid #ccc;
+	border: 1px solid #838383;
 	padding: 10px 12px;
 	border-radius: 8px;
 	cursor: pointer;
@@ -351,4 +409,5 @@ const LoadingWrapper = styled.div`
 	justify-content: center;
 	align-items: center;
 	height: 100vh;
+	font-size: 60px;
 `;
