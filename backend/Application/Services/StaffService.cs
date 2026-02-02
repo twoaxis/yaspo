@@ -1,23 +1,17 @@
-﻿using Application.DTOs.Staff;
-using Application.DTOs.Student;
+﻿using Application.DTOs.Student;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository)
+public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository)
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IEmailProvider _emailProvider = emailProvider;
     private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
+	private readonly IClassRepository _classRepository = classRepository;
 
 	public async Task<List<StaffDTO>> GetStaff(string tenantId)
 	{
@@ -47,7 +41,9 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
     {
 
         var existingStaff = await _userRepository.GetUserByEmail(email);
-        if (existingStaff != null)
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (existingStaff != null)
         {
             throw new UserExistsException();
         }
@@ -68,8 +64,9 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         var uuid = Guid.NewGuid().ToString();
         var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
         await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow, []);
+		await _userRepository.AddUserToClass(uuid, classes[0].Id);
 
-        if (autogeneratePassword || sendInstructions)
+		if (autogeneratePassword || sendInstructions)
         {
             _emailProvider.SendEmail(email, "Access", $"You've been added to {tenantName} as a staff. Here's your password: {userPassword}");
         }
@@ -155,10 +152,12 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
     }
 
 
-    public async Task DeleteStaff(string staffId , string tenantId)
+    public async Task DeleteStaff(string staffId, string tenantId)
     {
-       var existingStaff = await _userRepository.GetUserById(staffId);
-        if(existingStaff == null)
+		var existingStaff = await _userRepository.GetUserById(staffId);
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		
+		if (existingStaff == null)
         {
             throw new UserNotFoundException();
         }
@@ -172,7 +171,8 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         }
 
         await _refreshTokenRepository.DeleteTokensByUserId(staffId);
-        await _userRepository.DeleteUser(staffId);
+		await _userRepository.RemoveUserFromClass(staffId, classes[0].Id);
+		await _userRepository.DeleteUser(staffId);
 
     }
 

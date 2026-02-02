@@ -2,6 +2,7 @@
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
+using System;
 using System.Security.Cryptography;
 
 namespace Application.Services;
@@ -52,6 +53,8 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 	public async Task<string> AddStudent(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions)
 	{
 		var existingStudent = await _userRepository.GetUserByEmail(email);
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
 		if (existingStudent != null)
 		{
 			throw new UserExistsException();
@@ -77,6 +80,7 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
 		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
+		await _userRepository.AddUserToClass(uuid, classes[0].Id);
 
 		if (autogeneratePassword || sendInstructions)
 		{
@@ -143,8 +147,10 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 	}
 
 	public async Task DeleteStudent(string tenantId, string studentId)
-	{
+	{	
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
 		if (student.TenantId != tenantId)
 			throw new InvalidTenantException();
 
@@ -152,9 +158,9 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		{
 			throw new InvalidUserTypeException();
 		}
-	   
-		await _refreshTokenRepository.DeleteTokensByUserId(studentId);
 
+		await _refreshTokenRepository.DeleteTokensByUserId(studentId);
+		await _userRepository.RemoveUserFromClass(studentId, classes[0].Id);
 		await _userRepository.DeleteUser(studentId);
 	}
 

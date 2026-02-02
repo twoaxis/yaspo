@@ -20,6 +20,7 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		await _classRepository.CreateClass(classId, name, tenantId);
 
 		await _userRepository.SetUserTenant(userId, tenantId);
+		await _userRepository.AddUserToClass(userId, classId);
 
 	}
 
@@ -30,6 +31,11 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 
 		if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
 			throw new InvalidCredentialsException();
+
+
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		await _userRepository.RemoveUserFromClass(userId, classes[0].Id);
+
 
 		if (tenant.Type == TenantType.SINGLE_CLASS)
 		{

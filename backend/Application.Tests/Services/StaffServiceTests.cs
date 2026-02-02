@@ -14,13 +14,14 @@ public class StaffServiceTests
     private readonly Mock<IUserRepository> _mockUserRepository = new();
     private readonly Mock<IEmailProvider> _mockEmailProvider = new();
     private readonly Mock<IRefreshTokenRepository> _mockRefreshTokenRepository = new();
+    private readonly Mock<IClassRepository> _mockClassRepository = new();
 
 
     private readonly StaffService _staffService;
 
     public StaffServiceTests()
     {
-        _staffService = new StaffService(_mockUserRepository.Object, _mockEmailProvider.Object, _mockRefreshTokenRepository.Object);
+        _staffService = new StaffService(_mockUserRepository.Object, _mockEmailProvider.Object, _mockRefreshTokenRepository.Object, _mockClassRepository.Object);
     }
 
 	[Fact]
