@@ -1080,7 +1080,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: The user Id to be updated
+          description: The assignment id to be updated
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
@@ -1130,7 +1130,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: The user Id to be deleted
+          description: The assignment id to be deleted
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
