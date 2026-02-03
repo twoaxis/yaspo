@@ -60,56 +60,54 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         return quizDto;
     }
 
-    public async Task<string> CreateQuiz(string tenantId, string title, bool isPublished, string educatorId, int TimeLimitInMinutes, ICollection<Question> questions)
+    public async Task<string> CreateQuiz(string tenantId, string educatorId, QuizRequestDto request)
     {
 
-        var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		if (request.TimeLimitInMinutes <= 0)
+			throw new OutOfRangeException();
 
-        if(TimeLimitInMinutes <= 0)
-        {
-            throw new OutOfRangeException();
-        }
-
-        foreach (var question in questions)
-        {
-            if (question.CorrectAnswerIndex < 0 || question.CorrectAnswerIndex >= question.Answers.Count)
-            {
-                throw new OutOfRangeException();
-            }
-        }
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
         var uuid = Guid.NewGuid().ToString();
 
-        var questionList = new List<Question>();
-        foreach (var question in questions)
-        {
-            var quid = Guid.NewGuid().ToString();
-            var q = new Question
-            {
-                Id = quid,
-                Title = question.Title,
-                CorrectAnswerIndex = question.CorrectAnswerIndex,
-            };
+		var questions = new List<Question>();
 
-            foreach (var answer in question.Answers)
-            {
-                var auid = Guid.NewGuid().ToString();
-                q.Answers.Add(new Answer
-                {
-                    Id = auid,
-                    Text = answer.Text,
-                });
-            }
+		foreach (var q in request.Questions)
+		{
+			if (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count)
+				throw new OutOfRangeException();
 
-            questionList.Add(q);
-        }
+			var question = new Question
+			{
+				Id = Guid.NewGuid().ToString(),
+				Title = q.Title,
+				CorrectAnswerIndex = q.CorrectAnswer,
+				Points = q.Points
+			};
 
-        await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, TimeLimitInMinutes, classes[0].Id, questionList);
+			foreach (var answer in q.Answers)
+			{
+				question.Answers.Add(new Answer
+				{
+					Id = Guid.NewGuid().ToString(),
+					Text = answer
+				});
+			}
+
+			questions.Add(question);
+		}
+
+
+		var title = request.Title;
+		var isPublished = request.IsPublished;
+		var TimeLimitInMinutes = request.TimeLimitInMinutes;
+
+		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, TimeLimitInMinutes, classes[0].Id, questions);
 
 		return uuid;
     }
 
-    public async Task UpdateQuiz(string quizId, string title, bool isPublished, string educatorId, int TimeLimitInMinutes, ICollection<Question> questions)
+    public async Task UpdateQuiz(string quizId, string educatorId, UpdateQuizRequestDto request)
     {
         var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 
@@ -118,44 +116,42 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
             throw new InvalidOperationException();
         }
 
-        if (TimeLimitInMinutes <= 0)
+        if (request.TimeLimitInMinutes <= 0)
         {
             throw new OutOfRangeException();
         }
 
-        foreach (var question in questions)
+       
+        var newTitle = string.IsNullOrEmpty(request.Title) ? existingQuiz.Title : request.Title;
+        var newIsPublished = string.IsNullOrEmpty(request.IsPublished.ToString()) ?existingQuiz.IsPublished : request.IsPublished;
+        var newTimeLimit = string.IsNullOrEmpty(request.TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : request.TimeLimitInMinutes;
+
+        var newQuestions = new List<Question>();
+
+        foreach (var question in request.Questions)
         {
-            if (question.CorrectAnswerIndex < 0 || question.CorrectAnswerIndex >= question.Answers.Count)
-            {
-                throw new OutOfRangeException();
-            }
-        }
+			if (question.CorrectAnswer < 0 || question.CorrectAnswer >= question.Answers.Count)
+			{
+				throw new OutOfRangeException();
+			}
 
-        var newTitle = string.IsNullOrEmpty(title) ? existingQuiz.Title : title;
-        var newIsPublished = string.IsNullOrEmpty(isPublished.ToString()) ?existingQuiz.IsPublished :isPublished;
-        var newTimeLimit = string.IsNullOrEmpty(TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : TimeLimitInMinutes;
-
-         var newQuestions = new List<Question>();
-
-        foreach (var question in questions)
-        {
-            var quid = Guid.NewGuid().ToString();
             var q = new Question
             {
-                Id = quid,
+                Id = Guid.NewGuid().ToString(),
                 Title = question.Title,
-                CorrectAnswerIndex = question.CorrectAnswerIndex,
-                QuizId = existingQuiz.Id
+                CorrectAnswerIndex = question.CorrectAnswer,
+				Points = question.Points,
+				QuizId = existingQuiz.Id,
 
             };
 
             foreach (var answerText in question.Answers)
             {
-                var auid = Guid.NewGuid().ToString();
+                
                 q.Answers.Add(new Answer
                 {
-                    Id = auid,
-                    Text = answerText.Text,
+                    Id = Guid.NewGuid().ToString(),
+                    Text = answerText,
                   
                 });
             }
@@ -180,4 +176,44 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
 		await _quizRepository.DeleteQuiz(quizId);
     }
+
+
+	private static void ValidateTimeLimit(int minutes)
+	{
+		if (minutes <= 0)
+			throw new OutOfRangeException();
+	}
+
+	private static List<Question> BuildQuestions<T>(IEnumerable<T> questionDtos)
+		where T : class
+	{
+		var questions = new List<Question>();
+
+		foreach (dynamic q in questionDtos)
+		{
+			if (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count)
+				throw new OutOfRangeException();
+
+			var question = new Question
+			{
+				Id = Guid.NewGuid().ToString(),
+				Title = q.Title,
+				CorrectAnswerIndex = q.CorrectAnswer,
+				Points = q.Points
+			};
+
+			foreach (var answer in q.Answers)
+			{
+				question.Answers.Add(new Answer
+				{
+					Id = Guid.NewGuid().ToString(),
+					Text = answer.Text
+				});
+			}
+
+			questions.Add(question);
+		}
+
+		return questions;
+	}
 }

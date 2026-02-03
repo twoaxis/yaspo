@@ -24,7 +24,6 @@ public class Question
         QuizId = quizId;
         Title = title;
         CorrectAnswerIndex = correctAnswerIndex;
-        //OrderIndex = orderIndex;
         Points = points;
         Answers = answers;
     }

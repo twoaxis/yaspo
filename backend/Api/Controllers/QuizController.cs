@@ -59,17 +59,7 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             var educatorId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 
-            var questions = request.Questions.Select(q => new Question
-            {
-                Title = q.Title,
-                CorrectAnswerIndex = q.CorrectAnswer,
-                Answers = [.. q.Answers.Select(answerText => new Answer
-                {
-                    Text = answerText
-                })]
-			}).ToList();
-
-            var id = await _quizService.CreateQuiz(tenant!.Id, request.Title, request.IsPublished, educatorId, request.TimeLimitInMinutes, questions);
+            var id = await _quizService.CreateQuiz(tenant!.Id, educatorId, request);
 			return StatusCode(StatusCodes.Status201Created, new
 			{
 				id
@@ -100,16 +90,7 @@ public class QuizController(QuizService quizService) : ControllerBase
         try
         {
             var educatorId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
-            var questions = request.Questions.Select(q => new Question
-            {
-                Title = q.Title,
-                CorrectAnswerIndex = q.CorrectAnswer,
-                Answers = [.. q.Answers.Select(answerText => new Answer
-                {
-                    Text = answerText
-                })]
-			}).ToList();
-            await _quizService.UpdateQuiz(id, request.Title, request.IsPublished, educatorId, request.TimeLimitInMinutes, questions);
+            await _quizService.UpdateQuiz(id, educatorId, request);
             return Ok();
         }
         catch (UnauthorizedAccessException)
