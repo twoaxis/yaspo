@@ -403,6 +403,11 @@ const DeleteBtn = styled.button`
 const EmptyState = styled.div`
 	text-align: center;
 	color: #777;
+	p {
+		padding-left: 20px;
+		width: 70%;
+		margin: 0 auto;
+	}
 `;
 const LoadingWrapper = styled.div`
 	display: flex;
