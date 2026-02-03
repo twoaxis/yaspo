@@ -133,20 +133,23 @@ public class QuizController(QuizService quizService) : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteQuiz([FromRoute] string id)
     {
-        try
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
         {
-            var educatorId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
-            await _quizService.DeleteQuiz(id, educatorId);
+       
+            await _quizService.DeleteQuiz(id, tenant!.Id);
             return Ok();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
         }
         catch (QuizNotFoundException)
         {
             return NotFound();
         }
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
 
-    }
+
+	}
 }

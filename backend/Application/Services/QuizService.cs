@@ -167,10 +167,17 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
     }
 
-    public async Task DeleteQuiz(string quizId, string educatorId)
+    public async Task DeleteQuiz(string quizId, string tenantId)
     {
-        var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+		var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 
-        await _quizRepository.DeleteQuiz(quizId);
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (classes[0].Id != existingQuiz.ClassId)
+		{
+			throw new InvalidTenantException();
+		}
+
+		await _quizRepository.DeleteQuiz(quizId);
     }
 }
