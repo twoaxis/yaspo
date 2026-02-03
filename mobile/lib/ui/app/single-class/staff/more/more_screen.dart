@@ -23,8 +23,7 @@ class MoreScreen extends StatelessWidget {
     Future<void> logout() async {
       String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
 
-      String? refreshToken = await GetIt.I<TokenStorageService>()
-          .getRefreshToken();
+      String? refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
 
       await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
       await GetIt.I<TokenStorageService>().clearTokens();
@@ -38,6 +37,33 @@ class MoreScreen extends StatelessWidget {
         );
       }
     }
+
+    List<Map<String, dynamic>> optionsData = [
+      {
+        "icon": Icons.groups,
+        "title": 'Students',
+        "permission": Permission.MANAGE_STUDENTS,
+        "page": StudentsScreen(),
+      },
+      {
+        "icon": Icons.list,
+        "title": 'Quizzes',
+        "permission": null,
+        "page": null,
+      },
+      {
+        "icon": Icons.file_copy_outlined,
+        "title": 'Grade Sheets',
+        "permission": Permission.EDUCATOR,
+        "page": GradeSheets(),
+      },
+      {
+        "icon": Icons.settings,
+        "title": "Class Settings",
+        "permission": null,
+        "page": ClassSettingsScreen(),
+      }
+    ];
 
     return SafeArea(
       child: Padding(
@@ -152,78 +178,39 @@ class MoreScreen extends StatelessWidget {
                   builder: (context, user) {
                     if (user == null) return const SizedBox.shrink();
 
-                    List<Widget> items = [];
+                    var filteredOptions = optionsData.where((option) {
+                      Permission? permission = option['permission'];
+                      if (permission == null) return true;
+                      return user.permissions.contains(permission);
+                    }).toList();
 
-                    if (user.permissions.contains(Permission.MANAGE_STUDENTS)) {
-                      items.add(
-                        RowItem(
-                          icon: Icons.groups,
-                          title: 'Students',
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const StudentsScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                      items.add(
-                        Divider(
-                          color: Theme.of(context).colorScheme.outline,
-                          height: 2,
-                        ),
-                      );
-                    }
-
-                    items.add(
-                      RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
-                    );
-                    items.add(
-                      Divider(
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: filteredOptions.length,
+                      separatorBuilder: (context, index) => Divider(
                         color: Theme.of(context).colorScheme.outline,
                         height: 2,
                       ),
-                    );
+                      itemBuilder: (context, index) {
+                        var option = filteredOptions[index];
 
-                    if (user.permissions.contains(Permission.EDUCATOR)) {
-                      items.add(
-                        RowItem(
-                          icon: Icons.file_copy_outlined,
-                          title: 'Grade Sheets',
+                        return RowItem(
+                          icon: option['icon'],
+                          title: option['title'],
                           onTap: () {
+                            var page = option['page'];
+                            if (page == null) return;
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => GradeSheets()),
+                              MaterialPageRoute(
+                                builder: (_) => page,
+                              ),
                             );
                           },
-                        ),
-                      );
-                      items.add(
-                        Divider(
-                          color: Theme.of(context).colorScheme.outline,
-                          height: 2,
-                        ),
-                      );
-                    }
-
-                    items.add(
-                      RowItem(
-                        icon: Icons.settings,
-                        title: "Class Settings",
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ClassSettingsScreen(),
-                            ),
-                          );
-                        },
-                      ),
+                        );
+                      },
                     );
-
-                    return Column(children: items);
                   },
                 ),
               ),
