@@ -37,12 +37,13 @@ public class AnnouncementServiceTests
 		string testClassName = "Test Class Name";
 		string testContent = "Test Announcement";
 		string testAuthorId = "Test Author ID";
+		string testAuthorName = "Test Author Name";
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class(testClassId, testClassName, testTenantId)
 			]);
 
-		string uuid = await _announcementService.CreateSingleClassAnnouncement(testTenantId, testContent, testAuthorId);
+		string uuid = await _announcementService.CreateSingleClassAnnouncement(testTenantId, testContent, testAuthorId, testAuthorName);
 
 		_mockClassRepository.Verify(r => r.GetAllClassesByTenantId(testTenantId), Times.Once);
 
