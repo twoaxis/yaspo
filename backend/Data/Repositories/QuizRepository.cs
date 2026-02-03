@@ -13,7 +13,7 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 {
     private readonly AppDbContext _context = appDbContext;
 
-    public async Task CreateQuizAsync(string id, string title, bool isPublished, string educatorId, int TimeLimitInMinutes, string classId, ICollection<Question> questions)
+    public async Task CreateQuiz(string id, string title, bool isPublished, string educatorId, int TimeLimitInMinutes, string classId, ICollection<Question> questions)
     {
         _context.Quizzes.Add(new Quiz( id, title, isPublished, educatorId, DateTime.UtcNow, TimeLimitInMinutes, classId, questions ));
         await _context.SaveChangesAsync();
@@ -27,17 +27,17 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 			.ToListAsync();
     }
 
-    public async Task<Quiz?> GetQuizByIdAsync(string id,string classId)
+    public async Task<Quiz?> GetQuizById(string id, string classId)
     {
         return await _context.Quizzes
             .Include(q => q.Questions)
-             .ThenInclude(q => q.Answers)
+            .ThenInclude(q => q.Answers)
 			.Where(q => q.ClassId == classId)
 			.FirstOrDefaultAsync(q => q.Id == id);
 
     }
 
-	public async Task<Quiz?> GetQuizByIdAsync(string id)
+	public async Task<Quiz?> GetQuizById(string id)
 	{
 		return await _context.Quizzes
 			.Include(q => q.Questions)
@@ -46,7 +46,7 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 
 	}
 
-	public async Task UpdateQuizAsync(string id, string title, bool isPublished, int TimeLimitInMinutes, ICollection<Question> questions)
+	public async Task UpdateQuiz(string id, string title, bool isPublished, int TimeLimitInMinutes, ICollection<Question> questions)
     {
        await _context.Quizzes.Where(q => q.Id == id)
         .ExecuteUpdateAsync(q => q
@@ -63,15 +63,11 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteQuizAsync(string id)
+    public async Task DeleteQuiz(string id)
     {
          await _context.Quizzes
             .Where(q => q.Id == id)
             .ExecuteDeleteAsync();
 
     }
-
-   
-
-   
 }

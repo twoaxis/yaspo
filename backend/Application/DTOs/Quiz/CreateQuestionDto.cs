@@ -23,8 +23,8 @@ public class CreateQuestionDto
     [JsonPropertyName("points")]
     public int Points { get; set; } = 1;
 
-    [Required]
-    [MinLength(2)]
-    [JsonPropertyName("answers")]
-    public List<CreateAnswerDto> Answers { get; set; } = new();
+	[Required]
+	[Length(2, 4)]
+	[JsonPropertyName("answers")]
+	public List<string> Answers { get; set; } = [];
 }

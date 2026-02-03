@@ -32,44 +32,36 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
     }
 
-    public async Task<QuizDto> GetQuizByIdAsync(string quizId , string tenantId)
+    public async Task<QuizDto> GetQuizById(string quizId , string tenantId)
     {
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-		var quiz = await _quizRepository.GetQuizByIdAsync(quizId , classes[0].Id);
-        if (quiz == null)
-        {
-            throw new QuizNotFoundException();
-        }
-        var quizDto = new QuizDto
+		var quiz = await _quizRepository.GetQuizById(quizId , classes[0].Id) ?? throw new QuizNotFoundException();
+
+		var quizDto = new QuizDto
         {
             Id = quiz.Id,
             Title = quiz.Title,
             IsPublished = quiz.IsPublished,
             TimeLimitInMinutes = quiz.TimeLimitInMinutes,
-            Questions = quiz.Questions.Select(q => new QuestionDto
+            Questions = [.. quiz.Questions.Select(q => new QuestionDto
             {
                 Id = q.Id,
                 Title = q.Title,
                 CorrectAnswerIndex = q.CorrectAnswerIndex,
-                Answers = q.Answers.Select(a => new AnswerDto
+                Answers = [.. q.Answers.Select(a => new AnswerDto
                 {
                     Id = a.Id,
                     Text = a.Text
-                }).ToList()
-            }).ToList()
-        };
+                })]
+			})]
+		};
 
         return quizDto;
     }
 
-    public async Task<QuizResponseDto> CreateQuiz( string tenantId, string title, bool isPublished, string educatorId, int TimeLimitInMinutes, ICollection<Question> questions)
+    public async Task<string> CreateQuiz(string tenantId, string title, bool isPublished, string educatorId, int TimeLimitInMinutes, ICollection<Question> questions)
     {
-
-        if(educatorId == null)
-        {
-           throw new UserNotFoundException();
-        }
 
         var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
@@ -112,20 +104,14 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
             questionList.Add(q);
         }
 
-        await _quizRepository.CreateQuizAsync(uuid, title, isPublished, educatorId, TimeLimitInMinutes, classes[0].Id, questionList);
+        await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, TimeLimitInMinutes, classes[0].Id, questionList);
 
-        return new QuizResponseDto
-        {
-            Id = uuid,
-            Title = title,
-            IsPublished = isPublished,
-            QuestionsCount = questions.Count
-        };
+		return uuid;
     }
 
     public async Task UpdateQuiz(string quizId, string title, bool isPublished, string educatorId, int TimeLimitInMinutes, ICollection<Question> questions)
     {
-        var existingQuiz = await _quizRepository.GetQuizByIdAsync(quizId) ?? throw new QuizNotFoundException();
+        var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 
         if (existingQuiz.IsPublished || existingQuiz.Questions.Count == 0)
         {
@@ -177,21 +163,14 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
             newQuestions.Add(q);
         }
 
-        await _quizRepository.UpdateQuizAsync(existingQuiz.Id , newTitle, newIsPublished, newTimeLimit, newQuestions);
+        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newTimeLimit, newQuestions);
 
     }
 
     public async Task DeleteQuiz(string quizId, string educatorId)
     {
-        var existingQuiz = await _quizRepository.GetQuizByIdAsync(quizId);
-        if (existingQuiz == null)
-        {
-            throw new QuizNotFoundException();
-        }
-        if (existingQuiz.EducatorId != educatorId)
-        {
-            throw new UnauthorizedAccessException();
-        }
-        await _quizRepository.DeleteQuizAsync(quizId);
+        var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+
+        await _quizRepository.DeleteQuiz(quizId);
     }
 }
