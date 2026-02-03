@@ -94,7 +94,6 @@ class RecordWidget extends StatelessWidget {
                       text: "Grade cannot be empty",
                       onComplete: (_) {},
                     );
-                    return;
                   }
 
                   try {
