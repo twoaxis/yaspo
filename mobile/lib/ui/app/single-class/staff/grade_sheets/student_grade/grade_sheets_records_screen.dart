@@ -76,30 +76,45 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               RecordHeader(
                 gradeSheet: widget.gradeSheet,
                 onUpdatedVisibility: widget.onUpdatedVisibility,
               ),
               const SizedBox(height: 10),
-              TextFormField(
-                controller: searchController,
-                onChanged: (v) => setState(() => searchQuery = v),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: Theme.of(
-                    context,
-                  ).colorScheme.onSurfaceVariant.withAlpha(30),
-                  hintText: "Search by student name",
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+              SizedBox(
+                width: 385,
+                height: 50,
+                child: TextFormField(
+                  controller: searchController,
+                  onChanged: (v) => setState(() => searchQuery = v),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Theme.of(context).colorScheme.surface,
+                    hintText: "Filter Students",
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: Theme.of(context).colorScheme.outline,
+                        width: 1,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: Theme.of(context).colorScheme.outline,
+                        width: 1,
+                      ),
+                    ),
                   ),
+                  cursorColor: Theme.of(context).colorScheme.outline,
                 ),
               ),
-              const SizedBox(height: 8),
-              Expanded(
+
+              const SizedBox(height: 24),
+              Flexible(
                 child: RefreshIndicator(
                   onRefresh: fetchRecords,
                   color: Theme.of(context).colorScheme.primary,
@@ -136,9 +151,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
               child: Text(
                 errorMessage ?? "No students available.",
                 style: TextStyle(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.5),
+                  color: Theme.of(context).colorScheme.outline,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),
@@ -150,29 +163,38 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 16),
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: filtered.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 1),
-      itemBuilder: (context, index) {
-        var record = filtered[index];
-        return RecordWidget(
-          sheetId: widget.gradeSheet.id,
-          record: record,
-          students: context.read<StudentCubit>().state,
-          onDelete: () {
-            context.read<GradeSheetRecordCubit>().deleteStudentRecord(
-              record.id,
-            );
-          },
-          onUpdate: (updatedRecord) {
-            context.read<GradeSheetRecordCubit>().updateStudentRecord(
-              updatedRecord,
-            );
-          },
-        );
-      },
+    return Container(
+      width: 385,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline,
+          width: 1,
+        ),
+      ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: filtered.length,
+        separatorBuilder: (_, _) => Divider(
+          color: Theme.of(context).colorScheme.outline,
+          height: 2,
+        ),
+        itemBuilder: (context, index) {
+          var record = filtered[index];
+          return RecordWidget(
+            sheetId: widget.gradeSheet.id,
+            record: record,
+            students: context.read<StudentCubit>().state,
+            onDelete: () {
+              context.read<GradeSheetRecordCubit>().deleteStudentRecord(record.id);
+            },
+            onUpdate: (updatedRecord) {
+              context.read<GradeSheetRecordCubit>().updateStudentRecord(updatedRecord);
+            },
+          );
+        },
+      ),
     );
   }
 }

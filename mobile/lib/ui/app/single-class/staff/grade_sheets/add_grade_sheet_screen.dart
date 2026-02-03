@@ -84,7 +84,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
           child: Form(
             key: formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: SingleChildScrollView(
@@ -111,33 +111,37 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                           ],
                         ),
 
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 30),
 
-                        ThemedInputField(
-                          controller: gradeNameController,
-                          labelText: "Grade Sheet Name",
-                          textInputAction: TextInputAction.done,
-                          hintText: "Math — Quiz 2 Grades",
+                        SizedBox(
+                          width: 370,
+                          child: ThemedInputField(
+                            controller: gradeNameController,
+                            labelText: "Grade Sheet Name",
+                            textInputAction: TextInputAction.done,
+                            hintText: "Math — Quiz 2 Grades",
+                          ),
                         ),
 
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 8),
 
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.8),
-                          checkColor: Theme.of(context).colorScheme.surface,
-                          title: Text(
-                            "Visible",
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 16,
+                        SizedBox(
+                          width: 370,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            activeColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                            checkColor: Theme.of(context).colorScheme.surface,
+                            title: Text(
+                              "Visible",
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontSize: 16,
+                              ),
                             ),
+                            value: isVisible,
+                            onChanged: (v) => setState(() => isVisible = v!),
                           ),
-                          value: isVisible,
-                          onChanged: (v) => setState(() => isVisible = v!),
                         ),
                       ],
                     ),
@@ -148,6 +152,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                   enabled: !isSubmitting && isFormValid,
                   onPressed: submit,
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           ),
