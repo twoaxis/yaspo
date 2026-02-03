@@ -41,24 +41,25 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            "${widget.labelText}:",
-            style: TextStyle(
-              color: widget.primaryColored
-                  ? Theme.of(context).colorScheme.primary
-                  : Colors.black,
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
+    return SizedBox(
+      width: 385,
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              "${widget.labelText}:",
+              style: TextStyle(
+                color: widget.primaryColored
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.black,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: SizedBox(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
             child: TextFormField(
               readOnly: widget.readonly ?? false,
               onTap: widget.readonly == true ? widget.ontap : null,
@@ -122,8 +123,8 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

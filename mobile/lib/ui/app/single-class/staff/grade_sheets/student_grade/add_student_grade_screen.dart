@@ -130,15 +130,12 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                           ],
                         ),
                         const SizedBox(height: 30),
-                        SizedBox(
-                          width: 370,
-                          child: ThemedInputField(
-                            controller: gradeController,
-                            labelText: "Grade",
-                            textInputAction: TextInputAction.done,
-                            hintText: "A+",
-                            validator: (v) => v == null || v.isEmpty ? "Enter a grade" : null,
-                          ),
+                        ThemedInputField(
+                          controller: gradeController,
+                          labelText: "Grade",
+                          textInputAction: TextInputAction.done,
+                          hintText: "A+",
+                          validator: (v) => v == null || v.isEmpty ? "Enter a grade" : null,
                         ),
                         const SizedBox(height: 30),
                       ],

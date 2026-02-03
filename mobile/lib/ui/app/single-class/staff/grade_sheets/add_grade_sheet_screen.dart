@@ -113,20 +113,17 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
 
                         const SizedBox(height: 30),
 
-                        SizedBox(
-                          width: 370,
-                          child: ThemedInputField(
-                            controller: gradeNameController,
-                            labelText: "Grade Sheet Name",
-                            textInputAction: TextInputAction.done,
-                            hintText: "Math — Quiz 2 Grades",
-                          ),
+                        ThemedInputField(
+                          controller: gradeNameController,
+                          labelText: "Grade Sheet Name",
+                          textInputAction: TextInputAction.done,
+                          hintText: "Math — Quiz 2 Grades",
                         ),
 
                         const SizedBox(height: 8),
 
                         SizedBox(
-                          width: 370,
+                          width: 385,
                           child: CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
                             controlAffinity: ListTileControlAffinity.leading,

@@ -18,7 +18,7 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 50,
-      width: 370,
+      width: 385,
       child: ElevatedButton(
         key: Key(testKey),
         style: ElevatedButton.styleFrom(
