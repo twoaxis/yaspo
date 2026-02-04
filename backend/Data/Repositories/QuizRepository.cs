@@ -23,6 +23,7 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
     public async Task<List<Quiz>> GetAllQuizzes(string classId)
     {
         return await _context.Quizzes
+			.Include(x => x.Questions)
 			.Where(q => q.ClassId == classId)
 			.ToListAsync();
     }

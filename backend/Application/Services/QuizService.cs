@@ -20,13 +20,13 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
 		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(classes[0].Id);
 
-        var quizDtos = quizzes.Select(q => new QuizResponseDto
-        {
-            Id = q.Id,
-            Title = q.Title,
-            IsPublished = q.IsPublished,
-            QuestionsCount = q.Questions.Count
-        }).ToList();
+		var quizDtos = quizzes.Select(q => new QuizResponseDto
+		{
+			Id = q.Id,
+			Title = q.Title,
+			IsPublished = q.IsPublished,
+			QuestionsCount = q.Questions.Count()
+		}).ToList();
 
         return quizDtos;
 
@@ -49,7 +49,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
                 Id = q.Id,
                 Title = q.Title,
                 CorrectAnswerIndex = q.CorrectAnswerIndex,
-                Answers = [.. q.Answers.Select(a => new AnswerDto
+				points = q.Points,
+				Answers = [.. q.Answers.Select(a => new AnswerDto
                 {
                     Id = a.Id,
                     Text = a.Text
