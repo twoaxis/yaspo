@@ -1,12 +1,10 @@
 import authenticatedAxios from "../lib/authenticated-client";
 import { EmailAlreadyExistsError } from "../errors/student.errors";
 
-
-
 class StudentService {
 	async getStudents() {
-			const response = await authenticatedAxios.get("/students");
-			return response.data;
+		const response = await authenticatedAxios.get("/students");
+		return response.data;
 	}
 
 	async addStudent(data) {
@@ -23,8 +21,15 @@ class StudentService {
 	}
 
 	async deleteStudent(id) {
-			await authenticatedAxios.delete(`/students/${id}`);
+		await authenticatedAxios.delete(`/students/${id}`);
 	}
 
+	async updateStudent(id, body) {
+		await authenticatedAxios.patch(`/students/${id}`, body);
+	}
+
+	async resetPassword(id, body) {
+		await authenticatedAxios.post(`/students/${id}/password`, body);
+	}
 }
 export default StudentService;
