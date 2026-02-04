@@ -9,14 +9,18 @@ import { useContext,useState } from "react";
 import styled from "styled-components";
 import ErrorNotice from "../../../../common/notice/Error";
 
-
+const Title = styled.p`
+	margin-bottom: 20px;
+	font-size: 26px;
+`;
 const FormGroup = styled.div`
 	margin-bottom: 20px;
 `;
 
 const Label = styled.span`
 	display: block;
-	margin-bottom: 15px;
+	margin-bottom: 5px;
+	color: #545454;
 `;
 
 const Input = styled.input`
@@ -24,13 +28,15 @@ const Input = styled.input`
 	height: 35px;
 	padding: 10px;
 	font-size: 14px;
-	border: 1px solid black;
+	border: 1px solid #545454;
 	border-radius: 5px;
+	margin-bottom: 20px;
+	display: block;
 `;
 
 const DeleteText = styled.p`
-	margin-top: 60px;
-	color: red;
+	margin-top: 40px;
+	color: var(--color-primary);
 	cursor: pointer;
 	font-size: 14px;
 	&:hover {
@@ -45,7 +51,7 @@ const InputErrorNotice = styled(ErrorNotice)`
 const PasswordInput = styled.input`
 	width: 100%;
 	padding: 10px;
-	margin-bottom: 20px;
+	margin-top: 10px;
 	border: 1px solid #ccc;
 	border-radius: 6px;
 	font-size: 14px;
@@ -68,6 +74,10 @@ const CenteredButton = styled.div`
 	display: flex;
 	justify-content: center;
 	margin-top: 10px;
+`;
+const DeleteButton = styled(Button)`
+	width: 100%;
+	height: 40px;
 `;
 export default function InfoTab() {
 	const { user, setUser } = useContext(UserContext);
@@ -142,6 +152,7 @@ export default function InfoTab() {
 
 	return (
 		<>
+			<Title> Class Info</Title>
 			<FormGroup>
 				<Label>Class Name:</Label>
 				<Input
@@ -159,13 +170,13 @@ export default function InfoTab() {
 				)}
 			</FormGroup>
 
-			<Button 
-		onClick={handleSaveChanges}
-		disabled={className.trim()===user?.tenant?.name || pending}>Save Changes</Button>
+				<Button 
+			onClick={handleSaveChanges}
+			disabled={className.trim()===user?.tenant?.name || pending}>Save Changes</Button>
 
-			<DeleteText onClick={() => setShowModal(true)}>
-				Delete class permanently.
-			</DeleteText>
+				<DeleteText onClick={() => setShowModal(true)}>
+					Delete class permanently.
+				</DeleteText>
 
 			{showModal && (
 				<Modal onDismiss={() => setShowModal(false)} width={500}>
@@ -184,7 +195,7 @@ export default function InfoTab() {
 					/>
 
 					<CenteredButton>
-						<Button onClick={handleDeleteTenant}>Confirm Deletion</Button>
+						<DeleteButton onClick={handleDeleteTenant}>Delete</DeleteButton>
 					</CenteredButton>
 
 					{deleteError && <ModalErrorNotice>{deleteError}</ModalErrorNotice>}
