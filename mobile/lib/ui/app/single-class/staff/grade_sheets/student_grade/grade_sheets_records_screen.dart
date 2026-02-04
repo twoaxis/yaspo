@@ -89,7 +89,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
                   filled: true,
                   fillColor: Theme.of(
                     context,
-                  ).colorScheme.surfaceContainer.withAlpha(30),
+                  ).colorScheme.onSurfaceVariant.withAlpha(30),
                   hintText: "Search by student name",
                   prefixIcon: const Icon(Icons.search),
                   border: OutlineInputBorder(
