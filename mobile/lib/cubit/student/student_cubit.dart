@@ -24,4 +24,10 @@ class StudentCubit extends Cubit<List<Student>> {
   void clearStudents() {
     emit([]);
   }
+
+  void updateStudent(Student updatedStudent) {
+    emit(
+      state.map((student) => student.id == updatedStudent.id ? updatedStudent : student,).toList(),
+    );
+  }
 }

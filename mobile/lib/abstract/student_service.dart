@@ -4,11 +4,13 @@ abstract class StudentService {
   Future<List<Student>> getStudents();
 
   Future<Student> addStudent(
-    String name,
-    String email,
-    bool autoGenerate,
-    String? password,
+    String name, String email,bool autoGenerate, String? password, bool? sendInstructions
   );
 
   Future<void> deleteStudent(String id);
+
+  Future<void> updateStudentInfo(String id, String name, String email);
+
+  Future<void> resetStudentPassword(String id, bool autoGenerate, String? password ,bool? sendInstructions);
 }
+

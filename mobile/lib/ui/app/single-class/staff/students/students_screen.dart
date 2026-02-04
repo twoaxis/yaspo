@@ -5,7 +5,6 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/student_widget.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_header.dart';
-import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentsScreen extends StatefulWidget {
@@ -103,29 +102,32 @@ class _StudentsScreenState extends State<StudentsScreen> {
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 16),
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: students.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 16),
-      itemBuilder: (context, index) {
-        var student = students[index];
-        return StudentWidget(
-          student: student,
-          onDelete: () {
-            context.read<StudentCubit>().deleteStudent(student.id);
-
-            showTimedModalNotice(
-              context: context,
-              duration: const Duration(seconds: 3),
-              icon: Icons.check_circle_outline,
-              iconColor: Theme.of(context).colorScheme.tertiary,
-              text: "Students deleted successfully",
-              onComplete: (_) {},
-            );
-          },
-        );
-      },
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline,
+          width: 1,
+        ),
+      ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: students.length,
+        separatorBuilder: (context, index) => Divider(
+          color: Theme.of(context).colorScheme.outline,
+          height: 2,
+        ),
+        itemBuilder: (context, index) {
+          var student = students[index];
+          return StudentWidget(
+            student: student,
+            onDelete: () {
+              context.read<StudentCubit>().deleteStudent(student.id);
+            },
+          );
+        },
+      ),
     );
   }
 }

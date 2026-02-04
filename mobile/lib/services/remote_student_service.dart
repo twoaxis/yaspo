@@ -23,17 +23,26 @@ class RemoteStudentService extends StudentService {
     String email,
     bool autoGenerate,
     String? password,
+    bool? sendInstructions,
   ) async {
     Map<String, dynamic> data = {
       'name': name,
       'email': email,
       'autogenerate_password': autoGenerate,
     };
-    if (!autoGenerate) data['password'] = password;
+    if (!autoGenerate) {
+      data['password'] = password;
+      data["send_instructions"] = sendInstructions;
+    }
     try {
       var response = await authenticatedDio.put('/students', data: data);
       if (response.statusCode == 200) {
-        return Student(id: response.data["student_id"], name: name);
+        return Student(
+          id: response.data["student_id"],
+          name: name,
+          email: email,
+          createdAt: DateTime.now().toIso8601String(),
+        );
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
@@ -52,6 +61,52 @@ class RemoteStudentService extends StudentService {
     if (response.statusCode == 200) {
     } else {
       throw Exception('Failed to delete student');
+    }
+  }
+
+  @override
+  Future<void> updateStudentInfo(String id, String name, String email) async {
+    Map<String, dynamic> data = {'name': name, 'email': email};
+    try {
+      var response = await authenticatedDio.patch('/students/$id', data: data);
+      if (response.statusCode == 200) {
+        return;
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw EmailAlreadyExist();
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> resetStudentPassword(
+    String id,
+    bool autoGenerate,
+    String? password,
+    bool? sendInstructions,
+  ) async {
+    Map<String, dynamic> data = {'autogenerate_password': autoGenerate};
+    if (!autoGenerate) {
+      data['password'] = password;
+      data['sendInstructions'] = sendInstructions;
+    }
+    try {
+      var response = await authenticatedDio.post(
+        '/students/$id/password',
+        data: data,
+      );
+      if (response.statusCode == 200) {
+        return;
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw EmailAlreadyExist();
+      }
+    } catch (e) {
+      rethrow;
     }
   }
 }

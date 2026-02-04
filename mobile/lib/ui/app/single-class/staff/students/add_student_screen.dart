@@ -24,7 +24,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   final passwordController = TextEditingController();
 
   bool autoGeneratePassword = false;
-  bool sendInstructions = true;
+  bool sendInstructions = false;
   bool isSubmitting = false;
   bool emailSubmitted = false;
 
@@ -60,6 +60,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         emailController.text.trim(),
         autoGeneratePassword,
         autoGeneratePassword ? null : passwordController.text.trim(),
+        sendInstructions,
       );
 
       if (!mounted) return;
