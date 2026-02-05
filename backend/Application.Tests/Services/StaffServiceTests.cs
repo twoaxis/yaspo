@@ -110,7 +110,7 @@ public class StaffServiceTests
             It.IsAny<string>()
         ));
 
-        var id = await _staffService.AddStaff("Test Tenant", "tenant-123", TenantType.SINGLE_CLASS, testName, testEmail, autogeneratePassword, password, sendInstructions);
+        var id = await _staffService.AddStaff("Test Tenant", "tenant-123", TenantType.SINGLE_CLASS, testName, testEmail, autogeneratePassword, password, sendInstructions, []);
 
         _mockUserRepository.Verify(repo => repo.GetUserByEmail(testEmail), Times.Once);
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
@@ -138,7 +138,7 @@ public class StaffServiceTests
 
         await Assert.ThrowsAsync<InvalidCredentialsException>(async () =>
             await _staffService.AddStaff(testTenantName, testTenantId, testTenantType,
-            testName, testEmail, false, null!, true));
+            testName, testEmail, false, null!, true, []));
 
         _mockUserRepository.Verify(repo => repo.GetUserByEmail(testEmail), Times.Once);
 
