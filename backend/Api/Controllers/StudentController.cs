@@ -28,19 +28,38 @@ public class StudentController(StudentService studentService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
+		var students = await _studentService.GetStudents(tenant!.Id);
+
+		return Ok(students);
+	}
+	[HttpGet("{id}")]
+	[Authorize(Policy = "RequireStaff")]
+	public async Task<IActionResult> GetStudent([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
 		try
 		{
-			var students = await _studentService.GetStudents(tenant!.Id);
+			var students = await _studentService.GetStudent(tenant!.Id, id);
 
 			return Ok(students);
 		}
-		catch (UserExistsException)
+		catch (UserNotFoundException)
 		{
-			return Conflict();
+			return NotFound();
 		}
-		catch (InvalidCredentialsException)
+		catch (InvalidTenantException)
 		{
-			return BadRequest();
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
 		}
 	}
 	[HttpPut]
@@ -67,6 +86,77 @@ public class StudentController(StudentService studentService) : ControllerBase
 		catch (UserExistsException)
 		{
 			return Conflict();
+		}
+		catch (InvalidCredentialsException)
+		{
+			return BadRequest();
+		}
+	}
+
+	[HttpPatch("{id}")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> UpdateStudentInfo([FromRoute] string id, [FromBody] UpdateStudentRequestDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _studentService.UpdateInfo(tenant!.Id, id, request.Name, request.Email);
+
+			return Ok();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
+		}
+		catch (UserExistsException)
+		{
+			return Conflict();
+		}
+	}
+	[HttpPost("{id}/password")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> ResetStudentPassword([FromRoute] string id, [FromBody] ResetStudentPasswordRequestDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _studentService.ResetPassword(tenant!.Id, id, request.AutogeneratePassword, request.Password, request.SendInstructions);
+
+			return Ok();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
 		}
 		catch (InvalidCredentialsException)
 		{

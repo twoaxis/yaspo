@@ -12,14 +12,15 @@ public class User
     public Tenant? Tenant { get;  set; }
 
     public UserType Type { get;  set; }
+	public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public ICollection<Permission> Permissions { get; set; } = [];
+	public ICollection<Permission> Permissions { get; set; } = [];
 
     public ICollection<Class> Classes { get; set; } = [];
 
     public User() { }
 
-    public User(string id, string name, string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
+    public User(string id, string name, string email, string password, UserType type, string? tenantId, DateTime createdAt, ICollection<Permission> permissions)
     {
         Id = id;
         Name = name;
@@ -28,7 +29,8 @@ public class User
         Type = type;
         TenantId = tenantId;
         Permissions = permissions;
-    }
+		CreatedAt = createdAt;
+	}
 
 
 }

@@ -6,7 +6,6 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
-import { EmailAlreadyExistsError } from "../../../../../errors/student.errors";
 
 const Form = styled.form`
 	z-index: 2;
@@ -32,6 +31,8 @@ const Disabled = styled.div`
 `;
 const CreationButton = styled(Button)`
 	margin-top: 20px;
+	width: 100%;
+	border-radius: 12px;
 `;
 const CreationDiv = styled.div`
 	display: flex;
@@ -47,6 +48,7 @@ export default function StudentModal({ onDismiss }) {
 		email: "",
 		password: "",
 		autogeneratePassword: false,
+		send_instructions: sendInstruct,
 	});
 
 	const [autoGeneratePassword, setAutoGeneratePassword] = useState(false);
@@ -91,13 +93,13 @@ export default function StudentModal({ onDismiss }) {
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 
-		if (!Validated()) {
-			return;
-		}
+		if (!Validated()) return;
+
 		const AutoPass = {
 			name: student.name,
 			email: student.email,
-			autoGeneratePassword,
+			autogenerate_password: autoGeneratePassword,
+			send_instructions: sendInstruct,
 		};
 
 		if (!autoGeneratePassword) {
@@ -106,111 +108,120 @@ export default function StudentModal({ onDismiss }) {
 
 		try {
 			await studentservice.addStudent(AutoPass);
-			setStudents((prev) => [...prev, AutoPass]);
+
+			const updatedStudents = await studentservice.getStudents();
+
+			setStudents(updatedStudents);
+
 			onDismiss();
 		} catch (err) {
-			if (err instanceof EmailAlreadyExistsError) {
-				setServerError("This email is already registered.");
-			} else {
-				setServerError("Something went wrong. Please try again.");
-			}
-		};
-	}
-		return (
-      <>
-        <Modal onDismiss={onDismiss}>
-          <Form onSubmit={handleSubmit}>
-            <Text>Add Student</Text>
-            <InputField
-              id="name"
-              label="Name"
-              name="name"
-              type="text"
-              placeholder="Enter your name"
-              onChange={(e) => {
-                setStudent({ ...student, name: e.target.value });
-              }}
-            />
-            {error.name && <Error>{error.name}</Error>}
-
-            <InputField
-              id="email"
-              label="Email"
-              name="email"
-              type="email"
-              placeholder="Enter your email"
-              onChange={(e) => {
-                setStudent({ ...student, email: e.target.value });
-              }}
-            />
-            {error.email && <Error>{error.email}</Error>}
-            {serverError && <Error>{serverError}</Error>}
-            <CheckDiv>
-              <CheckBox
-                id="autoGenerate"
-                type="checkbox"
-                checked={autoGeneratePassword}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setAutoGeneratePassword(checked);
-                  if (checked) {
-                    setStudent((prev) => ({
-                      ...prev,
-                      password: "",
-                    }));
-                  }
-                }}
-              ></CheckBox>
-              <label htmlFor="autoGenerate">Auto generate password</label>
-            </CheckDiv>
-            {!autoGeneratePassword ? (
-              <>
-                <InputField
-                  id="password"
-                  label="Password"
-                  name="password"
-                  type="password"
-                  placeholder="•••••••••••••••••"
-                  onChange={(e) => {
-                    setStudent({ ...student, password: e.target.value });
-                  }}
-                />
-                {error.password && <Error>{error.password}</Error>}
-
-                <CheckDiv>
-                  <CheckBox
-                    id="send-instruct"
-                    type="checkbox"
-                    checked={sendInstruct}
-                    onChange={(e) => setSendInstruct(e.target.checked)}
-                  ></CheckBox>
-                  <label htmlFor="send-instruct">
-                    Send user instructions on how to login
-                  </label>
-                </CheckDiv>
-              </>
-            ) : (
-              <>
-                <Disabled>
-                  <CheckDiv>
-                    <CheckBox
-                      id="send-instruct"
-                      type="checkbox"
-                      readOnly
-                      checked
-                    ></CheckBox>
-                    <label htmlFor="send-instruct">
-                      Send user instructions via email on how to login
-                    </label>
-                  </CheckDiv>
-                </Disabled>
-              </>
-            )}
-            <CreationDiv>
-              <CreationButton>Create Student</CreationButton>
-            </CreationDiv>
-          </Form>
-        </Modal>
-      </>
-    );
+			setServerError(err.message);
+		}
 	};
+
+	return (
+		<>
+			<Modal onDismiss={onDismiss}>
+				<Form onSubmit={handleSubmit}>
+					<Text>Add Student</Text>
+					<InputField
+						id="name"
+						label="Name"
+						name="name"
+						type="text"
+						placeholder="Enter your name"
+						onChange={(e) => {
+							setStudent({ ...student, name: e.target.value });
+						}}
+					/>
+					{error.name && <Error>{error.name}</Error>}
+
+					<InputField
+						id="email"
+						label="E-mail"
+						name="email"
+						type="email"
+						placeholder="Enter your email"
+						onChange={(e) => {
+							setStudent({ ...student, email: e.target.value });
+						}}
+					/>
+					{error.email && <Error>{error.email}</Error>}
+					{serverError && <Error>{serverError}</Error>}
+					<CheckDiv>
+						<CheckBox
+							id="autoGenerate"
+							type="checkbox"
+							checked={autoGeneratePassword}
+							onChange={(e) => {
+								const checked = e.target.checked;
+								setAutoGeneratePassword(checked);
+								if (checked) {
+									setStudent((prev) => ({
+										...prev,
+										password: "",
+									}));
+								}
+							}}
+						></CheckBox>
+						<label htmlFor="autoGenerate">
+							Autogenerate a password{" "}
+						</label>
+					</CheckDiv>
+					{!autoGeneratePassword ? (
+						<>
+							<InputField
+								id="password"
+								label="Password"
+								name="password"
+								type="password"
+								placeholder="•••••••••••••••••"
+								onChange={(e) => {
+									setStudent({
+										...student,
+										password: e.target.value,
+									});
+								}}
+							/>
+							{error.password && <Error>{error.password}</Error>}
+
+							<CheckDiv>
+								<CheckBox
+									id="send-instruct"
+									type="checkbox"
+									checked={sendInstruct}
+									onChange={(e) =>
+										setSendInstruct(e.target.checked)
+									}
+								></CheckBox>
+								<label htmlFor="send-instruct">
+									Send user instructions on how to login
+								</label>
+							</CheckDiv>
+						</>
+					) : (
+						<>
+							<Disabled>
+								<CheckDiv>
+									<CheckBox
+										id="send-instruct"
+										type="checkbox"
+										readOnly
+										checked
+									></CheckBox>
+									<label htmlFor="send-instruct">
+										Send user instructions via email on how
+										to login
+									</label>
+								</CheckDiv>
+							</Disabled>
+						</>
+					)}
+					<CreationDiv>
+						<CreationButton>Add Student</CreationButton>
+					</CreationDiv>
+				</Form>
+			</Modal>
+		</>
+	);
+}

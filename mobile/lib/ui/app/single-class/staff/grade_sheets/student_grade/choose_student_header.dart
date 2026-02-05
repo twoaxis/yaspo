@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 class ChooseStudentHeader extends StatelessWidget {
   const ChooseStudentHeader({super.key});
@@ -12,7 +11,7 @@ class ChooseStudentHeader extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
           icon: Icon(
             Icons.arrow_back,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(width: 8),
@@ -21,7 +20,7 @@ class ChooseStudentHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],

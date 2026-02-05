@@ -9,9 +9,9 @@ namespace Data.Repositories;
 public class UserRepository(AppDbContext appDbContext) : IUserRepository
 {
     private readonly AppDbContext _context = appDbContext;
-    public async Task CreateUser(string id, string name,string email, string password, UserType type, string? tenantId, ICollection<Permission> permissions)
+    public async Task CreateUser(string id, string name,string email, string password, UserType type, string? tenantId, DateTime createdAt, ICollection<Permission> permissions)
     {
-        _context.Users.Add(new User(id, name, email, password, type, tenantId, permissions));
+        _context.Users.Add(new User(id, name, email, password, type, tenantId, createdAt, permissions));
         await _context.SaveChangesAsync();
     }
     public async Task UpdateUser(string id, string name,string email, string password, ICollection<Permission> permissions) 
@@ -63,16 +63,16 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 
 	public async Task AddUserToClass(string userId, string classId)
 	{
-		var user = await _context.Users
-			.Include(u => u.Classes)
-			.FirstOrDefaultAsync(u => u.Id == userId) ?? throw new UserNotFoundException();
-
-		var classEntity = user.Classes.FirstOrDefault(c => c.Id == classId);
-
-		if (classEntity != null)
+		try
 		{
-			user.Classes.Remove(classEntity);
-			await _context.SaveChangesAsync();
+			await _context.Database.ExecuteSqlRawAsync(
+				"INSERT INTO user_classes (user_id, class_id) VALUES ({0}, {1})",
+				userId,
+				classId
+			);
+		}
+		catch (Exception)
+		{
 		}
 	}
 	public async Task DeleteUser(string id)
@@ -97,6 +97,21 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.Where(u => u.Type == UserType.STAFF)
 			.Include(p =>p.Permissions)
 			.ToListAsync();
+	}
+
+	public async Task RemoveUserFromClass(string userId, string classId)
+	{
+		var user = await _context.Users
+		.Include(u => u.Classes.Where(c => c.Id == classId))
+		.FirstOrDefaultAsync(u => u.Id == userId);
+
+		if (user != null && user.Classes.Count != 0)
+		{
+			var classToRemove = user.Classes.First();
+			user.Classes.Remove(classToRemove);
+
+			await _context.SaveChangesAsync();
+		}
 	}
 }
  

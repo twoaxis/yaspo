@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/add_staff_screen.dart';
 
 class StaffHeader extends StatelessWidget {
@@ -14,7 +13,7 @@ class StaffHeader extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
           icon: Icon(
             Icons.arrow_back,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         Text(
@@ -22,7 +21,7 @@ class StaffHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const Spacer(),
@@ -30,14 +29,12 @@ class StaffHeader extends StatelessWidget {
           icon: Icon(
             Icons.add,
             size: 30,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           onPressed: () async {
             var newStaff = await Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const AddStaffScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const AddStaffScreen()),
             );
 
             if (newStaff != null) {

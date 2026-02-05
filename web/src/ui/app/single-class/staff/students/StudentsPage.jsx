@@ -1,183 +1,418 @@
-import { React, useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
-	faCircleUser,
-	faEllipsisV,
+	faSearch,
+	faTrashAlt,
+	faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StudentService from "../../../../../services/student.service";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentModal from "./StudentModal";
+import UpdateStudentModal from "./UpdateStudentModal";
+import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
 import ErrorNotice from "../../../../common/notice/Error";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import Alert from "../../../../common/prompts/Alert";
+import { faUser } from "@fortawesome/free-regular-svg-icons";
+export default function StudentsPage() {
+	const studentservice = new StudentService();
+	const { students, setStudents } = useContext(StudentContext);
 
+	const [selectedStudent, setSelectedStudent] = useState(null);
+	const [searchTerm, setSearchTerm] = useState("");
+	const [showModal, setShowModal] = useState(false);
+	const [showUpdateModal, setShowUpdateModal] = useState(false);
+	const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+	const [error, setError] = useState(false);
+	const [pending, setPending] = useState(true);
+	const [showAlert, setShowAlert] = useState(false);
 
-const AddContainer = styled.div`
-	width: 100%;
-	height: 100%;
-	padding: 30px;
+	useEffect(() => {
+		(async () => {
+			try {
+				const data = await studentservice.getStudents();
+				setStudents(data);
+			} catch {
+				setError(true);
+			} finally {
+				setPending(false);
+			}
+		})();
+	}, []);
+
+	const handleDeleteStudent = async () => {
+		if (!selectedStudent) return;
+
+		try {
+			await studentservice.deleteStudent(selectedStudent.id);
+			setStudents((prev) =>
+				prev.filter((s) => s.id !== selectedStudent.id),
+			);
+			setSelectedStudent(null);
+			setShowAlert(false);
+		} catch (err) {
+			console.error("Failed to delete student:", err);
+			setError(true);
+		}
+	};
+
+	const filteredStudents = students?.filter((s) =>
+		s.name.toLowerCase().includes(searchTerm.toLowerCase()),
+	);
+
+	if (pending)
+		return (
+			<LoadingWrapper>
+				<FontAwesomeIcon icon={faSpinner} spin />
+			</LoadingWrapper>
+		);
+	if (error) return <ErrorNotice />;
+
+	return (
+		<PageContainer>
+			<StudentsListSection>
+				<Header>
+					<TitleContainer>
+						<h2>Students ({students?.length || 0})</h2>
+						<AddButton onClick={() => setShowModal(true)}>
+							<FontAwesomeIcon icon={faAdd} />
+						</AddButton>
+					</TitleContainer>
+
+					<SearchWrapper>
+						<FontAwesomeIcon
+							icon={faSearch}
+							className="search-icon"
+						/>
+						<SearchInput
+							placeholder="Filter Students"
+							value={searchTerm}
+							onChange={(e) => setSearchTerm(e.target.value)}
+						/>
+					</SearchWrapper>
+				</Header>
+
+				<ListBody>
+					{filteredStudents?.map((student) => (
+						<StudentItem
+							key={student.id}
+							active={selectedStudent?.id === student.id}
+							onClick={() => setSelectedStudent(student)}
+						>
+							<SmallAvatarContainer>
+								<FontAwesomeIcon icon={faUser} />
+							</SmallAvatarContainer>
+
+							<span>{student.name}</span>
+						</StudentItem>
+					))}
+				</ListBody>
+			</StudentsListSection>
+			<DetailsSection>
+				{!selectedStudent ? (
+					<EmptyState>
+						<LargeAvatarContainer>
+							<FontAwesomeIcon icon={faUser} />
+						</LargeAvatarContainer>
+						<h3>Select a student</h3>
+						<p>
+							Select a student to view their information, edit, or
+							delete them.
+						</p>
+					</EmptyState>
+				) : (
+					<ProfileCard>
+						<ProfileHeader>
+							<LargeAvatarContainer>
+								<FontAwesomeIcon icon={faUser} />
+							</LargeAvatarContainer>
+							<StudentName>{selectedStudent.name}</StudentName>
+							<StudentEmail>{selectedStudent.email}</StudentEmail>
+							<AddedDate>
+								Added{" "}
+								{new Date(
+									selectedStudent.created_at,
+								).toLocaleDateString("en-GB")}
+							</AddedDate>
+						</ProfileHeader>
+
+						<ActionButtonsGroup>
+							<UpdateBtn onClick={() => setShowUpdateModal(true)}>
+								Update Info
+							</UpdateBtn>
+							<ResetBtn
+								onClick={() => setShowResetPasswordModal(true)}
+							>
+								Reset Password
+							</ResetBtn>
+							<DeleteBtn onClick={() => setShowAlert(true)}>
+								<FontAwesomeIcon icon={faTrashAlt} />
+							</DeleteBtn>
+						</ActionButtonsGroup>
+					</ProfileCard>
+				)}
+			</DetailsSection>
+			{showModal && (
+				<StudentModal onDismiss={() => setShowModal(false)} />
+			)}
+			{showUpdateModal && (
+				<UpdateStudentModal
+					onDismiss={() => setShowUpdateModal(false)}
+					studentData={selectedStudent}
+					setSelectedStudent={setSelectedStudent}
+				/>
+			)}
+			{showResetPasswordModal && (
+				<ResetPasswordStudentModal
+					onDismiss={() => setShowResetPasswordModal(false)}
+					studentData={selectedStudent}
+					setSelectedStudent={setSelectedStudent}
+				/>
+			)}{" "}
+			{showAlert && (
+				<Alert
+					title="Delete student"
+					message={`Are you sure you want to delete ${selectedStudent.name}?`}
+					status="error"
+					button="Delete"
+					onClose={() => setShowAlert(false)}
+					onContinue={handleDeleteStudent}
+				/>
+			)}
+		</PageContainer>
+	);
+}
+
+const PageContainer = styled.div`
+	display: flex;
+	height: 100vh;
+	background-color: #fff;
 `;
 
-const BtnAdd = styled.div`
-	width: 630px;
-	margin: auto;
-	padding: 0 30px;
+const StudentsListSection = styled.div`
+	flex: 1;
+	border-right: 1px solid #d3d3d3;
 	display: flex;
-	align-items: center;
-	justify-content: flex-end;
+	flex-direction: column;
 `;
 
-const BtnDiv = styled.button`
-	width: 48px;
-	height: 48px;
-	display: flex;
-	background-color: transparent;
-	border: transparent;
-	justify-content: center;
-	align-items: center;
+const Header = styled.div`
+	padding: 20px;
+	border-bottom: 1px solid #d3d3d3;
 `;
 
-const List = styled.div`
-	width: 600px;
-	height: 48px;
-	margin: 10px auto;
-	overflow-y: auto;
+const TitleContainer = styled.div`
 	display: flex;
-	align-items: center;
 	justify-content: space-between;
-	position: relative;
-`;
-const Profilediv = styled.div`
-	width: calc(100%-48px);
-	height: 48px;
-	display: flex;
 	align-items: center;
-`;
-const Icon = styled(FontAwesomeIcon)`
-	width: 30px;
-	height: auto;
-	margin-left: 12px;
-`;
-const Loading = styled(FontAwesomeIcon)`
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: 0;
-	bottom: 0;
-	margin: auto;
-	font-size: 40px;
-`;
-const Name = styled.p`
-	font-size: 18px;
-	font-weight: 100;
-	margin: 0 20px;
-`;
-
-const Toggle = styled.button`
-	position: absolute;
-	border: solid 1px var(--color-border);
-	right: 40px;
-	bottom: 8px;
-	height: 30px;
-	width: 100px;
-	box-shadow: 0 0 10px #0003;
-	background: white;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	border-radius: 5px;
-	color: black;
-	cursor: pointer;
-	&:hover {
-		background: #eee;
+	margin-bottom: 15px;
+	h2 {
+		font-size: 1.5rem;
+		font-weight: 600;
+		margin: 0;
 	}
 `;
 
+const AddButton = styled.button`
+	background-color: #a31d1d;
+	color: white;
+	border: none;
+	width: 32px;
+	height: 32px;
+	border-radius: 6px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	&:hover {
+		background-color: #821616;
+	}
+`;
 
-export default function StudentsPage() {
-	const studentservice = new StudentService();
+const SearchWrapper = styled.div`
+	position: relative;
+	.search-icon {
+		position: absolute;
+		left: 10px;
+		top: 50%;
+		transform: translateY(-50%);
+		color: #aaa;
+	}
+`;
 
-	const { students, setStudents } = useContext(StudentContext);
-	const [openedOptions, setOpenedOptions] = useState(null);
-	const [showModal, setShowModal] = useState(false);
-	const [Error, setError] = useState(false);
-	const [pending, setPending] = useState(true);
+const SearchInput = styled.input`
+	width: 100%;
+	padding: 10px 10px 10px 35px;
+	border: 1px solid #838383;
+	border-radius: 8px;
+	outline: none;
+`;
 
+const ListBody = styled.div`
+	flex: 1;
+	overflow-y: auto;
+`;
 
-	const handleDeleteStudent = async (student) => {
-		try {
-			await studentservice.deleteStudent(student.id);
-			setStudents((prev) => prev.filter((s) => s.id !== student.id));
-		} catch (err) {
-			console.error(err);
-		}
-	};
-	const handleToggleOptions = (index) => {
-		if (openedOptions === index) {
-			setOpenedOptions(null);
-		} else {
-			setOpenedOptions(index);
-		}
-	};
+const StudentItem = styled.div`
+	display: flex;
+	align-items: center;
+	padding: 15px 20px;
+	border-bottom: 1px solid #d3d3d3;
+	cursor: pointer;
 
-	useEffect(() => {
+	background-color: ${({ active }) =>
+		active ? "var(--color-primary)" : "#fff"};
 
-		(async () => {
-			try {
-				setStudents( await studentservice.getStudents());
-			} catch {
-				setError(true);
-			}finally {
-				setPending(false);
-			} 
-		})();
-	}, []);
-	return (
-    <>
-      {showModal && <StudentModal onDismiss={() => setShowModal(false)} />}
+	color: ${({ active }) => (active ? "var(--color-background)" : "#222")};
 
-      <AddContainer onClick={() => setOpenedOptions(null)}>
-        <BtnAdd>
-          <BtnDiv onClick={() => setShowModal(true)}>
-            <FontAwesomeIcon icon={faAdd} size="2xl" />
-          </BtnDiv>
-        </BtnAdd>
-        <AddContainer>
-          {pending && <Loading icon={faSpinner} spin={true} />}
-          {students.map((student, index) => (
-            <List key={index}>
-              {Error && <ErrorNotice>Failed to load students</ErrorNotice>}
+	transition: all 0.2s ease;
 
-              <Profilediv>
-                <Icon icon={faCircleUser}></Icon>
-                <Name>{student.name}</Name>
-              </Profilediv>
-              <BtnDiv>
-                <FontAwesomeIcon
-                  icon={faEllipsisV}
-                  size="xl"
-                  onClick={(e) => {
-                    handleToggleOptions(index);
-                    e.stopPropagation();
-                  }}
-                />
-                {openedOptions === index ? (
-                  <Toggle
-                    onClick={() => {
-                      handleDeleteStudent(student);
-                    }}
-                  >
-                    Delete
-                  </Toggle>
-                ) : (
-                  ""
-                )}
-              </BtnDiv>
-            </List>
-          ))}
-        </AddContainer>
-      </AddContainer>
-    </>
-  );
-}
+	&:hover {
+		background-color: ${({ active }) =>
+			active ? "var(--color-primary)" : "#f5f5f5"};
+		color: ${({ active }) => (active ? "var(--color-background)" : "#222")};
+	}
+	span {
+		font-size: 1rem;
+		font-weight: 500;
+		color: inherit;
+	}
+`;
+
+const SmallAvatarContainer = styled.div`
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	background-color: #eaddff;
+	border-radius: 50%;
+	margin-right: 15px;
+	flex-shrink: 0;
+	position: relative;
+	overflow: hidden;
+	svg {
+		font-size: 1.7rem;
+		color: #4f378a;
+		position: absolute;
+		top: 10px;
+	}
+`;
+const DetailsSection = styled.div`
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	background-color: #fff;
+	margin-top: 40px;
+	h3 {
+		color: black;
+		font-size: 1.5rem;
+		font-weight: 600;
+	}
+`;
+
+const ProfileCard = styled.div`
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+	max-width: 450px;
+`;
+
+const ProfileHeader = styled.div`
+	text-align: center;
+	margin-bottom: 30px;
+`;
+
+const LargeAvatarContainer = styled.div`
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 150px;
+	height: 150px;
+	background-color: #f49a9a;
+	border-radius: 50%;
+	margin: 0 auto 20px auto;
+	overflow: hidden;
+	position: relative;
+	svg {
+		font-size: 7rem;
+		color: #a72222;
+		position: absolute;
+		top: 37px;
+	}
+`;
+
+const StudentName = styled.h2`
+	font-size: 26px;
+	font-weight: 600;
+	margin: 5px 0;
+`;
+
+const StudentEmail = styled.p`
+	color: #838383;
+	margin: 0;
+`;
+
+const AddedDate = styled.p`
+	color: #838383;
+	font-size: 13px;
+	margin-top: 5px;
+`;
+
+const ActionButtonsGroup = styled.div`
+	display: flex;
+	gap: 10px;
+	width: 100%;
+	justify-content: center;
+`;
+
+const UpdateBtn = styled.button`
+	background-color: #a31d1d;
+	color: white;
+	border: none;
+	padding: 10px 20px;
+	border-radius: 8px;
+	flex: 2;
+	cursor: pointer;
+`;
+
+const ResetBtn = styled.button`
+	background-color: white;
+	border: 1px solid #838383;
+	padding: 10px 20px;
+	border-radius: 8px;
+	flex: 2;
+	cursor: pointer;
+`;
+
+const DeleteBtn = styled.button`
+	background-color: white;
+	border: 1px solid #838383;
+	padding: 10px 12px;
+	border-radius: 8px;
+	cursor: pointer;
+	color: #666;
+	&:hover {
+		color: #a31d1d;
+		border-color: #a31d1d;
+	}
+`;
+
+const EmptyState = styled.div`
+	text-align: center;
+	color: #777;
+	p {
+		padding-left: 20px;
+		width: 70%;
+		margin: 0 auto;
+	}
+`;
+const LoadingWrapper = styled.div`
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
+	font-size: 60px;
+`;

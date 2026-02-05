@@ -35,9 +35,9 @@ public class StudentServiceTests
 
 		var users = new List<User>
 		{
-			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STUDENT, null, []),
-			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STUDENT, null, []),
-			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STUDENT, null, []),
+			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STUDENT, null, DateTime.UtcNow, []),
+			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STUDENT, null, DateTime.UtcNow, []),
+			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STUDENT, null, DateTime.UtcNow, []),
 		};
 
 		_mockUserRepository.Setup(r => r.GetAllStudentsByTenantId(testTenantId)).ReturnsAsync(users);
@@ -62,7 +62,7 @@ public class StudentServiceTests
 		TenantType testTenantType = TenantType.SINGLE_CLASS;
 
 		_mockUserRepository.Setup(r => r.GetUserByEmail(testEmail))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, null, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, null, DateTime.UtcNow, []));
 
 		await Assert.ThrowsAsync<UserExistsException>(() => _studentService.AddStudent(testTenantName, testTenantId, testTenantType, testName, testEmail, true, "", true));
 
@@ -111,8 +111,9 @@ public class StudentServiceTests
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
+			It.IsAny<DateTime>(),
 			It.IsAny<ICollection<Permission>>()
-		)).Callback<string, string, string, string, UserType, string, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, perms) =>
+		)).Callback<string, string, string, string, UserType, string, DateTime, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, createdAt, perms) =>
 		{
 			capturedHashedPassword = hashedPassword;
 		});
@@ -131,6 +132,7 @@ public class StudentServiceTests
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
+			It.Is<DateTime>(d => (DateTime.UtcNow - d).TotalSeconds < 5), // Grace period
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == 0
 			)),
@@ -172,8 +174,9 @@ public class StudentServiceTests
 			It.IsAny<string>(),
 			UserType.STUDENT,
 			testTenantId,
+			It.IsAny<DateTime>(),
 			It.IsAny<ICollection<Permission>>()
-		)).Callback<string, string, string, string, UserType, string, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, perms) =>
+		)).Callback<string, string, string, string, UserType, string, DateTime, ICollection<Permission>>((id, name, email, hashedPassword, type, tenantId, createdAt, perms) =>
 		{
 			capturedHashedPassword = hashedPassword;
 		});
@@ -191,7 +194,8 @@ public class StudentServiceTests
             testEmail,
 			It.IsAny<string>(),
 			UserType.STUDENT,
-			testTenantId,
+			testTenantId, 
+			It.Is<DateTime>(d => (DateTime.UtcNow - d).TotalSeconds < 5), // Grace period
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == 0
 			)),
@@ -236,7 +240,8 @@ public class StudentServiceTests
             testEmail,
 			It.Is<string>(password => password != testPassword),
 			UserType.STUDENT,
-			testTenantId,
+			testTenantId, 
+			It.Is<DateTime>(d => (DateTime.UtcNow - d).TotalSeconds < 5), // Grace period
 			It.Is<ICollection<Permission>>(perms =>
 				perms.Count == 0
 			)),
@@ -276,7 +281,7 @@ public class StudentServiceTests
 		string testPassword = "test password";
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
-			.ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, "wrong tenant id", []));
+			.ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, "wrong tenant id", DateTime.UtcNow, []));
 
 		await Assert.ThrowsAsync<InvalidTenantException>(() => _studentService.DeleteStudent(testTenantId, testUuid));
 
@@ -294,7 +299,7 @@ public class StudentServiceTests
 		string testPassword = "test password";
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
-			.ReturnsAsync(new User(testUuid, testName,testEmail, testPassword, UserType.STAFF, testTenantId, []));
+			.ReturnsAsync(new User(testUuid, testName,testEmail, testPassword, UserType.STAFF, testTenantId, DateTime.UtcNow, []));
 
 		await Assert.ThrowsAsync<InvalidUserTypeException>(() => _studentService.DeleteStudent(testTenantId, testUuid));
 
@@ -312,7 +317,7 @@ public class StudentServiceTests
 		string testPassword = "test password";
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
-			.ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, testTenantId, []));
+			.ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, testTenantId, DateTime.UtcNow, []));
 
 		await _studentService.DeleteStudent(testTenantId, testUuid);
 

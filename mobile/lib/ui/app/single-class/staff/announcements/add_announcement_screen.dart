@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -53,7 +52,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
         context: context,
         duration: Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: colorScheme.tertiary,
+        iconColor: Theme.of(context).colorScheme.tertiary,
         text: "Announcement added successfully",
         onComplete: (_) {
           Navigator.pop(context, newAnnouncement);
@@ -65,7 +64,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
           context: context,
           duration: Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
           text: "Failed to add announcement",
           onComplete: (_) {},
         );
@@ -95,7 +94,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                           },
                           icon: Icon(
                             Icons.arrow_back,
-                            color: colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                             size: 25,
                           ),
                         ),
@@ -104,7 +103,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -120,38 +119,40 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                         decoration: InputDecoration(
                           hintText: 'Whats on your mind?',
                           hintStyle: TextStyle(
-                            color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.5),
                             fontSize: 16,
                             fontWeight: FontWeight.w400,
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderSide: BorderSide(
-                              color: colorScheme.onPrimary.withValues(
-                                alpha: 0.5,
-                              ),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withValues(alpha: 0.5),
                               width: 1.0,
                             ),
                             borderRadius: BorderRadius.circular(8.0),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderSide: BorderSide(
-                              color: colorScheme.onPrimary.withValues(
-                                alpha: 0.5,
-                              ),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withValues(alpha: 0.5),
                               width: 1.0,
                             ),
                             borderRadius: BorderRadius.circular(8.0),
                           ),
                           errorBorder: OutlineInputBorder(
                             borderSide: BorderSide(
-                              color: colorScheme.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               width: 1.0,
                             ),
                             borderRadius: BorderRadius.circular(8.0),
                           ),
                           focusedErrorBorder: OutlineInputBorder(
                             borderSide: BorderSide(
-                              color: colorScheme.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               width: 1.0,
                             ),
                             borderRadius: BorderRadius.circular(8.0),
@@ -174,7 +175,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
                 onPressed: submitAnnouncement,
                 enabled: isButtonEnabled && !isSubmitting,
               ),
-              SizedBox(height: 30)
+              SizedBox(height: 30),
             ],
           ),
         ),

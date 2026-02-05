@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -29,10 +29,18 @@ public class FcmTokenRepository(AppDbContext appDbContext) : IFcmTokenRepository
 
 	public async Task<List<string>> GetStudentsTokensByClassId(string classId)
 	{
-		return await _context.FcmTokens.Where(token => 
+		return await _context.FcmTokens
+			.Where(token => 
 			token.User.Type == UserType.STUDENT &&
 			token.User.Classes.Any(c => c.Id == classId
-		)).Select(token => token.Token).ToListAsync();
+		)).Select(token => token.Token).ToListAsync();}
+	public async Task<List<string>> GetStudentsTokensWithIdByClassId(string classId, List<string> ids)
+	{
+		return await _context.FcmTokens.Where(token =>
+			token.User.Type == UserType.STUDENT &&
+			token.User.Classes.Any(c => c.Id == classId)&&
+			ids.Contains(token.UserId)
+		).Select(token => token.Token).ToListAsync();
 	}
 
 	public async Task<FcmToken?> GetToken(string token)

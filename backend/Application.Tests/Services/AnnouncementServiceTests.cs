@@ -37,12 +37,13 @@ public class AnnouncementServiceTests
 		string testClassName = "Test Class Name";
 		string testContent = "Test Announcement";
 		string testAuthorId = "Test Author ID";
+		string testAuthorName = "Test Author Name";
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class(testClassId, testClassName, testTenantId)
 			]);
 
-		string uuid = await _announcementService.CreateSingleClassAnnouncement(testTenantId, testContent, testAuthorId);
+		string uuid = await _announcementService.CreateSingleClassAnnouncement(testTenantId, testContent, testAuthorId, testAuthorName);
 
 		_mockClassRepository.Verify(r => r.GetAllClassesByTenantId(testTenantId), Times.Once);
 
@@ -69,9 +70,9 @@ public class AnnouncementServiceTests
 
 		var mockAnnouncements = new List<Announcement>
 		{
-			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, []) },
-			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, []) },
-			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, []) }
+			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) },
+			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1","test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) },
+			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) }
 		};
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([

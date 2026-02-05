@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -76,8 +75,8 @@ class _StaffScreenState extends State<StaffScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: fetchStaff,
-                  color: colorScheme.primary,
-                  backgroundColor: colorScheme.surface,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   child: _buildContent(),
                 ),
               ),
@@ -105,7 +104,9 @@ class _StaffScreenState extends State<StaffScreen> {
                     ? 'Failed to load staff. Please try again.'
                     : 'No staff available.',
                 style: TextStyle(
-                  color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.5),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),

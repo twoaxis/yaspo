@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -48,7 +47,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
         context: context,
         duration: Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: colorScheme.tertiary,
+        iconColor: Theme.of(context).colorScheme.tertiary,
         text: "Added grade sheet successfully",
         onComplete: (_) {
           Navigator.pop(context);
@@ -60,7 +59,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
           context: context,
           duration: Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
-          iconColor: colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
           text: "An error has occurred",
           onComplete: (_) {},
         );
@@ -98,7 +97,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                               icon: Icon(
                                 Icons.arrow_back,
                                 size: 24,
-                                color: colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Text(
@@ -106,12 +105,12 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
                         ),
-                    
+
                         const SizedBox(height: 20),
 
                         ThemedInputField(
@@ -120,18 +119,20 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                           textInputAction: TextInputAction.done,
                           hintText: "Math — Quiz 2 Grades",
                         ),
-                    
+
                         const SizedBox(height: 15),
-                    
+
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: colorScheme.primary.withValues(alpha: 0.8),
-                          checkColor: colorScheme.surface,
+                          activeColor: Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.8),
+                          checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Visible",
                             style: TextStyle(
-                              color: colorScheme.onPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
                           ),

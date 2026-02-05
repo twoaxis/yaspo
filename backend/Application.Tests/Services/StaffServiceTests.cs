@@ -14,13 +14,14 @@ public class StaffServiceTests
     private readonly Mock<IUserRepository> _mockUserRepository = new();
     private readonly Mock<IEmailProvider> _mockEmailProvider = new();
     private readonly Mock<IRefreshTokenRepository> _mockRefreshTokenRepository = new();
+    private readonly Mock<IClassRepository> _mockClassRepository = new();
 
 
     private readonly StaffService _staffService;
 
     public StaffServiceTests()
     {
-        _staffService = new StaffService(_mockUserRepository.Object, _mockEmailProvider.Object, _mockRefreshTokenRepository.Object);
+        _staffService = new StaffService(_mockUserRepository.Object, _mockEmailProvider.Object, _mockRefreshTokenRepository.Object, _mockClassRepository.Object);
     }
 
 	[Fact]
@@ -30,9 +31,9 @@ public class StaffServiceTests
 
 		var users = new List<User>
 		{
-			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, []),
-			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STAFF, null, []),
-			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STAFF, null, []),
+			new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []),
+			new("id2", "Existing User 2", "test2@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []),
+			new("id3", "Existing User 3", "test3@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []),
 		};
 
 		_mockUserRepository.Setup(r => r.GetAllStaffByTenantId(testTenantId)).ReturnsAsync(users);

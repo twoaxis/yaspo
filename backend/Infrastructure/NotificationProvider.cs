@@ -30,7 +30,15 @@ public class NotificationProvider : INotificationProvider
 				{
 					Title = title,
 					Body = body
-				}
+				},
+				Android = new AndroidConfig
+				{
+					Priority = Priority.High,
+					Notification = new AndroidNotification
+					{
+						Priority = NotificationPriority.MAX,
+					}
+				},
 			}).ToList();
 
 			var response = await FirebaseMessaging.DefaultInstance.SendEachAsync(batch);

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_details_widget.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_plan_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -31,7 +30,7 @@ class TenantPlanScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w400,
-                        color: colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -51,7 +50,9 @@ class TenantPlanScreen extends StatelessWidget {
                   tenantText: 'Pro',
                   tenantPrice: '19.99',
                   children: [
-                    TenantDetailsWidget(text: "10 staff members. (admin & educators)"),
+                    TenantDetailsWidget(
+                      text: "10 staff members. (admin & educators)",
+                    ),
                     const SizedBox(height: 8),
                     TenantDetailsWidget(text: "Add up to 100 students."),
                   ],
@@ -61,7 +62,9 @@ class TenantPlanScreen extends StatelessWidget {
                   tenantText: 'Premium',
                   tenantPrice: '49.99',
                   children: [
-                    TenantDetailsWidget(text: "20 staff members. (admin & educators)"),
+                    TenantDetailsWidget(
+                      text: "20 staff members. (admin & educators)",
+                    ),
                     const SizedBox(height: 8),
                     TenantDetailsWidget(text: "Add up to 300 students."),
                   ],

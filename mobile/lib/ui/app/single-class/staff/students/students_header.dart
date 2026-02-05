@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/add_student_screen.dart';
 
 class StudentsHeader extends StatelessWidget {
@@ -15,7 +14,7 @@ class StudentsHeader extends StatelessWidget {
           },
           icon: Icon(
             Icons.arrow_back,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 25,
           ),
         ),
@@ -24,18 +23,20 @@ class StudentsHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const Spacer(),
         IconButton(
-          icon: Icon(Icons.add, size: 32, color: colorScheme.onPrimary),
+          icon: Icon(
+            Icons.add,
+            size: 32,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const AddStudentScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const AddStudentScreen()),
             );
           },
         ),

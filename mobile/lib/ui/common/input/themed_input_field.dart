@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 class ThemedInputField extends StatefulWidget {
   const ThemedInputField({
@@ -49,8 +48,10 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
           child: Text(
             "${widget.labelText}:",
             style: TextStyle(
-              color: widget.primaryColored ? colorScheme.primary : Colors.black,
-              fontSize: 14,
+              color: widget.primaryColored
+                  ? Theme.of(context).colorScheme.primary
+                  : Colors.black,
+              fontSize: 16,
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -68,7 +69,7 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
               key: Key(widget.testKey),
               keyboardType: widget.keyboardType,
               autovalidateMode: AutovalidateMode.disabled,
-              cursorColor: colorScheme.surfaceContainer,
+              cursorColor: Theme.of(context).colorScheme.outline,
               textInputAction: widget.textInputAction,
               autofocus: true,
               obscureText: widget.obscureText && !isVisible,
@@ -76,23 +77,29 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 hintText: widget.hintText,
                 enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: colorScheme.surfaceContainer),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
                 focusedErrorBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: colorScheme.primary),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 errorBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: colorScheme.primary),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
 
                   borderRadius: BorderRadius.circular(8),
                 ),
                 hintStyle: TextStyle(
-                  color: Color(0xFFAAAAAA),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                 ),

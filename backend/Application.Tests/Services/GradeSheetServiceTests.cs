@@ -14,6 +14,8 @@ public class GradeSheetServiceTests
 	private readonly Mock<IGradeSheetRepository> _mockGradeSheetRepository = new();
 	private readonly Mock<IUserRepository> _mockUserRepository = new();
 	private readonly Mock<IClassRepository> _mockClassRepository = new();
+	private readonly Mock<IFcmTokenRepository> _mockFcmTokenRepository = new();
+	private readonly Mock<INotificationProvider> _mockNotificationProvider = new();
 
 	private readonly GradeSheetService _gradeSheetService;
 
@@ -22,7 +24,9 @@ public class GradeSheetServiceTests
 		_gradeSheetService = new GradeSheetService(
 			_mockGradeSheetRepository.Object,
 			_mockUserRepository.Object,
-			_mockClassRepository.Object
+			_mockClassRepository.Object,
+			_mockFcmTokenRepository.Object,
+			_mockNotificationProvider.Object
 		);
 	}
 
@@ -214,7 +218,7 @@ public class GradeSheetServiceTests
 			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
 
 		_mockUserRepository.Setup(r => r.GetUserById(testStudentId))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, testTenantId, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, testTenantId, DateTime.UtcNow, []));
 
 		var uuid = await _gradeSheetService.AddSingleClassStudentGrade(testTenantId, testId, testStudentId, testGrade);
 
@@ -310,7 +314,7 @@ string testStudentId = "Test student Id";
 			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
 
 		_mockUserRepository.Setup(r => r.GetUserById(testStudentId))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, "wrongTenantId", []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STUDENT, "wrongTenantId", DateTime.UtcNow, []));
 
 		await Assert.ThrowsAsync<InvalidTenantException>(() => _gradeSheetService.AddSingleClassStudentGrade(testTenantId, testId, testStudentId, testGrade));
 	}
@@ -334,7 +338,7 @@ string testStudentId = "Test student Id";
 			new GradeSheet(testId, testName, true, testClassId, DateTime.UtcNow, []));
 
 		_mockUserRepository.Setup(r => r.GetUserById(testStudentId))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, testTenantId, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, testTenantId, DateTime.UtcNow, []));
 
 		await Assert.ThrowsAsync<InvalidUserTypeException>(() => _gradeSheetService.AddSingleClassStudentGrade(testTenantId, testId, testStudentId, testGrade));
 	}

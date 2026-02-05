@@ -74,7 +74,7 @@ class RemoteStaffService extends StaffService {
     }
 
     if (changePassword) {
-      data['autoGeneratePassword'] = autoGeneratePassword;
+      data['autogenerate_password'] = autoGeneratePassword;
 
       if (!autoGeneratePassword) {
         data['password'] = password;

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 
 Future<(bool confirmed, bool visibility)?> showCustomDialog({
   required BuildContext context,
@@ -20,7 +19,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            backgroundColor: colorScheme.surface,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -36,7 +35,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             content: Column(
@@ -47,7 +46,9 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                   message,
                   style: TextStyle(
                     fontSize: 14,
-                    color: colorScheme.onPrimary.withValues(alpha: 0.8),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.8),
                   ),
                 ),
                 hasCheckbox
@@ -61,7 +62,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                     decoration: InputDecoration(
                       hintText: hintText,
                       filled: true,
-                      fillColor: colorScheme.surface,
+                      fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -73,7 +74,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                   Row(
                     children: [
                       Checkbox(
-                        checkColor: colorScheme.surface,
+                        checkColor: Theme.of(context).colorScheme.surface,
                         value: checkboxValue,
                         onChanged: (value) {
                           setState(() => checkboxValue = value ?? false);
@@ -84,7 +85,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                         "Visibility",
                         style: TextStyle(
                           fontSize: 14,
-                          color: colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -100,7 +101,9 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primaryContainer,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -113,7 +116,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                         'Cancel',
                         style: TextStyle(
                           fontSize: 14,
-                          color: colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -126,14 +129,16 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                       child: Text(
                         confirmText,
-                        style: TextStyle(color: colorScheme.surface),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.surface,
+                        ),
                       ),
                     ),
                   ),

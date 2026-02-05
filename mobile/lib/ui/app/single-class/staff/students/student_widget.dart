@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
@@ -24,7 +23,7 @@ class StudentWidget extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Theme.of(context).colorScheme.onSecondary,
+          color: Theme.of(context).colorScheme.outline,
           width: 1,
         ),
       ),
@@ -45,7 +44,8 @@ class StudentWidget extends StatelessWidget {
             Expanded(
               child: Text(
                 student.name,
-                style: const TextStyle(
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 20,
                   fontWeight: FontWeight.w400,
                 ),
@@ -76,7 +76,7 @@ class StudentWidget extends StatelessWidget {
                           context: context,
                           duration: Duration(seconds: 3),
                           icon: Icons.error_outline_outlined,
-                          iconColor: colorScheme.primary,
+                          iconColor: Theme.of(context).colorScheme.primary,
                           text: "An error has occurred",
                           onComplete: (_) {},
                         );

@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 
 namespace Domain.Interfaces;
 
@@ -9,4 +9,5 @@ public interface IFcmTokenRepository
     Task DeleteToken(string token);
 
     Task<List<string>> GetStudentsTokensByClassId(string classId);
+    Task<List<string>> GetStudentsTokensWithIdByClassId(string classId, List<string> userIds);
 }

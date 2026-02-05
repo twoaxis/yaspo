@@ -5,7 +5,6 @@ import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -47,7 +46,9 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
     if (nameController.text.trim() != widget.staff.name) return true;
     if (emailController.text.trim() != widget.staff.email) return true;
     if (changePassword) return true;
-    if (!setEquals(selectedPermissions, widget.staff.permissions.toSet())) return true;
+    if (!setEquals(selectedPermissions, widget.staff.permissions.toSet())) {
+      return true;
+    }
     return false;
   }
 
@@ -97,9 +98,9 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.check_circle_outline,
-        iconColor: colorScheme.tertiary,
+        iconColor: Theme.of(context).colorScheme.tertiary,
         text: "Staff updated successfully",
-        onComplete: (_){
+        onComplete: (_) {
           Navigator.pop(
             context,
             Staff(
@@ -117,7 +118,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
+        iconColor: Theme.of(context).colorScheme.primary,
         text: "E-mail is already used",
         onComplete: (_) {},
       );
@@ -126,7 +127,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
+        iconColor: Theme.of(context).colorScheme.primary,
         text: "An error has occurred",
         onComplete: (_) {},
       );
@@ -167,7 +168,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                               },
                               icon: Icon(
                                 Icons.arrow_back,
-                                color: colorScheme.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Expanded(
@@ -177,7 +178,9 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: colorScheme.onPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -196,16 +199,19 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                           labelText: "E-mail",
                           hintText: '',
                           textInputAction: TextInputAction.done,
-                          validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
+                          validator: (input) =>
+                              validateEmail(input, isSubmitted: emailSubmitted),
                         ),
                         const SizedBox(height: 6),
                         CheckboxListTile(
-                          checkColor: colorScheme.surface,
+                          checkColor: Theme.of(context).colorScheme.surface,
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
                           title: Text(
                             "Change password",
-                            style: TextStyle(color: colorScheme.onPrimary),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                           ),
                           value: changePassword,
                           onChanged: (v) {
@@ -218,14 +224,17 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                         if (changePassword) ...[
                           CheckboxListTile(
                             controlAffinity: ListTileControlAffinity.leading,
-                            checkColor: colorScheme.surface,
+                            checkColor: Theme.of(context).colorScheme.surface,
                             contentPadding: EdgeInsets.zero,
                             title: Text(
                               "Auto-generate password",
-                              style: TextStyle(color: colorScheme.onPrimary),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
                             ),
                             value: autoGeneratePassword,
-                            onChanged: (v) => setState(() => autoGeneratePassword = v!),
+                            onChanged: (v) =>
+                                setState(() => autoGeneratePassword = v!),
                           ),
                           if (!autoGeneratePassword)
                             ThemedInputField(
@@ -236,18 +245,21 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                             ),
                           CheckboxListTile(
                             controlAffinity: ListTileControlAffinity.leading,
-                            checkColor: colorScheme.surface,
+                            checkColor: Theme.of(context).colorScheme.surface,
                             contentPadding: EdgeInsets.zero,
                             title: Text(
                               "Send instructions email",
-                              style: TextStyle(color: colorScheme.onPrimary),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
                             ),
                             value: sendInstructions,
-                            onChanged: (v) => setState(() => sendInstructions = v!),
+                            onChanged: (v) =>
+                                setState(() => sendInstructions = v!),
                           ),
                         ],
                         Divider(
-                          color: Theme.of(context).colorScheme.onSecondary,
+                          color: Theme.of(context).colorScheme.outline,
                           height: 3,
                           thickness: 2.5,
                         ),
@@ -257,23 +269,30 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         Column(
                           children: Permission.values.map((permission) {
                             return CheckboxListTile(
                               controlAffinity: ListTileControlAffinity.leading,
-                              checkColor: colorScheme.surface,
+                              checkColor: Theme.of(context).colorScheme.surface,
                               contentPadding: EdgeInsets.zero,
                               title: Text(
                                 permission.name
                                     .replaceAll('_', ' ')
                                     .toLowerCase()
                                     .split(' ')
-                                    .map((e) => e[0].toUpperCase() + e.substring(1))
+                                    .map(
+                                      (e) =>
+                                          e[0].toUpperCase() + e.substring(1),
+                                    )
                                     .join(' '),
-                                style: TextStyle(color: colorScheme.onPrimary),
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                ),
                               ),
                               value: selectedPermissions.contains(permission),
                               onChanged: (v) {

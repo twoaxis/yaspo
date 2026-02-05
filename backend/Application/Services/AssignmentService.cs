@@ -5,27 +5,30 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository)
+public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider)
 {
     private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
     private readonly IClassRepository _classRepository = classRepository;
+	private readonly IFcmTokenRepository _fcmRepository = fcmRepository;
+	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
 	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		var announcements = await _assignmentRepository.GetAssignmentsByClassId(classes[0].Id);
+		var assignments = await _assignmentRepository.GetAssignmentsByClassId(classes[0].Id);
 
 		List<AssignmentDTO> list = [];
 
-		foreach (var announcement in announcements)
+		foreach (var assignment in assignments)
 		{
 			list.Add(new AssignmentDTO()
 			{
-				Id = announcement.Id,
-				Title = announcement.Title,
-				Description = announcement.Description,
-				AuthorName = announcement.Author.Name,
-				DueDate = announcement.DueDate.ToUniversalTime()
+				Id = assignment.Id,
+				Title = assignment.Title,
+				Description = assignment.Description,
+				AuthorName = assignment.Author.Name,
+				MaxGrade = assignment.MaxGrade,
+				DueDate = assignment.DueDate.ToUniversalTime()
 			});
 		}
 
@@ -38,6 +41,11 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
 		await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, DateTime.UtcNow, maxGrade, dueDate, userId);
+
+		var tokens = await _fcmRepository.GetStudentsTokensByClassId(classes[0].Id);
+
+		await _notificationProvider.SendNotifications(tokens, classes[0].Name, $"Assignment: {title}");
+
 		return uuid;
 	}
 

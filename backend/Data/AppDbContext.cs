@@ -30,6 +30,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Password).HasColumnName("password").IsRequired();
 			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
 			action.Property(u => u.TenantId).HasColumnName("tenant");
+			action.Property(u => u.CreatedAt).HasColumnName("created_at").HasDefaultValue(new DateTime(2026, 1, 1));
 			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(u => u.TenantId);
 			action.HasMany(u => u.Classes).WithMany(c => c.Users).UsingEntity<Dictionary<string, object>>(
 				"user_classes", j => j

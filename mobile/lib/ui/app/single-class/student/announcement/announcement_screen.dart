@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
-import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -63,15 +62,15 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 28),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: fetchAnnouncements,
-                color: colorScheme.primary,
-                backgroundColor: colorScheme.surface,
+                color: Theme.of(context).colorScheme.primary,
+                backgroundColor: Theme.of(context).colorScheme.surface,
                 child: _buildContent(),
               ),
             ),
@@ -97,7 +96,9 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                 child: Text(
                   "Failed to load announcements.\nPlease try again later.",
                   style: TextStyle(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -121,7 +122,9 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                 child: Text(
                   "No announcements available.",
                   style: TextStyle(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -141,9 +144,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
       separatorBuilder: (context, index) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         var announcement = announcements[index];
-        return AnnouncementWidget(
-          announcement: announcement,
-        );
+        return AnnouncementWidget(announcement: announcement);
       },
     );
   }
