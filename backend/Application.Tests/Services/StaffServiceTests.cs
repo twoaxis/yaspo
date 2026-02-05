@@ -109,8 +109,13 @@ public class StaffServiceTests
             It.IsAny<string>(),
             It.IsAny<string>()
         ));
+		
+		_mockClassRepository.Setup(repo => repo.GetAllClassesByTenantId("tenant-123")).ReturnsAsync([
+			new Class("class_id", "class name", "tenant-123")
+			]);
 
-        var id = await _staffService.AddStaff("Test Tenant", "tenant-123", TenantType.SINGLE_CLASS, testName, testEmail, autogeneratePassword, password, sendInstructions, []);
+
+		var id = await _staffService.AddStaff("Test Tenant", "tenant-123", TenantType.SINGLE_CLASS, testName, testEmail, autogeneratePassword, password, sendInstructions, ["EDUCATOR"]);
 
         _mockUserRepository.Verify(repo => repo.GetUserByEmail(testEmail), Times.Once);
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
@@ -561,7 +566,10 @@ public class StaffServiceTests
             TenantId = testTenantId,
             Type = UserType.STAFF
         });
-        _mockUserRepository.Setup(repo => repo.DeleteUser(staffId)).Returns(Task.CompletedTask);
+		_mockClassRepository.Setup(repo => repo.GetAllClassesByTenantId("tenant-123")).ReturnsAsync([
+			new Class("class_id", "class name", "tenant-123")
+			]);
+		_mockUserRepository.Setup(repo => repo.DeleteUser(staffId)).Returns(Task.CompletedTask);
         _mockRefreshTokenRepository.Setup(repo => repo.DeleteTokensByUserId(staffId)).Returns(Task.CompletedTask);
         await _staffService.DeleteStaff(staffId, testTenantId);
         _mockUserRepository.Verify(repo => repo.GetUserById(staffId), Times.Once);
