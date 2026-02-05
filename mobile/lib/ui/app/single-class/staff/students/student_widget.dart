@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
-import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
-import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
-import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
-import 'package:yaspo_mobile/ui/common/options/options_item.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/students/profile_student/profile_info_screen.dart';
 
 class StudentWidget extends StatelessWidget {
   final Student student;
@@ -19,16 +14,17 @@ class StudentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
-      ),
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProfileInfoScreen(studentId: student.id , onDelete: onDelete,),
+          ),
+        );
+      },
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
         child: Row(
           children: [
             ClipRRect(
@@ -50,41 +46,6 @@ class StudentWidget extends StatelessWidget {
                   fontWeight: FontWeight.w400,
                 ),
               ),
-            ),
-            OptionsItem(
-              iconKey: Key("${student.id}-options"),
-              options: [
-                OptionTile(
-                  optionKey: Key("${student.id}-delete"),
-                  label: "Delete Student",
-                  icon: Icons.delete,
-                  onTap: () async {
-                    var confirm = await showCustomDialog(
-                      context: context,
-                      title: "Are you sure you want to delete this student?",
-                      message: "This action cannot be undone.",
-                      confirmText: "Delete",
-                    );
-                    if (confirm == null || !confirm.$1) return;
-
-                    try {
-                      await GetIt.I<StudentService>().deleteStudent(student.id);
-                      onDelete();
-                    } catch (e) {
-                      if (context.mounted) {
-                        showTimedModalNotice(
-                          context: context,
-                          duration: Duration(seconds: 3),
-                          icon: Icons.error_outline_outlined,
-                          iconColor: Theme.of(context).colorScheme.primary,
-                          text: "An error has occurred",
-                          onComplete: (_) {},
-                        );
-                      }
-                    }
-                  },
-                ),
-              ],
             ),
           ],
         ),
