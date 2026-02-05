@@ -4,7 +4,11 @@ import styled from "styled-components";
 import { useState } from "react";
 import DateModal from "./DateModel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCalendar, faCalendarAlt, faX } from "@fortawesome/free-solid-svg-icons";
+import {
+	faCalendar,
+	faCalendarAlt,
+	faX,
+} from "@fortawesome/free-solid-svg-icons";
 
 const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -98,9 +102,15 @@ const CheckBoxInput = styled.input`
 	accent-color: var(--color-primary);
 `;
 
-export default function CreateNewAssignment({onFinish,onCancel}) {
+export default function CreateNewAssignment({ onFinish, onCancel }) {
 	const [openDate, setOpenDate] = useState(false);
-	const [date, setDate] = useState("10/9/2025");
+	const [title, setTitle] = useState("");
+	const [description, setDescription] = useState("");
+	const [marks, setMarks] = useState("");
+	const [date, setDate] = useState("");
+
+	const isFormValid =
+		title.trim() && description.trim() && Number(marks) > 0 && date;
 
 	return (
 		<Wrapper>
@@ -109,7 +119,11 @@ export default function CreateNewAssignment({onFinish,onCancel}) {
 			<Form>
 				<Group>
 					<Label>Assignment Title:</Label>
-					<Input placeholder="Algebra Worksheet 1" />
+					<Input
+						placeholder="Algebra Worksheet 1"
+						value={title}
+						onChange={(e) => setTitle(e.target.value)}
+					/>
 				</Group>
 
 				<Group>
@@ -122,7 +136,11 @@ export default function CreateNewAssignment({onFinish,onCancel}) {
 					>
 						Description:
 					</Label>
-					<TextArea placeholder="Assignment Content" />
+					<TextArea
+						placeholder="Assignment Content"
+						value={description}
+						onChange={(e) => setDescription(e.target.value)}
+					/>
 				</Group>
 
 				<Group>
@@ -142,20 +160,35 @@ export default function CreateNewAssignment({onFinish,onCancel}) {
 
 				<Group>
 					<Label>Total Marks:</Label>
-					<Input placeholder="100" style={{ width: "70px" }} />
+					<Input
+						placeholder="100"
+						style={{ width: "70px" }}
+						type="number"
+						value={marks}
+						onChange={(e) => setMarks(e.target.value)}
+					/>
 				</Group>
 
 				<Checkbox>
-					<CheckBoxInput type="checkbox"/>
+					<CheckBoxInput type="checkbox" />
 					<span>Visible to Students</span>
 				</Checkbox>
 			</Form>
 			<Actions>
-				<button className="cancel" onClick={() => onCancel && onCancel()}>
-					<FontAwesomeIcon icon={faX} size="18"/>
+				<button
+					className="cancel"
+					onClick={() => onCancel && onCancel()}
+				>
+					<FontAwesomeIcon icon={faX} size="18" />
 					Cancel
 				</button>
-				<Button onClick={() => onFinish && onFinish()}>
+				<Button
+					disabled={!isFormValid}
+					onClick={() =>
+						onFinish &&
+						onFinish({ title, description, marks, date })
+					}
+				>
 					Create Assignment
 				</Button>
 			</Actions>
