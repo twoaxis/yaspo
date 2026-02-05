@@ -14,7 +14,7 @@ const Page = styled("section")`
 `;
 
 const Container = styled("div")`
-	width: min(900px, 92%);
+	width: 100%;
 	margin-left: 20px;
 	padding: 40px;
 `;
