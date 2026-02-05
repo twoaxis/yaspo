@@ -40,13 +40,12 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 	public async Task<string> AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions, ICollection<string> permissions)
     {
 
-        var existingStaff = await _userRepository.GetUserByEmail(email);
+		var existingStaff = await _userRepository.GetUserByEmail(email);
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-		if (existingStaff != null)
-        {
-            throw new UserExistsException();
-        }
+		if(existingStaff != null)
+			 throw new UserExistsException(); // my fault 
+
         string userPassword;
         if (autogeneratePassword)
         {
@@ -64,11 +63,11 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         var uuid = Guid.NewGuid().ToString();
         var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
-		List<Permission> Permissions = new List<Permission>();
+		List<Permission> Permissions = [];
 
 		if (permissions == null || permissions.Count == 0)
 		{
-			Permissions = existingStaff.Permissions.ToList();
+			Permissions = [.. existingStaff!.Permissions];
 		}
 		else
 		{
