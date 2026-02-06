@@ -102,8 +102,8 @@ const Day = styled.div`
 		disabled
 			? "var(--color-border)"
 			: active
-			? "var(--color-background)"
-			: "black"};
+				? "var(--color-background)"
+				: "black"};
 `;
 
 const Footer = styled.div`
@@ -158,7 +158,7 @@ export default function DateModal({ onSet }) {
 
 	const YEARS = useMemo(
 		() => Array.from({ length: 6 }, (_, i) => today.getFullYear() + i),
-		[today]
+		[today],
 	);
 
 	const totalDays = daysInMonth(year, month);
@@ -169,9 +169,17 @@ export default function DateModal({ onSet }) {
 	};
 
 	const handleSet = () => {
+		const [hours, minutes, period] = time.split(/[: ]/);
+
+		let h = Number(hours);
+		if (period === "PM" && h !== 12) h += 12;
+		if (period === "AM" && h === 12) h = 0;
+
+		const fullDate = new Date(year, month, day, h, Number(minutes));
+
 		onSet({
-			date: `${day}/${month + 1}/${year}`,
-			fullDataAndTime: `${day}/${month + 1}/${year} ${time}`,
+			date: fullDate.toLocaleDateString("en-GB"),
+			fullDate,
 		});
 	};
 

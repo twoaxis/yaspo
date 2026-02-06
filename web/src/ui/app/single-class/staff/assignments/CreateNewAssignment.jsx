@@ -9,6 +9,7 @@ import {
 	faCalendarAlt,
 	faX,
 } from "@fortawesome/free-solid-svg-icons";
+import ErrorNotice from "../../../../common/notice/Error";
 
 const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -107,10 +108,16 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 	const [title, setTitle] = useState("");
 	const [description, setDescription] = useState("");
 	const [marks, setMarks] = useState("");
-	const [date, setDate] = useState("");
+	const [date, setDate] = useState(null);
+	const marksError =
+		marks !== "" && (Number(marks) <= 0 || Number(marks) > 100);
 
 	const isFormValid =
-		title.trim() && description.trim() && Number(marks) > 0 && date;
+		title.trim() &&
+		description.trim() &&
+		Number(marks) > 0 &&
+		Number(marks) <= 100 &&
+		date?.fullDate;
 
 	return (
 		<Wrapper>
@@ -147,11 +154,12 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 					<Label>Due Date:</Label>
 					<DateField onClick={() => setOpenDate(true)}>
 						<Input
-							value={date.date}
+							value={date?.date || ""}
 							placeholder="10/9/2025"
 							readOnly
 							style={{ width: "100%" }}
 						/>
+
 						<CalendarIcon>
 							<FontAwesomeIcon icon={faCalendarAlt} size={18} />
 						</CalendarIcon>
@@ -160,13 +168,28 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 
 				<Group>
 					<Label>Total Marks:</Label>
-					<Input
-						placeholder="100"
-						style={{ width: "70px" }}
-						type="number"
-						value={marks}
-						onChange={(e) => setMarks(e.target.value)}
-					/>
+					<div
+						style={{
+							display: "flex",
+							flexDirection: "column",
+							gap: "8px",
+						}}
+					>
+						<Input
+							placeholder="100"
+							style={{ width: "70px" }}
+							type="number"
+							value={marks}
+							onChange={(e) => setMarks(e.target.value)}
+						/>
+
+						{marksError && (
+							<ErrorNotice>
+								Marks must be greater than 0 and less than or
+								equal to 100
+							</ErrorNotice>
+						)}
+					</div>
 				</Group>
 
 				<Checkbox>
@@ -186,7 +209,12 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 					disabled={!isFormValid}
 					onClick={() =>
 						onFinish &&
-						onFinish({ title, description, marks, date })
+						onFinish({
+							title,
+							description,
+							marks,
+							date: date.fullDate,
+						})
 					}
 				>
 					Create Assignment
