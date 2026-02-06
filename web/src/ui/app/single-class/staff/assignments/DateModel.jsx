@@ -153,7 +153,6 @@ export default function DateModal({ onSet }) {
 	const [month, setMonth] = useState(today.getMonth());
 	const [day, setDay] = useState(today.getDate());
 	const [time, setTime] = useState(TIMES[1]);
-
 	const [openDropdown, setOpenDropdown] = useState(null);
 
 	const YEARS = useMemo(

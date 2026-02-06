@@ -1,5 +1,4 @@
 import styled from "styled-components";
-import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 
@@ -18,7 +17,6 @@ const Title = styled.p`
 const Table = styled.div`
 	border: 1px solid black;
 	border-radius: 8px;
-	overflow: hidden;
 `;
 
 const Row = styled.div`
@@ -57,11 +55,7 @@ const AddButton = styled("button")`
 	cursor: pointer;
 `;
 
-export default function AssignmentsDisplay({
-	assignments,
-	onNew,
-	studentsCount,
-}) {
+export default function AssignmentsDisplay({ assignments, onNew, onSelect }) {
 	return (
 		<Wrapper>
 			<TitleRow>
@@ -72,9 +66,18 @@ export default function AssignmentsDisplay({
 				</AddButton>
 			</TitleRow>
 
-			<Table>
+			<Table
+				style={{
+					border:
+						assignments.length === 0 ? "none" : "1px solid black",
+				}}
+			>
 				{assignments.map((a) => (
-					<Row key={a.id}>
+					<Row
+						key={a.id}
+						onClick={() => onSelect(a)}
+						style={{ cursor: "pointer" }}
+					>
 						<span>{a.title}</span>
 						<span>{a.max_grade} marks</span>
 						<span>

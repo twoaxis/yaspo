@@ -4,11 +4,7 @@ import styled from "styled-components";
 import { useState } from "react";
 import DateModal from "./DateModel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-	faCalendar,
-	faCalendarAlt,
-	faX,
-} from "@fortawesome/free-solid-svg-icons";
+import { faCalendarAlt, faX } from "@fortawesome/free-solid-svg-icons";
 import ErrorNotice from "../../../../common/notice/Error";
 
 const Wrapper = styled.div`
@@ -41,6 +37,7 @@ const Label = styled.label`
 	font-size: 14px;
 	width: 20%;
 `;
+
 const Input = styled.input`
 	width: 50%;
 	height: 48px;
@@ -71,6 +68,7 @@ const CalendarIcon = styled.span`
 	top: 50%;
 	transform: translateY(-50%);
 `;
+
 const Checkbox = styled.label`
 	display: flex;
 	align-items: center;
@@ -103,14 +101,20 @@ const CheckBoxInput = styled.input`
 	accent-color: var(--color-primary);
 `;
 
-export default function CreateNewAssignment({ onFinish, onCancel }) {
+export default function CreateNewAssignment({
+	onFinish,
+	onCancel,
+	mode = "create",
+	initialData = {},
+	pending = false,
+}) {
 	const [openDate, setOpenDate] = useState(false);
-	const [title, setTitle] = useState("");
-	const [description, setDescription] = useState("");
-	const [marks, setMarks] = useState("");
-	const [date, setDate] = useState(null);
-	const marksError =
-		marks !== "" && (Number(marks) <= 0 || Number(marks) > 100);
+	const [title, setTitle] = useState(initialData.title || "");
+	const [description, setDescription] = useState(initialData.description || "");
+	const [marks, setMarks] = useState(initialData.marks || "");
+	const [date, setDate] = useState(initialData.date || null);
+
+	const marksError = marks !== "" && (Number(marks) <= 0 || Number(marks) > 100);
 
 	const isFormValid =
 		title.trim() &&
@@ -121,7 +125,9 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 
 	return (
 		<Wrapper>
-			<Title>Create New Assignment</Title>
+			<Title>
+				{mode === "create" ? "Create New Assignment" : "Update Assignment"}
+			</Title>
 
 			<Form>
 				<Group>
@@ -130,36 +136,31 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 						placeholder="Algebra Worksheet 1"
 						value={title}
 						onChange={(e) => setTitle(e.target.value)}
+						disabled={pending}
 					/>
 				</Group>
 
 				<Group>
-					<Label
-						style={{
-							height: "150px",
-							display: "flex",
-							justifyContent: "flex-start",
-						}}
-					>
+					<Label style={{ height: "150px", display: "flex", justifyContent: "flex-start" }}>
 						Description:
 					</Label>
 					<TextArea
 						placeholder="Assignment Content"
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
+						disabled={pending}
 					/>
 				</Group>
 
 				<Group>
 					<Label>Due Date:</Label>
-					<DateField onClick={() => setOpenDate(true)}>
+					<DateField onClick={() => !pending && setOpenDate(true)}>
 						<Input
 							value={date?.date || ""}
-							placeholder="10/9/2025"
+							placeholder="DD/MM/YYYY"
 							readOnly
 							style={{ width: "100%" }}
 						/>
-
 						<CalendarIcon>
 							<FontAwesomeIcon icon={faCalendarAlt} size={18} />
 						</CalendarIcon>
@@ -168,45 +169,32 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 
 				<Group>
 					<Label>Total Marks:</Label>
-					<div
-						style={{
-							display: "flex",
-							flexDirection: "column",
-							gap: "8px",
-						}}
-					>
+					<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
 						<Input
 							placeholder="100"
 							style={{ width: "70px" }}
 							type="number"
 							value={marks}
 							onChange={(e) => setMarks(e.target.value)}
+							disabled={pending}
 						/>
-
-						{marksError && (
-							<ErrorNotice>
-								Marks must be greater than 0 and less than or
-								equal to 100
-							</ErrorNotice>
-						)}
+						{marksError && <ErrorNotice>Marks must be between 0 and 100.</ErrorNotice>}
 					</div>
 				</Group>
 
 				<Checkbox>
-					<CheckBoxInput type="checkbox" />
+					<CheckBoxInput type="checkbox"/>
 					<span>Visible to Students</span>
 				</Checkbox>
 			</Form>
+
 			<Actions>
-				<button
-					className="cancel"
-					onClick={() => onCancel && onCancel()}
-				>
-					<FontAwesomeIcon icon={faX} size="18" />
-					Cancel
+				<button className="cancel" onClick={onCancel} disabled={pending}>
+					<FontAwesomeIcon icon={faX} size="18" /> Cancel
 				</button>
+
 				<Button
-					disabled={!isFormValid}
+					disabled={!isFormValid || pending}
 					onClick={() =>
 						onFinish &&
 						onFinish({
@@ -217,7 +205,7 @@ export default function CreateNewAssignment({ onFinish, onCancel }) {
 						})
 					}
 				>
-					Create Assignment
+					{pending ? "Processing..." : mode === "create" ? "Create Assignment" : "Update"}
 				</Button>
 			</Actions>
 
