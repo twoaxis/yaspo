@@ -4,10 +4,9 @@ using Application.Services;
 using Api.Filters;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic;
 using System.Security.Claims;
+using Domain.Enums;
 
 namespace Api.Controllers;
 
@@ -24,9 +23,31 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     {
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!.Id);
+		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!.Id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!));
 
 		return Ok(assignments);
+	}
+
+	[HttpGet("{id}")]
+	[Authorize(Policy = "RequireStudentOrEducator")]
+	public async Task<IActionResult> GetAssignment([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		
+		try
+		{
+			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!.Id, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!));
+
+			return Ok(assignment);
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (AssignmentNotFoundException)
+		{
+			return NotFound();
+		}
 	}
 
 
@@ -40,7 +61,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.MaxGrade, request.DueDate, userId);
+        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.MaxGrade, request.DueDate, userId, request.IsVisible);
         return StatusCode(StatusCodes.Status201Created, new { id });
     }
 
@@ -53,10 +74,9 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-        var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         try
         {
-            await _assignmentService.UpdateAssignment(tenant!.Id, id, request.Title, request.Description, request.DueDate, request.MaxGrade, userId);
+            await _assignmentService.UpdateAssignment(tenant!.Id, id, request.Title, request.Description, request.DueDate, request.MaxGrade, request.IsVisible);
             return Ok();
         }
         catch (AssignmentNotFoundException)

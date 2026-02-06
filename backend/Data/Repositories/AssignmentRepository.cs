@@ -17,12 +17,12 @@ public class AssignmentRepository(AppDbContext context) : IAssignmentRepository
 			.OrderByDescending(a => a.CreatedAt)
 			.ToListAsync();
 	}
-	public async Task CreateAssignment(string assignmentId, string classId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string authorId)
+	public async Task CreateAssignment(string assignmentId, string classId, string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string authorId, bool isVisible)
     {
-        _context.Assignments.Add(new Assignment(title, description, createdAt, maxGrade, dueDate, classId, authorId) { Id = assignmentId });
+        _context.Assignments.Add(new Assignment(title, description, createdAt, maxGrade, dueDate, classId, authorId, isVisible) { Id = assignmentId });
         await _context.SaveChangesAsync();
     }
-    public async Task UpdateAssignment(string id, string title, string description, DateTime dueDate, int maxGrade,string userId)
+    public async Task UpdateAssignment(string id, string title, string description, DateTime dueDate, int maxGrade, bool isVisible)
     {
         var rows = await _context.Assignments
             .Where(a => a.Id == id)
@@ -31,7 +31,7 @@ public class AssignmentRepository(AppDbContext context) : IAssignmentRepository
                 .SetProperty(b => b.Description, description)
                 .SetProperty(b => b.DueDate, dueDate)
                 .SetProperty(b => b.MaxGrade, maxGrade)
-                .SetProperty(b => b.AuthorId, userId)
+                .SetProperty(b => b.IsVisible, isVisible)
             );
     }
     public async Task DeleteAssignment(string id)

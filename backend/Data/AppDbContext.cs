@@ -136,6 +136,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(a => a.ClassId).HasColumnName("class_id").IsRequired();
 			action.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
 			action.Property(a => a.MaxGrade).HasColumnName("max_grade").IsRequired();
+			action.Property(a => a.IsVisible).HasColumnName("visible").IsRequired();
             action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId);
 			action.Property(a => a.AuthorId).HasColumnName("author_id").IsRequired();
 			action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId);

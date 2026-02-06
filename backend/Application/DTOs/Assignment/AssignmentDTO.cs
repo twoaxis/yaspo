@@ -22,4 +22,7 @@ public class AssignmentDTO
 	[Required]
 	[JsonPropertyName("due_date")]
 	public DateTime DueDate { get; set; }
+	[JsonPropertyName("visible")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public bool? IsVisible { get; set; } = null;
 }

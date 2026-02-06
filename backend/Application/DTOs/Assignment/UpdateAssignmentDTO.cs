@@ -16,4 +16,7 @@ public class UpdateAssignmentDTO
     [Required]
     [JsonPropertyName("due_date")]
     public DateTime DueDate { get; set; }
+	[Required]
+	[JsonPropertyName("visible")]
+	public bool IsVisible { get; set; } = false;
 }

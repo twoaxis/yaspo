@@ -14,10 +14,14 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
 	private readonly IS3Storage s3Storage = s3Storage;
 
-	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId)
+	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId, UserType type)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 		var assignments = await _assignmentRepository.GetAssignmentsByClassId(classes[0].Id);
+
+		assignments = type == UserType.STUDENT
+			? [.. assignments.Where(assignment => assignment.IsVisible)]
+			: assignments;
 
 		List<AssignmentDTO> list = [];
 
@@ -30,19 +34,41 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 				Description = assignment.Description,
 				AuthorName = assignment.Author.Name,
 				MaxGrade = assignment.MaxGrade,
-				DueDate = assignment.DueDate.ToUniversalTime()
+				DueDate = assignment.DueDate.ToUniversalTime(),
+				IsVisible = type == UserType.STAFF ? assignment.IsVisible : null
 			});
 		}
 
 		return list;
 	}
+	public async Task<AssignmentDTO> GetSingleClassAssignment(string tenantId, string assignmentId, UserType type)
+	{
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 
-	public async Task<string> CreateAssignment(string tenantId, string title, string description, int maxGrade, DateTime dueDate, string userId)
+		if (assignment.ClassId == classes[0].Id)
+			throw new InvalidTenantException();
+
+		if(type == UserType.STUDENT && !assignment.IsVisible)
+			throw new AssignmentNotFoundException();
+
+		return new AssignmentDTO()
+		{
+			Id = assignment.Id,
+			Title = assignment.Title,
+			Description = assignment.Description,
+			AuthorName = assignment.Author.Name,
+			MaxGrade = assignment.MaxGrade,
+			DueDate = assignment.DueDate.ToUniversalTime()
+		};
+	}
+
+	public async Task<string> CreateAssignment(string tenantId, string title, string description, int maxGrade, DateTime dueDate, string userId, bool visible)
 	{
 		var uuid = Guid.NewGuid().ToString();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-		await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, DateTime.UtcNow, maxGrade, dueDate, userId);
+		await _assignmentRepository.CreateAssignment(uuid, classes[0].Id, title, description, DateTime.UtcNow, maxGrade, dueDate, userId, visible);
 
 		var tokens = await _fcmRepository.GetStudentsTokensByClassId(classes[0].Id);
 
@@ -51,12 +77,12 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		return uuid;
 	}
 
-	public async Task UpdateAssignment(string tenantId ,string assignmentId, string title, string description, DateTime dueDate, int maxGrade, string userId)
+	public async Task UpdateAssignment(string tenantId ,string assignmentId, string title, string description, DateTime dueDate, int maxGrade, bool visible)
     {
         var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
         var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
         if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
-        await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade, userId);
+        await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade, visible);
     }
 
     public async Task DeleteAssignment(string tenantId, string assignmentId)
@@ -78,6 +104,7 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 		
+		if(!assignment.IsVisible) throw new AssignmentNotFoundException();
 		if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
 		if (DateTime.UtcNow > assignment.DueDate) throw new AssignmentDueDatePassedException();
 
@@ -110,6 +137,7 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
+		if(!assignment.IsVisible) throw new AssignmentNotFoundException();
 		if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
 
 		var assignmentSubmission = await _assignmentRepository.GetSubmissionByUserId(assignmentId, studentId) ?? throw new AssignmentSubmissionNotFoundException();

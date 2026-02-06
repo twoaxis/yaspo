@@ -84,6 +84,10 @@ namespace Data.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("due_date");
 
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("visible");
+
                     b.Property<int>("MaxGrade")
                         .HasColumnType("int")
                         .HasColumnName("max_grade");
