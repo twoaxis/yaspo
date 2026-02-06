@@ -32,7 +32,7 @@ class AssignmentService {
 
 			return response.data;
 		} catch (error) {
-			if (error instanceof AxiosError && error.response?.status === 403) {
+			if (error instanceof AxiosError && error.response?.status === 404) {
 				throw new UpdateAssignmentNotFoundError();
 			}
 
