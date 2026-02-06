@@ -4,6 +4,7 @@ import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import CreateNewAssignment from "./CreateNewAssignment";
+import Alert from "../../../../common/prompts/Alert";
 
 const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -72,6 +73,7 @@ export default function AssignmentDetails({
 	pendingDelete,
 }) {
 	const [editOpen, setEditOpen] = useState(false);
+	const [showAlert, setShowAlert] = useState(false);
 
 	if (!assignment) return null;
 
@@ -89,7 +91,7 @@ export default function AssignmentDetails({
 					</EditButton>
 
 					<IconButton
-						onClick={() => onDelete && onDelete(assignment.id)}
+						onClick={() => setShowAlert(true)}
 						disabled={pendingDelete}
 					>
 						<FontAwesomeIcon
@@ -137,6 +139,19 @@ export default function AssignmentDetails({
 						setEditOpen(false);
 					}}
 					onCancel={() => setEditOpen(false)}
+				/>
+			)}
+			{showAlert && (
+				<Alert
+					title="Delete assignment"
+					message={`Are you sure you want to delete "${assignment.title}"?`}
+					status="error"
+					button="Delete"
+					onClose={() => setShowAlert(false)}
+					onContinue={() => {
+						onDelete && onDelete(assignment.id);
+						setShowAlert(false);
+					}}
 				/>
 			)}
 		</Wrapper>
