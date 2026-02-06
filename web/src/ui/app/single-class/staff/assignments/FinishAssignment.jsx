@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import Button from '../../../../common/input/Button'
+import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 
@@ -32,22 +32,26 @@ const Message = styled.p`
 	color: black;
 `;
 
-export default function FinishAssignment({ onFinish }) {
+export default function FinishAssignment({ onFinish, onView }) {
 	return (
-	<Wrapper>
-		<Content>
-		<IconBox>
-			<FontAwesomeIcon icon={faCheck} size="2xl" color="var(--color-background)"/>
-		</IconBox>
+		<Wrapper>
+			<Content>
+				<IconBox>
+					<FontAwesomeIcon
+						icon={faCheck}
+						size="2xl"
+						color="var(--color-background)"
+					/>
+				</IconBox>
 
-		<Message>
-			Your assignment has been
-			<br />
-			created successfully!
-		</Message>
+				<Message>
+					Your assignment has been
+					<br />
+					created successfully!
+				</Message>
 
-		<Button>View Assignment</Button>
-		</Content>
-	</Wrapper>
+				<Button onClick={onView}>View Assignment</Button>
+			</Content>
+		</Wrapper>
 	);
 }
