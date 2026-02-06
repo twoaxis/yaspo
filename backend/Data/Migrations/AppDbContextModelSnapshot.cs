@@ -102,6 +102,49 @@ namespace Data.Migrations
                     b.ToTable("assignments", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.AssignmentSubmission", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AssignmentId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("assignment_id");
+
+                    b.Property<string>("FileHash")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileStatus")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("file_status");
+
+                    b.Property<int?>("Grade")
+                        .HasColumnType("int")
+                        .HasColumnName("grade");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("assignment_submissions", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Class", b =>
                 {
                     b.Property<string>("Id")
@@ -367,6 +410,25 @@ namespace Data.Migrations
                     b.Navigation("Author");
 
                     b.Navigation("Class");
+                });
+
+            modelBuilder.Entity("Domain.Entities.AssignmentSubmission", b =>
+                {
+                    b.HasOne("Domain.Entities.Assignment", "Assignment")
+                        .WithMany()
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Domain.Entities.Class", b =>

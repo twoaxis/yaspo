@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Enums;
 
 namespace Domain.Interfaces
 {
@@ -9,5 +10,12 @@ namespace Domain.Interfaces
         Task UpdateAssignment(string id, string title, string description, DateTime dueDate, int maxGrade, string userId);
         Task DeleteAssignment(string id);
         Task<Assignment?> GetAssignment(string assignmentId);
-    }
+
+		Task CreateSubmission(string submissionId, string assignmentId, string studentId, string fileHash, DateTime submittedAt, AssignmentSubmissionFileStatus fileStatus, int? grade);
+
+		Task<AssignmentSubmission?> GetSubmissionByUserId(string assignmentId, string userId);
+		Task<AssignmentSubmission?> GetSubmissionById(string assignmentId, string submissionId);
+		Task UpdateSubmissionFileStatus(string submissionId, AssignmentSubmissionFileStatus fileStatus);
+
+	}
 }

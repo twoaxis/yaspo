@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,5 +44,26 @@ public class AssignmentRepository(AppDbContext context) : IAssignmentRepository
             .FirstOrDefaultAsync(a => a.Id == assignmentId);
     }
 
+	public async Task CreateSubmission(string submissionId, string assignmentId, string studentId, string fileHash, DateTime submittedAt, AssignmentSubmissionFileStatus fileStatus, int? grade)
+	{
+		_context.AssignmentSubmissions.Add(new AssignmentSubmission(submissionId, fileHash, submittedAt, fileStatus, studentId, assignmentId, grade));
+		await _context.SaveChangesAsync();
+	}
 
+	public async Task<AssignmentSubmission?> GetSubmissionByUserId(string assignmentId, string userId)
+	{
+		return await _context.AssignmentSubmissions
+			.Where(s => s.AssignmentId == assignmentId && s.UserId == userId)
+			.FirstOrDefaultAsync();
+	}
+
+	public async Task<AssignmentSubmission?> GetSubmissionById(string assignmentId, string submissionId)
+	{
+		return await _context.AssignmentSubmissions.Where(s => s.AssignmentId == assignmentId && s.Id == submissionId).FirstOrDefaultAsync();
+	}
+
+	public async Task UpdateSubmissionFileStatus(string submissionId, AssignmentSubmissionFileStatus fileStatus)
+	{
+		await _context.AssignmentSubmissions.Where(s => s.Id == submissionId).ExecuteUpdateAsync(s => s.SetProperty(a => a.FileStatus, fileStatus));
+	}
 }

@@ -87,4 +87,65 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return NotFound();
         }
     }
+
+
+	[HttpPut("{id}/submissions/")]
+	[Authorize(Policy = "RequireStudent")]
+	public async Task<IActionResult> SubmitAssignment([FromRoute] string id, [FromBody] AssignmentSubmissionRequestDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			var response = await _assignmentService.SubmitAssignment(tenant!.Id, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Size, request.Type);
+
+			return StatusCode(StatusCodes.Status201Created, response);
+		}
+		catch (InvalidFileException)
+		{
+			return BadRequest();
+		}
+		catch (AssignmentDueDatePassedException)
+		{
+			return Forbid();
+		}
+		catch (AssignmentNotFoundException)
+		{
+			return NotFound();
+		}
+        catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+	}
+	[HttpPost("{id}/submissions/confirm")]
+	[Authorize(Policy = "RequireStudent")]
+	public async Task<IActionResult> ConfirmAssignment([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _assignmentService.ConfirmSubmission(tenant!.Id, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+
+			return Ok();
+		}
+		catch (AssignmentSubmissionAlreadyExists)
+		{
+			return Forbid();
+		}
+		catch (AssignmentSubmissionNotFoundException)
+		{
+			return Forbid();
+		}
+		catch (AssignmentNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+	}
 }
+

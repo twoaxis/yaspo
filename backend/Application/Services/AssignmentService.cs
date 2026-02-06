@@ -1,16 +1,18 @@
 ﻿using Application.DTOs.Announcements;
 using Application.DTOs.Assignment;
+using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider)
+public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider, IS3Storage s3Storage)
 {
     private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
     private readonly IClassRepository _classRepository = classRepository;
 	private readonly IFcmTokenRepository _fcmRepository = fcmRepository;
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
+	private readonly IS3Storage s3Storage = s3Storage;
 
 	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId)
 	{
@@ -64,4 +66,63 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
         if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
         await _assignmentRepository.DeleteAssignment(assignmentId);
     }
+
+	public async Task<AssignmentSubmissionResponseDTO> SubmitAssignment(string tenantId, string assignmentId, string studentId, long size, string type)
+	{
+		var maxSize = 10 * 1024 * 1024;
+		List<string> allowedTypes = ["application/pdf", "application/msword"];
+
+		if(!allowedTypes.Contains(type)) throw new InvalidFileException();
+		if (size > maxSize) throw new InvalidFileException();
+
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		
+		if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
+		if (DateTime.UtcNow > assignment.DueDate) throw new AssignmentDueDatePassedException();
+
+		var assignmentSubmission = await _assignmentRepository.GetSubmissionByUserId(assignmentId, studentId);
+		
+		if(assignmentSubmission == null)
+		{
+			var uuid = Guid.NewGuid().ToString();
+			var fileHash = Guid.NewGuid().ToString();
+			await _assignmentRepository.CreateSubmission(uuid, assignmentId, studentId, fileHash, DateTime.UtcNow, AssignmentSubmissionFileStatus.PENDING, null);
+
+			return new AssignmentSubmissionResponseDTO
+			{
+				UploadUrl = s3Storage.GeneratePresignedUploadUrl($"assignments/{fileHash}", type, size)
+			};
+		}
+		else
+		{
+			await _assignmentRepository.UpdateSubmissionFileStatus(assignmentSubmission.Id, AssignmentSubmissionFileStatus.PENDING);
+			return new AssignmentSubmissionResponseDTO
+			{
+				UploadUrl = s3Storage.GeneratePresignedUploadUrl($"assignments/{assignmentSubmission.FileHash}", type, size)
+			};
+		}
+
+	}
+	public async Task ConfirmSubmission(string tenantId, string assignmentId, string studentId)
+	{
+
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (assignment.ClassId != classes[0].Id) throw new InvalidTenantException();
+
+		var assignmentSubmission = await _assignmentRepository.GetSubmissionByUserId(assignmentId, studentId) ?? throw new AssignmentSubmissionNotFoundException();
+		if(assignmentSubmission.FileStatus != AssignmentSubmissionFileStatus.PENDING) throw new AssignmentSubmissionAlreadyExists();
+		if(assignmentSubmission.AssignmentId != assignmentId) throw new AssignmentSubmissionNotFoundException();
+
+		if(await s3Storage.VerifyFileExists($"assignments/{assignmentSubmission.FileHash}"))
+		{
+			await _assignmentRepository.UpdateSubmissionFileStatus(assignmentSubmission.Id, AssignmentSubmissionFileStatus.SUBMITTED);
+		}
+		else
+		{
+			throw new AssignmentSubmissionNotFoundException();
+		}
+	}
 }
