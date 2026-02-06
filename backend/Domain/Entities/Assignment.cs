@@ -1,4 +1,7 @@
-﻿namespace Domain.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+
+namespace Domain.Entities;
 
 public class Assignment
 {
@@ -14,9 +17,10 @@ public class Assignment
 
     public string AuthorId { get; set; } = null!;
     public User Author { get; set; } = null!;
+	public bool IsVisible { get; set; } = false;
 
-    public Assignment() { }
-    public Assignment(string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string classId, string authorId)
+	public Assignment() { }
+    public Assignment(string title, string description, DateTime createdAt, int maxGrade, DateTime dueDate, string classId, string authorId, bool isVisible)
     {
         Title = title;
         Description = description;
@@ -25,6 +29,7 @@ public class Assignment
         DueDate = dueDate;
         ClassId = classId;
         AuthorId = authorId;
+		IsVisible = isVisible;
     }
 
 }

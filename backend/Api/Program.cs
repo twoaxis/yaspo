@@ -1,3 +1,4 @@
+using Amazon.S3;
 using Api.Authorization;
 using Api.Filters;
 using Application.Services;
@@ -89,6 +90,17 @@ builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
 builder.Services.AddScoped<TenantFilter>();
 
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
+builder.Services.AddSingleton<IAmazonS3>(sp => new AmazonS3Client(
+	sp.GetRequiredService<IConfiguration>()["AWS:AccessKey"],
+	sp.GetRequiredService<IConfiguration>()["AWS:SecretKey"],
+	Amazon.RegionEndpoint.GetBySystemName(sp.GetRequiredService<IConfiguration>()["AWS:Region"])
+));
+builder.Services.AddScoped<IS3Storage>(provider =>
+{
+	var s3Client = provider.GetRequiredService<IAmazonS3>();
+
+	return new S3Storage(s3Client, provider.GetRequiredService<IConfiguration>()["AWS:BucketName"]!);
+});
 
 builder.Services.AddCors(options =>
 {

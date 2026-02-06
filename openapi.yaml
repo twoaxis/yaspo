@@ -1,8 +1,8 @@
 openapi: 3.0.1
-info: 
+info:
   title: TwoAxis YASPO
   version: Development - Unversioned
-  
+
 servers:
   - url: https://api.staging.yaspo.twoaxis.org
 
@@ -15,8 +15,8 @@ components:
 
 paths:
   /auth/signup:
-    post: 
-      tags: 
+    post:
+      tags:
         - Authentication
       summary: Create a new account.
       description: Create a new account which will be used to create a tenant later on.
@@ -24,42 +24,42 @@ paths:
         required: true
         content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 name:
                   type: string
-                email: 
+                email:
                   type: string
-                password: 
+                password:
                   type: string
-                fcm_token: 
+                fcm_token:
                   type: string
               example:
                 name: string
                 email: string@example.com
                 password: string
                 fcm_token: optional token
-      responses: 
+      responses:
         "400":
           description: Invalid or missing fields
-        "409": 
+        "409":
           description: User already exists.
         "200":
           description: Account created.
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 properties:
-                  access_token: 
+                  access_token:
                     type: string
                   refresh_token:
                     type: string
-  
+
   /auth/login:
-    post: 
-      tags: 
+    post:
+      tags:
         - Authentication
       summary: Login to your account.
       description: Login to your account (staff and students)
@@ -67,39 +67,39 @@ paths:
         required: true
         content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
-                email: 
+                email:
                   type: string
-                password: 
+                password:
                   type: string
-                fcm_token: 
+                fcm_token:
                   type: string
               example:
                 email: string@example.com
                 password: string
                 fcm_token: optional token
-      responses: 
+      responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid Email or Password
         "200":
           description: Login successful.
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 properties:
-                  access_token: 
+                  access_token:
                     type: string
                   refresh_token:
                     type: string
-        
+
   /auth/refresh:
-    post: 
-      tags: 
+    post:
+      tags:
         - Authentication
       summary: Refresh token
       description: Refresh access and refresh tokens
@@ -107,30 +107,30 @@ paths:
         required: true
         content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
-                refresh_token: 
+                refresh_token:
                   type: string
-      responses: 
+      responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid token
         "200":
           description: Refresh successful
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 properties:
-                  access_token: 
+                  access_token:
                     type: string
                   refresh_token:
                     type: string
   /auth/logout:
-    post: 
-      tags: 
+    post:
+      tags:
         - Authentication
       summary: Log out
       description: Log out and delete refresh & fcm token
@@ -140,36 +140,36 @@ paths:
         required: true
         content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
-                refresh_token: 
+                refresh_token:
                   type: string
-                fcm_token: 
+                fcm_token:
                   type: string
-      responses: 
+      responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid token
         "200":
           description: Logout successful
-          
+
   /students:
-    get: 
+    get:
       tags:
         - Students Management
       description: Fetch all students.
       security:
         - bearerAuth: []
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
         "200":
           description: Return all students
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items:
                   type: object
@@ -184,15 +184,15 @@ paths:
                   - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
                     name: "Bill Gates"
     put:
-      tags: 
+      tags:
         - Students Management
       description: Add a new student
-      security: 
+      security:
         - bearerAuth: []
       requestBody:
         required: true
         content:
-          application/json: 
+          application/json:
             examples:
               autogen:
                 summary: Autogenerate password
@@ -210,30 +210,30 @@ paths:
                   autogenerate_password: false
                   password: "myPassword123"
                   send_instructions: true
-                  
+
       responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid or missing authorization
-        "409": 
+        "409":
           description: E-mail already exists
         "200":
           description: Added user successfully
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 properties:
-                  student_id: 
+                  student_id:
                     type: string
-         
+
   /students/{id}:
     patch:
-      tags: 
+      tags:
         - Students Management
       description: Update a student's info
-      security: 
+      security:
         - bearerAuth: []
       parameters:
         - name: id
@@ -246,31 +246,31 @@ paths:
       requestBody:
         required: true
         content:
-          application/json: 
+          application/json:
             schema:
               type: object
               properties:
-                name: 
+                name:
                   type: string
                   example: "John Smith"
-                email: 
+                email:
                   type: string
                   example: johnsmith@test.edu.eg
-                  
+
       responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid or missing authorization
-        "409": 
+        "409":
           description: E-mail already exists
         "200":
           description: Updated user successfully
-    delete: 
-      tags: 
+    delete:
+      tags:
         - Students Management
       description: Delete a student
-      security: 
+      security:
         - bearerAuth: []
       parameters:
         - name: id
@@ -280,23 +280,23 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
+
       responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid or missing authorization
         "200":
           description: Deleted user successfully
-          
-  /students/{id}/password: 
+
+  /students/{id}/password:
     post:
-      tags: 
+      tags:
         - Students Management
       description: Reset a student's
-      security: 
+      security:
         - bearerAuth: []
-        
+
       parameters:
         - name: id
           in: path
@@ -308,7 +308,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/json: 
+          application/json:
             examples:
               autogen:
                 summary: Autogenerate password
@@ -322,19 +322,19 @@ paths:
                   autogenerate_password: false
                   password: "myPassword123"
                   sendInstructions: true
-                  
+
       responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid or missing authorization
-        "409": 
+        "409":
           description: E-mail already exists
         "200":
           description: Reset password was successful
   /tenant/single:
-    put: 
-      tags: 
+    put:
+      tags:
         - Tenant Management
       summary: Create single class
       description: Create single class if you don't already have a tenant.
@@ -342,37 +342,37 @@ paths:
         - bearerAuth: []
       requestBody:
         required: true
-        content: 
-          application/json: 
+        content:
+          application/json:
             schema:
               type: object
               properties:
                 name:
                   type: string
-                plan: 
+                plan:
                   type: string
             examples:
               basic:
                 summary: Basic plan
-                value: 
+                value:
                   plan: "basic"
                   name: "Tenant name"
               pro:
                 summary: Pro plan
-                value: 
+                value:
                   plan: "pro"
                   name: "Tenant name"
               premium:
                 summary: Premium plan
-                value: 
+                value:
                   plan: "premium"
                   name: "Tenant name"
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
   /tenant:
-    delete: 
-      tags: 
+    delete:
+      tags:
         - Tenant Management
       summary: Delete tenant
       description: Delete tenant
@@ -380,25 +380,25 @@ paths:
         - bearerAuth: []
       requestBody:
         required: true
-        content: 
-          application/json: 
+        content:
+          application/json:
             schema:
               type: object
               properties:
                 password:
                   type: string
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing permission to delete tenant.
         "400":
           description: Invalid or missing fields
         "200":
           description: Deleted tenant successfully.
-  
-    post: 
-      tags: 
+
+    post:
+      tags:
         - Tenant Management
       summary: Update tenant
       description: Update tenant
@@ -406,41 +406,40 @@ paths:
         - bearerAuth: []
       requestBody:
         required: true
-        content: 
-          application/json: 
+        content:
+          application/json:
             schema:
               type: object
               properties:
                 name:
                   type: string
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing permission to delete tenant.
         "400":
           description: Invalid or missing fields
         "200":
           description: Updated tenant successfully.
-          
-  
+
   /announcements:
     get:
-      tags: 
+      tags:
         - Announcements
       summary: Get latest announcements from a single class.
       description: Get latest announcements - Single class only.
       security:
         - bearerAuth: []
-        
-      responses: 
+
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "200": 
+        "200":
           description: Success
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items:
                   type: object
@@ -463,7 +462,7 @@ paths:
                     author_name: "Mohamed Eldahtoury"
                     created_at: "2025-10-23T02:39:06.128345"
     put:
-      tags: 
+      tags:
         - Announcements
       summary: Publish an announcement to a single class
       description: Publish an announcement - Single class only.
@@ -471,22 +470,22 @@ paths:
         - bearerAuth: []
       requestBody:
         required: true
-        content: 
+        content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 content:
                   type: string
                   example: "Latest news"
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing permission to publish an announcement
         "400":
           description: Invalid or missing fields
-        "201": 
+        "201":
           description: Success
           content:
             application/json:
@@ -497,14 +496,14 @@ paths:
                     type: string
                     example: "715a0fbe-3780-40e8-a1c9-8d35eea7d77c"
   /announcements/{id}:
-    delete: 
-      tags: 
+    delete:
+      tags:
         - Announcements
       summary: Delete an announcement
       description: Delete tenant
       security:
         - bearerAuth: []
-        
+
       parameters:
         - name: id
           in: path
@@ -513,21 +512,21 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
-      responses: 
+
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing permission to delete tenant.
         "400":
           description: Invalid or missing fields
         "204":
           description: Deleted announcement successfully.
-          
+
   /grade-sheets:
-    get: 
-      tags: 
-       - Grade Sheets
+    get:
+      tags:
+        - Grade Sheets
       summary: Get grade sheets
       description: Get all grade sheets in single class tenant
       security:
@@ -535,13 +534,13 @@ paths:
       responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "200":
           description: Success
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items:
                   type: object
@@ -560,7 +559,7 @@ paths:
                     name: "CS 2025"
                     is_visible: false
     put:
-      tags: 
+      tags:
         - Grade Sheets
       summary: Create a new grade sheet
       description: Create a new grade sheet in single class
@@ -568,9 +567,9 @@ paths:
         - bearerAuth: []
       requestBody:
         required: true
-        content: 
+        content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 name:
@@ -584,22 +583,22 @@ paths:
           description: Invalid or missing authorization.
         "400":
           description: Invalid or missing fields.
-        "403": 
+        "403":
           description: Missing educator permission.
         "201":
           description: Success
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 properties:
-                  id: 
+                  id:
                     type: string
                     example: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
-      
+
   /grade-sheets/{id}:
-    get: 
-      tags: 
+    get:
+      tags:
         - Grade Sheets
       parameters:
         - name: id
@@ -613,10 +612,10 @@ paths:
         - bearerAuth: []
       summary: Get records in a grade sheet
       description: Get all student records in a grade sheet in single class.
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "404":
           description: Grade sheet not found
@@ -624,7 +623,7 @@ paths:
           description: Success
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items:
                   type: object
@@ -642,10 +641,10 @@ paths:
                   - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
                     student_id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
                     is_visible: "10"
-                    
+
   /grade-sheets/{id}/records:
-    put: 
-      tags: 
+    put:
+      tags:
         - Grade Sheets
       parameters:
         - name: id
@@ -661,9 +660,9 @@ paths:
       description: Create a new student record in a grade sheet in single class.
       requestBody:
         required: true
-        content: 
+        content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 student_id:
@@ -672,10 +671,10 @@ paths:
                 grade:
                   type: string
                   example: "A+"
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "404":
           description: Grade sheet not found
@@ -683,15 +682,15 @@ paths:
           description: Success
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
-                properties: 
+                properties:
                   id:
                     type: string
                     example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
   /grade-sheets/{sheetId}:
-    delete: 
-      tags: 
+    delete:
+      tags:
         - Grade Sheets
       parameters:
         - name: sheetId
@@ -701,24 +700,24 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
+
       security:
         - bearerAuth: []
       summary: Delete a grade sheet
       description: Delete a grade sheet in single class.
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "404":
           description: Grade sheet not found
         "204":
           description: Deleted Successfully
-  
+
   /grade-sheets/{sheetId}/visible:
-    post: 
-      tags: 
+    post:
+      tags:
         - Grade Sheets
       parameters:
         - name: sheetId
@@ -728,34 +727,34 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
+
       security:
         - bearerAuth: []
       summary: Set a grade sheet visibility
       description: Set a grade sheet visibility in a single class
       requestBody:
         required: true
-        content: 
+        content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 visible:
                   type: boolean
                   example: true
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "404":
           description: Grade sheet not found
         "200":
           description: Updated visibility successsfully
-          
+
   /grade-sheets/{sheetId}/records/{recordId}:
-    delete: 
-      tags: 
+    delete:
+      tags:
         - Grade Sheets
       parameters:
         - name: sheetId
@@ -776,17 +775,17 @@ paths:
         - bearerAuth: []
       summary: Delete a student record
       description: Delete a student record in a grade sheet in single class.
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "404":
           description: Grade sheet or grade record not found
         "204":
           description: Deleted Successfully
-    patch: 
-      tags: 
+    patch:
+      tags:
         - Grade Sheets
       parameters:
         - name: sheetId
@@ -809,38 +808,38 @@ paths:
       description: Update a student record's grade in a grade sheet in single class.
       requestBody:
         required: true
-        content: 
+        content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 grade:
                   type: string
                   example: "B-"
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "404":
           description: Grade sheet or grade record not found
         "200":
           description: Updated grade Successfully
   /staff:
-    get: 
+    get:
       tags:
         - Staff
       description: Fetch all staff.
       security:
         - bearerAuth: []
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
         "200":
           description: Return all staff
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items:
                   type: object
@@ -855,15 +854,15 @@ paths:
                   - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
                     name: "Bill Gates"
     put:
-      tags: 
+      tags:
         - Staff
       description: Add a new staff
-      security: 
+      security:
         - bearerAuth: []
       requestBody:
         required: true
         content:
-          application/json: 
+          application/json:
             examples:
               autogen:
                 summary: Autogenerate password
@@ -881,27 +880,27 @@ paths:
                   autogenerate_password: false
                   password: "myPassword123"
                   sendInstructions: true
-                  
+
       responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid or missing authorization
-        "409": 
+        "409":
           description: E-mail already exists
         "200":
           description: Added user successfully
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 properties:
-                  id: 
+                  id:
                     type: string
-         
+
   /staff/{id}:
     patch:
-      tags: 
+      tags:
         - Staff
       description: Update a staff
       parameters:
@@ -912,13 +911,13 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
-      security: 
+
+      security:
         - bearerAuth: []
       requestBody:
         required: true
         content:
-          application/json: 
+          application/json:
             examples:
               change-permissions:
                 summary: Change staff permissions
@@ -943,28 +942,28 @@ paths:
                   autogenerate_password: false
                   password: "myPassword123"
                   sendInstructions: true
-                  
+
       responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid or missing authorization
-        "409": 
+        "409":
           description: E-mail already exists
         "200":
           description: Added user successfully
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 properties:
-                  id: 
+                  id:
                     type: string
-    delete: 
-      tags: 
+    delete:
+      tags:
         - Staff
       description: Delete a staff
-      security: 
+      security:
         - bearerAuth: []
       parameters:
         - name: id
@@ -974,18 +973,18 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
+
       responses:
         "400":
           description: Invalid or missing fields
-        "401": 
+        "401":
           description: Invalid or missing authorization
         "200":
           description: Deleted staff successfully
 
   /assignments:
     put:
-      tags: 
+      tags:
         - Assignments
       summary: Publish an assignment to a single class
       description: Publish an assignment - Single class only.
@@ -993,9 +992,9 @@ paths:
         - bearerAuth: []
       requestBody:
         required: true
-        content: 
+        content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 title:
@@ -1010,14 +1009,17 @@ paths:
                 due_date:
                   type: string
                   example: "2026-01-17T18:50:40.412Z"
-      responses: 
+                visible:
+                  type: boolean
+                  example: true
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing permission to publish an assignment
         "400":
           description: Invalid or missing fields
-        "201": 
+        "201":
           description: Success
           content:
             application/json:
@@ -1028,20 +1030,20 @@ paths:
                     type: string
                     example: "715a0fbe-3780-40e8-a1c9-8d35eea7d77c"
 
-    get: 
+    get:
       tags:
         - Assignments
       description: Fetch all assignments.
       security:
         - bearerAuth: []
-      responses: 
+      responses:
         "401":
           description: Invalid or missing authorization.
         "200":
           description: Return all assignments
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items:
                   type: object
@@ -1058,23 +1060,32 @@ paths:
                       type: integer
                     due_date:
                       type: string
-                example:
-                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
-                    title: "Math"
-                    description: "Solve it!"
-                    author: "John Smith"
-                    max_grade: 100
-                    due_date: "2026-01-20T07:44:10.944Z"
-                  - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
-                    title: "physics"
-                    description: "Solve it!"
-                    author: "Bill Gates"
-                    max_grade: 200
-                    due_date: "2026-01-20T07:44:10.944Z"
-                    
+                    visible:
+                      type: boolean
+              examples:
+                staff-response:
+                  summary: Staff response
+                  value:
+                    - id: "4e7dd21d-ac70-4930-bd78-1a9f3486cdc4"
+                      title: "Math"
+                      description: "Solve this assignment"
+                      author: "John Smith"
+                      max_grade: 100
+                      due_date: "2026-01-17T18:50:40.412Z"
+                      visible: true
+                student-response:
+                  summary: Student response
+                  value:
+                    - id: "4e7dd21d-ac70-4930-bd78-1a9f3486cdc4"
+                      title: "Math"
+                      description: "Solve this assignment"
+                      author: "John Smith"
+                      max_grade: 100
+                      due_date: "2026-01-17T18:50:40.412Z"
+
   /assignments/{id}:
-    post: 
-      tags: 
+    post:
+      tags:
         - Assignments
       parameters:
         - name: id
@@ -1084,16 +1095,16 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
+
       security:
         - bearerAuth: []
       summary: Update an assignment
       description: Update an assignment in a single class
       requestBody:
         required: true
-        content: 
+        content:
           application/json:
-            schema: 
+            schema:
               type: object
               properties:
                 title:
@@ -1108,24 +1119,27 @@ paths:
                 due_date:
                   type: string
                   example: "2026-01-17T18:50:40.412Z"
-      responses: 
+                visible:
+                  type: boolean
+                  example: true
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing educator permission.
         "404":
           description: Assignment not found
         "200":
           description: Updated assignment successsfully
-          
-    delete: 
-      tags: 
+
+    delete:
+      tags:
         - Assignments
       summary: Delete an assignment
-      description: Delete tenant
+      description: Delete assignments
       security:
         - bearerAuth: []
-        
+
       parameters:
         - name: id
           in: path
@@ -1134,13 +1148,80 @@ paths:
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-            
-      responses: 
+
+      responses:
         "401":
           description: Invalid or missing authorization.
-        "403": 
+        "403":
           description: Missing permission to delete tesnant.
         "400":
           description: Invalid or missing fields
         "204":
           description: Deleted assignment successfully.
+
+  /assignments/{id}/submissions:
+    put:
+      tags:
+        - Assignments
+      summary: Submit an assignment
+      description: Submit an assignment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The assignment id to be submitted
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                size:
+                  type: string
+                  example: 551353
+                type:
+                  type: string
+                  example: application/pdf
+      responses:
+        "400":
+          description: Invalid size or type (10mb or less. ZIP or PDF files only.)
+        "401":
+          description: Invalid or missing authorization.
+        "403":
+          description: Assignment Due Date has passed
+        "404":
+          description: Assignment not found
+        "200":
+          description: Submitted assignment successfully.
+
+  /assignments/{id}/submissions/confirm:
+    post:
+      tags:
+        - Assignments
+      summary: Confirm an assignment submission
+      description: Confirm an assignment submission
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The assignment id to be confirmed
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "403":
+          description: Submission not found or already submitted.
+        "404":
+          description: Assignment not found
+        "200":
+          description: Confirmed assignment successfully.
