@@ -70,7 +70,7 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	public async Task<AssignmentSubmissionResponseDTO> SubmitAssignment(string tenantId, string assignmentId, string studentId, long size, string type)
 	{
 		var maxSize = 10 * 1024 * 1024;
-		List<string> allowedTypes = ["application/pdf", "application/msword"];
+		List<string> allowedTypes = ["application/pdf", "application/zip"];
 
 		if(!allowedTypes.Contains(type)) throw new InvalidFileException();
 		if (size > maxSize) throw new InvalidFileException();
