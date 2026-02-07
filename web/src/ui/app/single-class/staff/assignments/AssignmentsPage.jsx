@@ -23,6 +23,8 @@ export default function AssignmentsPage() {
 
 	const loadAssignments = async () => {
 		const data = await assignmentService.getAssignments();
+		console.log("RAW API data:", data);
+
 		setAssignments(data);
 	};
 
@@ -35,6 +37,7 @@ export default function AssignmentsPage() {
 				description: formData.description,
 				max_grade: Number(formData.marks),
 				due_date: isoDate,
+				visible: formData.visible,
 			});
 
 			const data = await assignmentService.getAssignments();
@@ -89,7 +92,7 @@ export default function AssignmentsPage() {
 			{step === "details" && (
 				<AssignmentDetails
 					assignment={selectedAssignment}
-					pendingDelete={pendingDelete} 
+					pendingDelete={pendingDelete}
 					onEdit={(assignment) => {
 						setAssignmentToUpdate(assignment);
 						setStep("update");
@@ -105,6 +108,7 @@ export default function AssignmentsPage() {
 						title: assignmentToUpdate.title,
 						description: assignmentToUpdate.description,
 						marks: assignmentToUpdate.max_grade,
+						visible: assignmentToUpdate.visible,
 						date: {
 							fullDate: new Date(assignmentToUpdate.due_date),
 							date: new Date(
@@ -123,8 +127,10 @@ export default function AssignmentsPage() {
 									description: data.description,
 									max_grade: Number(data.marks),
 									due_date: data.date.toISOString(),
+									visible: data.visible,
 								},
 							);
+
 							await loadAssignments();
 							setStep("assignments");
 						} finally {

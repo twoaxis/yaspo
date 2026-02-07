@@ -110,11 +110,15 @@ export default function CreateNewAssignment({
 }) {
 	const [openDate, setOpenDate] = useState(false);
 	const [title, setTitle] = useState(initialData.title || "");
-	const [description, setDescription] = useState(initialData.description || "");
+	const [description, setDescription] = useState(
+		initialData.description || "",
+	);
 	const [marks, setMarks] = useState(initialData.marks || "");
 	const [date, setDate] = useState(initialData.date || null);
+	const [visible, setVisible] = useState(initialData.visible ?? false);
 
-	const marksError = marks !== "" && (Number(marks) <= 0 || Number(marks) > 100);
+	const marksError =
+		marks !== "" && (Number(marks) <= 0 || Number(marks) > 100);
 
 	const isFormValid =
 		title.trim() &&
@@ -126,7 +130,9 @@ export default function CreateNewAssignment({
 	return (
 		<Wrapper>
 			<Title>
-				{mode === "create" ? "Create New Assignment" : "Update Assignment"}
+				{mode === "create"
+					? "Create New Assignment"
+					: "Update Assignment"}
 			</Title>
 
 			<Form>
@@ -141,7 +147,13 @@ export default function CreateNewAssignment({
 				</Group>
 
 				<Group>
-					<Label style={{ height: "150px", display: "flex", justifyContent: "flex-start" }}>
+					<Label
+						style={{
+							height: "150px",
+							display: "flex",
+							justifyContent: "flex-start",
+						}}
+					>
 						Description:
 					</Label>
 					<TextArea
@@ -169,7 +181,13 @@ export default function CreateNewAssignment({
 
 				<Group>
 					<Label>Total Marks:</Label>
-					<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+					<div
+						style={{
+							display: "flex",
+							flexDirection: "column",
+							gap: "8px",
+						}}
+					>
 						<Input
 							placeholder="100"
 							style={{ width: "70px" }}
@@ -178,18 +196,30 @@ export default function CreateNewAssignment({
 							onChange={(e) => setMarks(e.target.value)}
 							disabled={pending}
 						/>
-						{marksError && <ErrorNotice>Marks must be between 0 and 100.</ErrorNotice>}
+						{marksError && (
+							<ErrorNotice>
+								Marks must be between 0 and 100.
+							</ErrorNotice>
+						)}
 					</div>
 				</Group>
 
 				<Checkbox>
-					<CheckBoxInput type="checkbox"/>
+					<CheckBoxInput
+						type="checkbox"
+						checked={visible}
+						onChange={(e) => setVisible(e.target.checked)}
+					/>
 					<span>Visible to Students</span>
 				</Checkbox>
 			</Form>
 
 			<Actions>
-				<button className="cancel" onClick={onCancel} disabled={pending}>
+				<button
+					className="cancel"
+					onClick={onCancel}
+					disabled={pending}
+				>
 					<FontAwesomeIcon icon={faX} size="18" /> Cancel
 				</button>
 
@@ -202,10 +232,15 @@ export default function CreateNewAssignment({
 							description,
 							marks,
 							date: date.fullDate,
+							visible,
 						})
 					}
 				>
-					{pending ? "Processing..." : mode === "create" ? "Create Assignment" : "Update"}
+					{pending
+						? "Processing..."
+						: mode === "create"
+							? "Create Assignment"
+							: "Update"}
 				</Button>
 			</Actions>
 

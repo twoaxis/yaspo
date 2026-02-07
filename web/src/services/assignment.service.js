@@ -8,17 +8,27 @@ class AssignmentService {
 		return response.data;
 	}
 
-	async createAssignment({ title, description, max_grade, due_date }) {
+	async createAssignment({
+		title,
+		description,
+		max_grade,
+		due_date,
+		visible,
+	}) {
 		const response = await authenticatedAxios.put("/assignments", {
 			title,
 			description,
 			max_grade,
 			due_date,
+			visible,
 		});
 		return response.data;
 	}
 
-	async updateAssignment(id, { title, description, max_grade, due_date }) {
+	async updateAssignment(
+		id,
+		{ title, description, max_grade, due_date, visible },
+	) {
 		try {
 			const response = await authenticatedAxios.post(
 				`/assignments/${id}`,
@@ -27,15 +37,14 @@ class AssignmentService {
 					description,
 					max_grade,
 					due_date,
+					visible,
 				},
 			);
-
 			return response.data;
 		} catch (error) {
-			if (error instanceof AxiosError && error.response?.status === 403) {
+			if (error instanceof AxiosError && error.response?.status === 404) {
 				throw new UpdateAssignmentNotFoundError();
 			}
-
 			throw error;
 		}
 	}
