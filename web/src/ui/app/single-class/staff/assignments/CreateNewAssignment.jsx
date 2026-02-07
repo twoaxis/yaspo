@@ -147,13 +147,7 @@ export default function CreateNewAssignment({
 				</Group>
 
 				<Group>
-					<Label
-						style={{
-							height: "150px",
-							display: "flex",
-							justifyContent: "flex-start",
-						}}
-					>
+					<Label style={{ height: "150px", display: "flex", justifyContent: "flex-start" }}>
 						Description:
 					</Label>
 					<TextArea

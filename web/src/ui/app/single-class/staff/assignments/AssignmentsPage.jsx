@@ -23,8 +23,6 @@ export default function AssignmentsPage() {
 
 	const loadAssignments = async () => {
 		const data = await assignmentService.getAssignments();
-		console.log("RAW API data:", data);
-
 		setAssignments(data);
 	};
 
