@@ -11,5 +11,6 @@ public class GradeSheetDTO
 	public string Name { get; set; } = string.Empty;
 
 	[JsonPropertyName("visible")]
-	public bool IsVisible { get; set; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public bool? IsVisible { get; set; } = null;
 }

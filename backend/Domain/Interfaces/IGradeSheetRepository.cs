@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 
 namespace Domain.Interfaces;
 
@@ -14,4 +14,5 @@ public interface IGradeSheetRepository
 	Task DeleteStudentRecord(string id);
 	Task UpdateStudentRecord(string id, string grade);
 	Task AddStudentRecord(string id, string gradeSheetId, string studentId, string grade);
+	Task<List<GradeSheet>> GetVisibleGradeSheetsWithRecordForStudent(string classId, string studentId);
 }
