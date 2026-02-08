@@ -1,10 +1,12 @@
-﻿using Api.Filters;
+using Api.Filters;
 using Application.DTOs.GradeSheets;
 using Application.DTOs.Tenant;
 using Application.Services;
+using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Api.Controllers;
 
@@ -20,10 +22,38 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	public async Task<IActionResult> GetGradeSheets()
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userType = Enum.Parse<UserType>(User.FindFirst("type")?.Value!);
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-		var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!.Id);
+		var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!.Id, userType, userId!);
 
 		return Ok(gradeSheets);
+	}
+
+	[HttpGet("{id}/grade")]
+	[Authorize(Policy = "RequireStudent")]
+	public async Task<IActionResult> GetMyGrade([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var studentId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+
+		try
+		{
+			var grade = await _gradeSheetService.GetStudentGradeForSheet(tenant!.Id, id, studentId);
+			return Ok(grade);
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (GradeRecordNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpGet("{id}")]

@@ -1,4 +1,4 @@
-﻿using Application.DTOs.GradeSheets;
+using Application.DTOs.GradeSheets;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
@@ -13,7 +13,19 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 	private readonly IFcmTokenRepository _fcmTokenRepository = fcmTokenRepository;
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
-	public async Task<List<GradeSheetDTO>> GetSingleClassGradeSheets(string tenantId)
+	public async Task<List<GradeSheetDTO>> GetSingleClassGradeSheets(string tenantId, UserType type, string userId)
+	{
+		if(type == UserType.STAFF)
+		{
+			return await GetGradeSheetsForStaff(tenantId);
+		}
+		else
+		{
+			return await GetGradeSheetsForStudents(tenantId, userId);
+		}
+	}
+
+	private async Task<List<GradeSheetDTO>> GetGradeSheetsForStaff(string tenantId)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
@@ -32,6 +44,41 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		}
 
 		return list;
+	}
+
+	private async Task<List<GradeSheetDTO>> GetGradeSheetsForStudents(string tenantId, string studentId)
+	{
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var classId = classes[0].Id;
+
+		var sheets = await _gradeSheetRepository.GetVisibleGradeSheetsWithRecordForStudent(classId, studentId);
+
+		return [.. sheets.Select(sheet => new GradeSheetDTO
+		{
+			Id = sheet.Id,
+			Name = sheet.Name,
+			IsVisible = null
+		})];
+	}
+
+	public async Task<StudentGradeDTO> GetStudentGradeForSheet(string tenantId, string gradeSheetId, string studentId)
+	{
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var classId = classes[0].Id;
+
+		var sheet = await _gradeSheetRepository.GetGradeSheet(gradeSheetId) ?? throw new GradeSheetNotFoundException();
+		if (sheet.ClassId != classId) throw new InvalidTenantException();
+		if (!sheet.IsVisible) throw new GradeSheetNotFoundException();
+
+		var record = await _gradeSheetRepository.GetStudentRecordByStudentId(gradeSheetId, studentId)
+			?? throw new GradeRecordNotFoundException();
+
+		return new StudentGradeDTO
+		{
+			GradeSheetId = sheet.Id,
+			GradeSheetName = sheet.Name,
+			Grade = record.Grade,
+		};
 	}
 	public async Task<List<GradeRecordDTO>> GetGradeSheetRecords(string tenantId, string id)
 	{

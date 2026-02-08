@@ -1,8 +1,7 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Xml.Linq;
 
 namespace Data.Repositories;
 
@@ -75,5 +74,14 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 		var rows = await _context.GradeRecords
 			.Where(u => u.Id == id)
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Grade, grade));
+	}
+
+	public async Task<List<GradeSheet>> GetVisibleGradeSheetsWithRecordForStudent(string classId, string studentId)
+	{
+		return await _context.GradeSheets
+			.Where(s => s.ClassId == classId && s.IsVisible)
+			.Where(s => s.Grades.Any(g => g.StudentId == studentId))
+			.OrderByDescending(s => s.CreatedAt)
+			.ToListAsync();
 	}
 }
