@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,7 +20,9 @@ public class Quiz
     public string ClassId { get; set; } = null!;
     public Class Class { get; set; } = null!;
     public ICollection<Question> Questions { get; set; } = [];
-    public Quiz() { }
+	[NotMapped]
+	public int TotalPoints => Questions.Sum(q => q.Points);
+	public Quiz() { }
 
     public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, DateTime startsAt, DateTime endsAt, int timeLimitInMinutes, string classId,ICollection<Question> questions)
     {

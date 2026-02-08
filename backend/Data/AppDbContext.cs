@@ -180,7 +180,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(q => q.CreatedAt).HasColumnName("created_at").IsRequired();
 			action.Property(q => q.EducatorId).HasColumnName("educator_id").IsRequired();
 			action.Property(q => q.TimeLimitInMinutes).HasColumnName("time_limit_in_minutes").IsRequired();
-            action.Property(q => q.ClassId).HasColumnName("class_id").IsRequired();
+			action.Ignore(q => q.TotalPoints);
+			action.Property(q => q.ClassId).HasColumnName("class_id").IsRequired();
             action.HasOne(q => q.Class).WithMany().HasForeignKey(q => q.ClassId);
             action.HasMany(q => q.Questions).WithOne(qn => qn.Quiz).HasForeignKey(qn => qn.QuizId).OnDelete(DeleteBehavior.Cascade);
 		

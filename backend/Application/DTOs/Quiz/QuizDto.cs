@@ -19,7 +19,10 @@ public class QuizDto
     [JsonPropertyName("title")]
     public string Title { get; set; } = null!;
 
-    [JsonPropertyName("is_published")]
+	[JsonPropertyName("total_points")]
+	public int TotalPoints { get; set; }
+
+	[JsonPropertyName("is_published")]
     public bool IsPublished { get; set; } = false;
 
 	[JsonPropertyName("starts_at")]

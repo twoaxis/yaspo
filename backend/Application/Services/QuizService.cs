@@ -25,6 +25,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		{
 			Id = q.Id,
 			Title = q.Title,
+			TotalPoints = q.TotalPoints,
 			IsPublished = q.IsPublished,
 			QuestionsCount = q.Questions.Count()
 		}).ToList();
@@ -43,7 +44,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         {
             Id = quiz.Id,
             Title = quiz.Title,
-            IsPublished = quiz.IsPublished,
+			TotalPoints = quiz.TotalPoints,
+			IsPublished = quiz.IsPublished,
             TimeLimitInMinutes = quiz.TimeLimitInMinutes,
 			StartsAt = quiz.StartsAt,
 			EndsAt = quiz.EndsAt,
