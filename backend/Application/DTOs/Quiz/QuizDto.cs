@@ -22,7 +22,13 @@ public class QuizDto
     [JsonPropertyName("is_published")]
     public bool IsPublished { get; set; } = false;
 
-    [JsonPropertyName("time_limit_in_minutes")]
+	[JsonPropertyName("starts_at")]
+	public DateTime? StartsAt { get; set; }
+
+	[JsonPropertyName("ends_at")]
+	public DateTime? EndsAt { get; set; }
+
+	[JsonPropertyName("time_limit_in_minutes")]
     public int TimeLimitInMinutes { get; set; } = 0;
 
     [Required]

@@ -5,6 +5,7 @@ using Domain.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -44,7 +45,9 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
             Title = quiz.Title,
             IsPublished = quiz.IsPublished,
             TimeLimitInMinutes = quiz.TimeLimitInMinutes,
-            Questions = [.. quiz.Questions.Select(q => new QuestionDto
+			StartsAt = quiz.StartsAt,
+			EndsAt = quiz.EndsAt,
+			Questions = [.. quiz.Questions.Select(q => new QuestionDto
             {
                 Id = q.Id,
                 Title = q.Title,
@@ -66,6 +69,11 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
 		if (request.TimeLimitInMinutes <= 0)
 			throw new OutOfRangeException();
+
+		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt >= request.EndsAt)
+		{
+			throw new InvalidOperationException();
+		}
 
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
@@ -102,8 +110,10 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		var title = request.Title;
 		var isPublished = request.IsPublished;
 		var TimeLimitInMinutes = request.TimeLimitInMinutes;
+		var startsAt = request.StartsAt ?? DateTime.UtcNow;
+		var endsAt = request.EndsAt ?? startsAt.AddMinutes(TimeLimitInMinutes);
 
-		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, TimeLimitInMinutes, classes[0].Id, questions);
+		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, classes[0].Id, questions);
 
 		return uuid;
     }
@@ -122,12 +132,21 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
             throw new OutOfRangeException();
         }
 
-       
-        var newTitle = string.IsNullOrEmpty(request.Title) ? existingQuiz.Title : request.Title;
+		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt >= request.EndsAt)
+		{
+			throw new InvalidOperationException();
+		}
+
+
+		var newTitle = string.IsNullOrEmpty(request.Title) ? existingQuiz.Title : request.Title;
         var newIsPublished = string.IsNullOrEmpty(request.IsPublished.ToString()) ?existingQuiz.IsPublished : request.IsPublished;
         var newTimeLimit = string.IsNullOrEmpty(request.TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : request.TimeLimitInMinutes;
+		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt ?? DateTime.UtcNow;
+		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt ?? newStartsAt.AddMinutes(newTimeLimit);
 
-        var newQuestions = new List<Question>();
+
+
+		var newQuestions = new List<Question>();
 
         foreach (var question in request.Questions)
         {
@@ -160,7 +179,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
             newQuestions.Add(q);
         }
 
-        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newTimeLimit, newQuestions);
+        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newStartsAt, newEndsAt, newTimeLimit, newQuestions);
 
     }
 
@@ -179,42 +198,5 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
     }
 
 
-	private static void ValidateTimeLimit(int minutes)
-	{
-		if (minutes <= 0)
-			throw new OutOfRangeException();
-	}
-
-	private static List<Question> BuildQuestions<T>(IEnumerable<T> questionDtos)
-		where T : class
-	{
-		var questions = new List<Question>();
-
-		foreach (dynamic q in questionDtos)
-		{
-			if (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count)
-				throw new OutOfRangeException();
-
-			var question = new Question
-			{
-				Id = Guid.NewGuid().ToString(),
-				Title = q.Title,
-				CorrectAnswerIndex = q.CorrectAnswer,
-				Points = q.Points
-			};
-
-			foreach (var answer in q.Answers)
-			{
-				question.Answers.Add(new Answer
-				{
-					Id = Guid.NewGuid().ToString(),
-					Text = answer.Text
-				});
-			}
-
-			questions.Add(question);
-		}
-
-		return questions;
-	}
+	
 }

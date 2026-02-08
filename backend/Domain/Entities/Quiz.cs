@@ -13,20 +13,24 @@ public class Quiz
     public bool IsPublished { get; set; } = false;
     public string EducatorId { get; set; } = null!;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+	public DateTime? StartsAt { get; set; } 
+	public DateTime? EndsAt { get; set; } 
     public int TimeLimitInMinutes { get; set; } = 0;
     public string ClassId { get; set; } = null!;
     public Class Class { get; set; } = null!;
     public ICollection<Question> Questions { get; set; } = [];
     public Quiz() { }
 
-    public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, int timeLimitInMinutes, string classId,ICollection<Question> questions)
+    public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, DateTime startsAt, DateTime endsAt, int timeLimitInMinutes, string classId,ICollection<Question> questions)
     {
         Id = id;
         Title = title;
         IsPublished = isPublished;
         EducatorId = educatorId;
         CreatedAt = createdAt;
-        TimeLimitInMinutes = timeLimitInMinutes;
+		StartsAt = startsAt;
+		EndsAt = endsAt;
+		TimeLimitInMinutes = timeLimitInMinutes;
         ClassId = classId;
         Questions = questions;
     }
