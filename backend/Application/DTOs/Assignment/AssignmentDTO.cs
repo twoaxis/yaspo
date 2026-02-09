@@ -25,4 +25,7 @@ public class AssignmentDTO
 	[JsonPropertyName("visible")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? IsVisible { get; set; } = null;
+	[JsonPropertyName("submitted")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public bool? Submitted { get; set; } = null;
 }

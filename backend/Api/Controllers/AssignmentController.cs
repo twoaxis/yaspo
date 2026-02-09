@@ -23,7 +23,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     {
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!.Id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!));
+		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!.Id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 		return Ok(assignments);
 	}

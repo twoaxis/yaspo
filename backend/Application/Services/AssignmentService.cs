@@ -14,7 +14,7 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
 	private readonly IS3Storage s3Storage = s3Storage;
 
-	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId, UserType type)
+	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(string tenantId, UserType type, string userId)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 		var assignments = await _assignmentRepository.GetAssignmentsByClassId(classes[0].Id);
@@ -27,6 +27,9 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 		foreach (var assignment in assignments)
 		{
+
+			
+
 			list.Add(new AssignmentDTO()
 			{
 				Id = assignment.Id,
@@ -35,7 +38,10 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 				AuthorName = assignment.Author.Name,
 				MaxGrade = assignment.MaxGrade,
 				DueDate = assignment.DueDate.ToUniversalTime(),
-				IsVisible = type == UserType.STAFF ? assignment.IsVisible : null
+				IsVisible = type == UserType.STAFF ? assignment.IsVisible : null,
+				Submitted = type == UserType.STUDENT
+					? (await _assignmentRepository.GetSubmissionByUserId(assignment.Id, userId)) != null
+					: null
 			});
 		}
 
