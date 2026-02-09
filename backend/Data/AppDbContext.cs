@@ -16,8 +16,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Assignment> Assignments => Set<Assignment>();
 	public DbSet<AssignmentSubmission> AssignmentSubmissions => Set<AssignmentSubmission>();
 	public DbSet<FcmToken> FcmTokens => Set<FcmToken>();
+    public DbSet<Quiz> Quizzes => Set<Quiz>();
+    public DbSet<Question> Questions => Set<Question>();
+    public DbSet<Answer> Answers => Set<Answer>();
 
-	protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		base.OnModelCreating(modelBuilder);
 
@@ -166,6 +169,50 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
 
 		});
+
+		modelBuilder.Entity<Quiz>(action =>
+        {
+            action.ToTable("quizzes");
+            action.HasKey(q => q.Id);
+            action.Property(q => q.Id).HasColumnName("id").IsRequired();
+            action.Property(q => q.Title).HasColumnName("title").IsRequired();
+			action.Property(q => q.IsPublished).HasColumnName("is_published").IsRequired();
+			action.Property(q => q.CreatedAt).HasColumnName("created_at").IsRequired();
+			action.Property(q => q.EducatorId).HasColumnName("educator_id").IsRequired();
+			action.Property(q => q.TimeLimitInMinutes).HasColumnName("time_limit_in_minutes").IsRequired();
+			action.Ignore(q => q.TotalPoints);
+			action.Property(q => q.ClassId).HasColumnName("class_id").IsRequired();
+            action.HasOne(q => q.Class).WithMany().HasForeignKey(q => q.ClassId);
+            action.HasMany(q => q.Questions).WithOne(qn => qn.Quiz).HasForeignKey(qn => qn.QuizId).OnDelete(DeleteBehavior.Cascade);
+		
+
+        });
+
+		modelBuilder.Entity<Question>(action =>
+        {
+            action.ToTable("questions");
+            action.HasKey(q => q.Id);
+            action.Property(q => q.Id).HasColumnName("id").IsRequired();
+            action.Property(q => q.Title).HasColumnName("title").IsRequired();
+            action.Property(q => q.QuizId).HasColumnName("quiz_id").IsRequired();
+			action.Property(q => q.Points).HasColumnName("points").IsRequired();
+            action.Property(q=> q.CorrectAnswerIndex).HasColumnName("correct_answer_index").IsRequired();
+            action.HasOne(q => q.Quiz).WithMany(qz => qz.Questions).HasForeignKey(q => q.QuizId);
+            action.HasMany(q => q.Answers).WithOne(a => a.Question).HasForeignKey(a => a.QuestionId);
+
+        });
+
+        modelBuilder.Entity<Answer>(action =>
+		{
+			action.ToTable("answers");
+			action.HasKey(a => a.Id);
+            action.Property(a => a.Id).HasColumnName("id").IsRequired();
+            action.Property(a => a.Text).HasColumnName("text").IsRequired();
+            action.Property(a => a.QuestionId).HasColumnName("question_id").IsRequired();
+
+        });
+			
+
 
 	}
 }

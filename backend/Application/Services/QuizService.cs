@@ -1,0 +1,206 @@
+﻿using Application.DTOs.Quiz;
+using Domain.Entities;
+using Domain.Exceptions;
+using Domain.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.Services;
+
+public class QuizService(IQuizRepository quizRepository ,IClassRepository classRepository)
+{
+    private readonly IQuizRepository _quizRepository = quizRepository;
+    private readonly IClassRepository _classRepository = classRepository;
+    public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(string tenantId)
+    {
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(classes[0].Id);
+
+		var quizDtos = quizzes.Select(q => new QuizResponseDto
+		{
+			Id = q.Id,
+			Title = q.Title,
+			TotalPoints = q.TotalPoints,
+			IsPublished = q.IsPublished,
+			QuestionsCount = q.Questions.Count()
+		}).ToList();
+
+        return quizDtos;
+
+    }
+
+    public async Task<QuizDto> GetQuizById(string quizId , string tenantId)
+    {
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		var quiz = await _quizRepository.GetQuizById(quizId , classes[0].Id) ?? throw new QuizNotFoundException();
+
+		var quizDto = new QuizDto
+        {
+            Id = quiz.Id,
+            Title = quiz.Title,
+			TotalPoints = quiz.TotalPoints,
+			IsPublished = quiz.IsPublished,
+            TimeLimitInMinutes = quiz.TimeLimitInMinutes,
+			StartsAt = quiz.StartsAt,
+			EndsAt = quiz.EndsAt,
+			Questions = [.. quiz.Questions.Select(q => new QuestionDto
+            {
+                Id = q.Id,
+                Title = q.Title,
+                CorrectAnswerIndex = q.CorrectAnswerIndex,
+				points = q.Points,
+				Answers = [.. q.Answers.Select(a => new AnswerDto
+                {
+                    Id = a.Id,
+                    Text = a.Text
+                })]
+			})]
+		};
+
+        return quizDto;
+    }
+
+    public async Task<string> CreateQuiz(string tenantId, string educatorId, QuizRequestDto request)
+    {
+
+		if (request.TimeLimitInMinutes <= 0)
+			throw new OutOfRangeException();
+
+		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt >= request.EndsAt)
+		{
+			throw new InvalidOperationException();
+		}
+
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+        var uuid = Guid.NewGuid().ToString();
+
+		var questions = new List<Question>();
+
+		foreach (var q in request.Questions)
+		{
+			if (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count)
+				throw new OutOfRangeException();
+
+			var question = new Question
+			{
+				Id = Guid.NewGuid().ToString(),
+				Title = q.Title,
+				CorrectAnswerIndex = q.CorrectAnswer,
+				Points = q.Points
+			};
+
+			foreach (var answer in q.Answers)
+			{
+				question.Answers.Add(new Answer
+				{
+					Id = Guid.NewGuid().ToString(),
+					Text = answer
+				});
+			}
+
+			questions.Add(question);
+		}
+
+
+		var title = request.Title;
+		var isPublished = request.IsPublished;
+		var TimeLimitInMinutes = request.TimeLimitInMinutes;
+		var startsAt = request.StartsAt ?? DateTime.UtcNow;
+		var endsAt = request.EndsAt ?? startsAt.AddMinutes(TimeLimitInMinutes);
+
+		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, classes[0].Id, questions);
+
+		return uuid;
+    }
+
+    public async Task UpdateQuiz(string tenantId, string quizId, UpdateQuizRequestDto request)
+    {
+        var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (classes[0].Id != existingQuiz.Id)
+			throw new InvalidTenantException();
+
+        if (existingQuiz.IsPublished || existingQuiz.Questions.Count == 0)
+        {
+            throw new InvalidOperationException();
+        }
+
+        if (request.TimeLimitInMinutes <= 0)
+        {
+            throw new OutOfRangeException();
+        }
+
+		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt >= request.EndsAt)
+		{
+			throw new InvalidOperationException();
+		}
+
+
+		var newTitle = string.IsNullOrEmpty(request.Title) ? existingQuiz.Title : request.Title;
+        var newIsPublished = string.IsNullOrEmpty(request.IsPublished.ToString()) ?existingQuiz.IsPublished : request.IsPublished;
+        var newTimeLimit = string.IsNullOrEmpty(request.TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : request.TimeLimitInMinutes;
+		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt ?? DateTime.UtcNow;
+		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt ?? newStartsAt.AddMinutes(newTimeLimit);
+
+		var newQuestions = new List<Question>();
+
+        foreach (var question in request.Questions)
+        {
+			if (question.CorrectAnswer < 0 || question.CorrectAnswer >= question.Answers.Count)
+			{
+				throw new OutOfRangeException();
+			}
+
+            var q = new Question
+            {
+                Id = Guid.NewGuid().ToString(),
+                Title = question.Title,
+                CorrectAnswerIndex = question.CorrectAnswer,
+				Points = question.Points,
+				QuizId = existingQuiz.Id,
+
+            };
+
+            foreach (var answerText in question.Answers)
+            {
+                
+                q.Answers.Add(new Answer
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Text = answerText,
+                  
+                });
+            }
+
+            newQuestions.Add(q);
+        }
+
+        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newStartsAt, newEndsAt, newTimeLimit, newQuestions);
+
+    }
+
+    public async Task DeleteQuiz(string quizId, string tenantId)
+    {
+		var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (classes[0].Id != existingQuiz.ClassId)
+		{
+			throw new InvalidTenantException();
+		}
+
+		await _quizRepository.DeleteQuiz(quizId);
+    }
+
+
+	
+}

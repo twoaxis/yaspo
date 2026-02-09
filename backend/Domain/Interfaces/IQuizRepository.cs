@@ -1,0 +1,21 @@
+﻿using Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domain.Interfaces;
+
+public interface IQuizRepository
+{
+    Task<List<Quiz>> GetAllQuizzes(string classId);
+    Task<Quiz?> GetQuizById(string id ,string classId);
+	Task<Quiz?> GetQuizById(string id);
+	Task CreateQuiz(string id, string title, bool isPublished, string educatorId, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, string classId, ICollection<Question> questions);
+    Task UpdateQuiz(string id, string title, bool isPublished, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, ICollection<Question> questionss);
+    Task DeleteQuiz(string id);
+   
+
+   
+}

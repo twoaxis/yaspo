@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+
+namespace Application.DTOs.Quiz;
+
+public class QuizResponseDto
+{
+   [JsonPropertyName("id")]
+    public string Id { get; set; } = null!;
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = null!;
+	[JsonPropertyName("total_points")]
+	public int TotalPoints { get; set; }
+	[JsonPropertyName("is_published")]
+    public bool IsPublished { get; set; }
+    [JsonPropertyName("questions_count")]
+    public int QuestionsCount { get; set; }
+}
