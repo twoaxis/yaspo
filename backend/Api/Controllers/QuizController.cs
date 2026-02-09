@@ -89,8 +89,7 @@ public class QuizController(QuizService quizService) : ControllerBase
         }
         try
         {
-            var educatorId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
-            await _quizService.UpdateQuiz(id, educatorId, request);
+            await _quizService.UpdateQuiz(tenant!.Id, id, request);
             return Ok();
         }
         catch (UnauthorizedAccessException)

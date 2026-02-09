@@ -120,9 +120,13 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		return uuid;
     }
 
-    public async Task UpdateQuiz(string quizId, string educatorId, UpdateQuizRequestDto request)
+    public async Task UpdateQuiz(string tenantId, string quizId, UpdateQuizRequestDto request)
     {
         var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (classes[0].Id != existingQuiz.Id)
+			throw new InvalidTenantException();
 
         if (existingQuiz.IsPublished || existingQuiz.Questions.Count == 0)
         {
@@ -145,8 +149,6 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         var newTimeLimit = string.IsNullOrEmpty(request.TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : request.TimeLimitInMinutes;
 		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt ?? DateTime.UtcNow;
 		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt ?? newStartsAt.AddMinutes(newTimeLimit);
-
-
 
 		var newQuestions = new List<Question>();
 
