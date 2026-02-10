@@ -1,10 +1,11 @@
 ﻿using Api.Filters;
 using Application.DTOs.Tenant;
-using Application.Services;
+using Application.DTOs.User;
 using Application.Tests.Services;
 using Domain.Exceptions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
+using System.Security.Claims;
 
 namespace Api.Controllers;
 
@@ -36,4 +37,24 @@ public class UserController(UserService userService) : ControllerBase
         }
 
     }
+
+
+	[HttpPost("me")]
+	[Authorize(Policy = "RequireManageSelfProfile")]
+	public async Task<ActionResult> SetSelfProfile([FromBody] UpdateProfileRequestDTO request)
+	{
+		try
+		{
+			await _userService.UpdateName(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name);
+			return Ok();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+	}
 }

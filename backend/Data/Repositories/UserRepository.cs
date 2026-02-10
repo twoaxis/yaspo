@@ -53,6 +53,12 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.TenantId, tenantId));
 
 	}
+	public async Task SetUserName(string userId, string name)
+	{
+		await _context.Users
+			.Where(u => u.Id == userId)
+			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
+	}
 
 	public async Task DeleteUsersByTenantId(string tenantId)
 	{

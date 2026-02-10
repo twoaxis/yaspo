@@ -1485,3 +1485,65 @@ paths:
           description: Assignment not found
         "200":
           description: Confirmed assignment successfully.
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get a user
+      description: Get a user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user id to be fetched
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "404":
+          description: User not found
+        "200":
+          description: Return user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    example: "John Smith"
+                    type: string
+                  email:
+                    example: "john.smith@example.com"
+                    type: string
+                  type:
+                    example: "STUDENT"
+                    type: string
+  /users/me:
+    post: 
+      tags:
+        - Users
+      summary: Update user name
+      description: Update self user name
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "John Smith"
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "403":
+          description: Missing MANAGE_SELF_PROFILE permission.
+        "200":
+          description: Updated user name successfully."

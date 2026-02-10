@@ -49,7 +49,7 @@ public class GradeSheetServiceTests
 		]);
 		_mockGradeSheetRepository.Setup(r => r.GetGradeSheetsByClassId(testClassId)).ReturnsAsync(gradeSheets);
 
-		var sheets = await _gradeSheetService.GetSingleClassGradeSheets(testTenantId);
+		var sheets = await _gradeSheetService.GetSingleClassGradeSheets(testTenantId, UserType.STAFF, "test id");
 
 		_mockGradeSheetRepository.Verify(r => r.GetGradeSheetsByClassId(testClassId), Times.Once);
 
