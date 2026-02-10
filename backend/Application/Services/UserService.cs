@@ -18,6 +18,12 @@ public class UserService (IUserRepository userRepository)
         {
             Name = user.Name,
             Type = user.Type.ToString(),
-        };
+			Email = user.Email
+		};
     }
+
+	public async Task UpdateName(string userId, string name)
+	{
+		await _userRepository.SetUserName(userId, name);
+	}
 }
