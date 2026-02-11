@@ -1,12 +1,16 @@
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { useNavigate, useOutletContext } from "react-router-dom";
 
 const Wrapper = styled.div`
-	padding: 40px 60px;
 	height: 100vh;
 	display: flex;
 	flex-direction: column;
+	width: calc(100% - 20px);
+	margin-left: 20px;
+	padding: 40px;
+	box-sizing: border-box;
 `;
 
 const Title = styled.p`
@@ -55,13 +59,16 @@ const AddButton = styled("button")`
 	cursor: pointer;
 `;
 
-export default function AssignmentsDisplay({ assignments, onNew, onSelect }) {
+export default function AssignmentsDisplay() {
+	const navigate = useNavigate();
+	const { assignments } = useOutletContext();
+
 	return (
 		<Wrapper>
 			<TitleRow>
 				<Title>Assignments</Title>
 
-				<AddButton type="button" onClick={onNew}>
+				<AddButton onClick={() => navigate("new")}>
 					<FontAwesomeIcon icon={faPlus} />
 				</AddButton>
 			</TitleRow>
@@ -75,7 +82,7 @@ export default function AssignmentsDisplay({ assignments, onNew, onSelect }) {
 				{assignments.map((a) => (
 					<Row
 						key={a.id}
-						onClick={() => onSelect(a)}
+						onClick={() => navigate(`${a.id}`)}
 						style={{ cursor: "pointer" }}
 					>
 						<span>{a.title}</span>

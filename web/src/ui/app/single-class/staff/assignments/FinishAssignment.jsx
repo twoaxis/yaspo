@@ -2,6 +2,8 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import { useParams, useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 const Wrapper = styled.div`
 	height: 100%;
@@ -32,7 +34,11 @@ const Message = styled.p`
 	color: black;
 `;
 
-export default function FinishAssignment({ onFinish, onView }) {
+export default function FinishAssignment() {
+	const { id } = useParams();
+	const navigate = useNavigate();
+	const [pending, setPending] = useState(false);
+
 	return (
 		<Wrapper>
 			<Content>
@@ -43,14 +49,19 @@ export default function FinishAssignment({ onFinish, onView }) {
 						color="var(--color-background)"
 					/>
 				</IconBox>
-
 				<Message>
-					Your assignment has been
-					<br />
-					created successfully!
+					Your assignment has been <br /> created successfully!
 				</Message>
-
-				<Button onClick={onView}>View Assignment</Button>
+				<Button
+					onClick={() => {
+						if (pending) return;
+						setPending(true);
+						navigate(`/staff/assignments/${id}`);
+					}}
+					disabled={pending}
+				>
+					{pending ? "Redirecting..." : "View Assignment"}
+				</Button>
 			</Content>
 		</Wrapper>
 	);

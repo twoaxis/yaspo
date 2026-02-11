@@ -39,7 +39,8 @@ const Tab = styled.div`
 	padding: 20px;
 	cursor: pointer;
 	font-size: 14px;
-	background-color: ${(props) => (props.active ? "var(--color-primary)" : "none")};
+	background-color: ${(props) =>
+		props.active ? "var(--color-primary)" : "none"};
 	margin-bottom: -1px;
 	color: ${(props) => (props.active ? "#fff" : "#000")};
 	transition: color 0.3s;
@@ -56,24 +57,26 @@ export default function Settings() {
 			<Title>Class Settings</Title>
 			<Container>
 				<Tabs>
-					<Tab active={activeTab === "Info"} onClick={() => setActiveTab("Info")}>
+					<Tab
+						active={activeTab === "Info"}
+						onClick={() => setActiveTab("Info")}
+					>
 						Class Info
 					</Tab>
-					
+
 					<Tab
 						active={activeTab === "Billing"}
 						onClick={() => setActiveTab("Billing")}
-						>
+					>
 						Billing
 					</Tab>
 				</Tabs>
 				<InfoSec>
-					{activeTab === "Info" && (
-						<InfoTab></InfoTab>
+					{activeTab === "Info" && <InfoTab></InfoTab>}
+					{activeTab === "Billing" && (
+						<p>Billing settings content...</p>
 					)}
-					{activeTab === "Billing" && <p>Billing settings content...</p>}
 				</InfoSec>
-
 			</Container>
 		</PageContainer>
 	);

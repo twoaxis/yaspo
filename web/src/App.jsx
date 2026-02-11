@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import {
+	createBrowserRouter,
+	Navigate,
+	RouterProvider,
+} from "react-router-dom";
 import { decodeToken } from "./util/token.util";
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
 import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
 import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheetsPage";
-import Assignments from "./ui/app/single-class/staff/assignments/AssignmentsPage";
+import AssignmentsLayout from "./ui/app/single-class/staff/assignments/AssignmentsLayout";
+import AssignmentsDisplay from "./ui/app/single-class/staff/assignments/AssignmentsDisplay";
+import CreateNewAssignment from "./ui/app/single-class/staff/assignments/CreateNewAssignment";
+import AssignmentDetails from "./ui/app/single-class/staff/assignments/AssignmentDetails";
+import FinishAssignment from "./ui/app/single-class/staff/assignments/FinishAssignment";
 import StudentsPage from "./ui/app/single-class/staff/students/StudentsPage";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
@@ -19,31 +27,29 @@ import AuthService from "./services/auth.service";
 import Announcementstudent from "./ui/app/single-class/student/announcements/Announcements";
 import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
 
-
 export default function App() {
-		const Redirect = () => {
-			if (!user) return "/auth/login";
-			if (Object.keys(user.tenant).length === 0) return "/onboarding/";
-			if (user.type === "STUDENT") return "/student/";
-			return "/staff/announcements";
-		};
+	const Redirect = () => {
+		if (!user) return "/auth/login";
+		if (Object.keys(user.tenant).length === 0) return "/onboarding/";
+		if (user.type === "STUDENT") return "/student/";
+		return "/staff/announcements";
+	};
 
 	const authService = new AuthService();
 
 	const hasFetched = useRef(false);
 
-	const [ loading, setLoading ] = useState(true);
-	const [ user, setUser ] = useState(null);
-	const [ students , setStudents ] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [user, setUser] = useState(null);
+	const [students, setStudents] = useState([]);
 
 	useEffect(() => {
-
 		onLogout(() => {
 			setUser(null);
 		});
 
-		if(localStorage.getItem("refresh_token")) {
-			if(hasFetched.current) return;
+		if (localStorage.getItem("refresh_token")) {
+			if (hasFetched.current) return;
 			hasFetched.current = true;
 
 			(async () => {
@@ -51,12 +57,10 @@ export default function App() {
 
 				setUser(decodeToken(token));
 				setLoading(false);
-
 			})();
 		} else {
 			setLoading(false);
 		}
-
 	}, []);
 
 	const router = createBrowserRouter([
@@ -91,8 +95,31 @@ export default function App() {
 				},
 				{
 					path: "assignments",
-					element: <Assignments />,
+					element: <AssignmentsLayout />,
+					children: [
+						{
+							index: true,
+							element: <AssignmentsDisplay />,
+						},
+						{
+							path: "new",
+							element: <CreateNewAssignment />,
+						},
+						{
+							path: ":id",
+							element: <AssignmentDetails />,
+						},
+						{
+							path: ":id/edit",
+							element: <CreateNewAssignment mode="update" />,
+						},
+						{
+							path: ":id/finish",
+							element: <FinishAssignment />,
+						},
+					],
 				},
+
 				{
 					path: "students",
 					element: <StudentsPage />,
@@ -153,17 +180,15 @@ export default function App() {
 		},
 	]);
 
-	if(loading) {
-		return (
-			<h1>Loading.</h1>
-		)
+	if (loading) {
+		return <h1>Loading.</h1>;
 	}
 
 	return (
-	<UserContext.Provider value={{ user, setUser }}>
-		<StudentContext.Provider value={{ students, setStudents }}>
-			<RouterProvider router={router} />
-		</StudentContext.Provider>
-	</UserContext.Provider>
-  );
+		<UserContext.Provider value={{ user, setUser }}>
+			<StudentContext.Provider value={{ students, setStudents }}>
+				<RouterProvider router={router} />
+			</StudentContext.Provider>
+		</UserContext.Provider>
+	);
 }
