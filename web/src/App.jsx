@@ -26,6 +26,7 @@ import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
 import Announcementstudent from "./ui/app/single-class/student/announcements/Announcements";
 import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
+import StaffPage from "./ui/app/single-class/staff/staff/StaffPage";
 import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
 
 export default function App() {
@@ -130,6 +131,10 @@ export default function App() {
 					element: <StudentsPage />,
 				},
 				{
+					path: "staff",
+					element: <StaffPage />,
+				},
+				{
 					path: "settings",
 					element: <Settings />,
 				},
@@ -186,7 +191,9 @@ export default function App() {
 	]);
 
 	if (loading) {
-		return <h1>Loading.</h1>;
+		return (
+			<h1>Loading.</h1>
+		)
 	}
 
 	return (

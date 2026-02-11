@@ -2,7 +2,7 @@ import Sidebar from '../../../../../common/sidebar/Sidebar';
 import { Navigate, Outlet } from 'react-router-dom';
 import styled from 'styled-components';
 import UserContext from '../../../../../../context/UserContext';
-import { faBars, faFile, faGear, faMessage, faPeopleGroup, faSquareCheck } from '@fortawesome/free-solid-svg-icons';
+import { faBars, faFile, faGear, faMessage, faPeopleGroup, faShield, faSquareCheck } from '@fortawesome/free-solid-svg-icons';
 
 const AdminPages = styled("div")`
 	width: calc(100% - 350px);
@@ -43,6 +43,13 @@ const navItems = [
 		route: "/staff/students",
 		label: "Students",
 		icon: faPeopleGroup,
+		permissions: ["MANAGE_STUDENTS"]
+	},
+	{
+		route: "/staff/staff",
+		label: "Staff",
+		icon: faShield,
+		permissions: ["MANAGE_STAFF"]
 	},
 	{
 		route: "/staff/settings",
@@ -66,15 +73,15 @@ export default function StaffLayout() {
 	return (
 		<>
 			<UserContext.Consumer>
-				{({ user }) => 
-					<Sidebar 
+				{({ user }) =>
+					<Sidebar
 						tenant={user?.tenant?.name}
 						name={user?.name}
 						routes={filterNav(navItems, user?.permissions)}
 					/>
 				}
 			</UserContext.Consumer>
-			
+
 			<AdminPages>
 				<Outlet></Outlet>
 			</AdminPages>
