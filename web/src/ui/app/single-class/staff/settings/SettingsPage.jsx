@@ -3,7 +3,7 @@ import styled from "styled-components";
 import InfoTab from "./InfoTab";
 
 const PageContainer = styled.div`
-	margin-left: 20px;
+	margin: 20px;
 	padding: 40px;
 	font-family: "Sen", sans-serif;
 `;
@@ -13,7 +13,7 @@ const Title = styled("p")`
 	margin-bottom: 20px;
 `;
 const Container = styled.div`
-	width: 1200px;
+	width: 100%;
 	min-height: 570px;
 	background-color: #f3f3f3;
 	border-radius: 7px;
@@ -59,11 +59,11 @@ export default function Settings() {
 					<Tab active={activeTab === "Info"} onClick={() => setActiveTab("Info")}>
 						Class Info
 					</Tab>
-					
+
 					<Tab
 						active={activeTab === "Billing"}
 						onClick={() => setActiveTab("Billing")}
-						>
+					>
 						Billing
 					</Tab>
 				</Tabs>
