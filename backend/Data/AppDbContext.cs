@@ -17,7 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<AssignmentSubmission> AssignmentSubmissions => Set<AssignmentSubmission>();
 	public DbSet<FcmToken> FcmTokens => Set<FcmToken>();
     public DbSet<Quiz> Quizzes => Set<Quiz>();
-    public DbSet<Question> Questions => Set<Question>();
+	public DbSet<QuizSession> QuizSessions => Set<QuizSession>();
+	public DbSet<Question> Questions => Set<Question>();
     public DbSet<Answer> Answers => Set<Answer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -166,8 +167,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(f => f.Token).HasColumnName("token").IsRequired();
 			action.Property(f => f.UserId).HasColumnName("user_id").IsRequired();
 			action.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId);
-
-
 		});
 
 		modelBuilder.Entity<Quiz>(action =>
@@ -184,9 +183,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(q => q.ClassId).HasColumnName("class_id").IsRequired();
             action.HasOne(q => q.Class).WithMany().HasForeignKey(q => q.ClassId);
             action.HasMany(q => q.Questions).WithOne(qn => qn.Quiz).HasForeignKey(qn => qn.QuizId).OnDelete(DeleteBehavior.Cascade);
-		
-
         });
+
+		modelBuilder.Entity<QuizSession>(action => 
+		{
+			action.ToTable("quiz_sessions");
+			action.HasKey(qs => qs.Id);
+			action.Property(qs => qs.Id).HasColumnName("id").IsRequired();
+			action.Property(qs => qs.QuizId).HasColumnName("quiz_id").IsRequired();
+			action.Property(qs => qs.UserId).HasColumnName("user_id").IsRequired();
+			action.Property(qs => qs.StartTime).HasColumnName("start_time").IsRequired();
+			action.Property(qs => qs.EndTime).HasColumnName("end_time").IsRequired();
+			action.HasOne(qs => qs.User).WithMany().HasForeignKey(qs => qs.UserId);
+			action.HasOne(qs => qs.Quiz).WithMany().HasForeignKey(qs => qs.QuizId);
+		});
+
+
 
 		modelBuilder.Entity<Question>(action =>
         {

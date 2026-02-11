@@ -1,11 +1,6 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Data.Repositories;
 
@@ -42,7 +37,7 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 	{
 		return await _context.Quizzes
 			.Include(q => q.Questions)
-			 .ThenInclude(q => q.Answers)
+			.ThenInclude(q => q.Answers)
 			.FirstOrDefaultAsync(q => q.Id == id);
 
 	}
@@ -73,4 +68,10 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
             .ExecuteDeleteAsync();
 
     }
+
+	public async Task AddQuizSubmission(string id, string quizId, string userId, DateTime startTime, DateTime endTime)
+	{
+		_context.QuizSessions.Add(new QuizSession(id, quizId, userId, startTime, endTime));
+		await _context.SaveChangesAsync();
+	}
 }

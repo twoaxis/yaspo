@@ -187,6 +187,47 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
     }
 
+	public async Task<QuizSessionResponseDto> StartQuiz(string tenantId, string studentId, string quizId)
+	{
+		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+			
+		if (classes[0].Id != quiz.ClassId)
+		{
+			throw new InvalidTenantException();
+		}
+
+		var startTime = DateTime.UtcNow;
+
+		if(startTime < quiz.StartsAt || startTime > quiz.EndsAt)
+		{
+			throw new InvalidOperationException();
+		}
+
+		var endTime = startTime.AddMinutes(quiz.TimeLimitInMinutes);
+		var quizSessionId = Guid.NewGuid().ToString();
+		
+		await _quizRepository.AddQuizSubmission(quizSessionId, quizId, studentId, startTime, endTime);
+
+		return new QuizSessionResponseDto()
+		{
+			Id = quizSessionId,
+			Title = quiz.Title,
+			StartTime = startTime,
+			EndTime = endTime,
+			Questions = [.. quiz.Questions.Select(q => new QuizSessionQuestionDto
+			{
+				Id = q.Id,
+				Title = q.Title,
+				Answers = [.. q.Answers.Select(a => new AnswerDto
+				{
+					Id = a.Id,
+					Text = a.Text
+				})]
+			})]
+		};
+	}
+
     public async Task DeleteQuiz(string quizId, string tenantId)
     {
 		var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();

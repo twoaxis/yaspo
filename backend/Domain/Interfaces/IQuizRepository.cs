@@ -15,7 +15,5 @@ public interface IQuizRepository
 	Task CreateQuiz(string id, string title, bool isPublished, string educatorId, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, string classId, ICollection<Question> questions);
     Task UpdateQuiz(string id, string title, bool isPublished, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, ICollection<Question> questionss);
     Task DeleteQuiz(string id);
-   
-
-   
+	Task AddQuizSubmission(string id, string userId, string quizId, DateTime startTime, DateTime endTime);
 }
