@@ -350,15 +350,17 @@ namespace Data.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("educator_id");
 
-                    b.Property<DateTime?>("EndsAt")
-                        .HasColumnType("datetime(6)");
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("ends_at");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_published");
 
-                    b.Property<DateTime?>("StartsAt")
-                        .HasColumnType("datetime(6)");
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("starts_at");
 
                     b.Property<int>("TimeLimitInMinutes")
                         .HasColumnType("int")

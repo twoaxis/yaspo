@@ -6,11 +6,25 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddSubmissionsToQuizzes : Migration
+    public partial class QuizDatesAndSubmissions : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<DateTime>(
+                name: "ends_at",
+                table: "quizzes",
+                type: "datetime(6)",
+                nullable: false,
+                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "starts_at",
+                table: "quizzes",
+                type: "datetime(6)",
+                nullable: false,
+                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+
             migrationBuilder.CreateTable(
                 name: "quiz_sessions",
                 columns: table => new
@@ -58,6 +72,14 @@ namespace Data.Migrations
         {
             migrationBuilder.DropTable(
                 name: "quiz_sessions");
+
+            migrationBuilder.DropColumn(
+                name: "ends_at",
+                table: "quizzes");
+
+            migrationBuilder.DropColumn(
+                name: "starts_at",
+                table: "quizzes");
         }
     }
 }
