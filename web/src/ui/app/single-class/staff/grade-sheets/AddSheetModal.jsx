@@ -4,6 +4,10 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import GradesService from "../../../../../services/grades.service";
 
+const Title = styled.p`
+	margin-bottom: 10px;
+	font-size: 24px;
+`;
 const ButtonContainer = styled(Button)`
 	width: 100%;
 	margin-top: 20px;
@@ -39,7 +43,7 @@ export default function AddSheetModal({ onDismiss, onAddSheet }) {
 		<>
 			<Modal onDismiss={onDismiss}>
 				<form onSubmit={handleSubmit}>
-					<h2>Add Grade Sheet</h2>
+					<Title>Add Grade Sheet</Title>
 					<AddInput
 						type="text"
 						value={sheetName.name}

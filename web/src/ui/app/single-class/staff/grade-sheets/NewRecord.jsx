@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, act } from "react";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import Modal from "../../../../common/prompts/Modal";
@@ -7,6 +7,10 @@ import StudentService from "../../../../../services/student.service";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+const Title = styled.p`
+	margin-bottom: 15px;
+	font-size: 24px;
+`;
 const SearchInput = styled.input`
 	width: 100%;
 	padding: 10px;
@@ -29,14 +33,18 @@ const ListItem = styled.li`
 	cursor: pointer;
 	text-decoration: none;
 	color: black;
-	background-color: ${({ active }) => (active ? "#eaddff" : "transparent")};
-
+	background-color: ${({ active }) =>
+		active ? "var(--color-background-secondary)" : "white"};
 	&:last-child {
 		border-bottom: none;
+		border-radius: 0 0 10px 10px;
 	}
+	&:first-child {
+		border-radius: ${({oneselected}) => oneselected? "10px" : "10px 10px 0 0"};
 
+	}
 	&:hover {
-		background-color: #f3edff;
+		background-color: var(--color-background-secondary);
 	}
 `;
 const SmallAvatarContainer = styled.div`
@@ -88,25 +96,29 @@ export default function NewRecord({ onDismiss, onContinue }) {
 
 	const filterStudents = (term) => {
 		const lowerCaseTerm = term.toLowerCase();
-		return students.filter((student) =>
+		const Filtered = students.filter((student) =>
 			student.name.toLowerCase().includes(lowerCaseTerm),
 		);
+		return Filtered;
 	};
 
 	return (
 		<>
 			<Modal onDismiss={onDismiss}>
+				<Title>	Choose Student </Title>
 				<SearchInput
 					placeholder="Search Students ..."
 					onChange={(e) => setSearchTerm(e.target.value)}
 				/>
 				<List>
+					
 					{filterStudents(searchTerm).length === 0 && (
 						<p>No students found.</p>
 					)}
 					{filterStudents(searchTerm).map((student) => (
 						<>
 							<ListItem
+								oneselected={filterStudents(searchTerm).length === 1}
 								active={selectedStudent === student.id}
 								onClick={() => handleStudentSelect(student)}
 								key={student.id}

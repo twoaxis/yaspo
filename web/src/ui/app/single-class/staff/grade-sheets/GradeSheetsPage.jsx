@@ -1,7 +1,7 @@
-import React, { use } from "react";
+import React from "react";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
 import GradesService from "../../../../../services/grades.service";
@@ -49,11 +49,19 @@ export const SpecifiedButton = styled(Button)`
 	height: 34px;
 	border-radius: 9px;
 `;
+const FaSpinner = styled(FontAwesomeIcon)`
+	display: flex;
+	margin: 40px auto ;
+    
+	width: 50px;
+	height: 50px;
+`
 
 export default function GradeSheets() {
 	const navigate = useNavigate();
 	const [sheets, setSheets] = useState([]);
 	const [openAddSheetModal, setOpenAddSheetModal] = useState(false);
+	const [loading, setloading] = useState(true);
 	const gradeService = new GradesService();
 
 	useEffect(() => {
@@ -61,6 +69,7 @@ export default function GradeSheets() {
 			try {
 				const data = await gradeService.GetGradeSheets();
 				setSheets(data);
+				setloading(false);
 			} catch (error) {
 				console.error("Failed to fetch grade sheets:", error);
 			}
@@ -82,7 +91,8 @@ export default function GradeSheets() {
 						/>
 					)}
 				</Content>
-
+				{loading &&
+					<FaSpinner icon={faSpinner} /> }
 				{sheets.length === 0 ? (
 					""
 				) : (

@@ -31,7 +31,8 @@ class GradesService {
 		await authenticatedAxios.delete(`/grade-sheets/${sheetId}/records/${recordId}`);
 	}
 	async updateGradeVisibility(sheetId, visible) {
-		await authenticatedAxios.put(`/grade-sheets/${sheetId}/visible`, { visible });
+		await authenticatedAxios.post(`/grade-sheets/${sheetId}/visible`, { visible });
+
 	}
 
 }

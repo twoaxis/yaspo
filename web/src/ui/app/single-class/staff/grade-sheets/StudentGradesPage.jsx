@@ -5,6 +5,7 @@ import {
 	faEllipsisVertical,
 	faPlus,
 	faTrash,
+	faSpinner
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import NewRecord from "./NewRecord";
@@ -15,6 +16,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
 import { GradeSheetNotFoundError } from "../../../../../errors/grade.errors";
+import UpdateVisibility from "./UpdateVisibility";
+
+
 
 export const Container = styled.div`
 	padding: 40px 60px;
@@ -120,6 +124,12 @@ const VisableButton = styled(Button)`
 	border-radius: 9px;
 	font-size: 13px;
 `;
+const FaSpinner = styled(FontAwesomeIcon)`
+	display: flex;
+	margin: 40px auto;
+	width: 50px;
+	height: 50px;
+`;
 
 export default function StudentGradesPage() {
 	const { id: sheetId } = useParams();
@@ -129,10 +139,12 @@ export default function StudentGradesPage() {
 	const { students, setStudents } = useContext(StudentContext);
 	const [showNewRecordModal, setShowNewRecordModal] = useState(false);
 	const [showCreateRecordModal, setShowCreateRecordModal] = useState(false);
+	const [showVisibilityModal, setShowVisibilityModal] = useState(false);
 	const [selectedStudent, setSelectedStudent] = useState(null);
 	const [selectedName, setSelectedName] = useState("");
 	const [sheetTitle, setSheetTitle] = useState("");
 	const [openMenuId, setOpenMenuId] = useState(null);
+	const [loading, setloading] = useState(true);
 
 	const navigate = useNavigate();
 
@@ -149,6 +161,7 @@ export default function StudentGradesPage() {
 			try {
 				const data = await studentservice.getStudents();
 				setStudents(data);
+				setloading(false);
 			} catch (err) {
 				console.error("Failed to fetch students:", err);
 			}
@@ -160,6 +173,7 @@ export default function StudentGradesPage() {
 			try {
 				const response = await gradeService.getGradeRecord(sheetId);
 				setRecords(response);
+				setloading(false);
 				const sheetData = await gradeService.GetGradeSheets();
 				const currentSheet = sheetData.find(
 					(sheet) => sheet.id === sheetId,
@@ -206,21 +220,30 @@ export default function StudentGradesPage() {
 	return (
 		<Container onClick={closeMenu}>
 			<Content>
-				<Title>{sheetTitle}</Title>
+			<Title>{sheetTitle}</Title>
+				
 				<Content>
 					<DeleteButton onClick={() => handledeleteGrade(sheetId)}>
 						<FaTrashIcon icon={faTrash} />
 					</DeleteButton>
-					<VisableButton>Update Visibility</VisableButton>
-					<SpecifiedButton>
-						<FontAwesomeIcon
-							onClick={() => setShowNewRecordModal(true)}
-							icon={faPlus}
-							size={18}
-						/>
+					<VisableButton onClick={() => setShowVisibilityModal(true)}>
+						Update Visibility
+					</VisableButton>
+					{showVisibilityModal && 
+						(<UpdateVisibility onDismiss={() => setShowVisibilityModal(false)}
+							sheetId={sheetId} />)
+					}
+					<SpecifiedButton
+						onClick={() => setShowNewRecordModal(true)}
+					>
+						<FontAwesomeIcon icon={faPlus} size={18} />
 					</SpecifiedButton>
 				</Content>
 			</Content>
+			{loading &&
+			
+								<FaSpinner icon={faSpinner} />
+								}
 			{showNewRecordModal && (
 				<NewRecord
 					onDismiss={() => setShowNewRecordModal(false)}
@@ -252,20 +275,9 @@ export default function StudentGradesPage() {
 								)?.name
 							}
 							<Content>
-								{record.grade === "A" ||
-								record.grade === "A+" ? (
-									<span style={{ color: "green" }}>
-										{record.grade}
-									</span>
-								) : record.grade === "F" ? (
-									<span style={{ color: "red" }}>
-										{record.grade}
-									</span>
-								) : (
-									<span style={{ color: "yellowGreen" }}>
-										{record.grade}
-									</span>
-								)}
+								<span style={{ color: "var(--color-primary)" }}>
+									{record.grade}
+								</span>
 								<MenuWrapper>
 									<FaEllipsisIcon
 										icon={faEllipsisVertical}
@@ -274,7 +286,6 @@ export default function StudentGradesPage() {
 											toggleMenu(record.id);
 										}}
 									/>
-
 									{openMenuId === record.id && (
 										<DropdownMenu>
 											<MenuButton
