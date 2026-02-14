@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260208134427_adding_To_Quiz_StartsAt_EndsAt")]
-    partial class adding_To_Quiz_StartsAt_EndsAt
+    [Migration("20260214040859_AddSubmissionTable")]
+    partial class AddSubmissionTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -110,6 +110,10 @@ namespace Data.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("due_date");
 
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("visible");
+
                     b.Property<int>("MaxGrade")
                         .HasColumnType("int")
                         .HasColumnName("max_grade");
@@ -126,6 +130,49 @@ namespace Data.Migrations
                     b.HasIndex("ClassId");
 
                     b.ToTable("assignments", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.AssignmentSubmission", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AssignmentId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("assignment_id");
+
+                    b.Property<string>("FileHash")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileStatus")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("file_status");
+
+                    b.Property<int?>("Grade")
+                        .HasColumnType("int")
+                        .HasColumnName("grade");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("assignment_submissions", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Class", b =>
@@ -306,15 +353,17 @@ namespace Data.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("educator_id");
 
-                    b.Property<DateTime?>("EndsAt")
-                        .HasColumnType("datetime(6)");
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("ends_at");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_published");
 
-                    b.Property<DateTime?>("StartsAt")
-                        .HasColumnType("datetime(6)");
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("starts_at");
 
                     b.Property<int>("TimeLimitInMinutes")
                         .HasColumnType("int")
@@ -330,6 +379,101 @@ namespace Data.Migrations
                     b.HasIndex("ClassId");
 
                     b.ToTable("quizzes", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.QuizSession", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("end_time");
+
+                    b.Property<string>("QuizId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("quiz_id");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("start_time");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuizId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("quiz_sessions", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.QuizSubmission", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("QuizId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("quiz_id");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<int>("TotalScore")
+                        .HasColumnType("int")
+                        .HasColumnName("total_score");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuizId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("quiz_submissions", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.QuizSubmissionAnswer", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("QuestionId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("question_id");
+
+                    b.Property<string>("QuizSubmissionId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("quiz_submission_id");
+
+                    b.Property<int>("SelectedAnswerIndex")
+                        .HasColumnType("int")
+                        .HasColumnName("selected_answer_index");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("QuizSubmissionId");
+
+                    b.ToTable("quiz_submission_answers", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.RefreshToken", b =>
@@ -483,6 +627,25 @@ namespace Data.Migrations
                     b.Navigation("Class");
                 });
 
+            modelBuilder.Entity("Domain.Entities.AssignmentSubmission", b =>
+                {
+                    b.HasOne("Domain.Entities.Assignment", "Assignment")
+                        .WithMany()
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.Class", b =>
                 {
                     b.HasOne("Domain.Entities.Tenant", "Tenant")
@@ -568,6 +731,63 @@ namespace Data.Migrations
                     b.Navigation("Class");
                 });
 
+            modelBuilder.Entity("Domain.Entities.QuizSession", b =>
+                {
+                    b.HasOne("Domain.Entities.Quiz", "Quiz")
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quiz");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.QuizSubmission", b =>
+                {
+                    b.HasOne("Domain.Entities.Quiz", "Quiz")
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quiz");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.QuizSubmissionAnswer", b =>
+                {
+                    b.HasOne("Domain.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.QuizSubmission", "QuizSubmission")
+                        .WithMany("Answers")
+                        .HasForeignKey("QuizSubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+
+                    b.Navigation("QuizSubmission");
+                });
+
             modelBuilder.Entity("Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Domain.Entities.User", "User")
@@ -616,6 +836,11 @@ namespace Data.Migrations
             modelBuilder.Entity("Domain.Entities.Quiz", b =>
                 {
                     b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.QuizSubmission", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>
