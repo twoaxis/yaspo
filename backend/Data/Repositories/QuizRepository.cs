@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,21 +25,39 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 
     public async Task<Quiz?> GetQuizById(string id, string classId)
     {
-        return await _context.Quizzes
+        var quiz = await _context.Quizzes
             .Include(q => q.Questions)
             .ThenInclude(q => q.Answers)
 			.Where(q => q.ClassId == classId)
 			.FirstOrDefaultAsync(q => q.Id == id);
-
+		
+		if (quiz != null)
+		{
+			foreach (var question in quiz.Questions)
+			{
+				question.Answers = question.Answers.OrderBy(a => a.Order).ToList();
+			}
+		}
+		
+		return quiz;
     }
 
 	public async Task<Quiz?> GetQuizById(string id)
 	{
-		return await _context.Quizzes
+		var quiz = await _context.Quizzes
 			.Include(q => q.Questions)
 			.ThenInclude(q => q.Answers)
 			.FirstOrDefaultAsync(q => q.Id == id);
-
+		
+		if (quiz != null)
+		{
+			foreach (var question in quiz.Questions)
+			{
+				question.Answers = question.Answers.OrderBy(a => a.Order).ToList();
+			}
+		}
+		
+		return quiz;
 	}
 
 	public async Task UpdateQuiz(string id, string title, bool isPublished, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, ICollection<Question> questions)
@@ -72,6 +90,23 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 	public async Task AddQuizSubmission(string id, string quizId, string userId, DateTime startTime, DateTime endTime)
 	{
 		_context.QuizSessions.Add(new QuizSession(id, quizId, userId, startTime, endTime));
+		await _context.SaveChangesAsync();
+	}
+
+	public async Task<QuizSession?> GetQuizSession(string quizId, string userId)
+	{
+		return await _context.QuizSessions.FirstOrDefaultAsync(qs => qs.QuizId == quizId && qs.UserId == userId);
+	}
+	public async Task DeleteQuizSession(string id)
+	{
+		await _context.QuizSessions.Where(qs => qs.Id == id).ExecuteDeleteAsync();
+	}
+	public async Task AddQuizSubmission(string id, string quizId, string userId, DateTime submittedAt, int totalScore, List<QuizSubmissionAnswer> answers)
+	{
+		await _context.QuizSubmissions.AddAsync(new QuizSubmission(id, quizId, userId, submittedAt, totalScore)
+		{
+			Answers = answers
+		});
 		await _context.SaveChangesAsync();
 	}
 }

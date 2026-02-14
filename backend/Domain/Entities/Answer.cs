@@ -12,6 +12,7 @@ public class Answer
     public string Text { get; set; } = null!;
     public string QuestionId { get; set; } = null!;
     public Question Question { get; set; } = null!;
+    public int Order { get; set; }
    
     public Answer() { }
 

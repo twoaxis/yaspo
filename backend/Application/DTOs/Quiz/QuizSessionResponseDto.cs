@@ -10,11 +10,11 @@ public class QuizSessionResponseDto
     public string Title { get; set; } = null!;
 
 	[JsonPropertyName("start_time")]
-	public DateTime StartTime;
+	public DateTime StartTime { get; set; } = DateTime.MinValue;
 
 	[JsonPropertyName("end_time")]
-	public DateTime EndTime;
+	public DateTime EndTime { get; set; } = DateTime.MinValue;
 
 	[JsonPropertyName("questions")]
-	public List<QuizSessionQuestionDto> Questions = [];
+	public List<QuizSessionQuestionDto> Questions { get; set; } = [];
 }

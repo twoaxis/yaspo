@@ -96,13 +96,16 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 				Points = q.Points
 			};
 
+			int answerIndex = 0;
 			foreach (var answer in q.Answers)
 			{
 				question.Answers.Add(new Answer
 				{
 					Id = Guid.NewGuid().ToString(),
-					Text = answer
+					Text = answer,
+					Order = answerIndex
 				});
+				answerIndex++;
 			}
 
 			questions.Add(question);
@@ -169,15 +172,16 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
             };
 
+            int answerIndex = 0;
             foreach (var answerText in question.Answers)
             {
-                
                 q.Answers.Add(new Answer
                 {
                     Id = Guid.NewGuid().ToString(),
                     Text = answerText,
-                  
+                    Order = answerIndex
                 });
+                answerIndex++;
             }
 
             newQuestions.Add(q);
@@ -213,8 +217,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		{
 			Id = quizSessionId,
 			Title = quiz.Title,
-			StartTime = startTime,
-			EndTime = endTime,
+			StartTime = startTime.ToUniversalTime(),
+			EndTime = endTime.ToUniversalTime(),
 			Questions = [.. quiz.Questions.Select(q => new QuizSessionQuestionDto
 			{
 				Id = q.Id,
@@ -228,6 +232,47 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		};
 	}
 
+	public async Task SubmitQuiz(string tenantId, string studentId, string quizId, List<QuizSubmissionAnswerDto> answers)
+	{
+		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (classes[0].Id != quiz.ClassId)
+		{
+			throw new InvalidTenantException();
+		}
+
+		var quizSession = await _quizRepository.GetQuizSession(quizId, studentId) ?? throw new InvalidOperationException();
+
+		var currentTime = DateTime.UtcNow;
+
+		if(currentTime < quizSession.StartTime || currentTime > quizSession.EndTime)
+		{
+			throw new InvalidOperationException();
+		}
+
+		var uuid = Guid.NewGuid().ToString();
+		int totalScore = 0;
+		List<QuizSubmissionAnswer> submissionAnswers = [];
+
+		foreach (var answer in answers)
+		{
+			var question = quiz.Questions.FirstOrDefault(q => q.Id == answer.QuestionId);
+			if (question != null && answer.SelectedAnswerIndex == question.CorrectAnswerIndex)
+			{
+				totalScore += question.Points;
+			}
+			submissionAnswers.Add(new QuizSubmissionAnswer
+			{
+				Id = Guid.NewGuid().ToString(),
+				QuestionId = answer.QuestionId,
+				SelectedAnswerIndex = answer.SelectedAnswerIndex
+			});
+		}
+
+		await _quizRepository.AddQuizSubmission(uuid, quizId, studentId, DateTime.UtcNow, totalScore, submissionAnswers);
+		await _quizRepository.DeleteQuizSession(quizSession.Id);
+	}
     public async Task DeleteQuiz(string quizId, string tenantId)
     {
 		var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();

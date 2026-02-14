@@ -1,10 +1,8 @@
 ﻿using Application.DTOs.Quiz;
 using Application.DTOs.Tenant;
 using Application.Services;
-using Domain.Entities;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -125,7 +123,39 @@ public class QuizController(QuizService quizService) : ControllerBase
 		}
 		try
 		{
-			await _quizService.StartQuiz(tenant!.Id, studentId, id);
+			var response = await _quizService.StartQuiz(tenant!.Id, studentId, id);
+			return Ok(response);
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidOperationException e)
+		{
+			Console.WriteLine(e);
+			return Forbid();
+		}
+		catch (QuizNotFoundException)
+		{
+			return NotFound();
+		}
+	}
+
+	[HttpPost("{id}/submit")]
+	[Authorize(Policy = "RequireStudent")]
+	public async Task<IActionResult> SubmitQuiz([FromRoute] string id, [FromBody] QuizSubmissionDto request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var studentId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _quizService.SubmitQuiz(tenant!.Id, studentId, id, request.Answers);
 			return Ok();
 		}
 		catch (InvalidTenantException)
