@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useParams, useNavigate, useOutletContext } from "react-router-dom";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
-import CreateNewAssignment from "./CreateNewAssignment";
 import Alert from "../../../../common/prompts/Alert";
+import { useState } from "react";
+import AssignmentService from "../../../../../services/assignment.service";
+
+const assignmentService = new AssignmentService();
 
 const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -66,18 +69,39 @@ const EditButton = styled(Button)`
 	padding: 0 15px;
 `;
 
-export default function AssignmentDetails({
-	assignment,
-	onEdit,
-	onDelete,
-	pendingDelete,
-}) {
-	const [editOpen, setEditOpen] = useState(false);
+export default function AssignmentDetails() {
+	const { id } = useParams();
+	const navigate = useNavigate();
+	const { assignments, loadAssignments, pendingDelete, setPendingDelete } =
+		useOutletContext();
+
 	const [showAlert, setShowAlert] = useState(false);
 
-	if (!assignment) return null;
+	const assignment = assignments.find((a) => a.id === id);
+
+	if (!assignments || assignments.length === 0) {
+		return <p>Loading assignment...</p>;
+	}
+
+	if (!assignment) {
+		return <p>Assignment not found</p>;
+	}
 
 	const due = assignment.due_date ? new Date(assignment.due_date) : null;
+
+	const handleDelete = async () => {
+		if (pendingDelete) return;
+		setPendingDelete(true);
+		try {
+			await assignmentService.deleteAssignment(id);
+			await loadAssignments();
+			navigate("/staff/assignments");
+		} catch (err) {
+			console.error(err);
+		} finally {
+			setPendingDelete(false);
+		}
+	};
 
 	return (
 		<Wrapper>
@@ -86,7 +110,7 @@ export default function AssignmentDetails({
 
 				<Actions>
 					<Button>View Submissions</Button>
-					<EditButton onClick={() => onEdit && onEdit(assignment)}>
+					<EditButton onClick={() => navigate("edit")}>
 						Edit
 					</EditButton>
 
@@ -120,27 +144,7 @@ export default function AssignmentDetails({
 					})}
 				</Due>
 			)}
-			{editOpen && (
-				<CreateNewAssignment
-					mode="update"
-					initialData={{
-						title: assignment.title,
-						description: assignment.description,
-						marks: assignment.max_grade,
-						date: {
-							fullDate: new Date(assignment.due_date),
-							date: new Date(
-								assignment.due_date,
-							).toLocaleDateString("en-US"),
-						},
-					}}
-					onFinish={(data) => {
-						console.log("Updated data:", data);
-						setEditOpen(false);
-					}}
-					onCancel={() => setEditOpen(false)}
-				/>
-			)}
+
 			{showAlert && (
 				<Alert
 					title="Delete assignment"
@@ -148,10 +152,7 @@ export default function AssignmentDetails({
 					status="error"
 					button="Delete"
 					onClose={() => setShowAlert(false)}
-					onContinue={() => {
-						onDelete && onDelete(assignment.id);
-						setShowAlert(false);
-					}}
+					onContinue={handleDelete}
 				/>
 			)}
 		</Wrapper>

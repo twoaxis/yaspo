@@ -6,6 +6,8 @@ import DateModal from "./DateModel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarAlt, faX } from "@fortawesome/free-solid-svg-icons";
 import ErrorNotice from "../../../../common/notice/Error";
+import { useNavigate, useParams, useOutletContext } from "react-router-dom";
+import AssignmentService from "../../../../../services/assignment.service";
 
 const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -102,20 +104,33 @@ const CheckBoxInput = styled.input`
 `;
 
 export default function CreateNewAssignment({
-	onFinish,
-	onCancel,
 	mode = "create",
-	initialData = {},
-	pending = false,
 }) {
 	const [openDate, setOpenDate] = useState(false);
-	const [title, setTitle] = useState(initialData.title || "");
+	const navigate = useNavigate();
+	const { id } = useParams();
+	const { assignments, loadAssignments } = useOutletContext();
+	const assignment = assignments.find((a) => a.id === id);
+
+	const [title, setTitle] = useState(assignment?.title || "");
 	const [description, setDescription] = useState(
-		initialData.description || "",
+		assignment?.description || "",
 	);
-	const [marks, setMarks] = useState(initialData.marks || "");
-	const [date, setDate] = useState(initialData.date || null);
-	const [visible, setVisible] = useState(initialData.visible ?? false);
+	const [marks, setMarks] = useState(assignment?.max_grade || "");
+	const [date, setDate] = useState(
+		assignment?.due_date
+			? {
+					fullDate: new Date(assignment.due_date),
+					date: new Date(assignment.due_date).toLocaleDateString(
+						"en-US",
+					),
+				}
+			: null,
+	);
+	const [visible, setVisible] = useState(assignment?.visible ?? false);
+	const [pending, setPending] = useState(false);
+
+	const assignmentService = new AssignmentService();
 
 	const marksError =
 		marks !== "" && (Number(marks) <= 0 || Number(marks) > 100);
@@ -126,6 +141,35 @@ export default function CreateNewAssignment({
 		Number(marks) > 0 &&
 		Number(marks) <= 100 &&
 		date?.fullDate;
+
+	const handleSubmit = async () => {
+		if (!isFormValid || pending) return; 
+		setPending(true);
+		try {
+			const payload = {
+				title,
+				description,
+				max_grade: Number(marks),
+				due_date: date.fullDate,
+				visible,
+			};
+
+			if (mode === "create") {
+				const created =
+					await assignmentService.createAssignment(payload);
+				await loadAssignments();
+				navigate(`../${created.id}/finish`, { replace: true });
+			} else {
+				await assignmentService.updateAssignment(id, payload);
+				await loadAssignments();
+				navigate("/staff/assignments");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			setPending(false);
+		}
+	};
 
 	return (
 		<Wrapper>
@@ -147,7 +191,13 @@ export default function CreateNewAssignment({
 				</Group>
 
 				<Group>
-					<Label style={{ height: "150px", display: "flex", justifyContent: "flex-start" }}>
+					<Label
+						style={{
+							height: "150px",
+							display: "flex",
+							justifyContent: "flex-start",
+						}}
+					>
 						Description:
 					</Label>
 					<TextArea
@@ -211,7 +261,7 @@ export default function CreateNewAssignment({
 			<Actions>
 				<button
 					className="cancel"
-					onClick={onCancel}
+					onClick={() => navigate("/staff/assignments")}
 					disabled={pending}
 				>
 					<FontAwesomeIcon icon={faX} size="18" /> Cancel
@@ -219,16 +269,7 @@ export default function CreateNewAssignment({
 
 				<Button
 					disabled={!isFormValid || pending}
-					onClick={() =>
-						onFinish &&
-						onFinish({
-							title,
-							description,
-							marks,
-							date: date.fullDate,
-							visible,
-						})
-					}
+					onClick={handleSubmit}
 				>
 					{pending
 						? "Processing..."
