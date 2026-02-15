@@ -63,7 +63,7 @@ export default function UpdateVisibility({ onDismiss, sheetId }) {
 							onChange={(e) => setvisible(e.target.checked)
 							}
 						/>
-					<label htmlFor="visible">Change Visibility</label>
+					<label htmlFor="visible">Visibility</label>
 						</CheckDiv>
 
 					<ButtonContainer type="submit">
