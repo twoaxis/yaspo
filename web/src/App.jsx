@@ -26,6 +26,7 @@ import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
 import Announcementstudent from "./ui/app/single-class/student/announcements/Announcements";
 import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
+import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
 
 export default function App() {
 	const Redirect = () => {
@@ -92,6 +93,10 @@ export default function App() {
 				{
 					path: "gradesheets",
 					element: <GradeSheets />,
+				},
+				{
+					path: "gradesheets/:id",
+					element: <StudentGradesPage />,
 				},
 				{
 					path: "assignments",
