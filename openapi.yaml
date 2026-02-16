@@ -1036,6 +1036,12 @@ paths:
                   type: string
                 is_published:
                   type: boolean
+                starts_at:
+                  type: string
+                  format: date-time
+                ends_at:
+                  type: string
+                  format: date-time
                 time_limit_in_minutes:
                   type: integer
                   minimum: 1
@@ -1178,6 +1184,12 @@ paths:
                   type: string
                 is_published:
                   type: boolean
+                starts_at:
+                  type: string
+                  format: date-time
+                ends_at:
+                  type: string
+                  format: date-time
                 time_limit_in_minutes:
                   type: integer
                   minimum: 1
