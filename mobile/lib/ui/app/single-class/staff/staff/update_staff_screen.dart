@@ -80,7 +80,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
-        iconColor: colorScheme.primary,
+        iconColor: Theme.of(context).colorScheme.primary,
         text: "Staff must have at least one permission",
         onComplete: (_) {},
       );
@@ -120,6 +120,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
               name: nameController.text.trim(),
               email: emailController.text.trim(),
               permissions: selectedPermissions.toList(),
+              createdAt: widget.staff.createdAt,
             ),
           );
           Navigator.pop(context);
@@ -190,9 +191,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -211,8 +210,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                           labelText: "E-mail",
                           hintText: '',
                           textInputAction: TextInputAction.done,
-                          validator: (input) =>
-                              validateEmail(input, isSubmitted: emailSubmitted),
+                          validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
                         ),
                         const SizedBox(height: 6),
                         CheckboxListTile(
@@ -245,8 +243,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                               ),
                             ),
                             value: autoGeneratePassword,
-                            onChanged: (v) =>
-                                setState(() => autoGeneratePassword = v!),
+                            onChanged: (v) => setState(() => autoGeneratePassword = v!),
                           ),
                           if (!autoGeneratePassword)
                             ThemedInputField(
@@ -266,8 +263,7 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                               ),
                             ),
                             value: sendInstructions,
-                            onChanged: (v) =>
-                                setState(() => sendInstructions = v!),
+                            onChanged: (v) => setState(() => sendInstructions = v!),
                           ),
                         ],
                         Divider(
@@ -289,24 +285,15 @@ class _UpdateStaffScreenState extends State<UpdateStaffScreen> {
                             return CheckboxListTile(
                               controlAffinity: ListTileControlAffinity.leading,
                               checkColor: Theme.of(context).colorScheme.surface,
-                              controlAffinity:
-                              ListTileControlAffinity.leading,
-                              checkColor: colorScheme.surface,
                               contentPadding: EdgeInsets.zero,
                               title: Text(
                                 permission.name
                                     .replaceAll('_', ' ')
                                     .toLowerCase()
                                     .split(' ')
-                                    .map(
-                                      (e) =>
-                                          e[0].toUpperCase() + e.substring(1),
-                                    )
+                                    .map((e) => e[0].toUpperCase() + e.substring(1))
                                     .join(' '),
-                                style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                               value:

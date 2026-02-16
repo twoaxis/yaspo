@@ -5,12 +5,14 @@ class Staff{
   final String name;
   final String email;
   final List<Permission> permissions;
+  final String createdAt;
 
   Staff({
     required this.id,
     required this.name,
     required this.email,
-    required this.permissions
+    required this.permissions,
+    required this.createdAt,
   });
 
   factory Staff.fromJson(Map<String, dynamic> json) {
@@ -21,11 +23,12 @@ class Staff{
       permissions: (json['permissions'] as List<dynamic>)
           .map((p) => Permission.values.firstWhere((e) => e.name == p))
           .toList(),
+      createdAt: json['created_at'],
     );
   }
 
 
   factory Staff.empty() {
-    return Staff(id: "", name: "" , email: "" , permissions: []);
+    return Staff(id: "", name: "" , email: "" , permissions: [] , createdAt: "");
   }
 }

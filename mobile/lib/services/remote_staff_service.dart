@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 
@@ -21,13 +22,23 @@ class RemoteStaffService extends StaffService {
     String email,
     bool autoGenerate,
     String? password,
-  ) async {
+    bool? sendInstructions, {
+    List<String>? permissions,
+  }) async {
     Map<String, dynamic> data = {
       'name': name,
       'email': email,
       'autogenerate_password': autoGenerate,
     };
-    if (!autoGenerate) data['password'] = password;
+
+    if (permissions != null) {
+      data['permissions'] = permissions;
+    }
+
+    if (!autoGenerate) {
+      data['password'] = password;
+      data['send_instructions'] = sendInstructions;
+    }
     try {
       var response = await authenticatedDio.put('/staff', data: data);
       if (response.statusCode == 200) {
@@ -35,7 +46,8 @@ class RemoteStaffService extends StaffService {
           id: response.data['id'],
           name: name,
           email: email,
-          permissions: [],
+          permissions: permissions?.map((e) => Permission.values.byName(e)).toList() ?? [],
+          createdAt: DateTime.now().toString(),
         );
       }
     } on DioException catch (e) {
@@ -60,10 +72,14 @@ class RemoteStaffService extends StaffService {
   @override
   Future<void> updateStaff(
     String id, {
-    String? name, String? email,
-    bool updatePermissions = false, List<String>? permissions,
-    bool changePassword = false, bool autoGeneratePassword = true,
-    String? password, bool sendInstructions = false,
+    String? name,
+    String? email,
+    bool updatePermissions = false,
+    List<String>? permissions,
+    bool changePassword = false,
+    bool autoGeneratePassword = true,
+    String? password,
+    bool sendInstructions = false,
   }) async {
     Map<String, dynamic> data = {};
     if (name != null) data['name'] = name;

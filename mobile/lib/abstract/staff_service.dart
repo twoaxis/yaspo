@@ -5,8 +5,9 @@ abstract class StaffService {
 
   Future<Staff> addStaff(
     String name, String email,
-    bool autoGenerate, String? password,
-  );
+    bool autoGenerate, String? password, bool? sendInstructions, {
+    List<String>? permissions,
+  });
 
   Future<void> deleteStaff(String id);
 
