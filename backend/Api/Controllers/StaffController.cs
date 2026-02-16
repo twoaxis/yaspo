@@ -30,6 +30,36 @@ public class StaffController(StaffService staffService) : ControllerBase
 		return Ok(staff);
 	}
 
+	[HttpGet("{id}")]
+	[Authorize(Policy = "RequireStaff")]
+	public async Task<IActionResult> GetStaff([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			var staff = await _staffService.GetStaff(tenant!.Id, id);
+			return Ok(staff);
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return Forbid();
+		}
+	}
+
 	[HttpPut]
 	[Authorize(Policy = "RequireStaff")]
 	public async Task<IActionResult> AddStaff([FromBody] AddStaffRequestDTO request)
@@ -63,32 +93,8 @@ public class StaffController(StaffService staffService) : ControllerBase
 
     [HttpPatch("{id}")]
     [Authorize(Policy = "RequireManageStaff")]
-    public async Task<IActionResult> UpdateStaff([FromRoute] string id, [FromBody] UpdateStaffRequestDTO request)
+    public async Task<IActionResult> UpdateStaffInfo([FromRoute] string id, [FromBody] UpdateStaffInfoRequestDTO request)
     {
-        bool hasAnyValue = typeof(UpdateStaffRequestDTO).GetProperties()
-            .Any(prop =>
-            {
-                var value = prop.GetValue(request);
-                if (value == null)
-                    return false;
-
-                if (prop.PropertyType == typeof(string))
-                    return !string.IsNullOrEmpty((string?)value);
-
-                if (prop.PropertyType == typeof(List<string>))
-                    return ((ICollection<string>?)value)?.Count > 0;
-
-                if (prop.PropertyType == typeof(bool))
-                    return (bool)value;
-
-                return true;
-            });
-
-        if (!hasAnyValue)
-        {
-            return BadRequest();
-        }
-
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
         if (!ModelState.IsValid)
@@ -98,7 +104,41 @@ public class StaffController(StaffService staffService) : ControllerBase
 
         try
         {
-            await _staffService.UpdateStaff(id, tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.RegeneratePassword, request.Password, request.Permissions);
+            await _staffService.UpdateStaffInfo(id, tenant!.Id, request.Name, request.Email, request.Permissions);
+            return Ok();
+        }
+        catch (UserNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidTenantException)
+        {
+            return Forbid();
+        }
+        catch (UserExistsException)
+        {
+            return Conflict();
+        }
+        catch (InvalidPermissionException)
+        {
+            return BadRequest();
+        }
+    }
+
+    [HttpPost("{id}/password")]
+    [Authorize(Policy = "RequireManageStaff")]
+    public async Task<IActionResult> ResetStaffPassword([FromRoute] string id, [FromBody] ResetStaffPasswordRequestDTO request)
+    {
+        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        try
+        {
+            await _staffService.ResetStaffPassword(id, tenant!.Id, tenant.Name, request.AutogeneratePassword, request.Password, request.SendInstructions);
             return Ok();
         }
         catch (UserNotFoundException)
@@ -110,10 +150,6 @@ public class StaffController(StaffService staffService) : ControllerBase
             return Forbid();
         }
         catch (InvalidCredentialsException)
-        {
-            return BadRequest();
-        }
-        catch (InvalidPermissionException)
         {
             return BadRequest();
         }

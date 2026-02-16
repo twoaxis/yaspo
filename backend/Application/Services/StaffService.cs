@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Student;
+﻿using Application.DTOs.Staff;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -30,11 +30,32 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
-                Permissions = permissions
+                Permissions = permissions,
+                CreatedAt = user.CreatedAt
             }); 
 		}
 
 		return list;
+	}
+
+	public async Task<StaffDTO> GetStaff(string tenantId, string staffId)
+	{
+		var staff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
+
+		if (staff.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if (staff.Type != UserType.STAFF)
+			throw new InvalidUserTypeException();
+
+		return new StaffDTO()
+		{
+			Id = staff.Id,
+			Name = staff.Name,
+			Email = staff.Email,
+			CreatedAt = staff.CreatedAt,
+			Permissions = staff.Permissions.Select(p => p.Type.ToString()).ToList()
+		};
 	}
 
 	public async Task<string> AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions, ICollection<string> permissions)
@@ -97,7 +118,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
     }
 
-    public async Task UpdateStaff(string staffId, string tenantName, string tenantId, TenantType tenantType, string name, string email, bool regeneratePassword, string password, ICollection<string> permissions)
+    public async Task UpdateStaffInfo(string staffId, string tenantId, string? name, string? email, ICollection<string>? permissions)
     {
         var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
 
@@ -110,44 +131,18 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
             throw new InvalidUserTypeException();
         }
 
-        string newPassword = "";
-        bool changedPassword = false;
-        if (regeneratePassword)
-        {
-            newPassword = GenerateRandomPassword();
-            changedPassword = true;
-        }
-        else
-        {
-            if (!string.IsNullOrEmpty(password))
-            {
-                newPassword = password;
-                changedPassword = true;
-            }
-        }
-        var hashedPassword = changedPassword ? BCrypt.Net.BCrypt.HashPassword(newPassword, 10) : existingStaff.Password;
-
-        var oldEmail = existingStaff.Email;
-
         var updatedName = string.IsNullOrEmpty(name) ? existingStaff.Name : name;
         var updatedEmail = string.IsNullOrEmpty(email) ? existingStaff.Email : email;
 
-        bool emailChanged = !string.IsNullOrWhiteSpace(email) && !string.Equals(oldEmail, updatedEmail, StringComparison.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(email))
+        {
+            var userByEmail = await _userRepository.GetUserByEmail(email);
+            if (userByEmail != null && userByEmail.Id != staffId)
+            {
+                throw new UserExistsException();
+            }
+        }
 
-        if (changedPassword && emailChanged)
-        {
-            _emailProvider.SendEmail(oldEmail, "Credentials Changed", $"Your email and password for {tenantName} have been changed. Your new email is: {updatedEmail} and your new password is: {newPassword}");
-            _emailProvider.SendEmail(updatedEmail, "Credentials Changed", $"Your email and password for {tenantName} have been changed. Your new email is: {updatedEmail} and your new password is: {newPassword}");
-        }
-        else if (emailChanged)
-        {
-            _emailProvider.SendEmail(oldEmail, "Email Changed", $"Your email for {tenantName} has been changed. Your new email is: {updatedEmail}");
-            _emailProvider.SendEmail(updatedEmail, "Email Changed", $"Your email for {tenantName} has been changed. Your new email is: {updatedEmail}");
-        }
-        else if (changedPassword)
-        {
-            _emailProvider.SendEmail(oldEmail, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
-        }
 
         List<Permission> Permissions = new List<Permission>();
 
@@ -168,10 +163,46 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
                     UserId = staffId
                 });
             }
-
         }
-        await _userRepository.UpdateUser(staffId, updatedName, updatedEmail, hashedPassword, Permissions);
+        await _userRepository.UpdateUser(staffId, updatedName, updatedEmail, existingStaff.Password, Permissions);
     }
+
+    public async Task ResetStaffPassword(string staffId, string tenantId, string tenantName, bool autogeneratePassword, string? password, bool sendInstructions)
+    {
+        var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
+
+        if (existingStaff.TenantId != tenantId)
+        {
+            throw new InvalidTenantException();
+        }
+        if (existingStaff.Type != UserType.STAFF)
+        {
+            throw new InvalidUserTypeException();
+        }
+
+        string newPassword;
+        if (autogeneratePassword)
+        {
+            newPassword = GenerateRandomPassword();
+        }
+        else
+        {
+            if (string.IsNullOrEmpty(password))
+            {
+                throw new InvalidCredentialsException();
+            }
+            newPassword = password;
+        }
+        var hashedPassword = BCrypt.Net.BCrypt.HashPassword(newPassword, 10);
+
+        if (autogeneratePassword || sendInstructions)
+        {
+            _emailProvider.SendEmail(existingStaff.Email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
+        }
+
+        await _userRepository.UpdateUser(staffId, existingStaff.Name, existingStaff.Email, hashedPassword, existingStaff.Permissions.ToList());
+    }
+
 
 
     public async Task DeleteStaff(string staffId, string tenantId)
