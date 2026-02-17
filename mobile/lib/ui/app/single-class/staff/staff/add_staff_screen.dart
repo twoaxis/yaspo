@@ -71,12 +71,13 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     setState(() => isSubmitting = true);
     try {
       var newStaff = await GetIt.I<StaffService>().addStaff(
-          nameController.text.trim(),
-          emailController.text.trim(),
-          autoGeneratePassword,
-          autoGeneratePassword ? null : passwordController.text.trim(),
-          sendInstructions,
-          permissions: selectedPermissions.map((e) => e.name).toList());
+        nameController.text.trim(),
+        emailController.text.trim(),
+        autoGeneratePassword,
+        autoGeneratePassword ? null : passwordController.text.trim(),
+        sendInstructions,
+        permissions: selectedPermissions.toList(),
+      );
 
       if (!mounted) return;
 
@@ -174,11 +175,12 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                           hintText: "ahmedElbelehy@twoaxis.org",
                           validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
                         ),
-                        const SizedBox(height: 10),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(context).colorScheme.primary.withAlpha(204),
+                          activeColor: Theme.of(
+                            context,
+                          ).colorScheme.primary.withAlpha(204),
                           checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Autogenerate a password",
@@ -202,12 +204,13 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             textInputAction: TextInputAction.done,
                             hintText: "•••••••••••••••••",
                           ),
-                          const SizedBox(height: 10),
                         ],
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(context).colorScheme.primary.withAlpha(204),
+                          activeColor: Theme.of(
+                            context,
+                          ).colorScheme.primary.withAlpha(204),
                           checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Send user instructions on how to login.",
@@ -268,7 +271,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             );
                           }).toList(),
                         ),
-                        const SizedBox(height: 20),
+                        SizedBox(height: 20),
                       ],
                     ),
                   ),
@@ -278,7 +281,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onPressed: submitStaff,
                   enabled: !isSubmitting && isFormValid,
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
               ],
             ),
           ),

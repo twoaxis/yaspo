@@ -4,6 +4,7 @@ import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_widget.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StaffScreen extends StatefulWidget {
@@ -118,23 +119,43 @@ class _StaffScreenState extends State<StaffScreen> {
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 16),
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: staffs.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 16),
-      itemBuilder: (context, index) {
-        var staff = staffs[index];
-        return StaffWidget(
-          staff: staff,
-          onDelete: () {
-            setState(() {
-              staffs.removeWhere((s) => s.id == staff.id);
-            });
-          },
-          onUpdate: _updateStaff,
-        );
-      },
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline,
+          width: 1,
+        ),
+      ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: staffs.length,
+        separatorBuilder: (context, index) => Divider(
+          color: Theme.of(context).colorScheme.outline,
+          height: 2,
+        ),
+        itemBuilder: (context, index) {
+          var staff = staffs[index];
+          return StaffWidget(
+            staff: staff,
+            onDelete: () {
+              setState(() {
+                staffs.removeWhere((s) => s.id == staff.id);
+              });
+              showTimedModalNotice(
+                context: context,
+                duration: const Duration(seconds: 3),
+                icon: Icons.check_circle_outline,
+                iconColor: Theme.of(context).colorScheme.tertiary,
+                text: "Staff deleted successfully",
+                onComplete: (_) {},
+              );
+            },
+            onUpdate: _updateStaff,
+          );
+        },
+      ),
     );
   }
 }

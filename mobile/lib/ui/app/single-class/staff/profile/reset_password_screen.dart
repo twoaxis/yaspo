@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -8,12 +10,11 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
-  final Student student;
+  final Student? student;
+  final Staff? staff;
 
-  const ResetPasswordScreen({
-    super.key,
-    required this.student,
-  });
+  const ResetPasswordScreen({super.key, this.student, this.staff})
+    : assert(student != null || staff != null);
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenUIState();
@@ -38,12 +39,21 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
     setState(() => isSubmitting = true);
 
     try {
-      await GetIt.I<StudentService>().resetStudentPassword(
-        widget.student.id,
-        autoGeneratePassword,
-        autoGeneratePassword ? null : passwordController.text.trim(),
-        autoGeneratePassword ? null : sendInstructions,
-      );
+      if (widget.student != null) {
+        await GetIt.I<StudentService>().resetStudentPassword(
+          widget.student!.id,
+          autoGeneratePassword,
+          autoGeneratePassword ? null : passwordController.text.trim(),
+          autoGeneratePassword ? null : sendInstructions,
+        );
+      } else {
+        await GetIt.I<StaffService>().resetStuffPassword(
+          widget.staff!.id,
+          autoGeneratePassword,
+          autoGeneratePassword ? null : passwordController.text.trim(),
+          autoGeneratePassword ? null : sendInstructions,
+        );
+      }
 
       if (!mounted) return;
 
@@ -101,7 +111,7 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
                     ),
                   ),
                   Text(
-                    widget.student.name,
+                    widget.student?.name ?? widget.staff!.name,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -154,9 +164,7 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
                         "Send user instructions on how to login.",
                         style: TextStyle(
                           color: autoGeneratePassword
-                              ? Theme.of(context)
-                              .colorScheme
-                              .onSurfaceVariant
+                              ? Theme.of(context).colorScheme.onSurfaceVariant
                               : Theme.of(context).colorScheme.onSurface,
                           fontSize: 16,
                         ),

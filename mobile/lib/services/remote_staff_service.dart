@@ -23,7 +23,7 @@ class RemoteStaffService extends StaffService {
     bool autoGenerate,
     String? password,
     bool? sendInstructions, {
-    List<String>? permissions,
+    List<Permission>? permissions,
   }) async {
     Map<String, dynamic> data = {
       'name': name,
@@ -32,7 +32,7 @@ class RemoteStaffService extends StaffService {
     };
 
     if (permissions != null) {
-      data['permissions'] = permissions;
+      data['permissions'] = permissions.map((e) => e.name).toList();
     }
 
     if (!autoGenerate) {
@@ -46,7 +46,7 @@ class RemoteStaffService extends StaffService {
           id: response.data['id'],
           name: name,
           email: email,
-          permissions: permissions?.map((e) => Permission.values.byName(e)).toList() ?? [],
+          permissions: permissions ?? [],
           createdAt: DateTime.now().toString(),
         );
       }
@@ -74,28 +74,13 @@ class RemoteStaffService extends StaffService {
     String id, {
     String? name,
     String? email,
-    bool updatePermissions = false,
-    List<String>? permissions,
-    bool changePassword = false,
-    bool autoGeneratePassword = true,
-    String? password,
-    bool sendInstructions = false,
+    List<Permission>? permissions,
   }) async {
     Map<String, dynamic> data = {};
     if (name != null) data['name'] = name;
     if (email != null) data['email'] = email;
-
-    if (updatePermissions) {
-      data['permissions'] = permissions ?? [];
-    }
-
-    if (changePassword) {
-      data['autogenerate_password'] = autoGeneratePassword;
-
-      if (!autoGeneratePassword) {
-        data['password'] = password;
-      }
-      data['sendInstructions'] = sendInstructions;
+    if (permissions != null) {
+      data['permissions'] = permissions.map((e) => e.name).toList();
     }
 
     try {
@@ -110,6 +95,29 @@ class RemoteStaffService extends StaffService {
       }
     } catch (e) {
       rethrow;
+    }
+  }
+
+  @override
+  Future<void> resetStuffPassword(
+    String id,
+    bool autoGenerate,
+    String? password,
+    bool? sendInstructions,
+  ) async {
+    Map<String, dynamic> data = {'autogenerate_password': autoGenerate};
+    if (!autoGenerate) {
+      data['password'] = password;
+      data['send_instructions'] = sendInstructions;
+    }
+    var response = await authenticatedDio.post(
+      '/staff/$id/password',
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      return;
+    } else {
+      throw Exception('Failed to reset password');
     }
   }
 }
