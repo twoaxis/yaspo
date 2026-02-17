@@ -1,0 +1,35 @@
+basic:
+  id: basic
+  name: Basic
+  type: single-class
+  price: 9.99
+  limits:
+    staff:
+      total: 3
+      admins: 0
+      educators: 3
+    students: 30
+
+pro:
+  id: pro
+  name: Pro
+  type: single-class
+  price: 19.99
+  limits:
+    staff:
+      total: 10
+      admins: 10
+      educators: 10
+    students: 100
+
+premium:
+  id: premium
+  name: Premium
+  type: single-class
+  price: 49.99
+  limits:
+    staff:
+      total: 20
+      admins: 20
+      educators: 20
+    students: 300
