@@ -141,6 +141,9 @@ export default function Login() {
 					/>
 				</Inputs>
 				<SubmitBtn type="submit" width="100%">Log In</SubmitBtn>
+				<Para style={{ marginTop: "15px" }}>
+					Don't have an account? <Span to="/auth/signup">Sign up</Span>
+				</Para>
 				<Para>
 					By logging, you are agreeing to our <Span to="https://yaspo.twoaxis.org/terms">Terms of Service</Span> and 
 					<Span to="https://yaspo.twoaxis.org/privacy"> Privacy Policy</Span>

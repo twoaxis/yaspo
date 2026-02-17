@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import styled from "styled-components";
 import Button from "../../common/input/Button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, NavLink } from "react-router-dom";
 import InputField from "../../common/input/InputField";
 import AuthService from "../../../services/auth.service";
 import { UserExistsError } from "../../../errors/auth.errors";
@@ -57,6 +57,16 @@ const Terms = styled.p`
 	color: #666;
 	a {
 		color: black;
+	}
+`;
+
+const Span = styled(NavLink)`
+	text-decoration: underline;
+	cursor: pointer;
+	transition: all 150ms ease-in-out;
+	color: var(--color-text);
+	&:hover {
+		color: var(--color-primary);
 	}
 `;
 
@@ -151,6 +161,9 @@ export default function Signup() {
 					<Terms>
 						By creating an account, you are agreeing to our <br />
 						<a href="https://yaspo.twoaxis.org/terms">Terms of Service</a> and <a href="https://yaspo.twoaxis.org/privacy">Privacy Policy</a>.
+					</Terms>
+					<Terms style={{ marginTop: "15px" }}>
+						Already have an account? <Span to="/auth/login">Log in</Span>
 					</Terms>
 				</Form>
 			</LeftSection>

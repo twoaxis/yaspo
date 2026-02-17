@@ -15,7 +15,7 @@ import AssignmentDetails from "./ui/app/single-class/staff/assignments/Assignmen
 import FinishAssignment from "./ui/app/single-class/staff/assignments/FinishAssignment";
 import StudentsPage from "./ui/app/single-class/staff/students/StudentsPage";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
-import Notfound from "./ui/app/single-class/staff/notfound/NotfoundPage";
+import NotFoundPage from "./ui/common/pages/notfound/NotFoundPage";
 import UserContext from "./context/UserContext";
 import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
@@ -145,7 +145,7 @@ export default function App() {
 				},
 				{
 					path: "*",
-					element: <Notfound />,
+					element: <NotFoundPage />,
 				},
 			],
 		},
@@ -196,6 +196,10 @@ export default function App() {
 		{
 			path: "/onboarding",
 			element: <OnboardingFlow />,
+		},
+		{
+			path: "*",
+			element: <NotFoundPage />,
 		},
 	]);
 
