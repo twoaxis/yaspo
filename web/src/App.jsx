@@ -28,6 +28,7 @@ import Announcementstudent from "./ui/app/single-class/student/announcements/Ann
 import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
 import StaffPage from "./ui/app/single-class/staff/staff/StaffPage";
 import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
+import ProfilePage from "./ui/common/pages/profile/ProfilePage";
 
 export default function App() {
 	const Redirect = () => {
@@ -96,6 +97,10 @@ export default function App() {
 					element: <GradeSheets />,
 				},
 				{
+					path: "profile",
+					element: <ProfilePage />,
+				},
+				{
 					path: "gradesheets/:id",
 					element: <StudentGradesPage />,
 				},
@@ -160,6 +165,10 @@ export default function App() {
 				{
 					path: "announcements",
 					element: <Announcementstudent />,
+				},
+				{
+					path: "profile",
+					element: <ProfilePage />,
 				},
 			],
 		},

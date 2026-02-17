@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { UserExistsError } from "../errors/auth.errors";
 import { logOut } from "../util/auth.util";
+import authenticatedAxios from "../lib/authenticated-client";
 
 class AuthService {
 	async signUp(name, email, password) {
@@ -15,15 +16,15 @@ class AuthService {
 
 			return response.data;
 		}
-		catch(error) {
-			if(error instanceof AxiosError && error.response.status === 409) {
+		catch (error) {
+			if (error instanceof AxiosError && error.response.status === 409) {
 				throw new UserExistsError();
 			}
 			else throw error;
 		}
 
 	}
-	async login( email, password) {
+	async login(email, password) {
 		try {
 			const response = await axios(`${import.meta.env.VITE_API}/auth/login`, {
 				method: "POST",
@@ -35,13 +36,29 @@ class AuthService {
 
 			return response.data;
 		}
-		catch(error) {
-			if(error instanceof AxiosError && error.response.status === 401) {
+		catch (error) {
+			if (error instanceof AxiosError && error.response.status === 401) {
 				throw new UserExistsError();
 			}
 			else throw error;
 		}
 
+	}
+
+	async logout() {
+		try {
+			await authenticatedAxios.post("/auth/logout", {
+				refresh_token: localStorage.getItem("refresh_token"),
+			});
+		} catch (error) {
+			console.error("Logout error:", error);
+		} finally {
+			localStorage.removeItem("access_token");
+			localStorage.removeItem("refresh_token");
+
+			const logoutCb = logOut();
+			if (logoutCb) logoutCb();
+		}
 	}
 
 	async forceRefresh() {
@@ -52,7 +69,7 @@ class AuthService {
 				headers: {
 					"Content-Type": "application/json"
 				},
-  				data: { "refresh_token": localStorage.getItem("refresh_token") }
+				data: { "refresh_token": localStorage.getItem("refresh_token") }
 			});
 
 			localStorage.setItem("access_token", response.data["access_token"]);
@@ -60,8 +77,8 @@ class AuthService {
 
 			return response.data["access_token"];
 		}
-		catch(error) {
-			if(error instanceof AxiosError && error.response.status === 401) {
+		catch (error) {
+			if (error instanceof AxiosError && error.response.status === 401) {
 
 				localStorage.removeItem("access_token");
 				localStorage.removeItem("refresh_token");

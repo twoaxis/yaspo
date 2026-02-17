@@ -1,5 +1,5 @@
 import { faCircleUser, faGear } from '@fortawesome/free-solid-svg-icons';
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import styled from "styled-components";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -59,12 +59,21 @@ const ItemName = styled("p")`
 	font-weight: 100;
 	font-size: 15px;
 `;
-const SidebarProfile = styled("div")`
+const SidebarProfile = styled(Link)`
 	width: 100%;
-	height: 80px;
-	padding: 0 10px 0 5px;
+	height: 70px;
+	padding: 0 20px;
+	margin: 10px 0;
+	border-radius: 20px;
 	display: flex;
 	align-items: center;
+	color: black;
+	text-decoration: none;
+
+	&:hover {
+		background: #ddd;
+		paddi
+	}
 `;
 const SidebarProfileDetails = styled("div")`
 	width: 50%;
@@ -82,14 +91,13 @@ const ProfileName = styled("p")`
 	font-size: 15px;
 `;
 const SidebarProfileSettings = styled("div")`
-	width: 10%;
 `;
 const SettingsIcon = styled(FontAwesomeIcon)`
 	width: 18px;
 	height: auto;
 `;
 
-export default function Sidebar({ tenant, name, routes }) {
+export default function Sidebar({ tenant, type, name, routes }) {
 
 	return (
 		<>
@@ -98,14 +106,14 @@ export default function Sidebar({ tenant, name, routes }) {
 					<Title>{tenant}</Title>
 				</SidebarTitle>
 				<SidebarList>
-					{routes.map(({route, label, icon}) => 
-					<ListItem to={route}>
-						<ItemIcon icon={icon} />
-						<ItemName>{label}</ItemName>
-					</ListItem>
+					{routes.map(({ route, label, icon }) =>
+						<ListItem to={route}>
+							<ItemIcon icon={icon} />
+							<ItemName>{label}</ItemName>
+						</ListItem>
 					)}
 				</SidebarList>
-				<SidebarProfile>
+				<SidebarProfile to={`/${type.toLowerCase()}/profile`}>
 					<SidebarProfileDetails>
 						<ProfileAvatar icon={faCircleUser} />
 						<ProfileName>{name}</ProfileName>

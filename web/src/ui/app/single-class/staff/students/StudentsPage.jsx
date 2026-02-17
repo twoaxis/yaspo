@@ -16,8 +16,6 @@ import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 
-
-
 export default function StudentsPage() {
 	const studentservice = new StudentService();
 	const { students, setStudents } = useContext(StudentContext);
@@ -273,7 +271,7 @@ const StudentItem = styled.div`
 
 	&:hover {
 		background-color: ${({ active }) =>
-			active ? "var(--color-primary)" : "#f5f5f5"};
+		active ? "var(--color-primary)" : "#f5f5f5"};
 		color: ${({ active }) => (active ? "var(--color-background)" : "#222")};
 	}
 	span {

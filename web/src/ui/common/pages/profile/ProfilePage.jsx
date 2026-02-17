@@ -1,0 +1,120 @@
+import { useContext } from "react";
+import styled from "styled-components";
+import UserContext from "../../../../context/UserContext";
+import AuthService from "../../../../services/auth.service";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser, faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
+
+const Page = styled.section`
+	width: 100%;
+	padding: 60px;
+	box-sizing: border-box;
+	background-color: #fff;
+	min-height: 100vh;
+`;
+
+const HeaderSection = styled.div`
+	display: flex;
+	align-items: center;
+	gap: 30px;
+	margin-bottom: 50px;
+`;
+
+const AvatarContainer = styled.div`
+	width: 120px;
+	height: 120px;
+	background-color: #f49a9a;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	svg {
+		font-size: 4rem;
+		color: #a72222;
+		margin-top: 15px;
+	}
+`;
+
+const UserInfo = styled.div`
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+`;
+
+const Name = styled.h1`
+	font-size: 32px;
+	font-weight: 600;
+	margin: 0;
+	color: #222;
+`;
+
+const Role = styled.p`
+	font-size: 18px;
+	color: #a31d1d;
+	font-weight: 500;
+	margin: 4px 0 8px 0;
+`;
+
+const Email = styled.p`
+	font-size: 16px;
+	color: #666;
+	margin: 0;
+`;
+
+const ContentSection = styled.div`
+	max-width: 400px;
+	border-top: 1px solid #eee;
+	padding-top: 40px;
+`;
+
+const LogoutButton = styled.button`
+	color: white;
+	background-color: #a31d1d;
+	padding: 12px 24px;
+	border-radius: 8px;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	transition: all 0.2s;
+	border: none;
+`;
+
+export default function ProfilePage() {
+	const { user } = useContext(UserContext);
+	const authService = new AuthService();
+
+	const handleLogout = async () => {
+		await authService.logout();
+	};
+
+	if (!user) return null;
+
+	const roleDisplay = user.type === "STAFF" ? "Staff Member" : "Student";
+
+	return (
+		<Page>
+			<HeaderSection>
+				<AvatarContainer>
+					<FontAwesomeIcon icon={faUser} />
+				</AvatarContainer>
+				<UserInfo>
+					<Name>{user.name}</Name>
+					<Role>{roleDisplay}</Role>
+					<Email>{user.email}</Email>
+				</UserInfo>
+			</HeaderSection>
+
+			<ContentSection>
+				<LogoutButton onClick={handleLogout}>
+					<FontAwesomeIcon icon={faSignOutAlt} />
+					Logout from Account
+				</LogoutButton>
+			</ContentSection>
+		</Page>
+	);
+}
