@@ -848,11 +848,25 @@ paths:
                       type: string
                     name:
                       type: string
+                    email:
+                      type: string
+                    created_at:
+                      type: string
+                    permissions:
+                      type: array
+                      items:
+                        type: string
                 example:
                   - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
                     name: "John Smith"
+                    email: "john.smith@example.com"
+                    created_at: "2025-10-23T02:39:06.128345"
+                    permissions: ["MANAGE_STAFF", "MANAGE_STUDENTS"]
                   - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
                     name: "Bill Gates"
+                    email: "bill.gates@example.com"
+                    created_at: "2025-10-23T02:39:06.128345"
+                    permissions: ["EDUCATOR"]
     put:
       tags:
         - Staff
@@ -863,23 +877,42 @@ paths:
         required: true
         content:
           application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                autogenerate_password:
+                  type: boolean
+                password:
+                  type: string
+                send_instructions:
+                  type: boolean
+                permissions:
+                  type: array
+                  items:
+                    type: string
             examples:
               autogen:
                 summary: Autogenerate password
                 description: Creates a staff with an auto generate password and force send with E-mail.
                 value:
                   name: "John Smith"
-                  email: johnsmith@test.edu.eg
+                  email: "johnsmith@test.edu.eg"
                   autogenerate_password: true
+                  permissions: ["EDUCATOR"]
               no-autogen:
                 summary: Manual password
                 description: Creates a staff with a custom password and optionally send with E-mail.
                 value:
                   name: "John Smith"
-                  email: johnsmith@test.edu.eg
+                  email: "johnsmith@test.edu.eg"
                   autogenerate_password: false
                   password: "myPassword123"
-                  sendInstructions: true
+                  send_instructions: true
+                  permissions: ["MANAGE_STAFF", "MANAGE_STUDENTS"]
 
       responses:
         "400":
@@ -899,49 +932,78 @@ paths:
                     type: string
 
   /staff/{id}:
-    patch:
+    get:
       tags:
         - Staff
-      description: Update a staff
+      description: Get a staff member by ID.
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
-          description: The staff Id to be updated
+          description: The staff Id to be fetched.
           schema:
             type: string
             example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
-
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "403":
+          description: Invalid user type.
+        "404":
+          description: User not found.
+        "200":
+          description: Returns the staff member.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  created_at:
+                    type: string
+                  permissions:
+                    type: array
+                    items:
+                      type: string
+    patch:
+      tags:
+        - Staff
+      description: Update a staff's info
       security:
         - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The staff Id to be edited
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
       requestBody:
         required: true
         content:
           application/json:
-            examples:
-              change-permissions:
-                summary: Change staff permissions
-                description: Changes the staff permissions completely, make sure to include the ones that the staff already has that you want to keep.
-                value:
-                  permissions: ["MANAGE_STAFF", "MANAGE_STUDENTS", "EDUCATOR"]
-              change-email:
-                summary: Change staff email
-                description: Changes the staff email
-                value:
-                  email: "newemail@test.edu.eg"
-              autogen:
-                summary: Autogenerate password change
-                description: Changes a staff's password with an auto generated one and force send with E-mail.
-                value:
-                  email: johnsmith@test.edu.eg
-                  autogenerate_password: true
-              no-autogen:
-                summary: Manual password change
-                description: Changes a staff's password with a custom one and optionally send an with E-mail.
-                value:
-                  autogenerate_password: false
-                  password: "myPassword123"
-                  sendInstructions: true
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "John Smith"
+                email:
+                  type: string
+                  example: "johnsmith@test.edu.eg"
+                permissions:
+                  type: array
+                  items:
+                    type: string
+                  example: ["MANAGE_STAFF", "MANAGE_STUDENTS"]
 
       responses:
         "400":
@@ -951,14 +1013,7 @@ paths:
         "409":
           description: E-mail already exists
         "200":
-          description: Added user successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: string
+          description: Updated user successfully
     delete:
       tags:
         - Staff
@@ -981,6 +1036,58 @@ paths:
           description: Invalid or missing authorization
         "200":
           description: Deleted staff successfully
+
+  /staff/{id}/password:
+    post:
+      tags:
+        - Staff
+      description: Reset a staff's password
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The staff id whose password to be reset
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                autogenerate_password:
+                  type: boolean
+                password:
+                  type: string
+                send_instructions:
+                  type: boolean
+            examples:
+              autogen:
+                summary: Autogenerate password
+                description: Creates a student with an auto generate password and force send with E-mail.
+                value:
+                  autogenerate_password: true
+                  send_instructions: true
+              no-autogen:
+                summary: Manual password
+                description: Creates a student with a custom password and optionally send with E-mail.
+                value:
+                  autogenerate_password: false
+                  password: "myPassword123"
+                  send_instructions: true
+
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401":
+          description: Invalid or missing authorization
+        "200":
+          description: Reset password was successful
 
   
   /quizzes:
