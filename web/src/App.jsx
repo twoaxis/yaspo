@@ -24,7 +24,7 @@ import Login from "./ui/onboarding/auth/Login";
 import StudentContext from "./context/StudentContext";
 import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
-import Announcementstudent from "./ui/app/single-class/student/announcements/Announcements";
+import AnnouncementStudent from "./ui/app/single-class/student/common/announcements/AnnouncementsPage";
 import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
 import StaffPage from "./ui/app/single-class/staff/staff/StaffPage";
 import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
@@ -164,7 +164,7 @@ export default function App() {
 				},
 				{
 					path: "announcements",
-					element: <Announcementstudent />,
+					element: <AnnouncementStudent />,
 				},
 				{
 					path: "profile",
