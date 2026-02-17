@@ -41,10 +41,11 @@ export default function StaffLayout() {
 		<>
 			<UserContext.Consumer>
 				{({ user }) =>
-					<Sidebar 
+					<Sidebar
 						tenant={user?.tenant?.name}
 						name={user?.name}
 						routes={navItems}
+						type="STUDENT"
 					/>
 				}
 			</UserContext.Consumer>

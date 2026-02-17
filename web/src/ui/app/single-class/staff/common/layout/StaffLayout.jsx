@@ -78,6 +78,7 @@ export default function StaffLayout() {
 						tenant={user?.tenant?.name}
 						name={user?.name}
 						routes={filterNav(navItems, user?.permissions)}
+						type="STAFF"
 					/>
 				}
 			</UserContext.Consumer>
