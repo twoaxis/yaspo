@@ -91,7 +91,7 @@ export default function AssignmentsDisplay() {
 					/>
 				)}
 				{!loading && assignments.length === 0 && (
-					<EmptyState message="0 assignments" icon={faClipboard} />
+					<EmptyState message="No assignments" icon={faClipboard} />
 				)}
 				{!loading &&
 					assignments.map((a) => (

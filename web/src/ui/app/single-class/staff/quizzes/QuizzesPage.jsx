@@ -6,7 +6,7 @@ export default function Quizzes() {
 	return (
 		<>
 			<h2>Quizzes</h2>
-			<EmptyState message="0 quizzes" icon={faClipboardList} />
+			<EmptyState message="No quizzes" icon={faClipboardList} />
 		</>
 	)
 }

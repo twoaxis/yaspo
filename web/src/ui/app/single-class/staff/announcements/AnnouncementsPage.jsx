@@ -124,7 +124,7 @@ export default function AnnouncementsPage() {
 
 					{!pending && !error && announcements.length === 0 && (
 						<EmptyState
-							message="0 announcements"
+							message="No announcements have been made"
 							icon={faBullhorn}
 						/>
 					)}

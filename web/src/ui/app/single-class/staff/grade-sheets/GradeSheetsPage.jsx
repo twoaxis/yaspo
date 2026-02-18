@@ -95,7 +95,7 @@ export default function GradeSheets() {
 				{loading ? (
 					<FaSpinner icon={faSpinner} />
 				) : sheets.length === 0 ? (
-					<EmptyState message="0 grade sheets" icon={faTable} />
+					<EmptyState message="No grade sheets" icon={faTable} />
 				) : (
 					<List>
 						{sheets.map((sheet) => (
