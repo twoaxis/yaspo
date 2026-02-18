@@ -3,8 +3,9 @@ import styled from "styled-components";
 import AnnouncementCard from "./AnnouncementCard";
 import AnnouncementService from "../../../../../services/announcement.service";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faSpinner, faPlus, faBullhorn } from "@fortawesome/free-solid-svg-icons";
 import ErrorNotice from "../../../../common/notice/Error";
+import EmptyState from "../../../../common/notice/EmptyState";
 import Modal from "../../../../common/prompts/Modal";
 import AnnouncementCreateModal from "./AnnouncementCreateModal";
 
@@ -119,6 +120,13 @@ export default function AnnouncementsPage() {
 					{pending && <LoadingSpinner icon={faSpinner} spin={true} />}
 					{error && (
 						<ErrorNotice>Error loading announcements.</ErrorNotice>
+					)}
+
+					{!pending && !error && announcements.length === 0 && (
+						<EmptyState
+							message="0 announcements"
+							icon={faBullhorn}
+						/>
 					)}
 
 					{openedOptions != null && (

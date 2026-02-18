@@ -1,7 +1,8 @@
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faSpinner, faClipboard } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate, useOutletContext } from "react-router-dom";
+import EmptyState from "../../../../common/notice/EmptyState";
 
 const Wrapper = styled.div`
 	height: 100vh;
@@ -61,7 +62,7 @@ const AddButton = styled("button")`
 
 export default function AssignmentsDisplay() {
 	const navigate = useNavigate();
-	const { assignments } = useOutletContext();
+	const { assignments, loading } = useOutletContext();
 
 	return (
 		<Wrapper>
@@ -76,24 +77,41 @@ export default function AssignmentsDisplay() {
 			<Table
 				style={{
 					border:
-						assignments.length === 0 ? "none" : "1px solid black",
+						!loading && assignments.length > 0
+							? "1px solid black"
+							: "none",
 				}}
 			>
-				{assignments.map((a) => (
-					<Row
-						key={a.id}
-						onClick={() => navigate(`${a.id}`)}
-						style={{ cursor: "pointer" }}
-					>
-						<span>{a.title}</span>
-						<span>{a.max_grade} marks</span>
-						<span>
-							{new Date(a.due_date).toLocaleDateString("en-US", {
-								weekday: "long",
-							})}
-						</span>
-					</Row>
-				))}
+				{loading && (
+					<FontAwesomeIcon
+						icon={faSpinner}
+						spin
+						size="3x"
+						style={{ margin: "40px auto", display: "block" }}
+					/>
+				)}
+				{!loading && assignments.length === 0 && (
+					<EmptyState message="0 assignments" icon={faClipboard} />
+				)}
+				{!loading &&
+					assignments.map((a) => (
+						<Row
+							key={a.id}
+							onClick={() => navigate(`${a.id}`)}
+							style={{ cursor: "pointer" }}
+						>
+							<span>{a.title}</span>
+							<span>{a.max_grade} marks</span>
+							<span>
+								{new Date(a.due_date).toLocaleDateString(
+									"en-US",
+									{
+										weekday: "long",
+									}
+								)}
+							</span>
+						</Row>
+					))}
 			</Table>
 		</Wrapper>
 	);

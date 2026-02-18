@@ -1,12 +1,13 @@
 import React from "react";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
-import { faPlus, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faSpinner, faTable } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
 import GradesService from "../../../../../services/grades.service";
 import { useEffect, useState } from "react";
 import AddSheetModal from "./AddSheetModal";
+import EmptyState from "../../../../common/notice/EmptyState";
 
 export const Container = styled.div`
 	padding: 40px 60px;
@@ -91,10 +92,10 @@ export default function GradeSheets() {
 						/>
 					)}
 				</Content>
-				{loading &&
-					<FaSpinner icon={faSpinner} /> }
-				{sheets.length === 0 ? (
-					""
+				{loading ? (
+					<FaSpinner icon={faSpinner} />
+				) : sheets.length === 0 ? (
+					<EmptyState message="0 grade sheets" icon={faTable} />
 				) : (
 					<List>
 						{sheets.map((sheet) => (
