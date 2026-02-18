@@ -2,7 +2,6 @@ using Amazon.S3;
 using Api.Authorization;
 using Api.Filters;
 using Application.Services;
-using Application.Tests.Services;
 using Data;
 using Data.Repositories;
 using Domain.Enums;
@@ -46,7 +45,7 @@ builder.Services.AddSwaggerGen(options =>
 		}
 	});
 });
-builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, ServerVersion.AutoDetect(conn))); 
+builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, ServerVersion.AutoDetect(conn)));
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();

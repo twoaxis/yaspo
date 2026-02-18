@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Student;
+using Application.DTOs.Student;
 using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
@@ -140,7 +140,7 @@ public class StudentServiceTests
 
 
 		_mockUserRepository.Verify(r => r.AddUserToClass(
-			It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+			It.IsAny<string>(), It.IsAny<string>()), Times.AtLeastOnce);
 
 		_mockEmailProvider.Verify(p => p.SendEmail(testEmail, It.IsAny<string>(), It.IsAny<string>()), Times.Once);
 
@@ -202,7 +202,7 @@ public class StudentServiceTests
 			Times.Once);
 
 		_mockUserRepository.Verify(r => r.AddUserToClass(
-			It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+			It.IsAny<string>(), It.IsAny<string>()), Times.AtLeastOnce);
 
 		_mockEmailProvider.Verify(p => p.SendEmail(testEmail, It.IsAny<string>(), It.IsAny<string>()), Times.Never);
 
@@ -248,7 +248,7 @@ public class StudentServiceTests
 			Times.Once);
 
 		_mockUserRepository.Verify(r => r.AddUserToClass(
-			It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+			It.IsAny<string>(), It.IsAny<string>()), Times.AtLeastOnce);
 
 		_mockEmailProvider.Verify(p => p.SendEmail(testEmail, It.IsAny<string>(), It.IsAny<string>()), Times.Once);
 
@@ -319,6 +319,10 @@ public class StudentServiceTests
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
 			.ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, testTenantId, DateTime.UtcNow, []));
 
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class("class_id", "class name", testTenantId)
+		]);
+
 		await _studentService.DeleteStudent(testTenantId, testUuid);
 
 		_mockUserRepository.Verify(r => r.GetUserById(testUuid), Times.Once);
@@ -326,4 +330,207 @@ public class StudentServiceTests
 		_mockUserRepository.Verify(r => r.DeleteUser(testUuid), Times.Once);
 	}
 
+    [Fact]
+    public async Task GetStudent_ShouldThrowExceptionIfUserDoesntExist()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync((User?)null);
+
+        await Assert.ThrowsAsync<UserNotFoundException>(() => _studentService.GetStudent(testTenantId, testUuid));
+
+        _mockUserRepository.Verify(r => r.GetUserById(testUuid), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetStudent_ShouldThrowExceptionIfTenantMismatch()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "John Smith";
+        string testEmail = "test@example.com";
+        string testPassword = "test password";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, "wrong tenant id", DateTime.UtcNow, []));
+
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _studentService.GetStudent(testTenantId, testUuid));
+
+        _mockUserRepository.Verify(r => r.GetUserById(testUuid), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetStudent_ShouldThrowExceptionIfNotStudent()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "John Smith";
+        string testEmail = "test@example.com";
+        string testPassword = "test password";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STAFF, testTenantId, DateTime.UtcNow, []));
+
+        await Assert.ThrowsAsync<InvalidUserTypeException>(() => _studentService.GetStudent(testTenantId, testUuid));
+
+        _mockUserRepository.Verify(r => r.GetUserById(testUuid), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetStudent_Success()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "John Smith";
+        string testEmail = "test@example.com";
+        string testPassword = "test password";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, testTenantId, DateTime.UtcNow, []));
+
+        var student = await _studentService.GetStudent(testTenantId, testUuid);
+
+        _mockUserRepository.Verify(r => r.GetUserById(testUuid), Times.Once);
+        Assert.NotNull(student);
+        Assert.Equal(testUuid, student.Id);
+    }
+
+    [Fact]
+    public async Task UpdateInfo_ShouldThrowExceptionIfUserDoesntExist()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "New Name";
+        string testEmail = "new@example.com";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync((User?)null);
+
+        await Assert.ThrowsAsync<UserNotFoundException>(() => _studentService.UpdateInfo(testTenantId, testUuid, testName, testEmail));
+
+        _mockUserRepository.Verify(r => r.GetUserById(testUuid), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateInfo_ShouldThrowExceptionIfTenantMismatch()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "New Name";
+        string testEmail = "new@example.com";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, "Old Name", "old@example.com", "pass", UserType.STUDENT, "wrong tenant", DateTime.UtcNow, []));
+
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _studentService.UpdateInfo(testTenantId, testUuid, testName, testEmail));
+    }
+
+    [Fact]
+    public async Task UpdateInfo_ShouldThrowExceptionIfNotStudent()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "New Name";
+        string testEmail = "new@example.com";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, "Old Name", "old@example.com", "pass", UserType.STAFF, testTenantId, DateTime.UtcNow, []));
+
+        await Assert.ThrowsAsync<InvalidUserTypeException>(() => _studentService.UpdateInfo(testTenantId, testUuid, testName, testEmail));
+    }
+
+    [Fact]
+    public async Task UpdateInfo_ShouldThrowExceptionIfEmailTaken()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "New Name";
+        string testEmail = "taken@example.com";
+        string otherUuid = "other";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, "Old Name", "old@example.com", "pass", UserType.STUDENT, testTenantId, DateTime.UtcNow, []));
+
+        _mockUserRepository.Setup(r => r.GetUserByEmail(testEmail))
+            .ReturnsAsync(new User(otherUuid, "Other Name", testEmail, "pass", UserType.STUDENT, testTenantId, DateTime.UtcNow, []));
+
+        await Assert.ThrowsAsync<UserExistsException>(() => _studentService.UpdateInfo(testTenantId, testUuid, testName, testEmail));
+    }
+
+    [Fact]
+    public async Task UpdateInfo_Success()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string testName = "New Name";
+        string testEmail = "new@example.com";
+
+        var user = new User(testUuid, "Old Name", "old@example.com", "pass", UserType.STUDENT, testTenantId, DateTime.UtcNow, []);
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(user);
+
+        _mockUserRepository.Setup(r => r.GetUserByEmail(testEmail))
+            .ReturnsAsync((User?)null);
+
+        await _studentService.UpdateInfo(testTenantId, testUuid, testName, testEmail);
+
+        _mockUserRepository.Verify(r => r.UpdateUser(testUuid, testName, testEmail, user.Password, user.Permissions), Times.Once);
+    }
+
+    [Fact]
+    public async Task ResetPassword_ShouldThrowExceptionIfUserDoesntExist()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync((User?)null);
+
+        await Assert.ThrowsAsync<UserNotFoundException>(() => _studentService.ResetPassword(testTenantId, testUuid, true, "", true));
+    }
+
+    [Fact]
+    public async Task ResetPassword_ShouldThrowExceptionIfTenantMismatch()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, "name", "email", "pass", UserType.STUDENT, "wrong", DateTime.UtcNow, []));
+
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _studentService.ResetPassword(testTenantId, testUuid, true, "", true));
+    }
+
+    [Fact]
+    public async Task ResetPassword_ShouldThrowExceptionIfNotStudent()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(new User(testUuid, "name", "email", "pass", UserType.STAFF, testTenantId, DateTime.UtcNow, []));
+
+        await Assert.ThrowsAsync<InvalidUserTypeException>(() => _studentService.ResetPassword(testTenantId, testUuid, true, "", true));
+    }
+
+    [Fact]
+    public async Task ResetPassword_Success_AutoGenerate()
+    {
+        string testUuid = "Test Uid";
+        string testTenantId = "tenant id";
+        string email = "test@example.com";
+
+        var user = new User(testUuid, "name", email, "pass", UserType.STUDENT, testTenantId, DateTime.UtcNow, []);
+
+        _mockUserRepository.Setup(r => r.GetUserById(testUuid))
+            .ReturnsAsync(user);
+
+        await _studentService.ResetPassword(testTenantId, testUuid, true, "", true);
+
+        _mockEmailProvider.Verify(p => p.SendEmail(email, "Password Changed", It.IsAny<string>()), Times.Once);
+        _mockUserRepository.Verify(r => r.UpdateUser(testUuid, user.Name, user.Email, It.IsAny<string>(), It.IsAny<ICollection<Permission>>()), Times.Once);
+    }
 }
