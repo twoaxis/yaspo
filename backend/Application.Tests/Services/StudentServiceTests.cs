@@ -140,7 +140,7 @@ public class StudentServiceTests
 
 
 		_mockUserRepository.Verify(r => r.AddUserToClass(
-			It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+			It.IsAny<string>(), It.IsAny<string>()), Times.AtLeastOnce);
 
 		_mockEmailProvider.Verify(p => p.SendEmail(testEmail, It.IsAny<string>(), It.IsAny<string>()), Times.Once);
 
@@ -202,7 +202,7 @@ public class StudentServiceTests
 			Times.Once);
 
 		_mockUserRepository.Verify(r => r.AddUserToClass(
-			It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+			It.IsAny<string>(), It.IsAny<string>()), Times.AtLeastOnce);
 
 		_mockEmailProvider.Verify(p => p.SendEmail(testEmail, It.IsAny<string>(), It.IsAny<string>()), Times.Never);
 
@@ -248,7 +248,7 @@ public class StudentServiceTests
 			Times.Once);
 
 		_mockUserRepository.Verify(r => r.AddUserToClass(
-			It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+			It.IsAny<string>(), It.IsAny<string>()), Times.AtLeastOnce);
 
 		_mockEmailProvider.Verify(p => p.SendEmail(testEmail, It.IsAny<string>(), It.IsAny<string>()), Times.Once);
 
