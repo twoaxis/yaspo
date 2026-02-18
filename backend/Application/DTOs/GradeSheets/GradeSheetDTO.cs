@@ -13,4 +13,8 @@ public class GradeSheetDTO
 	[JsonPropertyName("visible")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? IsVisible { get; set; } = null;
+
+	[JsonPropertyName("grade")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string? Grade { get; set; } = null;
 }

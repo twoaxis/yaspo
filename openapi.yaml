@@ -551,6 +551,8 @@ paths:
                       type: string
                     is_visible:
                       type: boolean
+                    grade:
+                      type: string
                 example:
                   - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
                     name: "Math 2025"
@@ -558,6 +560,9 @@ paths:
                   - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
                     name: "CS 2025"
                     is_visible: false
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    name: "Science 2025"
+                    grade: "A+"
     put:
       tags:
         - Grade Sheets
