@@ -128,7 +128,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-		if (classes[0].Id != existingQuiz.Id)
+		if (classes[0].Id != existingQuiz.ClassId)
 			throw new InvalidTenantException();
 
         if (existingQuiz.IsPublished || existingQuiz.Questions.Count == 0)

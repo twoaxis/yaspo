@@ -1,8 +1,8 @@
-﻿using Application.DTOs.User;
+using Application.DTOs.User;
 using Domain.Interfaces;
 using Domain.Exceptions;
 
-namespace Application.Tests.Services;
+namespace Application.Services;
 
 public class UserService (IUserRepository userRepository)
 {

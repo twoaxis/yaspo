@@ -52,7 +52,7 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 
-		if (assignment.ClassId == classes[0].Id)
+		if (assignment.ClassId != classes[0].Id)
 			throw new InvalidTenantException();
 
 		if(type == UserType.STUDENT && !assignment.IsVisible)

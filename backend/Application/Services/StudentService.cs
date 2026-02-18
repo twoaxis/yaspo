@@ -87,10 +87,6 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 			_emailProvider.SendEmail(email, "Access", $"You've been added to {tenantName} as a student. Here's your password: {userPassword}");
 		}
 
-		if(tenantType == TenantType.SINGLE_CLASS)
-		{
-			await _userRepository.AddUserToClass(uuid, (await _classRepository.GetAllClassesByTenantId(tenantId))[0].Id);
-		}
 		return uuid;
 	}
 
