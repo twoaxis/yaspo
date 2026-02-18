@@ -57,7 +57,8 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		{
 			Id = sheet.Id,
 			Name = sheet.Name,
-			IsVisible = null
+			IsVisible = null,
+			Grade = sheet.Grades.FirstOrDefault()?.Grade
 		})];
 	}
 

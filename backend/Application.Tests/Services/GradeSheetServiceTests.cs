@@ -518,4 +518,35 @@ string testStudentId = "Test student Id";
 		await Assert.ThrowsAsync<GradeRecordNotFoundException>(() => _gradeSheetService.UpdateStudentRecord(testTenantId, testId, testRecordId, testGrade));
 	}
 
+	[Fact]
+	public async Task GetGradeSheetsTest_Student()
+	{
+		string testTenantId = "tenant id";
+		string testClassId = "class id";
+		string testClassName = "Test class name";
+		string testStudentId = "student id";
+		string testGrade = "A";
+
+		var gradeSheets = new List<GradeSheet>
+		{
+			new("test id 1", "Sheet 1", true, testClassId, DateTime.UtcNow, [
+				new GradeRecord("rec1", "test id 1", testStudentId, testGrade)
+			])
+		};
+
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class(testClassId, testClassName, testTenantId)
+		]);
+
+		_mockGradeSheetRepository.Setup(r => r.GetVisibleGradeSheetsWithRecordForStudent(testClassId, testStudentId))
+			.ReturnsAsync(gradeSheets);
+
+		var sheets = await _gradeSheetService.GetSingleClassGradeSheets(testTenantId, UserType.STUDENT, testStudentId);
+
+		_mockGradeSheetRepository.Verify(r => r.GetVisibleGradeSheetsWithRecordForStudent(testClassId, testStudentId), Times.Once);
+
+		Assert.NotNull(sheets);
+		Assert.Single(sheets);
+		Assert.Equal(testGrade, sheets[0].Grade);
+	}
 }

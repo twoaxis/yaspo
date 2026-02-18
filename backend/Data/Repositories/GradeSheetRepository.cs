@@ -81,6 +81,7 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 		return await _context.GradeSheets
 			.Where(s => s.ClassId == classId && s.IsVisible)
 			.Where(s => s.Grades.Any(g => g.StudentId == studentId))
+			.Include(s => s.Grades.Where(g => g.StudentId == studentId))
 			.OrderByDescending(s => s.CreatedAt)
 			.ToListAsync();
 	}
