@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import styled from "styled-components";
 import AnnouncementCard from "./AnnouncementCard";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faSpinner, faBullhorn } from "@fortawesome/free-solid-svg-icons";
 import AnnouncementService from "../../../../../../services/announcement.service";
 import ErrorNotice from "../../../../../common/notice/Error";
+import EmptyState from "../../../../../common/notice/EmptyState";
 const Page = styled("section")`
 	width: 100%;
 	min-height: 100vh;
@@ -77,6 +78,12 @@ export default function AnnouncementsPage() {
 						<ErrorNotice>Error loading announcements.</ErrorNotice>
 					)}
 
+					{!pending && !error && announcements.length === 0 && (
+						<EmptyState
+							message="No announcements have been made"
+							icon={faBullhorn}
+						/>
+					)}
 
 					{announcements.map((announcement, idx) => (
 						<AnnouncementCard
