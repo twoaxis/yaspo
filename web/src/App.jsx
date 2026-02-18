@@ -75,7 +75,7 @@ export default function App() {
 			path: "/staff",
 			element:
 				user && user.type === "STAFF" ? (
-					<StaffLayout />
+					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <StaffLayout />
 				) : (
 					<Navigate to="/auth/login" />
 				),
@@ -153,7 +153,7 @@ export default function App() {
 			path: "/student",
 			element:
 				user && user.type === "STUDENT" ? (
-					<StudentLayout />
+					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <StudentLayout />
 				) : (
 					<Navigate to="/staff/announcements" />
 				),
