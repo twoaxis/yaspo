@@ -28,4 +28,6 @@ abstract class StaffService {
     String? password,
     bool? sendInstructions,
   );
+
+  Future<Staff> getStaffById(String id);
 }

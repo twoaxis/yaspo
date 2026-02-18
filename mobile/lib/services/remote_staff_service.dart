@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/exceptions/staff_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 
@@ -119,5 +120,22 @@ class RemoteStaffService extends StaffService {
     } else {
       throw Exception('Failed to reset password');
     }
+  }
+
+  @override
+  Future<Staff> getStaffById(String id) async {
+    try {
+      var response = await authenticatedDio.get("/staff/$id");
+      if (response.statusCode == 200) {
+        return Staff.fromJson(response.data);
+      }
+    } on DioException catch(e) {
+      if (e.response?.statusCode == 404) {
+        throw UserNotFoundException();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return Staff.empty();
   }
 }
