@@ -319,6 +319,10 @@ public class StudentServiceTests
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
 			.ReturnsAsync(new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, testTenantId, DateTime.UtcNow, []));
 
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class("class_id", "class name", testTenantId)
+		]);
+
 		await _studentService.DeleteStudent(testTenantId, testUuid);
 
 		_mockUserRepository.Verify(r => r.GetUserById(testUuid), Times.Once);

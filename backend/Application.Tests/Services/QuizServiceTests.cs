@@ -118,7 +118,7 @@ public class QuizServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string quizId = "q1";
-        var quiz = new Quiz { Id = quizId, Title = "Old Title", ClassId = classId, IsPublished = false };
+        var quiz = new Quiz { Id = quizId, Title = "Old Title", ClassId = classId, IsPublished = false, Questions = [new Question()] };
         var request = new UpdateQuizRequestDto
         {
             Title = "New Title",

@@ -1,4 +1,4 @@
-﻿
+
 using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
@@ -112,6 +112,10 @@ public class TenantServiceTests
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
 			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
+
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class("class_id", "class name", testTenantId)
+		]);
 
 		await _tenantService.DeleteTenant(testUuid, testTenantId, "test_password");
 
