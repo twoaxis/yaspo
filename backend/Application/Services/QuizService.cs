@@ -57,8 +57,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			TotalPoints = quiz.TotalPoints,
 			IsPublished = quiz.IsPublished,
             TimeLimitInMinutes = quiz.TimeLimitInMinutes,
-			StartsAt = quiz.StartsAt,
-			EndsAt = quiz.EndsAt,
+			StartsAt = quiz.StartsAt?.ToUniversalTime(),
+			EndsAt = quiz.EndsAt?.ToUniversalTime(),
 			Questions = [.. quiz.Questions.Select(q => new QuestionDto
             {
                 Id = q.Id,

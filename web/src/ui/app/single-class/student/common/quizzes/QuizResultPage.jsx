@@ -44,7 +44,6 @@ const CircleContainer = styled("div")`
 	border-top-color: var(--color-primary);
 	border-right-color: var(--color-primary);
 	border-bottom-color: var(--color-primary);
-	/* Simple static representation for now, or dynamic conic-gradient */
 	display: flex;
 	flex-direction: column;
 	align-items: center;

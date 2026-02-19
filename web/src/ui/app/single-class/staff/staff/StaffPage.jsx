@@ -57,7 +57,7 @@ export default function StaffPage() {
 
 		try {
 			await staffService.deleteStaff(selectedStaff.id);
-			loadStaff(); // Refresh the list after deletion
+			loadStaff();
 			setSelectedStaff(null);
 			setShowAlert(false);
 		} catch (err) {

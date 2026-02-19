@@ -96,7 +96,6 @@ export default function StudentQuizzesPage() {
 		(async () => {
 			try {
 				const allQuizzes = await quizService.getAllQuizzes();
-				// Filter only published quizzes for students
 				const publishedQuizzes = allQuizzes.filter(q => q.is_published);
 				setQuizzes(publishedQuizzes);
 			} catch (e) {

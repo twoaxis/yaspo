@@ -49,7 +49,6 @@ export default function OnboardingFlow() {
 		}
 		catch(error) {
 			alert("An error occured.");
-			// TODO: Error handling
 		}
 	}
 

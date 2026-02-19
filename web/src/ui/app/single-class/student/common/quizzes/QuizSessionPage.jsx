@@ -187,14 +187,13 @@ export default function QuizSessionPage() {
 
 	const [session, setSession] = useState(null);
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-	const [answers, setAnswers] = useState({}); // { questionId: answerIndex }
+	const [answers, setAnswers] = useState({});
 	const [timeLeft, setTimeLeft] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [submitting, setSubmitting] = useState(false);
 
 	const timerRef = useRef(null);
 
-	// Load session or start new
 	useEffect(() => {
 		const loadSession = async () => {
 			try {
@@ -203,32 +202,16 @@ export default function QuizSessionPage() {
 
 				if (storedSession) {
 					sessionData = JSON.parse(storedSession);
-					// Check if session expired
 					if (new Date(sessionData.endTime) < new Date()) {
 						alert("Time is up! Submitting quiz.");
-						// Don't auto-submit here, just let the flow handle it or redirect?
-						// For now, load it, and let the timer logic handle the expiry
 					}
 
-					// Load stored answers
 					const storedAnswers = localStorage.getItem(`quiz_answers_${quizId}`);
 					if (storedAnswers) {
 						setAnswers(JSON.parse(storedAnswers));
 					}
 				} else {
 					sessionData = await quizService.startQuiz(quizId);
-					// Ensure backend property names match frontend expectation (camelCase vs snake_case if any)
-					// Based on C# DTO: StartTime, EndTime. JSON serializer usually camelCases.
-					// Let's normalize or ensure we access correctly.
-
-					// If backend returns snake_case in some configs, or PascalCase by default
-					// To be safe, let's log or inspect. But assuming camelCase (standard for web API)
-					// The C# code uses [JsonPropertyName] if configured, or default policies.
-					// Default .NET is camelCase.
-
-					// Let's normalize dates immediately
-					if (sessionData.startTime) sessionData.startTime = new Date(sessionData.startTime).toISOString();
-					if (sessionData.endTime) sessionData.endTime = new Date(sessionData.endTime).toISOString();
                     if (sessionData.start_time) sessionData.startTime = new Date(sessionData.start_time).toISOString();
                     if (sessionData.end_time) sessionData.endTime = new Date(sessionData.end_time).toISOString();
 
@@ -247,15 +230,12 @@ export default function QuizSessionPage() {
 
 		loadSession();
 
-		// Cleanup
 		return () => clearInterval(timerRef.current);
 	}, [quizId, navigate]);
 
-	// Timer Logic
 	useEffect(() => {
 		if (!session) return;
 
-        // Handle possible key naming differences
         const endTimeStr = session.endTime || session.end_time;
 
 		if (!endTimeStr) {
@@ -273,7 +253,7 @@ export default function QuizSessionPage() {
 			if (distance < 0) {
 				clearInterval(timerRef.current);
 				setTimeLeft(0);
-				handleSubmit(); // Auto submit
+				handleSubmit();
 			} else {
 				setTimeLeft(distance);
 			}
@@ -285,14 +265,12 @@ export default function QuizSessionPage() {
 		return () => clearInterval(timerRef.current);
 	}, [session]);
 
-	// Save answers to local storage
 	useEffect(() => {
 		if (Object.keys(answers).length > 0) {
 			localStorage.setItem(`quiz_answers_${quizId}`, JSON.stringify(answers));
 		}
 	}, [answers, quizId]);
 
-	// Prevent leaving
 	useEffect(() => {
 		const handleBeforeUnload = (e) => {
 			e.preventDefault();
@@ -314,19 +292,16 @@ export default function QuizSessionPage() {
 		setSubmitting(true);
 
 		try {
-			// Format answers for API
 			const formattedAnswers = Object.entries(answers).map(([qId, aIndex]) => ({
 				questionId: qId,
-				selectedAnswerIndex: aIndex // Ensure this matches API expectation (int)
+				selectedAnswerIndex: aIndex
 			}));
 
 			const result = await quizService.submitQuiz(quizId, formattedAnswers);
 
-			// Clear storage
 			localStorage.removeItem(`quiz_session_${quizId}`);
 			localStorage.removeItem(`quiz_answers_${quizId}`);
 
-            // Pass result via state to avoid fetching it again
 			navigate(`/student/quizzes/${quizId}/result`, { state: { result } });
 		} catch (err) {
 			console.error("Submission failed", err);
@@ -352,7 +327,7 @@ export default function QuizSessionPage() {
 	return (
 		<Page>
 			<Header>
-				<HeaderTitle>{session.title} <span>Midterm Examination</span></HeaderTitle>
+				<HeaderTitle>{session.title}</HeaderTitle>
 				<TimerContainer className={timeLeft < 60000 ? "warning" : ""}>
 					<FontAwesomeIcon icon={faClock} />
 					{formatTime(timeLeft)}
@@ -371,7 +346,6 @@ export default function QuizSessionPage() {
 								selected={answers[currentQuestion.id] === idx}
 								onClick={() => handleAnswerSelect(currentQuestion.id, idx)}
 							>
-								{/* Assuming answer structure has text */}
 								{String.fromCharCode(65 + idx)}. {answer.text}
 							</OptionButton>
 						))}

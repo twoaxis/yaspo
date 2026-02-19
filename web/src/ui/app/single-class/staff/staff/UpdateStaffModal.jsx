@@ -5,7 +5,7 @@ import Error from "../../../../common/notice/Error";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StaffService from "../../../../../services/staff.service";
-import { EmailAlreadyExistsError } from "../../../../../errors/student.errors"; // Keeping for now, will revisit later if generic error is needed
+import { EmailAlreadyExistsError } from "../../../../../errors/student.errors";
 
 const PERMISSIONS = [
 	"MANAGE_STAFF",
