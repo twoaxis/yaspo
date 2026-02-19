@@ -5,7 +5,7 @@ import {
 	faEllipsisVertical,
 	faPlus,
 	faTrash,
-	faSpinner
+	faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import NewRecord from "./NewRecord";
@@ -17,8 +17,6 @@ import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
 import { GradeSheetNotFoundError } from "../../../../../errors/grade.errors";
 import UpdateVisibility from "./UpdateVisibility";
-
-
 
 export const Container = styled.div`
 	padding: 40px 60px;
@@ -220,8 +218,8 @@ export default function StudentGradesPage() {
 	return (
 		<Container onClick={closeMenu}>
 			<Content>
-			<Title>{sheetTitle}</Title>
-				
+				<Title>{sheetTitle}</Title>
+
 				<Content>
 					<DeleteButton onClick={() => handledeleteGrade(sheetId)}>
 						<FaTrashIcon icon={faTrash} />
@@ -229,10 +227,12 @@ export default function StudentGradesPage() {
 					<VisableButton onClick={() => setShowVisibilityModal(true)}>
 						Update Visibility
 					</VisableButton>
-					{showVisibilityModal && 
-						(<UpdateVisibility onDismiss={() => setShowVisibilityModal(false)}
-							sheetId={sheetId} />)
-					}
+					{showVisibilityModal && (
+						<UpdateVisibility
+							onDismiss={() => setShowVisibilityModal(false)}
+							sheetId={sheetId}
+						/>
+					)}
 					<SpecifiedButton
 						onClick={() => setShowNewRecordModal(true)}
 					>
@@ -240,10 +240,7 @@ export default function StudentGradesPage() {
 					</SpecifiedButton>
 				</Content>
 			</Content>
-			{loading &&
-			
-								<FaSpinner icon={faSpinner} />
-								}
+			{loading && <FaSpinner icon={faSpinner} />}
 			{showNewRecordModal && (
 				<NewRecord
 					onDismiss={() => setShowNewRecordModal(false)}

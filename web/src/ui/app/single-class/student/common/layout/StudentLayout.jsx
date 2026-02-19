@@ -25,7 +25,7 @@ const navItems = [
 		icon: faBars,
 	},
 	{
-		route: "/student/gradesheets",
+		route: "/student/grades",
 		label: "Grades",
 		icon: faFile,
 	},
@@ -36,7 +36,7 @@ const navItems = [
 	},
 ];
 
-export default function StaffLayout() {
+export default function StudentLayout() {
 	return (
 		<>
 			<UserContext.Consumer>
