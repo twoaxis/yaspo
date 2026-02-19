@@ -1,6 +1,7 @@
-﻿using Application.DTOs.Quiz;
+using Application.DTOs.Quiz;
 using Application.DTOs.Tenant;
 using Application.Services;
+using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,12 +17,15 @@ public class QuizController(QuizService quizService) : ControllerBase
     private readonly QuizService _quizService = quizService;
 
 	[HttpGet]
-	[Authorize(Policy = "RequireEducator")]
+	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> GetAllQuizzesInClass()
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 
-		var quizzes = await _quizService.GetAllQuizzes(tenant!.Id);
+        Enum.TryParse(User.FindFirst("type")!.Value, out UserType userType);
+
+		var quizzes = await _quizService.GetAllQuizzes(tenant!.Id, userType, userId);
 
 		return Ok(quizzes);
 
@@ -133,6 +137,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 		catch (InvalidOperationException e)
 		{
 			Console.WriteLine(e);
+            if (e.Message == "Quiz already taken")
+            {
+                return Conflict();
+            }
 			return Forbid();
 		}
 		catch (QuizNotFoundException)
@@ -155,8 +163,8 @@ public class QuizController(QuizService quizService) : ControllerBase
 
 		try
 		{
-			await _quizService.SubmitQuiz(tenant!.Id, studentId, id, request.Answers);
-			return Ok();
+			var result = await _quizService.SubmitQuiz(tenant!.Id, studentId, id, request.Answers);
+			return Ok(result);
 		}
 		catch (InvalidTenantException)
 		{
@@ -172,6 +180,28 @@ public class QuizController(QuizService quizService) : ControllerBase
 			return NotFound();
 		}
 	}
+
+    [HttpGet("{id}/score")]
+	[Authorize(Policy = "RequireStudent")]
+    public async Task<IActionResult> GetQuizScore([FromRoute] string id)
+    {
+        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        var studentId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
+
+        try
+        {
+            var score = await _quizService.GetQuizScore(tenant!.Id, studentId, id);
+            return Ok(score);
+        }
+        catch (QuizNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidTenantException)
+        {
+            return NotFound();
+        }
+    }
 
 	[HttpDelete("{id}")]
 	[Authorize(Policy = "RequireEducator")]

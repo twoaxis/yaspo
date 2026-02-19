@@ -1,5 +1,6 @@
-﻿using Application.DTOs.Quiz;
+using Application.DTOs.Quiz;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using System;
@@ -15,11 +16,19 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 {
     private readonly IQuizRepository _quizRepository = quizRepository;
     private readonly IClassRepository _classRepository = classRepository;
-    public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(string tenantId)
+    public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(string tenantId, UserType userType, string? studentId = null)
     {
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+        string classId = classes[0].Id;
 
-		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(classes[0].Id);
+		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(classId);
+
+        List<string> takenQuizIds = [];
+        if (!string.IsNullOrEmpty(studentId))
+        {
+             var submissions = await _quizRepository.GetStudentSubmissions(studentId, classId);
+             takenQuizIds = submissions.Select(s => s.QuizId).ToList();
+        }
 
 		var quizDtos = quizzes.Select(q => new QuizResponseDto
 		{
@@ -27,7 +36,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			Title = q.Title,
 			TotalPoints = q.TotalPoints,
 			IsPublished = q.IsPublished,
-			QuestionsCount = q.Questions.Count()
+			QuestionsCount = q.Questions.Count(),
+            HasTaken = (userType == UserType.STUDENT) ? takenQuizIds.Contains(q.Id) : null
 		}).ToList();
 
         return quizDtos;
@@ -201,6 +211,12 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			throw new InvalidTenantException();
 		}
 
+        var submissions = await _quizRepository.GetStudentSubmissions(studentId, classes[0].Id);
+        if (submissions.Any(s => s.QuizId == quizId))
+        {
+            throw new InvalidOperationException();
+        }
+
 		var startTime = DateTime.UtcNow;
 
 		if(startTime < quiz.StartsAt || startTime > quiz.EndsAt)
@@ -232,7 +248,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		};
 	}
 
-	public async Task SubmitQuiz(string tenantId, string studentId, string quizId, List<QuizSubmissionAnswerDto> answers)
+	public async Task<QuizResultDto> SubmitQuiz(string tenantId, string studentId, string quizId, List<QuizSubmissionAnswerDto> answers)
 	{
 		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
@@ -272,7 +288,39 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
 		await _quizRepository.AddQuizSubmission(uuid, quizId, studentId, DateTime.UtcNow, totalScore, submissionAnswers);
 		await _quizRepository.DeleteQuizSession(quizSession.Id);
+
+        return new QuizResultDto
+        {
+            Score = totalScore,
+            TotalPoints = quiz.TotalPoints
+        };
 	}
+
+    public async Task<QuizResultDto> GetQuizScore(string tenantId, string studentId, string quizId)
+    {
+        var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+        var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+        if (classes[0].Id != quiz.ClassId)
+        {
+             throw new InvalidTenantException();
+        }
+
+        var submissions = await _quizRepository.GetStudentSubmissions(studentId, classes[0].Id);
+        var submission = submissions.FirstOrDefault(s => s.QuizId == quizId);
+
+        if (submission == null)
+        {
+             throw new QuizNotFoundException();
+        }
+
+        return new QuizResultDto
+        {
+            Score = submission.TotalScore,
+            TotalPoints = quiz.TotalPoints
+        };
+    }
+
     public async Task DeleteQuiz(string quizId, string tenantId)
     {
 		var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();

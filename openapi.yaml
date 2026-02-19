@@ -1124,11 +1124,14 @@ paths:
                       type: boolean
                     questions_count:
                       type: integer
+                    has_taken:
+                      type: boolean
               example:
                 - id: "4e7dd21d-ac70-4930-bd78-1a9f3486cdc4"
                   title: "Midterm Quiz 1"
                   is_published: false
                   questions_count: 10
+                  has_taken: false
 
     put:
       tags:
@@ -1365,6 +1368,123 @@ paths:
         "200":
           description: Quiz deleted successfully
 
+  /quizzes/{id}/start:
+    post:
+      tags:
+        - Quizzes
+      summary: Start a quiz
+      description: Start a quiz session for the student.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Quiz session started
+          content:
+             application/json:
+               schema:
+                 type: object
+                 properties:
+                   id:
+                     type: string
+                   title:
+                     type: string
+                   start_time:
+                     type: string
+                     format: date-time
+                   end_time:
+                     type: string
+                     format: date-time
+                   questions:
+                     type: array
+                     items:
+                       type: object
+        "409":
+          description: Quiz already taken
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Quiz not found
+
+  /quizzes/{id}/submit:
+    post:
+      tags:
+        - Quizzes
+      summary: Submit a quiz
+      description: Submit quiz answers.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      question_id:
+                        type: string
+                      selected_answer_index:
+                        type: integer
+      responses:
+        "200":
+          description: Quiz submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  score:
+                    type: integer
+                  total_points:
+                    type: integer
+        "401":
+          description: Unauthorized
+
+  /quizzes/{id}/score:
+    get:
+      tags:
+        - Quizzes
+      summary: Get quiz score
+      description: Get the score of a taken quiz.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Score retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  score:
+                    type: integer
+                  total_points:
+                    type: integer
+        "404":
+          description: Quiz or submission not found
 
   /assignments:
     put:
@@ -1670,4 +1790,4 @@ paths:
         "403":
           description: Missing MANAGE_SELF_PROFILE permission.
         "200":
-          description: Updated user name successfully."
+          description: Updated user name successfully.

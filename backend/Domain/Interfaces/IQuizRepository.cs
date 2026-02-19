@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,5 +19,6 @@ public interface IQuizRepository
 	Task<QuizSession?> GetQuizSession(string quizId, string userId);
 	Task DeleteQuizSession(string id);
 	Task AddQuizSubmission(string id, string quizId, string userId, DateTime submittedAt, int totalScore, List<QuizSubmissionAnswer> answers);
+	Task<List<QuizSubmission>> GetStudentSubmissions(string studentId, string classId);
 	
 }
