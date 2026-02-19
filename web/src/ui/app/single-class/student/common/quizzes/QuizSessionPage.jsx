@@ -217,6 +217,21 @@ export default function QuizSessionPage() {
 					}
 				} else {
 					sessionData = await quizService.startQuiz(quizId);
+					// Ensure backend property names match frontend expectation (camelCase vs snake_case if any)
+					// Based on C# DTO: StartTime, EndTime. JSON serializer usually camelCases.
+					// Let's normalize or ensure we access correctly.
+
+					// If backend returns snake_case in some configs, or PascalCase by default
+					// To be safe, let's log or inspect. But assuming camelCase (standard for web API)
+					// The C# code uses [JsonPropertyName] if configured, or default policies.
+					// Default .NET is camelCase.
+
+					// Let's normalize dates immediately
+					if (sessionData.startTime) sessionData.startTime = new Date(sessionData.startTime).toISOString();
+					if (sessionData.endTime) sessionData.endTime = new Date(sessionData.endTime).toISOString();
+                    if (sessionData.start_time) sessionData.startTime = new Date(sessionData.start_time).toISOString();
+                    if (sessionData.end_time) sessionData.endTime = new Date(sessionData.end_time).toISOString();
+
 					localStorage.setItem(`quiz_session_${quizId}`, JSON.stringify(sessionData));
 				}
 
@@ -240,7 +255,16 @@ export default function QuizSessionPage() {
 	useEffect(() => {
 		if (!session) return;
 
-		const endTime = new Date(session.endTime).getTime();
+        // Handle possible key naming differences
+        const endTimeStr = session.endTime || session.end_time;
+
+		if (!endTimeStr) {
+            console.warn("No end time found in session data", session);
+            setTimeLeft(0);
+            return;
+        }
+
+		const endTime = new Date(endTimeStr).getTime();
 
 		const updateTimer = () => {
 			const now = new Date().getTime();
@@ -296,17 +320,14 @@ export default function QuizSessionPage() {
 				selectedAnswerIndex: aIndex // Ensure this matches API expectation (int)
 			}));
 
-            // Should we fill in unanswered questions? The API might expect all or just submitted ones.
-            // The API logic: `foreach (var answer in answers)` -> adds to submission.
-            // Assuming partial submission is allowed or we just submit what we have.
-
-			await quizService.submitQuiz(quizId, formattedAnswers);
+			const result = await quizService.submitQuiz(quizId, formattedAnswers);
 
 			// Clear storage
 			localStorage.removeItem(`quiz_session_${quizId}`);
 			localStorage.removeItem(`quiz_answers_${quizId}`);
 
-			navigate(`/student/quizzes/${quizId}/result`);
+            // Pass result via state to avoid fetching it again
+			navigate(`/student/quizzes/${quizId}/result`, { state: { result } });
 		} catch (err) {
 			console.error("Submission failed", err);
 			alert("Failed to submit quiz. Please try again.");
@@ -315,8 +336,8 @@ export default function QuizSessionPage() {
 	};
 
 	const formatTime = (ms) => {
-		if (ms === null) return "--:--";
-		const totalSeconds = Math.floor(ms / 1000);
+		if (ms === null || isNaN(ms)) return "--:--";
+		const totalSeconds = Math.max(0, Math.floor(ms / 1000));
 		const minutes = Math.floor(totalSeconds / 60);
 		const seconds = totalSeconds % 60;
 		return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;

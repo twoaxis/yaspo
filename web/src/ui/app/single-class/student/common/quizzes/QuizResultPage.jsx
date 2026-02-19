@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import QuizService from "../../../../../../services/quiz.service";
@@ -105,6 +105,7 @@ const BackButton = styled(Button)`
 export default function QuizResultPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
+    const location = useLocation();
 	const quizService = new QuizService();
 
 	const [loading, setLoading] = useState(true);
@@ -112,6 +113,14 @@ export default function QuizResultPage() {
 	const [error, setError] = useState(false);
 
 	useEffect(() => {
+        // If result was passed from navigation, use it
+        if (location.state && location.state.result) {
+            setResult(location.state.result);
+            setLoading(false);
+            return;
+        }
+
+        // Otherwise fetch it
 		const fetchScore = async () => {
 			try {
 				const data = await quizService.getQuizScore(id);
@@ -124,7 +133,7 @@ export default function QuizResultPage() {
 			}
 		};
 		fetchScore();
-	}, [id]);
+	}, [id, location.state]);
 
 	if (loading) return <LoadingSpinner icon={faSpinner} spin />;
 
