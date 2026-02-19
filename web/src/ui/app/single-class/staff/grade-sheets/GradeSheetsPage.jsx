@@ -10,9 +10,13 @@ import AddSheetModal from "./AddSheetModal";
 import EmptyState from "../../../../common/notice/EmptyState";
 
 export const Container = styled.div`
-	padding: 40px 60px;
-	width: 100%;
-	height: 100%;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	width: calc(100% - 20px);
+	margin-left: 20px;
+	padding: 40px;
+	box-sizing: border-box;
 `;
 export const Title = styled.p`
 	font-size: 30px;
@@ -30,7 +34,7 @@ export const List = styled.ul`
 `;
 export const ListItem = styled.li`
 	display: block;
-	font-size: 18px;
+	font-size: 14px;
 	padding: 15px 30px;
 	border-bottom: solid 1px black;
 	cursor: pointer;
@@ -41,14 +45,16 @@ export const ListItem = styled.li`
 	}
 `;
 
-export const SpecifiedButton = styled(Button)`
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
+const SpecifiedButton = styled("button")`
 	width: 34px;
 	height: 34px;
 	border-radius: 9px;
+	border: 1px solid var(--color-border);
+	background: var(--color-primary);
+	color: white;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
 `;
 const FaSpinner = styled(FontAwesomeIcon)`
 	display: flex;

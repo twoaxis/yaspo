@@ -4,7 +4,7 @@ import Button from "../../../../common/input/Button";
 import {
 	faEllipsisVertical,
 	faPlus,
-	faTrash,
+	faTrashAlt,
 	faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,11 +17,16 @@ import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
 import { GradeSheetNotFoundError } from "../../../../../errors/grade.errors";
 import UpdateVisibility from "./UpdateVisibility";
+import Alert from "../../../../common/prompts/Alert";
 
 export const Container = styled.div`
-	padding: 40px 60px;
-	width: 100%;
-	height: 100%;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	width: calc(100% - 20px);
+	margin-left: 20px;
+	padding: 40px;
+	box-sizing: border-box;
 `;
 export const Title = styled.p`
 	font-size: 30px;
@@ -32,14 +37,16 @@ export const Content = styled.div`
 	align-items: center;
 	gap: 10px;
 `;
-export const SpecifiedButton = styled(Button)`
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
+const SpecifiedButton = styled("button")`
 	width: 34px;
 	height: 34px;
 	border-radius: 9px;
+	border: 1px solid var(--color-border);
+	background: var(--color-primary);
+	color: white;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
 `;
 export const List = styled.ul`
 	border: solid 1px black;
@@ -49,7 +56,7 @@ export const List = styled.ul`
 `;
 export const ListItem = styled.li`
 	display: block;
-	font-size: 18px;
+	font-size: 14px;
 	padding: 15px 30px;
 	border-bottom: solid 1px black;
 	text-decoration: none;
@@ -64,18 +71,22 @@ export const ListItem = styled.li`
 export const DeleteButton = styled(Button)`
 	width: 34px;
 	height: 34px;
-	border-radius: 9px;
+	padding: 0;
+	border-radius: 8px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	margin-right: 5px;
 	background-color: white;
-	border: 2px solid gray;
+	border: 1px solid #838383;
 	cursor: pointer;
+	color: #666;
+
+	&:hover {
+		color: #a31d1d;
+		border-color: #a31d1d;
+	}
 `;
-const FaTrashIcon = styled(FontAwesomeIcon)`
-	color: gray;
-`;
+
 const FaEllipsisIcon = styled(FontAwesomeIcon)`
 	cursor: pointer;
 `;
@@ -87,28 +98,37 @@ const MenuWrapper = styled.div`
 
 const DropdownMenu = styled.div`
 	position: absolute;
+	top: 25px;
 	right: 0;
-	top: 110%;
 	background: white;
-	border: 1px solid #ddd;
-	border-radius: 8px;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-	padding: 6px;
-	z-index: 10;
-	width: 100px;
+	width: 140px;
+	border-radius: 12px;
+	border: 1px solid var(--color-border);
+	box-shadow: 0 12px 30px #0000001a;
+	z-index: 100;
+	overflow: hidden;
+	text-align: center;
 `;
 
 const MenuButton = styled.button`
+	cursor: pointer;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	text-align: left;
 	background: none;
 	border: none;
-	color: red;
-	cursor: pointer;
-	padding: 6px 10px;
-	width: 100%;
-	text-align: left;
+	padding: 12px 12px;
+	font-size: 16px;
 
 	&:hover {
-		background: #f5f5f5;
+		background: var(--color-background-secondary);
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
 	}
 `;
 const VisableButton = styled(Button)`
@@ -143,6 +163,8 @@ export default function StudentGradesPage() {
 	const [sheetTitle, setSheetTitle] = useState("");
 	const [openMenuId, setOpenMenuId] = useState(null);
 	const [loading, setloading] = useState(true);
+	const [showAlert, setShowAlert] = useState(false);
+	const [pendingDelete, setPendingDelete] = useState(false);
 
 	const navigate = useNavigate();
 
@@ -214,6 +236,21 @@ export default function StudentGradesPage() {
 			);
 		}
 	};
+	const handleDeleteSheet = async () => {
+		try {
+			setPendingDelete(true);
+			await gradeService.deleteGrade(sheetId);
+			setShowAlert(false);
+			navigate(-1);
+		} catch (error) {
+			console.error(
+				"Error deleting grade sheet:",
+				error.response?.data || error,
+			);
+		} finally {
+			setPendingDelete(false);
+		}
+	};
 
 	return (
 		<Container onClick={closeMenu}>
@@ -221,9 +258,13 @@ export default function StudentGradesPage() {
 				<Title>{sheetTitle}</Title>
 
 				<Content>
-					<DeleteButton onClick={() => handledeleteGrade(sheetId)}>
-						<FaTrashIcon icon={faTrash} />
+					<DeleteButton
+						onClick={() => setShowAlert(true)}
+						disabled={pendingDelete}
+					>
+						<FontAwesomeIcon icon={faTrashAlt} />
 					</DeleteButton>
+
 					<VisableButton onClick={() => setShowVisibilityModal(true)}>
 						Update Visibility
 					</VisableButton>
@@ -292,6 +333,9 @@ export default function StudentGradesPage() {
 													)
 												}
 											>
+												<FontAwesomeIcon
+													icon={faTrashAlt}
+												/>
 												Delete
 											</MenuButton>
 										</DropdownMenu>
@@ -301,6 +345,16 @@ export default function StudentGradesPage() {
 						</ListItem>
 					))}
 				</List>
+			)}
+			{showAlert && (
+				<Alert
+					title="Delete Grade Sheet"
+					message={`Are you sure you want to delete "${sheetTitle}"?`}
+					status="error"
+					button={pendingDelete ? "Deleting..." : "Delete"}
+					onClose={() => setShowAlert(false)}
+					onContinue={handleDeleteSheet}
+				/>
 			)}
 		</Container>
 	);
