@@ -113,17 +113,16 @@ export default function QuizResultPage() {
 	const [error, setError] = useState(false);
 
 	useEffect(() => {
-        // If result was passed from navigation, use it
         if (location.state && location.state.result) {
             setResult(location.state.result);
             setLoading(false);
             return;
         }
 
-        // Otherwise fetch it
 		const fetchScore = async () => {
 			try {
 				const data = await quizService.getQuizScore(id);
+				console.log(data);
 				setResult(data);
 			} catch (err) {
 				console.error("Failed to fetch score", err);
@@ -148,10 +147,9 @@ export default function QuizResultPage() {
 		);
 	}
 
-	const percentage = result.totalPoints > 0 ? Math.round((result.score / result.totalPoints) * 100) : 0;
-	const isPassed = percentage >= 50; // Assuming 50% is pass for now
+	const percentage = result.total_points > 0 ? Math.round((result.score / result.total_points) * 100) : 0;
+	const isPassed = percentage >= 50;
 
-	// Dynamic border for circle
 	const circleStyle = {
 		background: `conic-gradient(var(--color-primary) ${percentage * 3.6}deg, #ddd 0deg)`
 	};
@@ -170,7 +168,7 @@ export default function QuizResultPage() {
 				</div>
 
 				<ScoreDetails>
-					<ScoreTitle>Final Score: {result.score} / {result.totalPoints}</ScoreTitle>
+					<ScoreTitle>Final Score: {result.score} / {result.total_points}</ScoreTitle>
 					<ScoreMessage>
 						{isPassed
 							? "You have demonstrated a good understanding of the material."
