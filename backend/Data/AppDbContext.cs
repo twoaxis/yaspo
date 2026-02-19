@@ -225,6 +225,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(a => a.Id).HasColumnName("id").IsRequired();
 			action.Property(a => a.Text).HasColumnName("text").IsRequired();
 			action.Property(a => a.QuestionId).HasColumnName("question_id").IsRequired();
+			action.Property(a => a.Order).HasColumnName("order").IsRequired();
 
 		});
 

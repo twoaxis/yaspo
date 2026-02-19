@@ -61,6 +61,10 @@ namespace Data.Migrations
                         .HasColumnType("varchar(255)")
                         .HasColumnName("id");
 
+                    b.Property<int>("Order")
+                        .HasColumnType("int")
+                        .HasColumnName("order");
+
                     b.Property<string>("QuestionId")
                         .IsRequired()
                         .HasColumnType("varchar(255)")
