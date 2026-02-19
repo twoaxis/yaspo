@@ -29,7 +29,7 @@ import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLa
 import StaffPage from "./ui/app/single-class/staff/staff/StaffPage";
 import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
 import ProfilePage from "./ui/common/pages/profile/ProfilePage";
-
+import GradesPage from "./ui/app/single-class/student/common/grades/GradesPage";
 export default function App() {
 	const Redirect = () => {
 		if (!user) return "/auth/login";
@@ -169,6 +169,11 @@ export default function App() {
 				{
 					path: "profile",
 					element: <ProfilePage />,
+				},
+				{
+					path:"grades",
+					element:<GradesPage />,
+
 				},
 			],
 		},
