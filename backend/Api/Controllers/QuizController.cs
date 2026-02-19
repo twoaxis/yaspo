@@ -226,4 +226,68 @@ public class QuizController(QuizService quizService) : ControllerBase
 
 
 	}
+
+	[HttpGet("{id}/submissions")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GetQuizSubmissions([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		try
+		{
+			var submissions = await _quizService.GetSubmissionsForQuiz(id, tenant!.Id);
+			return Ok(submissions);
+		}
+		catch (QuizNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+	}
+
+	[HttpGet("{id}/submissions/{submissionId}")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GetSubmissionDetails([FromRoute] string id, [FromRoute] string submissionId)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		try
+		{
+			var submission = await _quizService.GetSubmissionDetails(submissionId, tenant!.Id);
+			if (submission.QuizId != id)
+			{
+				return BadRequest("Submission does not belong to the specified quiz.");
+			}
+			return Ok(submission);
+		}
+		catch (QuizNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+	}
+
+	[HttpGet("{id}/average-score")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GetQuizAverageScore([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		try
+		{
+			var averageScore = await _quizService.GetQuizAverageScore(id, tenant!.Id);
+			return Ok(new { averageScore });
+		}
+		catch (QuizNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+	}
 }

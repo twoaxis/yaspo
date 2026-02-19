@@ -1509,6 +1509,140 @@ paths:
         "404":
           description: Quiz or submission not found
 
+  /quizzes/{id}/submissions:
+    get:
+      tags:
+        - Quizzes
+      summary: Get all submissions for a quiz
+      description: Get all submissions for a quiz (educator only). Returns list of submissions with student info but without answers.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Submissions retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    quizId:
+                      type: string
+                    studentId:
+                      type: string
+                    studentName:
+                      type: string
+                    submittedAt:
+                      type: string
+                      format: date-time
+                    totalScore:
+                      type: integer
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden (Not an educator)
+        "404":
+          description: Quiz not found
+
+  /quizzes/{id}/submissions/{submissionId}:
+    get:
+      tags:
+        - Quizzes
+      summary: Get specific submission details
+      description: Get specific submission details including answers (educator only).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: submissionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Submission details retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  quizId:
+                    type: string
+                  studentId:
+                    type: string
+                  studentName:
+                    type: string
+                  submittedAt:
+                    type: string
+                    format: date-time
+                  totalScore:
+                    type: integer
+                  answers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        questionId:
+                          type: string
+                        selectedAnswerIndex:
+                          type: integer
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Submission or Quiz not found
+        "400":
+          description: Submission does not belong to the specified quiz
+
+  /quizzes/{id}/average-score:
+    get:
+      tags:
+        - Quizzes
+      summary: Get average score for a quiz
+      description: Get average score of all submissions for a quiz (educator only).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Average score retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  averageScore:
+                    type: number
+                    format: double
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Quiz not found
+
   /assignments:
     put:
       tags:

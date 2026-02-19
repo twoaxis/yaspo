@@ -253,7 +253,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-		if (classes[0].Id != quiz.ClassId)
+		if (!classes.Any(c => c.Id == quiz.ClassId))
 		{
 			throw new InvalidTenantException();
 		}
@@ -335,6 +335,80 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		await _quizRepository.DeleteQuiz(quizId);
     }
 
+	public async Task<List<QuizSubmissionListItemDto>> GetSubmissionsForQuiz(string quizId, string tenantId)
+	{
+		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
+		if (!classes.Any(c => c.Id == quiz.ClassId))
+		{
+			throw new InvalidTenantException();
+		}
+
+		var submissions = await _quizRepository.GetQuizSubmissions(quizId);
+
+		return submissions.Select(s => new QuizSubmissionListItemDto
+		{
+			Id = s.Id,
+			QuizId = s.QuizId,
+			StudentId = s.UserId,
+			StudentName = s.User?.Name ?? "Unknown",
+			SubmittedAt = s.SubmittedAt,
+			TotalScore = s.TotalScore
+		}).ToList();
+	}
+
+	public async Task<QuizSubmissionDetailDto> GetSubmissionDetails(string submissionId, string tenantId)
+	{
+		var submission = await _quizRepository.GetSubmissionById(submissionId) ?? throw new QuizNotFoundException();
+
+		var quiz = submission.Quiz ?? await _quizRepository.GetQuizById(submission.QuizId);
+
+		if (quiz == null)
+		{
+			throw new QuizNotFoundException();
+		}
+
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		if (!classes.Any(c => c.Id == quiz.ClassId))
+		{
+			throw new InvalidTenantException();
+		}
+
+		return new QuizSubmissionDetailDto
+		{
+			Id = submission.Id,
+			QuizId = submission.QuizId,
+			StudentId = submission.UserId,
+			StudentName = submission.User?.Name ?? "Unknown",
+			SubmittedAt = submission.SubmittedAt,
+			TotalScore = submission.TotalScore,
+			Answers = submission.Answers.Select(a => new QuizSubmissionAnswerDto
+			{
+				QuestionId = a.QuestionId,
+				SelectedAnswerIndex = a.SelectedAnswerIndex
+			}).ToList()
+		};
+	}
+
+	public async Task<double> GetQuizAverageScore(string quizId, string tenantId)
+	{
+		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (!classes.Any(c => c.Id == quiz.ClassId))
+		{
+			throw new InvalidTenantException();
+		}
+
+		var submissions = await _quizRepository.GetQuizSubmissions(quizId);
+
+		if (submissions.Count == 0)
+		{
+			return 0;
+		}
+
+		return submissions.Average(s => s.TotalScore);
+	}
 	
 }
