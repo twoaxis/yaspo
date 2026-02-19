@@ -103,7 +103,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
           child: Form(
             key: formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: SingleChildScrollView(
@@ -129,13 +129,13 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 30),
                         ThemedInputField(
                           controller: gradeController,
                           labelText: "Grade",
                           textInputAction: TextInputAction.done,
                           hintText: "A+",
-                          validator: (v) =>
-                              v == null || v.isEmpty ? "Enter a grade" : null,
+                          validator: (v) => v == null || v.isEmpty ? "Enter a grade" : null,
                         ),
                         const SizedBox(height: 30),
                       ],
@@ -144,10 +144,11 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                 ),
 
                 PrimaryButton(
-                  text: isSubmitting ? "Saving..." : "Save Grade Student",
+                  text: isSubmitting ? "Saving..." : "Save Student’s Grade ",
                   enabled: !isSubmitting && isFormValid,
                   onPressed: saveGrade,
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           ),

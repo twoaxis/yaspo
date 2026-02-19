@@ -31,164 +31,171 @@ class RecordWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     var gradeController = TextEditingController(text: record.grade);
 
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            context
-                .read<StudentCubit>()
-                .getStudentById(record.studentId)!
-                .name
-                .toLowerCase(),
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 12, horizontal: 18),
+      child: Row(
+        children: [
+          ClipRRect(
+            child: Image.asset(
+              "assets/images/profile_picture.png",
+              width: 45,
+              height: 45,
+              fit: BoxFit.contain,
+            ),
+          ),
+          SizedBox(width: 17),
+          Expanded(
+            child: Text(
+              context.read<StudentCubit>().getStudentById(record.studentId)!.name.toLowerCase(),
+              style: TextStyle(
+                fontSize: 16,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ),
+          Text(
+            record.grade,
             style: TextStyle(
-              fontSize: 16,
-              color: Theme.of(context).colorScheme.onSurface,
+              fontSize: 24,
+              fontWeight: FontWeight.w500,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
-        ),
-        Text(
-          record.grade,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(width: 10),
+          const SizedBox(width: 10),
 
-        OptionsItem(
-          iconKey: Key("${record.id}-options"),
-          options: [
-            OptionTile(
-              optionKey: Key("${record.id}-update"),
-              label: 'Update Grade',
-              icon: Icons.edit_outlined,
-              onTap: () async {
-                gradeController.text = record.grade;
-                var result = await showCustomDialog(
-                  context: context,
-                  title: "Update grade",
-                  message: "Enter the new grade for this student.",
-                  confirmText: "Update",
-                  hasInput: true,
-                  controller: gradeController,
-                  hintText: "Enter new grade",
-                );
-
-                if (result == null || !result.$1) return;
-
-                var newGrade = gradeController.text.trim();
-                if (newGrade.isEmpty && context.mounted) {
-                  showTimedModalNotice(
+          OptionsItem(
+            iconKey: Key("${record.id}-options"),
+            options: [
+              OptionTile(
+                optionKey: Key("${record.id}-update"),
+                label: 'Update Grade',
+                icon: Icons.edit_outlined,
+                onTap: () async {
+                  gradeController.text = record.grade;
+                  var result = await showCustomDialog(
                     context: context,
-                    duration: const Duration(seconds: 3),
-                    icon: Icons.error_outline_outlined,
-                    iconColor: Theme.of(context).colorScheme.primary,
-                    text: "Grade cannot be empty",
-                    onComplete: (_) {},
-                  );
-                  return;
-                }
-
-                try {
-                  await GetIt.I<GradeSheetService>().updateStudentRecord(
-                    record.id,
-                    sheetId,
-                    newGrade,
+                    title: "Update grade",
+                    message: "Enter the new grade for this student.",
+                    confirmText: "Update",
+                    hasInput: true,
+                    controller: gradeController,
+                    hintText: "Enter new grade",
                   );
 
-                  onUpdate(
-                    GradeSheetRecord(
-                      id: record.id,
-                      studentId: record.studentId,
-                      grade: newGrade,
-                    ),
-                  );
+                  if (result == null || !result.$1) return;
 
-                  if (context.mounted) {
-                    showTimedModalNotice(
-                      context: context,
-                      duration: const Duration(seconds: 3),
-                      icon: Icons.check_circle_outline,
-                      iconColor: Theme.of(context).colorScheme.tertiary,
-                      text: "Grade update successfully",
-                      onComplete: (_) {},
-                    );
-                  }
-                } catch (_) {
-                  if (context.mounted) {
+                  var newGrade = gradeController.text.trim();
+                  if (newGrade.isEmpty && context.mounted) {
                     showTimedModalNotice(
                       context: context,
                       duration: const Duration(seconds: 3),
                       icon: Icons.error_outline_outlined,
                       iconColor: Theme.of(context).colorScheme.primary,
-                      text: "Failed to update grade",
+                      text: "Grade cannot be empty",
                       onComplete: (_) {},
                     );
                   }
-                }
-              },
-            ),
 
-            OptionTile(
-              optionKey: Key("${record.id}-delete"),
-              label: 'Delete Record',
-              icon: Icons.delete,
-              onTap: () async {
-                var result = await showCustomDialog(
-                  context: context,
-                  title:
-                      "Are you sure you want to delete this student's grade?",
-                  message: "This action cannot be undone.",
-                  confirmText: "Delete",
-                );
+                  try {
+                    await GetIt.I<GradeSheetService>().updateStudentRecord(
+                      record.id,
+                      sheetId,
+                      newGrade,
+                    );
 
-                if (result == null || !result.$1) return;
+                    onUpdate(
+                      GradeSheetRecord(
+                        id: record.id,
+                        studentId: record.studentId,
+                        grade: newGrade,
+                      ),
+                    );
 
-                try {
-                  await GetIt.I<GradeSheetService>().deleteStudentRecord(
-                    sheetId,
-                    record.id,
+                    if (context.mounted) {
+                      showTimedModalNotice(
+                        context: context,
+                        duration: const Duration(seconds: 3),
+                        icon: Icons.check_circle_outline,
+                        iconColor: Theme.of(context).colorScheme.tertiary,
+                        text: "Grade update successfully",
+                        onComplete: (_) {},
+                      );
+                    }
+                  } catch (_) {
+                    if (context.mounted) {
+                      showTimedModalNotice(
+                        context: context,
+                        duration: const Duration(seconds: 3),
+                        icon: Icons.error_outline_outlined,
+                        iconColor: Theme.of(context).colorScheme.primary,
+                        text: "Failed to update grade",
+                        onComplete: (_) {},
+                      );
+                    }
+                  }
+                },
+              ),
+
+              OptionTile(
+                optionKey: Key("${record.id}-delete"),
+                label: 'Delete Record',
+                icon: Icons.delete,
+                onTap: () async {
+                  var result = await showCustomDialog(
+                    context: context,
+                    title:
+                        "Are you sure you want to delete this student's grade?",
+                    message: "This action cannot be undone.",
+                    confirmText: "Delete",
                   );
-                  if (context.mounted) {
-                    showTimedModalNotice(
-                      context: context,
-                      duration: const Duration(seconds: 3),
-                      icon: Icons.check_circle_outline,
-                      iconColor: Theme.of(context).colorScheme.tertiary,
-                      text: "Record delete successfully",
-                      onComplete: (_) {},
+
+                  if (result == null || !result.$1) return;
+
+                  try {
+                    await GetIt.I<GradeSheetService>().deleteStudentRecord(
+                      sheetId,
+                      record.id,
                     );
+                    if (context.mounted) {
+                      showTimedModalNotice(
+                        context: context,
+                        duration: const Duration(seconds: 3),
+                        icon: Icons.check_circle_outline,
+                        iconColor: Theme.of(context).colorScheme.tertiary,
+                        text: "Record delete successfully",
+                        onComplete: (_) {},
+                      );
+                    }
+                    onDelete();
+                  } on NotGradeSheetFound {
+                    if (context.mounted) {
+                      showTimedModalNotice(
+                        context: context,
+                        duration: const Duration(seconds: 3),
+                        icon: Icons.error_outline_outlined,
+                        iconColor: Theme.of(context).colorScheme.primary,
+                        text: "Grade Sheet not found",
+                        onComplete: (_) {},
+                      );
+                    }
+                  } catch (_) {
+                    if (context.mounted) {
+                      showTimedModalNotice(
+                        context: context,
+                        duration: const Duration(seconds: 3),
+                        icon: Icons.error_outline_outlined,
+                        iconColor: Theme.of(context).colorScheme.primary,
+                        text: "Failed to delete record",
+                        onComplete: (_) {},
+                      );
+                    }
                   }
-                  onDelete();
-                } on NotGradeSheetFound {
-                  if (context.mounted) {
-                    showTimedModalNotice(
-                      context: context,
-                      duration: const Duration(seconds: 3),
-                      icon: Icons.error_outline_outlined,
-                      iconColor: Theme.of(context).colorScheme.primary,
-                      text: "Grade Sheet not found",
-                      onComplete: (_) {},
-                    );
-                  }
-                } catch (_) {
-                  if (context.mounted) {
-                    showTimedModalNotice(
-                      context: context,
-                      duration: const Duration(seconds: 3),
-                      icon: Icons.error_outline_outlined,
-                      iconColor: Theme.of(context).colorScheme.primary,
-                      text: "Failed to delete record",
-                      onComplete: (_) {},
-                    );
-                  }
-                }
-              },
-            ),
-          ],
-        ),
-      ],
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

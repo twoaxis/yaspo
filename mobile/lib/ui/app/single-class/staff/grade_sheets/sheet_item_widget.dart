@@ -13,7 +13,8 @@ class SheetItemWidget extends StatelessWidget {
         InkWell(
           onTap: onTap,
           child: Container(
-            width: double.infinity,
+            width: 385,
+            height: 50,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
@@ -34,7 +35,6 @@ class SheetItemWidget extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: 15),
       ],
     );
   }

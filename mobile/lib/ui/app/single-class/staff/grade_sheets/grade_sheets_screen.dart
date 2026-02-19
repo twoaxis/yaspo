@@ -105,7 +105,7 @@ class _GradeSheetsState extends State<GradeSheets> {
       padding: const EdgeInsets.only(bottom: 16),
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: gradeSheets.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 1),
+      separatorBuilder: (_, _) => const SizedBox(height: 20),
       itemBuilder: (context, index) {
         var sheet = gradeSheets[index];
         return SheetItemWidget(
