@@ -35,6 +35,37 @@ public class QuizServiceTests
 
         Assert.Single(result);
         Assert.Equal("Quiz 1", result.First().Title);
+        Assert.Null(result.First().HasTaken);
+    }
+
+    [Fact]
+    public async Task GetAllQuizzes_WithStudentId_ShouldReturnHasTaken()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string studentId = "student1";
+        var quizzes = new List<Quiz>
+        {
+            new Quiz { Id = "q1", Title = "Quiz 1", ClassId = classId },
+            new Quiz { Id = "q2", Title = "Quiz 2", ClassId = classId }
+        };
+        var submissions = new List<QuizSubmission>
+        {
+            new QuizSubmission { QuizId = "q1", UserId = studentId }
+        };
+
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockQuizRepository.Setup(r => r.GetAllQuizzes(classId)).ReturnsAsync(quizzes);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync(submissions);
+
+        var result = await _quizService.GetAllQuizzes(tenantId, studentId);
+
+        Assert.Equal(2, result.Count);
+        var q1 = result.First(q => q.Id == "q1");
+        var q2 = result.First(q => q.Id == "q2");
+
+        Assert.True(q1.HasTaken);
+        Assert.False(q2.HasTaken);
     }
 
     [Fact]
@@ -191,6 +222,7 @@ public class QuizServiceTests
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
         var result = await _quizService.StartQuiz(tenantId, studentId, quizId);
 
@@ -204,6 +236,7 @@ public class QuizServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string quizId = "q1";
+        string studentId = "student";
         var quiz = new Quiz
         {
             Id = quizId,
@@ -214,8 +247,30 @@ public class QuizServiceTests
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(tenantId, "student", quizId));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(tenantId, studentId, quizId));
+    }
+
+    [Fact]
+    public async Task StartQuiz_ShouldThrowIfAlreadyTaken()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string quizId = "q1";
+        string studentId = "s1";
+        var quiz = new Quiz { Id = quizId, ClassId = classId };
+        var submissions = new List<QuizSubmission>
+        {
+            new QuizSubmission { QuizId = quizId, UserId = studentId }
+        };
+
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync(submissions);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(tenantId, studentId, quizId));
+        Assert.Equal("Quiz already taken", exception.Message);
     }
 
     [Fact]
@@ -225,11 +280,13 @@ public class QuizServiceTests
         string classId = "class";
         string quizId = "q1";
         string studentId = "s1";
+        var question = new Question { Id = "q1", Points = 10, CorrectAnswerIndex = 0 };
         var quiz = new Quiz
         {
             Id = quizId,
             Title = "Quiz 1",
-            ClassId = classId
+            ClassId = classId,
+            Questions = [question]
         };
         var session = new QuizSession
         {
@@ -244,10 +301,15 @@ public class QuizServiceTests
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetQuizSession(quizId, studentId)).ReturnsAsync(session);
 
-        await _quizService.SubmitQuiz(tenantId, studentId, quizId, []);
+        var result = await _quizService.SubmitQuiz(tenantId, studentId, quizId, [
+            new QuizSubmissionAnswerDto { QuestionId = "q1", SelectedAnswerIndex = 0 }
+        ]);
 
         _mockQuizRepository.Verify(r => r.AddQuizSubmission(It.IsAny<string>(), quizId, studentId, It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<List<QuizSubmissionAnswer>>()), Times.Once);
         _mockQuizRepository.Verify(r => r.DeleteQuizSession(session.Id), Times.Once);
+
+        Assert.Equal(10, result.Score);
+        Assert.Equal(10, result.TotalPoints);
     }
 
     [Fact]
@@ -269,6 +331,45 @@ public class QuizServiceTests
         _mockQuizRepository.Setup(r => r.GetQuizSession(quizId, "student")).ReturnsAsync(session);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.SubmitQuiz(tenantId, "student", quizId, []));
+    }
+
+    [Fact]
+    public async Task GetQuizScore_ShouldReturnScore()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string quizId = "q1";
+        string studentId = "s1";
+        var quiz = new Quiz { Id = quizId, ClassId = classId, Questions = [new Question { Points = 10 }] };
+        var submissions = new List<QuizSubmission>
+        {
+            new QuizSubmission { QuizId = quizId, UserId = studentId, TotalScore = 8 }
+        };
+
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync(submissions);
+
+        var result = await _quizService.GetQuizScore(tenantId, studentId, quizId);
+
+        Assert.Equal(8, result.Score);
+        Assert.Equal(10, result.TotalPoints);
+    }
+
+     [Fact]
+    public async Task GetQuizScore_ShouldThrowIfNotFound()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string quizId = "q1";
+        string studentId = "s1";
+        var quiz = new Quiz { Id = quizId, ClassId = classId };
+
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
+
+        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetQuizScore(tenantId, studentId, quizId));
     }
 
     [Fact]

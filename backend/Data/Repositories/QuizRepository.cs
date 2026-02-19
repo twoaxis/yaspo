@@ -109,4 +109,12 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 		});
 		await _context.SaveChangesAsync();
 	}
+
+	public async Task<List<QuizSubmission>> GetStudentSubmissions(string studentId, string classId)
+	{
+		return await _context.QuizSubmissions
+			.Include(qs => qs.Quiz)
+			.Where(qs => qs.UserId == studentId && qs.Quiz.ClassId == classId)
+			.ToListAsync();
+	}
 }

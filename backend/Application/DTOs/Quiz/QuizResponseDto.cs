@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,4 +19,7 @@ public class QuizResponseDto
     public bool IsPublished { get; set; }
     [JsonPropertyName("questions_count")]
     public int QuestionsCount { get; set; }
+    [JsonPropertyName("has_taken")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? HasTaken { get; set; }
 }
