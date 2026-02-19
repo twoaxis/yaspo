@@ -27,11 +27,6 @@ class ProfileInfoScreen extends StatelessWidget {
     return BlocBuilder<StudentCubit, List<Student>>(
       builder: (context, students) {
         var student = context.read<StudentCubit>().getStudentById(studentId);
-
-        if (student == null) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
-        }
-
         return Scaffold(
           body: SafeArea(
             child: Padding(
@@ -68,7 +63,7 @@ class ProfileInfoScreen extends StatelessWidget {
                           if (confirm == null || !confirm.$1) return;
 
                           try {
-                            await GetIt.I<StudentService>().deleteStudent(student.id);
+                            await GetIt.I<StudentService>().deleteStudent(student!.id);
                             if (context.mounted) {
                             context.read<StudentCubit>().deleteStudent(student.id);
                             onDelete();
@@ -107,7 +102,7 @@ class ProfileInfoScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 37),
                   Text(
-                    student.name,
+                    student!.name,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 24,
