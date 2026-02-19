@@ -1,5 +1,6 @@
 using Application.DTOs.Quiz;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using System;
@@ -15,7 +16,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 {
     private readonly IQuizRepository _quizRepository = quizRepository;
     private readonly IClassRepository _classRepository = classRepository;
-    public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(string tenantId, string? studentId = null)
+    public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(string tenantId, UserType userType, string? studentId = null)
     {
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
         string classId = classes[0].Id;
@@ -23,7 +24,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(classId);
 
         List<string> takenQuizIds = [];
-        if (!string.IsNullOrEmpty(studentId))
+        if (userType == UserType.STUDENT && !string.IsNullOrEmpty(studentId))
         {
              var submissions = await _quizRepository.GetStudentSubmissions(studentId, classId);
              takenQuizIds = submissions.Select(s => s.QuizId).ToList();
@@ -36,7 +37,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			TotalPoints = q.TotalPoints,
 			IsPublished = q.IsPublished,
 			QuestionsCount = q.Questions.Count(),
-            HasTaken = !string.IsNullOrEmpty(studentId) ? takenQuizIds.Contains(q.Id) : null
+            HasTaken = (userType == UserType.STUDENT) ? takenQuizIds.Contains(q.Id) : null
 		}).ToList();
 
         return quizDtos;
@@ -213,7 +214,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         var submissions = await _quizRepository.GetStudentSubmissions(studentId, classes[0].Id);
         if (submissions.Any(s => s.QuizId == quizId))
         {
-            throw new InvalidOperationException("Quiz already taken");
+            throw new InvalidOperationException();
         }
 
 		var startTime = DateTime.UtcNow;

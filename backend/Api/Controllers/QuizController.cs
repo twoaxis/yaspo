@@ -1,6 +1,7 @@
 using Application.DTOs.Quiz;
 using Application.DTOs.Tenant;
 using Application.Services;
+using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,13 +21,11 @@ public class QuizController(QuizService quizService) : ControllerBase
 	public async Task<IActionResult> GetAllQuizzesInClass()
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-        string? studentId = null;
-        if (User.HasClaim("type", "STUDENT"))
-        {
-             studentId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
-        }
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 
-		var quizzes = await _quizService.GetAllQuizzes(tenant!.Id, studentId);
+        Enum.TryParse(User.FindFirst("type")!.Value, out UserType userType);
+
+		var quizzes = await _quizService.GetAllQuizzes(tenant!.Id, userType, userId);
 
 		return Ok(quizzes);
 
@@ -140,7 +139,7 @@ public class QuizController(QuizService quizService) : ControllerBase
 			Console.WriteLine(e);
             if (e.Message == "Quiz already taken")
             {
-                return Conflict(new { message = "Quiz already taken" });
+                return Conflict();
             }
 			return Forbid();
 		}
