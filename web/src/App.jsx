@@ -30,6 +30,10 @@ import StaffPage from "./ui/app/single-class/staff/staff/StaffPage";
 import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
 import ProfilePage from "./ui/common/pages/profile/ProfilePage";
 import GradesPage from "./ui/app/single-class/student/common/grades/GradesPage";
+import StudentQuizzesPage from "./ui/app/single-class/student/common/quizzes/StudentQuizzesPage";
+import QuizSessionPage from "./ui/app/single-class/student/common/quizzes/QuizSessionPage";
+import QuizResultPage from "./ui/app/single-class/student/common/quizzes/QuizResultPage";
+
 export default function App() {
 	const Redirect = () => {
 		if (!user) return "/auth/login";
@@ -175,7 +179,24 @@ export default function App() {
 					element:<GradesPage />,
 
 				},
+				{
+					path: "quizzes",
+					element: <StudentQuizzesPage />,
+				},
+				{
+					path: "quizzes/:id/result",
+					element: <QuizResultPage />,
+				},
 			],
+		},
+		{
+			path: "/student/quizzes/:id/take",
+			element:
+				user && user.type === "STUDENT" ? (
+					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <QuizSessionPage />
+				) : (
+					<Navigate to="/auth/login" />
+				),
 		},
 		{
 			path: "/auth",
