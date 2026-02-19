@@ -24,7 +24,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(classId);
 
         List<string> takenQuizIds = [];
-        if (userType == UserType.STUDENT && !string.IsNullOrEmpty(studentId))
+        if (!string.IsNullOrEmpty(studentId))
         {
              var submissions = await _quizRepository.GetStudentSubmissions(studentId, classId);
              takenQuizIds = submissions.Select(s => s.QuizId).ToList();
