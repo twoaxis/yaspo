@@ -36,7 +36,7 @@ void main() {
   });
 
   testWidgets("Should show students from service", (WidgetTester tester) async {
-    final students = [
+    var students = [
       Student(id: "1", name: "Alice", email: "alice@example.com", createdAt: DateTime.now().toIso8601String()),
       Student(id: "2", name: "Bob", email: "bob@example.com", createdAt: DateTime.now().toIso8601String()),
     ];
@@ -76,7 +76,7 @@ void main() {
   });
 
   testWidgets("Should delete student", (WidgetTester tester) async {
-    final students = [
+    var students = [
       Student(id: "1", name: "Alice", email: "alice@example.com", createdAt: DateTime.now().toIso8601String()),
     ];
 

@@ -20,7 +20,7 @@ void main() {
   late MockAssignmentService mockAssignmentService;
 
   Future<void> setupWidget(WidgetTester tester) async {
-    final userCubit = UserCubit();
+    var userCubit = UserCubit();
     userCubit.setUserModel(
       User(
         id: "userId",
@@ -50,7 +50,7 @@ void main() {
   });
 
   testWidgets("Should show assignments from service", (WidgetTester tester) async {
-    final assignments = [
+    var assignments = [
       Assignment(
         id: "1",
         title: "Math Homework",
@@ -104,7 +104,7 @@ void main() {
   });
 
   testWidgets("Should delete assignment", (WidgetTester tester) async {
-    final assignment = Assignment(
+    var assignment = Assignment(
         id: "1",
         title: "Math Homework",
         description: "Solve problems 1-10",
