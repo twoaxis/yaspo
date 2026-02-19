@@ -1,7 +1,7 @@
 import {
 	faCircleUser,
 	faEllipsisV,
-	faTrash,
+	faTrashAlt,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styled from "styled-components";
@@ -181,7 +181,7 @@ export default function AnnouncementCard({
 							onClick={() => deleteAnnouncement()}
 							disabled={pending}
 						>
-							<FontAwesomeIcon icon={faTrash} />
+							<FontAwesomeIcon icon={faTrashAlt} />
 							Delete
 						</MenuItem>
 					</Menu>
