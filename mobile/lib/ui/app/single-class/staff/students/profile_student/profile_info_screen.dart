@@ -27,6 +27,11 @@ class ProfileInfoScreen extends StatelessWidget {
     return BlocBuilder<StudentCubit, List<Student>>(
       builder: (context, students) {
         var student = context.read<StudentCubit>().getStudentById(studentId);
+
+        if (student == null) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+
         return Scaffold(
           body: SafeArea(
             child: Padding(
