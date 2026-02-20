@@ -4,6 +4,7 @@ using Api.Filters;
 using Application.Services;
 using Data;
 using Data.Repositories;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Infrastructure;
@@ -16,6 +17,12 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 var conn = builder.Configuration.GetConnectionString("DefaultConnection");
+
+builder.Configuration
+	.AddYamlFile("SingleClassPlans.yaml", optional: false, reloadOnChange: true);
+
+builder.Services.Configure<PlanConfig>(
+	builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -56,6 +63,7 @@ builder.Services.AddScoped<AnnouncementService>();
 builder.Services.AddScoped<QuizService>();
 builder.Services.AddScoped<AssignmentService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<PlanService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
