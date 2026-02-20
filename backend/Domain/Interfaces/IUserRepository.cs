@@ -7,6 +7,7 @@ public interface IUserRepository
 {
     Task CreateUser(string id, string name, string email, string password, UserType type, string? tenantId, DateTime createdAt, ICollection<Permission> permissions);
     Task UpdateUser(string id, string name, string email, string password,ICollection<Permission> permissions);
+    Task SetUserPassword(string userId, string hashedPassword);
     Task<User?> GetUserByEmail(string email);
 	Task<List<User>> GetAllStudentsByTenantId(string tenantId);
 	Task<List<User>> GetAllStaffByTenantId(string tenantId);

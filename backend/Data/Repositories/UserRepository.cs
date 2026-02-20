@@ -32,6 +32,14 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
         await _context.SaveChangesAsync();
 
     }
+
+    public async Task SetUserPassword(string userId, string hashedPassword)
+    {
+        await _context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(u => u.SetProperty(u => u.Password, hashedPassword));
+    }
+
 	public async Task<User?> GetUserByEmail(string email)
 	{
 		return await _context.Users
