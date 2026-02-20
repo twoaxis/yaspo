@@ -257,7 +257,7 @@ public class QuizController(QuizService quizService) : ControllerBase
 			var submission = await _quizService.GetSubmissionDetails(submissionId, tenant!.Id);
 			if (submission.QuizId != id)
 			{
-				return BadRequest("Submission does not belong to the specified quiz.");
+				throw new QuizNotFoundException();
 			}
 			return Ok(submission);
 		}

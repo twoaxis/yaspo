@@ -393,21 +393,16 @@ public class QuizServiceTests
     public async Task GetSubmissionsForQuiz_ShouldReturnSubmissions()
     {
         string tenantId = "tenant";
-        string classId1 = "class1";
-        string classId2 = "class2";
+        string classId = "class";
         string quizId = "q1";
-        var quiz = new Quiz { Id = quizId, ClassId = classId2 }; // Belongs to class2
+        var quiz = new Quiz { Id = quizId, ClassId = classId };
         var submissions = new List<QuizSubmission>
         {
             new QuizSubmission { Id = "s1", QuizId = quizId, UserId = "u1", User = new User { Name = "Student 1" }, TotalScore = 10 },
             new QuizSubmission { Id = "s2", QuizId = quizId, UserId = "u2", User = new User { Name = "Student 2" }, TotalScore = 8 }
         };
 
-        // Mocking 2 classes
-        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([
-            new Class(classId1, "Class 1", tenantId),
-            new Class(classId2, "Class 2", tenantId)
-        ]);
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetQuizSubmissions(quizId)).ReturnsAsync(submissions);
 
@@ -436,11 +431,10 @@ public class QuizServiceTests
     public async Task GetSubmissionDetails_ShouldReturnDetails()
     {
         string tenantId = "tenant";
-        string classId1 = "class1";
-        string classId2 = "class2";
+        string classId = "class";
         string quizId = "q1";
         string submissionId = "s1";
-        var quiz = new Quiz { Id = quizId, ClassId = classId2 };
+        var quiz = new Quiz { Id = quizId, ClassId = classId };
         var submission = new QuizSubmission
         {
             Id = submissionId,
@@ -452,10 +446,7 @@ public class QuizServiceTests
             Quiz = quiz
         };
 
-        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([
-            new Class(classId1, "Class 1", tenantId),
-            new Class(classId2, "Class 2", tenantId)
-        ]);
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockQuizRepository.Setup(r => r.GetSubmissionById(submissionId)).ReturnsAsync(submission);
 
         var result = await _quizService.GetSubmissionDetails(submissionId, tenantId);
