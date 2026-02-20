@@ -1,0 +1,447 @@
+import React, { useState, useEffect } from "react";
+import styled from "styled-components";
+import Button from "../../../../common/input/Button";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { useNavigate } from "react-router-dom";
+import QuizzesService from "../../../../../services/quizzes.service";
+
+const Form = styled.form`
+	width: 100%;
+	height: 100%;
+	display: flex;
+`;
+const QuestionContent = styled.div`
+	flex: 3;
+	display: flex;
+	align-items: center;
+	padding: 20px 0 20px 0;
+	flex-direction: column;
+	overflow-y: auto;
+`;
+const QuestionDiv = styled.div`
+	width: 90%;
+	background-color: #e3e3e3;
+	margin: 10px;
+	padding: 20px;
+	border-radius: 5px;
+`;
+const InputField = styled.input`
+	width: 100%;
+	padding: 10px;
+	border: 1px solid #838383;
+	border-radius: 8px;
+	outline: none;
+	margin-bottom: 10px;
+`;
+const InputOption = styled.input`
+	width: 100%;
+	padding: 10px;
+	border: none;
+	outline: none;
+	background: none;
+`;
+const Dates = styled.div`
+	flex: 2;
+	background-color: var(--color-background-secondary);
+	padding: 20px;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+`;
+const Title = styled.p`
+	margin-bottom: 10px;
+`;
+const NewQuiz = styled.h1`
+	font-weight: 300;
+	font-size: 40px;
+	margin-bottom: 10px;
+`;
+const Label = styled.label`
+	font-size: 15px;
+	display: block;
+	width: 100%;
+	color: #888;
+`;
+const DateDiv = styled.div`
+	width: 45%;
+	display: inline-block;
+	margin-block: 10px;
+`;
+const Div = styled.div`
+	display: flex;
+	justify-content: space-between;
+`;
+const OptionDiv = styled.div`
+	display: flex;
+	gap: 10px;
+`;
+const CreationDiv = styled.div`
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	width: 100%;
+	margin-top: auto;
+	padding-top: 20px;
+`;
+const QuestionButton = styled(Button)`
+	background-color: white;
+	border: 2px solid black;
+	height: 150px;
+	padding: 50px;
+	width: 90%;
+	color: black;
+	margin-top: 20px;
+`;
+const OptionButton = styled(Button)`
+	padding: 10px;
+	height: 25px;
+	width: 25px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+`;
+
+const FaPlus = styled(FontAwesomeIcon)`
+	font-size: 25px;
+	margin-bottom: 5px;
+`;
+const OptionRow = styled.div`
+	display: flex;
+	gap: 10px;
+	align-items: center;
+`;
+const CheckBoxInput = styled.input`
+	accent-color: var(--color-primary);
+	width: 20px;
+	height: 20px;
+`;
+const CancellationButton = styled(Button)`
+	background: none;
+	color: black;
+	font-size: 20px;
+`;
+const FaTrashIcon = styled(FontAwesomeIcon)`
+	color: gray;
+	cursor: pointer;
+`;
+const CheckDiv = styled.div`
+	display: flex;
+	align-items: center;
+	margin-top: 10px;
+`;
+const Checkbox = styled.input`
+	border: 1px solid #838383;
+	border-radius: 8px;
+	outline: none;
+	margin-inline: 5px;
+	accent-color: var(--color-primary);
+`;
+export default function CreateQuizPage() {
+	const navigate = useNavigate();
+	const quizService = new QuizzesService();
+	const [quizName, setQuizName] = useState("");
+	const [startsAt, setStartsAt] = useState("");
+	const [endsAt, setEndsAt] = useState("");
+	const [Duration, setDuration] = useState("");
+	const [publish, setpublish] = useState(false);
+	const [questions, setQuestions] = useState([]);
+
+	const isDirty = quizName || startsAt || endsAt || Duration || questions.length > 0;
+
+	useEffect(() => {
+		const handleBeforeUnload = (e) => {
+			if (isDirty) {
+				e.preventDefault();
+				e.returnValue = "";
+			}
+		};
+		window.addEventListener("beforeunload", handleBeforeUnload);
+		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+	}, [isDirty]);
+
+	const handleAddQuestion = () => {
+		const newQuestion = {
+			id: Date.now(),
+			text: "",
+			options: [],
+			correctOptionId: null,
+		};
+		setQuestions((prev) => [...prev, newQuestion]);
+	};
+	const handleQuestionChange = (id, value) => {
+		setQuestions((prev) =>
+			prev.map((q) => (q.id === id ? { ...q, text: value } : q)),
+		);
+	};
+	const handleOptionChange = (questionId, optionId, value) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId
+					? {
+						...q,
+						options: q.options.map((opt) =>
+							opt.id === optionId ? { ...opt, value } : opt,
+						),
+					}
+					: q,
+			),
+		);
+	};
+	const handleAddOption = (questionId) => {
+		const newOption = {
+			id: Date.now(),
+			value: "",
+		};
+
+		setQuestions((prev) =>
+			prev.map((question) =>
+				question.id === questionId
+					? { ...question, options: [...question.options, newOption] }
+					: question,
+			),
+		);
+	};
+
+	const handleDeleteOption = (questionId, optionId) => {
+		setQuestions((prev) =>
+			prev.map((question) =>
+				question.id === questionId
+					? {
+						...question,
+						options: question.options.filter(
+							(opt) => opt.id !== optionId,
+						),
+						correctOptionId:
+							question.correctOptionId === optionId
+								? null
+								: question.correctOptionId,
+					}
+					: question,
+			),
+		);
+	};
+	const handleDeleteQuestion = (questionId) => {
+		setQuestions((prev) =>
+			prev.filter((question) => question.id !== questionId),
+		);
+	};
+	const handleCorrectAnswer = (questionId, optionId) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId ? { ...q, correctOptionId: optionId } : q,
+			),
+		);
+	};
+
+	const validateForm = () => {
+		if (!quizName.trim()) return "Quiz Name is required";
+		if (!startsAt) return "Start date is required";
+		if (!endsAt) return "End date is required";
+		if (new Date(endsAt) <= new Date(startsAt))
+			return "End date must be after start date";
+		if (!Duration || Number(Duration) <= 0)
+			return "A valid Duration is required";
+		if (questions.length === 0) return "At least one question is required";
+
+		for (let i = 0; i < questions.length; i++) {
+			const q = questions[i];
+			const qNum = i + 1;
+			if (!q.text.trim()) return `Question ${qNum} text is required`;
+			if (q.options.length < 2)
+				return `Question ${qNum} must have at least 2 options`;
+			if (q.correctOptionId === null)
+				return `Question ${qNum} must have a correct answer selected`;
+
+			for (let j = 0; j < q.options.length; j++) {
+				if (!q.options[j].value.trim())
+					return `Option ${j + 1} in Question ${qNum} is missing text`;
+			}
+		}
+		return null;
+	};
+
+	const handleCreateQuiz = async (e) => {
+		e.preventDefault();
+
+		const errorMsg = validateForm();
+		if (errorMsg) {
+			alert(errorMsg);
+			return;
+		}
+
+		try {
+			const toServerDate = (dateStr) => {
+				if (!dateStr) return null;
+				const date = new Date(dateStr);
+				return date.toISOString();
+			};
+
+			const payload = {
+				title: quizName,
+				is_published: publish,
+				starts_at: toServerDate(startsAt),
+				ends_at: toServerDate(endsAt),
+				time_limit_in_minutes: Number(Duration),
+				questions: questions.map((q) => ({
+					title: q.text,
+					correct_answer: q.correctOptionId
+						? q.options.findIndex(
+							(opt) => opt.id === q.correctOptionId,
+						)
+						: null,
+					points: 1,
+					answers: q.options.map((opt) => opt.value),
+				})),
+			};
+			await quizService.AddQuizzes(payload);
+			setQuestions([]);
+			setDuration("");
+			setQuizName("");
+			setEndsAt("");
+			setStartsAt("");
+			navigate("/staff/quizzes");
+		} catch (error) {
+			console.error(error.response?.data);
+		}
+	};
+
+	return (
+		<>
+			<Form onSubmit={handleCreateQuiz}>
+				<QuestionContent>
+					{questions.map((q, index) => (
+						<QuestionDiv key={q.id}>
+							<Div>
+								<Title>Question {index + 1}</Title>
+								<FaTrashIcon
+									icon={faTrash}
+									onClick={() => handleDeleteQuestion(q.id)}
+								/>
+							</Div>
+							<InputField
+								type="text"
+								placeholder="Enter your question"
+								value={q.text}
+								onChange={(e) =>
+									handleQuestionChange(q.id, e.target.value)
+								}
+							/>
+
+							{q.options.length === 0 && (
+								<Title>No options yet</Title>
+							)}
+
+							{q.options.map((opt, indx) => (
+								<OptionRow key={opt.id}>
+									<CheckBoxInput
+										type="radio"
+										name={`correct-${q.id}`}
+										checked={q.correctOptionId === opt.id}
+										onChange={() =>
+											handleCorrectAnswer(q.id, opt.id)
+										}
+									/>
+
+									<InputOption
+										type="text"
+										placeholder={`Option ${indx + 1}`}
+										value={opt.value}
+										onChange={(e) =>
+											handleOptionChange(
+												q.id,
+												opt.id,
+												e.target.value,
+											)
+										}
+									/>
+
+									<CancellationButton
+										type="button"
+										onClick={() =>
+											handleDeleteOption(q.id, opt.id)
+										}
+									>
+										x
+									</CancellationButton>
+								</OptionRow>
+							))}
+
+							<OptionDiv>
+								<OptionButton
+									type="button"
+									onClick={() => handleAddOption(q.id)}
+								>
+									<FontAwesomeIcon icon={faPlus} />
+								</OptionButton>
+								<p>Add option</p>
+							</OptionDiv>
+						</QuestionDiv>
+					))}
+
+					<QuestionButton type="button" onClick={handleAddQuestion}>
+						<FaPlus icon={faPlus} />
+						<p>Add Question</p>
+					</QuestionButton>
+				</QuestionContent>
+
+				<Dates>
+					<NewQuiz>New Quiz</NewQuiz>
+					<Label htmlFor="QuizName">Quiz Name:</Label>
+					<InputField
+						value={quizName}
+						onChange={(e) => setQuizName(e.target.value)}
+						type="text"
+						id="QuizName"
+						placeholder="Enter Name"
+					/>
+					<Div>
+						<DateDiv>
+							<Label htmlFor="StartDate">Start date:</Label>
+							<InputField
+								id="StartDate"
+								type="datetime-local"
+								value={startsAt}
+								onChange={(e) => setStartsAt(e.target.value)}
+							/>
+						</DateDiv>
+
+						<DateDiv>
+							<Label htmlFor="EndDate">End date:</Label>
+							<InputField
+								id="EndDate"
+								value={endsAt}
+								type="datetime-local"
+								onChange={(e) => setEndsAt(e.target.value)}
+							/>
+						</DateDiv>
+					</Div>
+					<Label htmlFor="QuizDuration">Quiz Duration:</Label>
+					<InputField
+						value={Duration}
+						type="number"
+						id="QuizDuration"
+						placeholder="Enter Time"
+						onChange={(e) => setDuration(e.target.value)}
+					/>
+					<CheckDiv>
+						<Checkbox
+							checked={publish}
+							type="checkbox"
+							id="publish"
+							onChange={(e) => setpublish(e.target.checked)}
+						/>
+						<label htmlFor="publish">Publish Now</label>
+					</CheckDiv>
+
+					<CreationDiv>
+						<Button type="submit" style={{ width: "100%" }}>
+							Create Quiz
+						</Button>
+					</CreationDiv>
+				</Dates>
+			</Form>
+		</>
+	);
+}

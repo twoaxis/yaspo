@@ -33,6 +33,11 @@ import GradesPage from "./ui/app/single-class/student/common/grades/GradesPage";
 import StudentQuizzesPage from "./ui/app/single-class/student/common/quizzes/StudentQuizzesPage";
 import QuizSessionPage from "./ui/app/single-class/student/common/quizzes/QuizSessionPage";
 import QuizResultPage from "./ui/app/single-class/student/common/quizzes/QuizResultPage";
+import CreateQuizPage from "./ui/app/single-class/staff/quizzes/CreateQuizPage";
+import QuizDetailsPage from "./ui/app/single-class/staff/quizzes/QuizDetailsPage";
+import EditQuizPage from "./ui/app/single-class/staff/quizzes/EditQuizPage";
+import QuizSubmissionsPage from "./ui/app/single-class/staff/quizzes/QuizSubmissionsPage";
+import QuizQuestionsViewPage from "./ui/app/single-class/staff/quizzes/QuizQuestionsViewPage";
 
 export default function App() {
 	const Redirect = () => {
@@ -96,6 +101,27 @@ export default function App() {
 					path: "quizzes",
 					element: <Quizzes />,
 				},
+				{
+					path: "quizzes/create",
+					element: <CreateQuizPage />,
+				},
+				{
+					path: "quizzes/:id",
+					element: <QuizDetailsPage />,
+				},
+				{
+					path: "quizzes/:id/edit",
+					element: <EditQuizPage />,
+				},
+				{
+					path: "quizzes/:id/submissions",
+					element: <QuizSubmissionsPage />,
+				},
+				{
+					path: "quizzes/:id/questions",
+					element: <QuizQuestionsViewPage />,
+				},
+
 				{
 					path: "gradesheets",
 					element: <GradeSheets />,
@@ -175,8 +201,8 @@ export default function App() {
 					element: <ProfilePage />,
 				},
 				{
-					path:"grades",
-					element:<GradesPage />,
+					path: "grades",
+					element: <GradesPage />,
 
 				},
 				{
