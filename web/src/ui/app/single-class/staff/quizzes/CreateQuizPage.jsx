@@ -3,6 +3,7 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { useNavigate } from "react-router-dom";
 import QuizzesService from "../../../../../services/quizzes.service";
 
 const Form = styled.form`
@@ -11,11 +12,12 @@ const Form = styled.form`
 	display: flex;
 `;
 const QuestionContent = styled.div`
-	width: 60%;
+	flex: 3;
 	display: flex;
 	align-items: center;
 	padding: 20px 0 20px 0;
 	flex-direction: column;
+	overflow-y: auto;
 `;
 const QuestionDiv = styled.div`
 	width: 90%;
@@ -40,12 +42,13 @@ const InputOption = styled.input`
 	background: none;
 `;
 const Dates = styled.div`
-	width: 30%;
+	flex: 2;
 	background-color: var(--color-background-secondary);
 	padding: 20px;
 	height: 100%;
-	position: fixed;
-	right: 0;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
 `;
 const Title = styled.p`
 	margin-bottom: 10px;
@@ -59,7 +62,7 @@ const Label = styled.label`
 	font-size: 15px;
 	display: block;
 	width: 100%;
-	color: var(--color-border);
+	color: #888;
 `;
 const DateDiv = styled.div`
 	width: 45%;
@@ -76,10 +79,11 @@ const OptionDiv = styled.div`
 `;
 const CreationDiv = styled.div`
 	display: flex;
-	align-items: end;
+	align-items: flex-end;
 	justify-content: center;
-	height: 400px;
 	width: 100%;
+	margin-top: auto;
+	padding-top: 20px;
 `;
 const QuestionButton = styled(Button)`
 	background-color: white;
@@ -120,6 +124,7 @@ const CancellationButton = styled(Button)`
 `;
 const FaTrashIcon = styled(FontAwesomeIcon)`
 	color: gray;
+	cursor: pointer;
 `;
 const CheckDiv = styled.div`
 	display: flex;
@@ -134,20 +139,27 @@ const Checkbox = styled.input`
 	accent-color: var(--color-primary);
 `;
 export default function CreateQuizPage() {
+	const navigate = useNavigate();
 	const quizService = new QuizzesService();
 	const [quizName, setQuizName] = useState("");
 	const [startsAt, setStartsAt] = useState("");
 	const [endsAt, setEndsAt] = useState("");
 	const [Duration, setDuration] = useState("");
 	const [publish, setpublish] = useState(false);
+	const [questions, setQuestions] = useState([]);
 
-	const [questions, setQuestions] = useState(() => {
-		const saved = localStorage.getItem("questions");
-		return saved ? JSON.parse(saved) : [];
-	});
+	const isDirty = quizName || startsAt || endsAt || Duration || questions.length > 0;
+
 	useEffect(() => {
-		localStorage.setItem("questions", JSON.stringify(questions));
-	}, [questions]);
+		const handleBeforeUnload = (e) => {
+			if (isDirty) {
+				e.preventDefault();
+				e.returnValue = "";
+			}
+		};
+		window.addEventListener("beforeunload", handleBeforeUnload);
+		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+	}, [isDirty]);
 
 	const handleAddQuestion = () => {
 		const newQuestion = {
@@ -168,11 +180,11 @@ export default function CreateQuizPage() {
 			prev.map((q) =>
 				q.id === questionId
 					? {
-							...q,
-							options: q.options.map((opt) =>
-								opt.id === optionId ? { ...opt, value } : opt,
-							),
-						}
+						...q,
+						options: q.options.map((opt) =>
+							opt.id === optionId ? { ...opt, value } : opt,
+						),
+					}
 					: q,
 			),
 		);
@@ -197,15 +209,15 @@ export default function CreateQuizPage() {
 			prev.map((question) =>
 				question.id === questionId
 					? {
-							...question,
-							options: question.options.filter(
-								(opt) => opt.id !== optionId,
-							),
-							correctOptionId:
-								question.correctOptionId === optionId
-									? null
-									: question.correctOptionId,
-						}
+						...question,
+						options: question.options.filter(
+							(opt) => opt.id !== optionId,
+						),
+						correctOptionId:
+							question.correctOptionId === optionId
+								? null
+								: question.correctOptionId,
+					}
 					: question,
 			),
 		);
@@ -222,8 +234,43 @@ export default function CreateQuizPage() {
 			),
 		);
 	};
+
+	const validateForm = () => {
+		if (!quizName.trim()) return "Quiz Name is required";
+		if (!startsAt) return "Start date is required";
+		if (!endsAt) return "End date is required";
+		if (new Date(endsAt) <= new Date(startsAt))
+			return "End date must be after start date";
+		if (!Duration || Number(Duration) <= 0)
+			return "A valid Duration is required";
+		if (questions.length === 0) return "At least one question is required";
+
+		for (let i = 0; i < questions.length; i++) {
+			const q = questions[i];
+			const qNum = i + 1;
+			if (!q.text.trim()) return `Question ${qNum} text is required`;
+			if (q.options.length < 2)
+				return `Question ${qNum} must have at least 2 options`;
+			if (q.correctOptionId === null)
+				return `Question ${qNum} must have a correct answer selected`;
+
+			for (let j = 0; j < q.options.length; j++) {
+				if (!q.options[j].value.trim())
+					return `Option ${j + 1} in Question ${qNum} is missing text`;
+			}
+		}
+		return null;
+	};
+
 	const handleCreateQuiz = async (e) => {
 		e.preventDefault();
+
+		const errorMsg = validateForm();
+		if (errorMsg) {
+			alert(errorMsg);
+			return;
+		}
+
 		try {
 			const toServerDate = (dateStr) => {
 				if (!dateStr) return null;
@@ -241,20 +288,20 @@ export default function CreateQuizPage() {
 					title: q.text,
 					correct_answer: q.correctOptionId
 						? q.options.findIndex(
-								(opt) => opt.id === q.correctOptionId,
-							)
+							(opt) => opt.id === q.correctOptionId,
+						)
 						: null,
 					points: 1,
 					answers: q.options.map((opt) => opt.value),
 				})),
 			};
 			await quizService.AddQuizzes(payload);
-			localStorage.removeItem("questions");
 			setQuestions([]);
 			setDuration("");
 			setQuizName("");
 			setEndsAt("");
 			setStartsAt("");
+			navigate("/staff/quizzes");
 		} catch (error) {
 			console.error(error.response?.data);
 		}

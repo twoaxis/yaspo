@@ -1,5 +1,5 @@
 import EmptyState from "../../../../common/notice/EmptyState";
-import { faFile, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faFile, faPlus, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
