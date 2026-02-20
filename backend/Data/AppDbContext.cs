@@ -22,6 +22,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<QuizSubmissionAnswer> QuizSubmissionAnswers => Set<QuizSubmissionAnswer>();
 	public DbSet<Question> Questions => Set<Question>();
     public DbSet<Answer> Answers => Set<Answer>();
+	public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -252,6 +253,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(qsa => qsa.SelectedAnswerIndex).HasColumnName("selected_answer_index").IsRequired();
 			action.HasOne(qsa => qsa.QuizSubmission).WithMany(qs => qs.Answers).HasForeignKey(qsa => qsa.QuizSubmissionId);
 			action.HasOne(qsa => qsa.Question).WithMany().HasForeignKey(qsa => qsa.QuestionId);
+		});
+
+		modelBuilder.Entity<PasswordResetToken>(action =>
+		{
+			action.ToTable("password_reset_tokens");
+			action.HasKey(t => t.Id);
+			action.Property(t => t.Id).HasColumnName("id").IsRequired();
+			action.Property(t => t.Code).HasColumnName("code").IsRequired();
+			action.Property(t => t.ExpiredAt).HasColumnName("expired_at").IsRequired();
+			action.Property(t => t.UserId).HasColumnName("user_id").IsRequired();
+			action.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId);
 		});
 	}
 }
