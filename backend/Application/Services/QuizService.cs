@@ -358,9 +358,14 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		}).ToList();
 	}
 
-	public async Task<QuizSubmissionDetailDto> GetSubmissionDetails(string submissionId, string tenantId)
+	public async Task<QuizSubmissionDetailDto> GetSubmissionDetails(string submissionId, string quizId, string tenantId)
 	{
 		var submission = await _quizRepository.GetSubmissionById(submissionId) ?? throw new QuizNotFoundException();
+
+		if (submission.QuizId != quizId)
+		{
+			throw new QuizNotFoundException();
+		}
 
 		var quiz = submission.Quiz ?? await _quizRepository.GetQuizById(submission.QuizId);
 

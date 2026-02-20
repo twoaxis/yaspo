@@ -449,7 +449,7 @@ public class QuizServiceTests
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockQuizRepository.Setup(r => r.GetSubmissionById(submissionId)).ReturnsAsync(submission);
 
-        var result = await _quizService.GetSubmissionDetails(submissionId, tenantId);
+        var result = await _quizService.GetSubmissionDetails(submissionId, quizId, tenantId);
 
         Assert.NotNull(result);
         Assert.Equal(submissionId, result.Id);
@@ -462,9 +462,29 @@ public class QuizServiceTests
     public async Task GetSubmissionDetails_ShouldThrowIfNotFound()
     {
         string submissionId = "s1";
+        string quizId = "q1";
         _mockQuizRepository.Setup(r => r.GetSubmissionById(submissionId)).ReturnsAsync((QuizSubmission?)null);
 
-        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetSubmissionDetails(submissionId, "tenant"));
+        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetSubmissionDetails(submissionId, quizId, "tenant"));
+    }
+
+    [Fact]
+    public async Task GetSubmissionDetails_ShouldThrowIfQuizIdMismatch()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string quizId = "q1";
+        string otherQuizId = "q2";
+        string submissionId = "s1";
+        var submission = new QuizSubmission
+        {
+            Id = submissionId,
+            QuizId = otherQuizId
+        };
+
+        _mockQuizRepository.Setup(r => r.GetSubmissionById(submissionId)).ReturnsAsync(submission);
+
+        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetSubmissionDetails(submissionId, quizId, tenantId));
     }
 
     [Fact]

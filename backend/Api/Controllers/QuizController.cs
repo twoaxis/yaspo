@@ -254,11 +254,7 @@ public class QuizController(QuizService quizService) : ControllerBase
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		try
 		{
-			var submission = await _quizService.GetSubmissionDetails(submissionId, tenant!.Id);
-			if (submission.QuizId != id)
-			{
-				throw new QuizNotFoundException();
-			}
+			var submission = await _quizService.GetSubmissionDetails(submissionId, id, tenant!.Id);
 			return Ok(submission);
 		}
 		catch (QuizNotFoundException)
