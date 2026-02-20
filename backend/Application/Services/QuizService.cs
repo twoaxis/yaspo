@@ -340,7 +340,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
-		if (!classes.Any(c => c.Id == quiz.ClassId))
+		if (classes[0].Id != quiz.ClassId)
 		{
 			throw new InvalidTenantException();
 		}
