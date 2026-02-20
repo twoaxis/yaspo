@@ -11,27 +11,39 @@ namespace Api.Controllers;
 
 [Route("tenant")]
 [ApiController]
-public class TenantController(TenantService tenantService) : ControllerBase
+public class TenantController(TenantService tenantService , PlanService planService) : ControllerBase
 {
 	public readonly TenantService _tenantService = tenantService;
+	private readonly PlanService _planService = planService;
 
 	[Authorize(Policy = "RequireStaff")]
 	[HttpPut("single")]
 	public async Task<IActionResult> CreateSingleClass([FromBody] SingleClassCreationDTO request)
 	{
 		var tenantClaim = User.FindFirst("tenant")?.Value;
-		if (!string.IsNullOrEmpty(tenantClaim) && tenantClaim.Trim() != "{}")  
+		if (!string.IsNullOrEmpty(tenantClaim) && tenantClaim.Trim() != "{}")
 			return Forbid();
-			
+
+
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
 		}
+		try
+		{
 
-		await _tenantService.CreateSingleClassTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name, request.Plan);
+			var plan = _planService.GetSingleClassPlan(request.Plan);
 
-		return Ok();
+			await _tenantService.CreateSingleClassTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name, plan.Id);
 
+			return Ok();
+
+		}
+		catch (PlanNotFoundException)
+		{
+			return BadRequest();
+
+		}
 	}
 
 	[HttpDelete]

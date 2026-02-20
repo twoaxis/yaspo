@@ -11,10 +11,10 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IClassRepository _classRepository = classRepository;
 
-	public async Task CreateSingleClassTenant(string userId, string name, string plan)
+	public async Task CreateSingleClassTenant(string userId, string name, string planId)
 	{
 		var tenantId = Guid.NewGuid().ToString();
-		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS);
+		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS, planId);
 
 		var classId = Guid.NewGuid().ToString();
 		await _classRepository.CreateClass(classId, name, tenantId);
