@@ -33,6 +33,7 @@ import GradesPage from "./ui/app/single-class/student/common/grades/GradesPage";
 import StudentQuizzesPage from "./ui/app/single-class/student/common/quizzes/StudentQuizzesPage";
 import QuizSessionPage from "./ui/app/single-class/student/common/quizzes/QuizSessionPage";
 import QuizResultPage from "./ui/app/single-class/student/common/quizzes/QuizResultPage";
+import CreateQuizPage from "./ui/app/single-class/staff/quizzes/CreateQuizPage";
 
 export default function App() {
 	const Redirect = () => {
@@ -96,6 +97,11 @@ export default function App() {
 					path: "quizzes",
 					element: <Quizzes />,
 				},
+				{
+					path: "quizzes/create",
+					element: <CreateQuizPage />,
+				},
+
 				{
 					path: "gradesheets",
 					element: <GradeSheets />,
@@ -175,8 +181,8 @@ export default function App() {
 					element: <ProfilePage />,
 				},
 				{
-					path:"grades",
-					element:<GradesPage />,
+					path: "grades",
+					element: <GradesPage />,
 
 				},
 				{
