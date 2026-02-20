@@ -20,5 +20,7 @@ public interface IQuizRepository
 	Task DeleteQuizSession(string id);
 	Task AddQuizSubmission(string id, string quizId, string userId, DateTime submittedAt, int totalScore, List<QuizSubmissionAnswer> answers);
 	Task<List<QuizSubmission>> GetStudentSubmissions(string studentId, string classId);
-	
+	Task<List<QuizSubmission>> GetQuizSubmissions(string quizId);
+	Task<QuizSubmission?> GetSubmissionById(string submissionId);
+
 }

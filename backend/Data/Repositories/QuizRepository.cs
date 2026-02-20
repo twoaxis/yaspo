@@ -117,4 +117,21 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 			.Where(qs => qs.UserId == studentId && qs.Quiz.ClassId == classId)
 			.ToListAsync();
 	}
+
+	public async Task<List<QuizSubmission>> GetQuizSubmissions(string quizId)
+	{
+		return await _context.QuizSubmissions
+			.Include(qs => qs.User)
+			.Where(qs => qs.QuizId == quizId)
+			.ToListAsync();
+	}
+
+	public async Task<QuizSubmission?> GetSubmissionById(string submissionId)
+	{
+		return await _context.QuizSubmissions
+			.Include(qs => qs.User)
+			.Include(qs => qs.Answers)
+			.Include(qs => qs.Quiz)
+			.FirstOrDefaultAsync(qs => qs.Id == submissionId);
+	}
 }
