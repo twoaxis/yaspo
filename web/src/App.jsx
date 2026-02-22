@@ -38,13 +38,15 @@ import QuizDetailsPage from "./ui/app/single-class/staff/quizzes/QuizDetailsPage
 import EditQuizPage from "./ui/app/single-class/staff/quizzes/EditQuizPage";
 import QuizSubmissionsPage from "./ui/app/single-class/staff/quizzes/QuizSubmissionsPage";
 import QuizQuestionsViewPage from "./ui/app/single-class/staff/quizzes/QuizQuestionsViewPage";
+import RequirePermission from "./ui/common/auth/RequirePermission";
+import StaffIndex from "./ui/app/single-class/staff/common/StaffIndex";
 
 export default function App() {
 	const Redirect = () => {
 		if (!user) return "/auth/login";
 		if (Object.keys(user.tenant).length === 0) return "/onboarding/";
 		if (user.type === "STUDENT") return "/student/";
-		return "/staff/announcements";
+		return "/staff";
 	};
 
 	const authService = new AuthService();
@@ -91,40 +93,40 @@ export default function App() {
 			children: [
 				{
 					index: true,
-					element: <Navigate to="/staff/announcements" />,
+					element: <StaffIndex />,
 				},
 				{
 					path: "announcements",
-					element: <Announcements />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Announcements /></RequirePermission>,
 				},
 				{
 					path: "quizzes",
-					element: <Quizzes />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Quizzes /></RequirePermission>,
 				},
 				{
 					path: "quizzes/create",
-					element: <CreateQuizPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><CreateQuizPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id",
-					element: <QuizDetailsPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizDetailsPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id/edit",
-					element: <EditQuizPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><EditQuizPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id/submissions",
-					element: <QuizSubmissionsPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizSubmissionsPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id/questions",
-					element: <QuizQuestionsViewPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizQuestionsViewPage /></RequirePermission>,
 				},
 
 				{
 					path: "gradesheets",
-					element: <GradeSheets />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><GradeSheets /></RequirePermission>,
 				},
 				{
 					path: "profile",
@@ -132,11 +134,11 @@ export default function App() {
 				},
 				{
 					path: "gradesheets/:id",
-					element: <StudentGradesPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><StudentGradesPage /></RequirePermission>,
 				},
 				{
 					path: "assignments",
-					element: <AssignmentsLayout />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><AssignmentsLayout /></RequirePermission>,
 					children: [
 						{
 							index: true,
@@ -171,7 +173,7 @@ export default function App() {
 				},
 				{
 					path: "settings",
-					element: <Settings />,
+					element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
 				},
 				{
 					path: "*",

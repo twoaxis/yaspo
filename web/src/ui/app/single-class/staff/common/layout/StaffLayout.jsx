@@ -43,19 +43,17 @@ const navItems = [
 		route: "/staff/students",
 		label: "Students",
 		icon: faPeopleGroup,
-		permissions: ["MANAGE_STUDENTS"]
 	},
 	{
 		route: "/staff/staff",
 		label: "Staff",
 		icon: faShield,
-		permissions: ["MANAGE_STAFF"]
 	},
 	{
 		route: "/staff/settings",
 		label: "Settings",
 		icon: faGear,
-		permissions: ["MANAGE_TENANT", "MANAGE_STAFF", "MANAGE_BILLING"]
+		permissions: ["MANAGE_TENANT", "MANAGE_BILLING"]
 	}
 ];
 
