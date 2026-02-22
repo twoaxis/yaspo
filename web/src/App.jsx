@@ -97,36 +97,36 @@ export default function App() {
 				},
 				{
 					path: "announcements",
-					element: <Announcements />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Announcements /></RequirePermission>,
 				},
 				{
 					path: "quizzes",
-					element: <Quizzes />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Quizzes /></RequirePermission>,
 				},
 				{
 					path: "quizzes/create",
-					element: <CreateQuizPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><CreateQuizPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id",
-					element: <QuizDetailsPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizDetailsPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id/edit",
-					element: <EditQuizPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><EditQuizPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id/submissions",
-					element: <QuizSubmissionsPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizSubmissionsPage /></RequirePermission>,
 				},
 				{
 					path: "quizzes/:id/questions",
-					element: <QuizQuestionsViewPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizQuestionsViewPage /></RequirePermission>,
 				},
 
 				{
 					path: "gradesheets",
-					element: <GradeSheets />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><GradeSheets /></RequirePermission>,
 				},
 				{
 					path: "profile",
@@ -134,11 +134,11 @@ export default function App() {
 				},
 				{
 					path: "gradesheets/:id",
-					element: <StudentGradesPage />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><StudentGradesPage /></RequirePermission>,
 				},
 				{
 					path: "assignments",
-					element: <AssignmentsLayout />,
+					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><AssignmentsLayout /></RequirePermission>,
 					children: [
 						{
 							index: true,
