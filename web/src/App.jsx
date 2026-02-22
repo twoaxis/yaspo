@@ -39,13 +39,14 @@ import EditQuizPage from "./ui/app/single-class/staff/quizzes/EditQuizPage";
 import QuizSubmissionsPage from "./ui/app/single-class/staff/quizzes/QuizSubmissionsPage";
 import QuizQuestionsViewPage from "./ui/app/single-class/staff/quizzes/QuizQuestionsViewPage";
 import RequirePermission from "./ui/common/auth/RequirePermission";
+import StaffIndex from "./ui/app/single-class/staff/common/StaffIndex";
 
 export default function App() {
 	const Redirect = () => {
 		if (!user) return "/auth/login";
 		if (Object.keys(user.tenant).length === 0) return "/onboarding/";
 		if (user.type === "STUDENT") return "/student/";
-		return "/staff/announcements";
+		return "/staff";
 	};
 
 	const authService = new AuthService();
@@ -92,7 +93,7 @@ export default function App() {
 			children: [
 				{
 					index: true,
-					element: <Navigate to="/staff/announcements" />,
+					element: <StaffIndex />,
 				},
 				{
 					path: "announcements",
