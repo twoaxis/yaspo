@@ -16,8 +16,10 @@ import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import UserContext from "../../../../../context/UserContext";
+import usePermission from "../../../../../hooks/usePermission";
 
 export default function StaffPage() {
+	const { hasPermission } = usePermission();
 	const { user } = useContext(UserContext);
 	const staffService = new StaffService();
 	const [staff, setStaff] = useState([]);
@@ -84,9 +86,11 @@ export default function StaffPage() {
 				<Header>
 					<TitleContainer>
 						<h2>Staff ({staff?.length || 0})</h2>
-						<AddButton onClick={() => setShowModal(true)}>
-							<FontAwesomeIcon icon={faAdd} />
-						</AddButton>
+						{hasPermission("MANAGE_STAFF") && (
+							<AddButton onClick={() => setShowModal(true)}>
+								<FontAwesomeIcon icon={faAdd} />
+							</AddButton>
+						)}
 					</TitleContainer>
 
 					<SearchWrapper>
@@ -159,19 +163,19 @@ export default function StaffPage() {
 						<ActionButtonsGroup>
 							<UpdateBtn
 								onClick={() => setShowUpdateModal(true)}
-								disabled={isSelf}
+								disabled={isSelf || !hasPermission("MANAGE_STAFF")}
 							>
 								Update Info
 							</UpdateBtn>
 							<ResetBtn
 								onClick={() => setShowResetPasswordModal(true)}
-								disabled={isSelf}
+								disabled={isSelf || !hasPermission("MANAGE_STAFF")}
 							>
 								Reset Password
 							</ResetBtn>
 							<DeleteBtn
 								onClick={() => setShowAlert(true)}
-								disabled={isSelf}
+								disabled={isSelf || !hasPermission("MANAGE_STAFF")}
 							>
 								<FontAwesomeIcon icon={faTrashAlt} />
 							</DeleteBtn>

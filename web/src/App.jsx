@@ -38,6 +38,7 @@ import QuizDetailsPage from "./ui/app/single-class/staff/quizzes/QuizDetailsPage
 import EditQuizPage from "./ui/app/single-class/staff/quizzes/EditQuizPage";
 import QuizSubmissionsPage from "./ui/app/single-class/staff/quizzes/QuizSubmissionsPage";
 import QuizQuestionsViewPage from "./ui/app/single-class/staff/quizzes/QuizQuestionsViewPage";
+import RequirePermission from "./ui/common/auth/RequirePermission";
 
 export default function App() {
 	const Redirect = () => {
@@ -171,7 +172,7 @@ export default function App() {
 				},
 				{
 					path: "settings",
-					element: <Settings />,
+					element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
 				},
 				{
 					path: "*",

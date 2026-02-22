@@ -15,8 +15,10 @@ import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
 import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
+import usePermission from "../../../../../hooks/usePermission";
 
 export default function StudentsPage() {
+	const { hasPermission } = usePermission();
 	const studentservice = new StudentService();
 	const { students, setStudents } = useContext(StudentContext);
 
@@ -76,9 +78,11 @@ export default function StudentsPage() {
 				<Header>
 					<TitleContainer>
 						<h2>Students ({students?.length || 0})</h2>
-						<AddButton onClick={() => setShowModal(true)}>
-							<FontAwesomeIcon icon={faAdd} />
-						</AddButton>
+						{hasPermission("MANAGE_STUDENTS") && (
+							<AddButton onClick={() => setShowModal(true)}>
+								<FontAwesomeIcon icon={faAdd} />
+							</AddButton>
+						)}
 					</TitleContainer>
 
 					<SearchWrapper>
@@ -138,19 +142,21 @@ export default function StudentsPage() {
 							</AddedDate>
 						</ProfileHeader>
 
-						<ActionButtonsGroup>
-							<UpdateBtn onClick={() => setShowUpdateModal(true)}>
-								Update Info
-							</UpdateBtn>
-							<ResetBtn
-								onClick={() => setShowResetPasswordModal(true)}
-							>
-								Reset Password
-							</ResetBtn>
-							<DeleteBtn onClick={() => setShowAlert(true)}>
-								<FontAwesomeIcon icon={faTrashAlt} />
-							</DeleteBtn>
-						</ActionButtonsGroup>
+						{hasPermission("MANAGE_STUDENTS") && (
+							<ActionButtonsGroup>
+								<UpdateBtn onClick={() => setShowUpdateModal(true)}>
+									Update Info
+								</UpdateBtn>
+								<ResetBtn
+									onClick={() => setShowResetPasswordModal(true)}
+								>
+									Reset Password
+								</ResetBtn>
+								<DeleteBtn onClick={() => setShowAlert(true)}>
+									<FontAwesomeIcon icon={faTrashAlt} />
+								</DeleteBtn>
+							</ActionButtonsGroup>
+						)}
 					</ProfileCard>
 				)}
 			</DetailsSection>
