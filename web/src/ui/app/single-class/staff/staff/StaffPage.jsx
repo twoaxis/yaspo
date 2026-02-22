@@ -17,12 +17,17 @@ import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import UserContext from "../../../../../context/UserContext";
 import usePermission from "../../../../../hooks/usePermission";
+import { Navigate } from "react-router-dom";
 
 export default function StaffPage() {
 	const { hasPermission } = usePermission();
 	const { user } = useContext(UserContext);
 	const staffService = new StaffService();
 	const [staff, setStaff] = useState([]);
+
+	if (user && user.type !== "STAFF") {
+		return <Navigate to="/student" replace />;
+	}
 
 	const [selectedStaff, setSelectedStaff] = useState(null);
 	const [searchTerm, setSearchTerm] = useState("");

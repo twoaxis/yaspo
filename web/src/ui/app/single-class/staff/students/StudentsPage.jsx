@@ -16,11 +16,18 @@ import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import usePermission from "../../../../../hooks/usePermission";
+import UserContext from "../../../../../context/UserContext";
+import { Navigate } from "react-router-dom";
 
 export default function StudentsPage() {
+	const { user } = useContext(UserContext);
 	const { hasPermission } = usePermission();
 	const studentservice = new StudentService();
 	const { students, setStudents } = useContext(StudentContext);
+
+	if (user && user.type !== "STAFF") {
+		return <Navigate to="/student" replace />;
+	}
 
 	const [selectedStudent, setSelectedStudent] = useState(null);
 	const [searchTerm, setSearchTerm] = useState("");
