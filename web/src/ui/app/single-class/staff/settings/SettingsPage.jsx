@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styled from "styled-components";
 import InfoTab from "./InfoTab";
+import usePermission from "../../../../../hooks/usePermission";
 
 const PageContainer = styled.div`
 	margin: 20px;
@@ -50,30 +51,52 @@ const InfoSec = styled.div`
 `;
 
 export default function Settings() {
-	const [activeTab, setActiveTab] = useState("Info");
+	const canManageTenant = usePermission("MANAGE_TENANT");
+	const canManageBilling = usePermission("MANAGE_BILLING");
+	const [activeTab, setActiveTab] = useState("");
+
+	useEffect(() => {
+		if (canManageTenant) {
+			setActiveTab("Info");
+		} else if (canManageBilling) {
+			setActiveTab("Billing");
+		}
+	}, [canManageTenant, canManageBilling]);
+
+	if (!canManageTenant && !canManageBilling) {
+		return (
+			<PageContainer>
+				<Title>No settings available.</Title>
+			</PageContainer>
+		);
+	}
 
 	return (
 		<PageContainer>
 			<Title>Class Settings</Title>
 			<Container>
 				<Tabs>
-					<Tab
-						active={activeTab === "Info"}
-						onClick={() => setActiveTab("Info")}
-					>
-						Class Info
-					</Tab>
+					{canManageTenant && (
+						<Tab
+							active={activeTab === "Info"}
+							onClick={() => setActiveTab("Info")}
+						>
+							Class Info
+						</Tab>
+					)}
 
-					<Tab
-						active={activeTab === "Billing"}
-						onClick={() => setActiveTab("Billing")}
-					>
-						Billing
-					</Tab>
+					{canManageBilling && (
+						<Tab
+							active={activeTab === "Billing"}
+							onClick={() => setActiveTab("Billing")}
+						>
+							Billing
+						</Tab>
+					)}
 				</Tabs>
 				<InfoSec>
-					{activeTab === "Info" && <InfoTab></InfoTab>}
-					{activeTab === "Billing" && (
+					{activeTab === "Info" && canManageTenant && <InfoTab></InfoTab>}
+					{activeTab === "Billing" && canManageBilling && (
 						<p>Billing settings content...</p>
 					)}
 				</InfoSec>

@@ -44,7 +44,11 @@ export default function App() {
 		if (!user) return "/auth/login";
 		if (Object.keys(user.tenant).length === 0) return "/onboarding/";
 		if (user.type === "STUDENT") return "/student/";
-		return "/staff/announcements";
+
+		if (user.permissions?.includes("EDUCATOR")) {
+			return "/staff/announcements";
+		}
+		return "/staff/students";
 	};
 
 	const authService = new AuthService();
@@ -91,7 +95,15 @@ export default function App() {
 			children: [
 				{
 					index: true,
-					element: <Navigate to="/staff/announcements" />,
+					element: (
+						<Navigate
+							to={
+								user && user.permissions?.includes("EDUCATOR")
+									? "/staff/announcements"
+									: "/staff/students"
+							}
+						/>
+					),
 				},
 				{
 					path: "announcements",

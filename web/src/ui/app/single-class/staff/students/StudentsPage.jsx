@@ -15,8 +15,10 @@ import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
 import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
+import usePermission from "../../../../../hooks/usePermission";
 
 export default function StudentsPage() {
+	const canManageStudents = usePermission("MANAGE_STUDENTS");
 	const studentservice = new StudentService();
 	const { students, setStudents } = useContext(StudentContext);
 
@@ -76,9 +78,11 @@ export default function StudentsPage() {
 				<Header>
 					<TitleContainer>
 						<h2>Students ({students?.length || 0})</h2>
-						<AddButton onClick={() => setShowModal(true)}>
-							<FontAwesomeIcon icon={faAdd} />
-						</AddButton>
+						{canManageStudents && (
+							<AddButton onClick={() => setShowModal(true)}>
+								<FontAwesomeIcon icon={faAdd} />
+							</AddButton>
+						)}
 					</TitleContainer>
 
 					<SearchWrapper>
@@ -139,15 +143,22 @@ export default function StudentsPage() {
 						</ProfileHeader>
 
 						<ActionButtonsGroup>
-							<UpdateBtn onClick={() => setShowUpdateModal(true)}>
+							<UpdateBtn
+								onClick={() => setShowUpdateModal(true)}
+								disabled={!canManageStudents}
+							>
 								Update Info
 							</UpdateBtn>
 							<ResetBtn
 								onClick={() => setShowResetPasswordModal(true)}
+								disabled={!canManageStudents}
 							>
 								Reset Password
 							</ResetBtn>
-							<DeleteBtn onClick={() => setShowAlert(true)}>
+							<DeleteBtn
+								onClick={() => setShowAlert(true)}
+								disabled={!canManageStudents}
+							>
 								<FontAwesomeIcon icon={faTrashAlt} />
 							</DeleteBtn>
 						</ActionButtonsGroup>
@@ -377,6 +388,10 @@ const UpdateBtn = styled.button`
 	border-radius: 8px;
 	flex: 2;
 	cursor: pointer;
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
 `;
 
 const ResetBtn = styled.button`
@@ -386,6 +401,10 @@ const ResetBtn = styled.button`
 	border-radius: 8px;
 	flex: 2;
 	cursor: pointer;
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
 `;
 
 const DeleteBtn = styled.button`
@@ -395,9 +414,13 @@ const DeleteBtn = styled.button`
 	border-radius: 8px;
 	cursor: pointer;
 	color: #666;
-	&:hover {
+	&:hover:not(:disabled) {
 		color: #a31d1d;
 		border-color: #a31d1d;
+	}
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 `;
 
