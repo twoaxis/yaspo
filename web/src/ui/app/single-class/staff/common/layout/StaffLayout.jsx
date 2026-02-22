@@ -48,6 +48,7 @@ const navItems = [
 		route: "/staff/staff",
 		label: "Staff",
 		icon: faShield,
+		permissions: ["MANAGE_STAFF"]
 	},
 	{
 		route: "/staff/settings",
