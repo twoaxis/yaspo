@@ -24,7 +24,7 @@ class PrimaryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: enabled
               ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.surfaceContainer,
+              : Theme.of(context).colorScheme.onSurfaceVariant,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: enabled ? onPressed : null,

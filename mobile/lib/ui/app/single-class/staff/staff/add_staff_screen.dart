@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -22,9 +23,11 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   final passwordController = TextEditingController();
 
   bool autoGeneratePassword = false;
-  bool sendInstructions = true;
+  bool sendInstructions = false;
   bool isSubmitting = false;
   bool emailSubmitted = false;
+
+  final Set<Permission> selectedPermissions = {};
 
   bool get isFormValid {
     if (nameController.text.trim().isEmpty) return false;
@@ -32,6 +35,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     if (!autoGeneratePassword && passwordController.text.trim().isEmpty) {
       return false;
     }
+    if (selectedPermissions.isEmpty) return false;
     return true;
   }
 
@@ -51,6 +55,19 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   Future<void> submitStaff() async {
     setState(() => emailSubmitted = true);
     if (!formKey.currentState!.validate()) return;
+
+    if (selectedPermissions.isEmpty) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: "Staff must have at least one permission",
+        onComplete: (_) {},
+      );
+      return;
+    }
+
     setState(() => isSubmitting = true);
     try {
       var newStaff = await GetIt.I<StaffService>().addStaff(
@@ -58,6 +75,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         emailController.text.trim(),
         autoGeneratePassword,
         autoGeneratePassword ? null : passwordController.text.trim(),
+        sendInstructions,
+        permissions: selectedPermissions.toList(),
       );
 
       if (!mounted) return;
@@ -119,6 +138,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
@@ -153,10 +173,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                           labelText: "E-mail",
                           textInputAction: TextInputAction.next,
                           hintText: "ahmedElbelehy@twoaxis.org",
-                          validator: (input) =>
-                              validateEmail(input, isSubmitted: emailSubmitted),
+                          validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
                         ),
-                        const SizedBox(height: 20),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
@@ -186,7 +204,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             textInputAction: TextInputAction.done,
                             hintText: "•••••••••••••••••",
                           ),
-                          const SizedBox(height: 10),
                         ],
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
@@ -199,10 +216,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             "Send user instructions on how to login.",
                             style: TextStyle(
                               color: autoGeneratePassword
-                                  ? Theme.of(context)
-                                        .colorScheme
-                                        .surfaceContainer
-                                        .withAlpha(127)
+                                  ? Theme.of(context).colorScheme.onSurfaceVariant
                                   : Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
@@ -212,6 +226,52 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                               ? null
                               : (v) => setState(() => sendInstructions = v!),
                         ),
+                        Divider(
+                          color: Theme.of(context).colorScheme.outline,
+                          height: 3,
+                          thickness: 2.5,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Staff Permissions',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                        Column(
+                          children: Permission.values.map((permission) {
+                            return CheckboxListTile(
+                              controlAffinity: ListTileControlAffinity.leading,
+                              checkColor: Theme.of(context).colorScheme.surface,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                permission.name
+                                    .replaceAll('_', ' ')
+                                    .toLowerCase()
+                                    .split(' ')
+                                    .map((e) =>
+                                        e[0].toUpperCase() + e.substring(1))
+                                    .join(' '),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                              value: selectedPermissions.contains(permission),
+                              onChanged: (v) {
+                                setState(() {
+                                  if (v!) {
+                                    selectedPermissions.add(permission);
+                                  } else {
+                                    selectedPermissions.remove(permission);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
+                        ),
+                        SizedBox(height: 20),
                       ],
                     ),
                   ),
@@ -221,6 +281,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onPressed: submitStaff,
                   enabled: !isSubmitting && isFormValid,
                 ),
+                SizedBox(height: 24),
               ],
             ),
           ),

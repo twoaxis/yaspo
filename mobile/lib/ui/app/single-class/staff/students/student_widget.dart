@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/students/profile_student/profile_info_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/profile_info_screen.dart';
 
 class StudentWidget extends StatelessWidget {
   final Student student;
@@ -19,7 +19,10 @@ class StudentWidget extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ProfileInfoScreen(studentId: student.id , onDelete: onDelete,),
+            builder: (_) => ProfileInfoScreen(
+              studentId: student.id,
+              onDelete: onDelete,
+            ),
           ),
         );
       },

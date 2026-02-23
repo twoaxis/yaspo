@@ -97,7 +97,6 @@ class _TimedModalNoticeState extends State<_TimedModalNotice>
                   value: _controller.value,
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(8),
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                 );
               },
             ),

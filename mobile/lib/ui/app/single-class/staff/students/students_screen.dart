@@ -5,6 +5,7 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/student_widget.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_header.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentsScreen extends StatefulWidget {
@@ -124,6 +125,14 @@ class _StudentsScreenState extends State<StudentsScreen> {
             student: student,
             onDelete: () {
               context.read<StudentCubit>().deleteStudent(student.id);
+              showTimedModalNotice(
+                context: context,
+                duration: const Duration(seconds: 3),
+                icon: Icons.check_circle_outline,
+                iconColor: Theme.of(context).colorScheme.tertiary,
+                text: "Student deleted successfully",
+                onComplete: (_) {},
+              );
             },
           );
         },
