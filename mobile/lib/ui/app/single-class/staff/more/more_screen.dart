@@ -10,6 +10,7 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/row_item.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -56,6 +57,12 @@ class MoreScreen extends StatelessWidget {
         "title": 'Grade Sheets',
         "permission": Permission.EDUCATOR,
         "page": GradeSheets(),
+      },
+      {
+        "icon": Icons.shield,
+        "title": 'Staff',
+        "permission": Permission.MANAGE_STAFF,
+        "page": StaffScreen(),
       },
       {
         "icon": Icons.settings,

@@ -52,35 +52,6 @@ class ClassSettingsScreen extends StatelessWidget {
                       color: Theme.of(context).colorScheme.outline,
                       height: 2,
                     ),
-                    BlocBuilder<UserCubit, User?>(
-                      builder: (context, user) {
-                        if (user?.permissions.contains(
-                              Permission.MANAGE_STAFF,
-                            ) ??
-                            false) {
-                          return Column(
-                            children: [
-                              SettingsTile(
-                                title: 'Staff',
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => StaffScreen(),
-                                    ),
-                                  );
-                                },
-                              ),
-                              Divider(
-                                color: Theme.of(context).colorScheme.outline,
-                                height: 2,
-                              ),
-                            ],
-                          );
-                        }
-                        return const SizedBox();
-                      },
-                    ),
                     SettingsTile(title: 'Billing', onTap: () {}),
                   ],
                 ),
