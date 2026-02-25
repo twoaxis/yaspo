@@ -6,6 +6,7 @@ import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/grade_sheets/student_grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/more/row_item.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -153,7 +154,14 @@ class MoreScreen extends StatelessWidget {
                     RowItem(
                       icon: Icons.file_copy_outlined,
                       title: 'Grades',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const StudentGradeSheetsScreen(),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

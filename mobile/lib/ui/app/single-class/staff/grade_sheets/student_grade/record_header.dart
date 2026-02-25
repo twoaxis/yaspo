@@ -106,7 +106,7 @@ class RecordHeader extends StatelessWidget {
                   message: "Choose whether this grade is visible to the student.",
                   confirmText: "Update",
                   hasCheckbox: true,
-                  initialCheckboxValue: liveSheet.visible,
+                  initialCheckboxValue: liveSheet.visible ?? false,
                 );
 
                 if (result == null) return;
