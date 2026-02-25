@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
@@ -74,6 +75,50 @@ class RemoteAssignmentService extends AssignmentService {
         throw AssignmentNotFound;
       }
       rethrow;
+    }
+  }
+
+  @override
+  Future<void> submitAssignment(String assignmentId, String filePath, int size, String mimeType, void Function(int, int) onProgress) async {
+    // 1. Get upload URL
+    var response = await authenticatedDio.put(
+      "/assignments/$assignmentId/submissions",
+      data: {
+        "size": size.toString(),
+        "type": mimeType,
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to get upload URL');
+    }
+
+    String uploadUrl = response.data['upload_url'];
+
+    // 2. Upload file
+    File file = File(filePath);
+    // Use a fresh Dio instance for S3 upload to avoid auth headers or base URL issues
+    Dio s3Dio = Dio();
+
+    await s3Dio.put(
+      uploadUrl,
+      data: file.openRead(), // Stream for large files
+      options: Options(
+        headers: {
+          "Content-Type": mimeType,
+          "Content-Length": size, // Important for S3
+        },
+      ),
+      onSendProgress: onProgress,
+    );
+
+    // 3. Confirm submission
+    var confirmResponse = await authenticatedDio.post(
+      "/assignments/$assignmentId/submissions/confirm",
+    );
+
+    if (confirmResponse.statusCode != 200) {
+       throw Exception('Failed to confirm submission');
     }
   }
 }
