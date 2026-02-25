@@ -50,6 +50,26 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		}
 	}
 
+	[HttpGet("{id}/submissions")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GetAssignmentSubmissions([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		try
+		{
+			var submissions = await _assignmentService.GetAssignmentSubmissions(tenant!.Id, id);
+			return Ok(submissions);
+		}
+		catch (AssignmentNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+	}
+
 
 	[HttpPut]
     [Authorize(Policy = "RequireEducator")]
@@ -136,7 +156,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		}
 	}
 
-	[HttpPut("{id}/submissions/")]
+	[HttpPut("{id}/submissions")]
 	[Authorize(Policy = "RequireStudent")]
 	public async Task<IActionResult> SubmitAssignment([FromRoute] string id, [FromBody] AssignmentSubmissionRequestDTO request)
 	{

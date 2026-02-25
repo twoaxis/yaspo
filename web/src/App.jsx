@@ -42,6 +42,7 @@ import RequirePermission from "./ui/common/auth/RequirePermission";
 import StaffIndex from "./ui/app/single-class/staff/common/StaffIndex";
 import AssignmentsPage from "./ui/app/single-class/student/common/assignments/AssignmentsPage";
 import AssignmentDetailsPage from "./ui/app/single-class/student/common/assignments/AssignmentDetailsPage";
+import AssignmentSubmissions from "./ui/app/single-class/staff/assignments/AssignmentSubmissions";
 
 export default function App() {
 	const Redirect = () => {
@@ -161,6 +162,10 @@ export default function App() {
 						{
 							path: ":id/finish",
 							element: <FinishAssignment />,
+						},
+						{
+							path: ":id/submissions",
+							element: <AssignmentSubmissions />,
 						},
 					],
 				},

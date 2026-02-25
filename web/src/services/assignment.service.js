@@ -79,6 +79,16 @@ class AssignmentService {
 		// Step 3: Confirm submission
 		await authenticatedAxios.post(`/assignments/${id}/submissions/confirm`);
 	}
+
+	async getAssignmentSubmissions(id) {
+		const response = await authenticatedAxios.get(`/assignments/${id}/submissions`);
+		return response.data;
+	}
+
+	async getSubmissionFile(id, submissionId) {
+		const response = await authenticatedAxios.get(`/assignments/${id}/submissions/${submissionId}/file`);
+		return response.data.url;
+	}
 }
 
 export default AssignmentService;

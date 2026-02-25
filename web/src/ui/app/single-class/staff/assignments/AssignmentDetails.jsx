@@ -109,7 +109,7 @@ export default function AssignmentDetails() {
 				<Title>{assignment.title}</Title>
 
 				<Actions>
-					<Button>View Submissions</Button>
+					<Button onClick={() => navigate("submissions")}>View Submissions</Button>
 					<EditButton onClick={() => navigate("edit")}>
 						Edit
 					</EditButton>
