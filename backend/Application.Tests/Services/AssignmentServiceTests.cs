@@ -296,4 +296,112 @@ public class AssignmentServiceTests
 
         await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.ConfirmSubmission(tenantId, assignmentId, studentId));
     }
+
+    [Fact]
+    public async Task GetSubmissionFile_ShouldReturnUrl_ForStudent()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string assignmentId = "assignment";
+        string submissionId = "submission";
+        string userId = "student";
+        string fileHash = "hash";
+
+        var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+        var submission = new AssignmentSubmission(submissionId, fileHash, DateTime.UtcNow, AssignmentSubmissionFileStatus.SUBMITTED, userId, assignmentId, null);
+
+        _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockAssignmentRepository.Setup(r => r.GetSubmissionById(assignmentId, submissionId)).ReturnsAsync(submission);
+        _mockS3Storage.Setup(s => s.GeneratePresignedDownloadUrl($"assignments/{fileHash}")).Returns("http://url");
+
+        var result = await _assignmentService.GetSubmissionFile(tenantId, assignmentId, submissionId, userId, UserType.STUDENT);
+
+        Assert.Equal("http://url", result.Url);
+    }
+
+    [Fact]
+    public async Task GetSubmissionFile_ShouldReturnUrl_ForStaff()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string assignmentId = "assignment";
+        string submissionId = "submission";
+        string userId = "student"; // submission owner
+        string staffId = "staff"; // requester
+        string fileHash = "hash";
+
+        var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+        var submission = new AssignmentSubmission(submissionId, fileHash, DateTime.UtcNow, AssignmentSubmissionFileStatus.SUBMITTED, userId, assignmentId, null);
+
+        _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockAssignmentRepository.Setup(r => r.GetSubmissionById(assignmentId, submissionId)).ReturnsAsync(submission);
+        _mockS3Storage.Setup(s => s.GeneratePresignedDownloadUrl($"assignments/{fileHash}")).Returns("http://url");
+
+        var result = await _assignmentService.GetSubmissionFile(tenantId, assignmentId, submissionId, staffId, UserType.STAFF);
+
+        Assert.Equal("http://url", result.Url);
+    }
+
+    [Fact]
+    public async Task GetSubmissionFile_ShouldThrow_IfAssignmentNotFound()
+    {
+        _mockAssignmentRepository.Setup(r => r.GetAssignment(It.IsAny<string>())).ReturnsAsync((Assignment?)null);
+        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.GetSubmissionFile("tenant", "assignment", "submission", "user", UserType.STUDENT));
+    }
+
+    [Fact]
+    public async Task GetSubmissionFile_ShouldThrow_IfSubmissionNotFound()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string assignmentId = "assignment";
+        var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+
+        _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockAssignmentRepository.Setup(r => r.GetSubmissionById(assignmentId, "submission")).ReturnsAsync((AssignmentSubmission?)null);
+
+        await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.GetSubmissionFile(tenantId, assignmentId, "submission", "user", UserType.STUDENT));
+    }
+
+    [Fact]
+    public async Task GetSubmissionFile_ShouldThrow_IfStudentNotOwner()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string assignmentId = "assignment";
+        string submissionId = "submission";
+        string userId = "student";
+        string otherStudentId = "other";
+
+        var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+        var submission = new AssignmentSubmission(submissionId, "hash", DateTime.UtcNow, AssignmentSubmissionFileStatus.SUBMITTED, userId, assignmentId, null);
+
+        _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockAssignmentRepository.Setup(r => r.GetSubmissionById(assignmentId, submissionId)).ReturnsAsync(submission);
+
+        await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.GetSubmissionFile(tenantId, assignmentId, submissionId, otherStudentId, UserType.STUDENT));
+    }
+
+    [Fact]
+    public async Task GetSubmissionFile_ShouldThrow_IfFileStatusNotSubmitted()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string assignmentId = "assignment";
+        string submissionId = "submission";
+        string userId = "student";
+
+        var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+        var submission = new AssignmentSubmission(submissionId, "hash", DateTime.UtcNow, AssignmentSubmissionFileStatus.PENDING, userId, assignmentId, null);
+
+        _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockAssignmentRepository.Setup(r => r.GetSubmissionById(assignmentId, submissionId)).ReturnsAsync(submission);
+
+        await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.GetSubmissionFile(tenantId, assignmentId, submissionId, userId, UserType.STUDENT));
+    }
 }
