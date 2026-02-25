@@ -26,10 +26,10 @@ const Title = styled.p`
 	margin: 0;
 `;
 
-const Points = styled.p`
-	font-size: 14px;
-	color: #777;
-	margin: 10px 0 20px;
+const MetaInfo = styled.p`
+    font-size: 14px;
+    color: #777;
+    margin: 10px 0 20px;
 `;
 
 const Description = styled.p`
@@ -58,12 +58,14 @@ const ModalContent = styled.div`
 const ModalTitle = styled.h2`
     margin-bottom: 30px;
     font-weight: 400;
+    width: 100%;
+    text-align: left;
 `;
 
 const FileUploadBox = styled.div`
     border: 1px solid #ccc;
     border-radius: 8px;
-    width: 300px;
+    width: 100%;
     height: 200px;
     display: flex;
     flex-direction: column;
@@ -94,6 +96,22 @@ const ModalButton = styled(Button)`
     }
 `;
 
+const ProgressBarContainer = styled.div`
+    width: 100%;
+    height: 10px;
+    background-color: #e0e0e0;
+    border-radius: 5px;
+    margin-top: 10px;
+    overflow: hidden;
+`;
+
+const ProgressBarFill = styled.div`
+    height: 100%;
+    background-color: var(--color-primary);
+    width: ${props => props.progress}%;
+    transition: width 0.2s ease-in-out;
+`;
+
 export default function AssignmentDetailsPage() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -102,6 +120,7 @@ export default function AssignmentDetailsPage() {
     const [showModal, setShowModal] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
     const [submitting, setSubmitting] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
 
     const fileInputRef = useRef(null);
 
@@ -158,8 +177,11 @@ export default function AssignmentDetailsPage() {
     const handleSubmit = async () => {
         if (!selectedFile) return;
         setSubmitting(true);
+        setUploadProgress(0);
         try {
-            await assignmentService.submitAssignment(id, selectedFile);
+            await assignmentService.submitAssignment(id, selectedFile, (progress) => {
+                setUploadProgress(progress);
+            });
             setShowModal(false);
             loadAssignment(); // Refresh to update status
         } catch (e) {
@@ -167,6 +189,7 @@ export default function AssignmentDetailsPage() {
             alert("Failed to submit assignment.");
         } finally {
             setSubmitting(false);
+            setUploadProgress(0);
         }
     };
 
@@ -193,12 +216,16 @@ export default function AssignmentDetailsPage() {
                 </div>
             </Header>
 
-            <Points>{assignment.max_grade} Points</Points>
+            <MetaInfo>
+                {assignment.max_grade} Points
+                <span style={{ margin: "0 10px" }}>•</span>
+                Due {due.toLocaleDateString()}
+            </MetaInfo>
 
             <Description>{assignment.description}</Description>
 
             {showModal && (
-                <Modal width={600} onDismiss={() => setShowModal(false)}>
+                <Modal width={600} onDismiss={() => !submitting && setShowModal(false)}>
                     <ModalContent>
                         <ModalTitle>Turn In an Assignment</ModalTitle>
 
@@ -208,9 +235,10 @@ export default function AssignmentDetailsPage() {
                             style={{ display: "none" }}
                             onChange={handleFileSelect}
                             accept=".pdf,.zip,application/pdf,application/zip"
+                            disabled={submitting}
                         />
 
-                        <FileUploadBox onClick={() => fileInputRef.current.click()}>
+                        <FileUploadBox onClick={() => !submitting && fileInputRef.current.click()}>
                             <FontAwesomeIcon icon={faFile} size="3x" />
                             {selectedFile ? (
                                 <p>{selectedFile.name}</p>
@@ -221,6 +249,12 @@ export default function AssignmentDetailsPage() {
                                 </>
                             )}
                         </FileUploadBox>
+
+                        {submitting && (
+                            <ProgressBarContainer>
+                                <ProgressBarFill progress={uploadProgress} />
+                            </ProgressBarContainer>
+                        )}
 
                         <ModalButton onClick={handleSubmit} disabled={!selectedFile || submitting}>
                             {submitting ? "Submitting..." : "Turn In"}

@@ -53,7 +53,7 @@ class AssignmentService {
 		await authenticatedAxios.delete(`/assignments/${id}`);
 	}
 
-	async submitAssignment(id, file) {
+	async submitAssignment(id, file, onProgress) {
 		// Step 1: Get upload URL
 		const response = await authenticatedAxios.put(`/assignments/${id}/submissions`, {
 			size: file.size,
@@ -65,6 +65,14 @@ class AssignmentService {
 		await axios.put(uploadUrl, file, {
 			headers: {
 				"Content-Type": file.type
+			},
+			onUploadProgress: (progressEvent) => {
+				if (onProgress) {
+					const progress = Math.round(
+						(progressEvent.loaded * 100) / progressEvent.total
+					);
+					onProgress(progress);
+				}
 			}
 		});
 
