@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/assignment/assignment_cubit.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -181,29 +182,18 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
                     Center(child: Text('${(progress * 100).toStringAsFixed(1)}%')),
                     const SizedBox(height: 24),
                   ] else ...[
-                     Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _pickFile,
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                            child: const Text('Select File'),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: (_selectedFile != null && _selectedFile!.path != null) ? _submit : null,
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                            child: const Text('Submit'),
-                          ),
-                        ),
-                      ],
-                    ),
+                     Center(
+                       child: PrimaryButton(
+                         text: _selectedFile == null ? 'Select File' : 'Submit Assignment',
+                         onPressed: () {
+                           if (_selectedFile == null) {
+                             _pickFile();
+                           } else {
+                             _submit();
+                           }
+                         },
+                       ),
+                     ),
                   ],
                 ],
               ),
