@@ -86,6 +86,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  bool isLoading = true;
+
   @override
   void initState() {
     super.initState();
@@ -114,6 +116,11 @@ class _MyAppState extends State<MyApp> {
 
       if (mounted) context.read<UserCubit>().setUserModel(null);
     } catch (_) {}
+    finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -129,13 +136,15 @@ class _MyAppState extends State<MyApp> {
           selectionHandleColor: Theme.of(context).colorScheme.primary,
         ),
       ),
-      home: BlocBuilder<UserCubit, User?>(
-        builder: (context, user) => switch (user?.type) {
-          null => const OnboardingScreen(),
-          UserType.STAFF => const StaffAppHost(),
-          UserType.STUDENT => const StudentAppHost(),
-        },
-      ),
+      home: isLoading
+          ? Scaffold(body: Center(child: CircularProgressIndicator()))
+          : BlocBuilder<UserCubit, User?>(
+              builder: (context, user) => switch (user?.type) {
+                null => const OnboardingScreen(),
+                UserType.STAFF => const StaffAppHost(),
+                UserType.STUDENT => const StudentAppHost(),
+              },
+            ),
     );
   }
 }
