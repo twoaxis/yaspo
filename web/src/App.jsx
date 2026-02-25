@@ -40,6 +40,8 @@ import QuizSubmissionsPage from "./ui/app/single-class/staff/quizzes/QuizSubmiss
 import QuizQuestionsViewPage from "./ui/app/single-class/staff/quizzes/QuizQuestionsViewPage";
 import RequirePermission from "./ui/common/auth/RequirePermission";
 import StaffIndex from "./ui/app/single-class/staff/common/StaffIndex";
+import AssignmentsPage from "./ui/app/single-class/student/common/assignments/AssignmentsPage";
+import AssignmentDetailsPage from "./ui/app/single-class/student/common/assignments/AssignmentDetailsPage";
 
 export default function App() {
 	const Redirect = () => {
@@ -214,6 +216,14 @@ export default function App() {
 				{
 					path: "quizzes/:id/result",
 					element: <QuizResultPage />,
+				},
+				{
+					path: "assignments",
+					element: <AssignmentsPage />,
+				},
+				{
+					path: "assignments/:id",
+					element: <AssignmentDetailsPage />,
 				},
 			],
 		},
