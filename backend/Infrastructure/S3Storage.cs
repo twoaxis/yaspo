@@ -27,6 +27,18 @@ public class S3Storage(IAmazonS3 s3Client, string bucketName) : IS3Storage
 		return _s3Client.GetPreSignedURL(request);
 	}
 
+	public string GeneratePresignedDownloadUrl(string key)
+	{
+		var request = new GetPreSignedUrlRequest
+		{
+			BucketName = _bucketName,
+			Key = key,
+			Verb = HttpVerb.GET,
+			Expires = DateTime.UtcNow.AddMinutes(5),
+		};
+		return _s3Client.GetPreSignedURL(request);
+	}
+
 	public async Task<bool> VerifyFileExists(string key)
 	{
 		try

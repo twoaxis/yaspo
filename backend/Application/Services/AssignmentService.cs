@@ -137,6 +137,34 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		}
 
 	}
+	public async Task<AssignmentSubmissionFileDTO> GetSubmissionFile(string tenantId, string assignmentId, string submissionId, string userId, UserType type)
+	{
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		if (!classes.Any(c => c.Id == assignment.ClassId)) throw new InvalidTenantException();
+
+		var submission = await _assignmentRepository.GetSubmissionById(assignmentId, submissionId) ?? throw new AssignmentSubmissionNotFoundException();
+
+		if (type == UserType.STUDENT)
+		{
+			if (submission.UserId != userId)
+			{
+				throw new AssignmentSubmissionNotFoundException();
+			}
+		}
+
+		if (submission.FileStatus != AssignmentSubmissionFileStatus.SUBMITTED)
+		{
+			throw new AssignmentSubmissionNotFoundException();
+		}
+
+		return new AssignmentSubmissionFileDTO
+		{
+			Url = s3Storage.GeneratePresignedDownloadUrl($"assignments/{submission.FileHash}")
+		};
+	}
+
 	public async Task ConfirmSubmission(string tenantId, string assignmentId, string studentId)
 	{
 

@@ -1861,6 +1861,44 @@ paths:
         "200":
           description: Submitted assignment successfully.
 
+  /assignments/{id}/submissions/{submissionId}/file:
+    get:
+      tags:
+        - Assignments
+      summary: Get assignment submission file
+      description: Get the signed URL for the assignment submission file.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The assignment id
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+        - name: submissionId
+          in: path
+          required: true
+          description: The submission id
+          schema:
+            type: string
+            example: "a4f8db15-5889-40f3-894d-9408195ed3ad"
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "404":
+          description: Assignment or submission not found.
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+
   /assignments/{id}/submissions/confirm:
     post:
       tags:

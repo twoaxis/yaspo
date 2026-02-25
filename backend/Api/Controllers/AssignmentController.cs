@@ -109,6 +109,33 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     }
 
 
+	[HttpGet("{id}/submissions/{submissionId}/file")]
+	[Authorize(Policy = "RequireStudentOrEducator")]
+	public async Task<IActionResult> GetSubmissionFile([FromRoute] string id, [FromRoute] string submissionId)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+		var userType = Enum.Parse<UserType>(User.FindFirst("type")?.Value!);
+
+		try
+		{
+			var response = await _assignmentService.GetSubmissionFile(tenant!.Id, id, submissionId, userId, userType);
+			return Ok(response);
+		}
+		catch (AssignmentNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (AssignmentSubmissionNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+	}
+
 	[HttpPut("{id}/submissions/")]
 	[Authorize(Policy = "RequireStudent")]
 	public async Task<IActionResult> SubmitAssignment([FromRoute] string id, [FromBody] AssignmentSubmissionRequestDTO request)
