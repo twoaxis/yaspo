@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/assignment/assignment_cubit.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
 
 class AssignmentDetailsScreen extends StatefulWidget {
   final Assignment assignment;
@@ -52,13 +54,26 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
     return BlocConsumer<AssignmentCubit, AssignmentState>(
       listener: (context, state) {
         if (state is AssignmentSubmissionSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Assignment submitted successfully!')),
+          showTimedModalNotice(
+            context: context,
+            duration: const Duration(seconds: 3),
+            icon: Icons.check_circle_outline,
+            iconColor: Theme.of(context).colorScheme.tertiary,
+            text: 'Assignment submitted successfully!',
+            onComplete: (_) {
+              if (mounted) {
+                 Navigator.pop(context);
+              }
+            },
           );
-          Navigator.pop(context);
         } else if (state is AssignmentSubmissionError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error: ${state.message}')),
+          showTimedModalNotice(
+            context: context,
+            duration: const Duration(seconds: 3),
+            icon: Icons.error_outline_outlined,
+            iconColor: Theme.of(context).colorScheme.error,
+            text: state.message,
+            onComplete: (_) {},
           );
         }
       },
@@ -71,44 +86,127 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
 
         return Scaffold(
           appBar: AppBar(title: Text(widget.assignment.title)),
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.assignment.description,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 16),
-                Text('Max Grade: ${widget.assignment.maxGrade}'),
-                Text('Due Date: ${widget.assignment.dueDate}'),
-                const SizedBox(height: 32),
-                if (_selectedFile != null) ...[
-                  Text('Selected File: ${_selectedFile!.name}'),
-                  Text('Size: ${_selectedFile!.size} bytes'),
-                  const SizedBox(height: 16),
-                ],
-                if (isSubmitting) ...[
-                  LinearProgressIndicator(value: progress),
-                  const SizedBox(height: 8),
-                  Text('${(progress * 100).toStringAsFixed(1)}%'),
-                ] else ...[
-                  Row(
-                    children: [
-                      ElevatedButton(
-                        onPressed: _pickFile,
-                        child: const Text('Select File'),
-                      ),
-                      const SizedBox(width: 16),
-                      ElevatedButton(
-                        onPressed: (_selectedFile != null && _selectedFile!.path != null) ? _submit : null,
-                        child: const Text('Submit Assignment'),
-                      ),
-                    ],
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(fullscreenSpacing),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Due Date',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(widget.assignment.dueDate),
+                  const SizedBox(height: 16),
+
+                  Text(
+                    'Max Grade',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('${widget.assignment.maxGrade}'),
+                  const SizedBox(height: 16),
+
+                  Text(
+                    'Description',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Text(
+                        widget.assignment.description,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
+                  ),
+
+                  if (_selectedFile != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.insert_drive_file, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _selectedFile!.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                Text('${(_selectedFile!.size / 1024).toStringAsFixed(1)} KB'),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: isSubmitting ? null : () {
+                              setState(() {
+                                _selectedFile = null;
+                              });
+                            },
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 24),
+
+                  if (isSubmitting) ...[
+                    LinearProgressIndicator(value: progress),
+                    const SizedBox(height: 8),
+                    Center(child: Text('${(progress * 100).toStringAsFixed(1)}%')),
+                    const SizedBox(height: 24),
+                  ] else ...[
+                     Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _pickFile,
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            child: const Text('Select File'),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: (_selectedFile != null && _selectedFile!.path != null) ? _submit : null,
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            child: const Text('Submit'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );
