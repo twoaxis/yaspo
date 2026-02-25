@@ -187,4 +187,24 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 			throw new AssignmentSubmissionNotFoundException();
 		}
 	}
+
+	public async Task<List<AssignmentSubmissionDTO>> GetAssignmentSubmissions(string tenantId, string assignmentId)
+	{
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		if (!classes.Any(c => c.Id == assignment.ClassId)) throw new InvalidTenantException();
+
+		var submissions = await _assignmentRepository.GetSubmissionsByAssignmentId(assignmentId);
+
+		return submissions
+			.Where(s => s.FileStatus == AssignmentSubmissionFileStatus.SUBMITTED)
+			.Select(s => new AssignmentSubmissionDTO
+			{
+				Id = s.Id,
+				StudentId = s.UserId,
+				StudentName = s.User.Name,
+				SubmittedAt = s.SubmittedAt
+			})
+			.ToList();
+	}
 }
