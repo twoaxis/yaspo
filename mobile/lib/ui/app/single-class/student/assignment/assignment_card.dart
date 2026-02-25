@@ -18,7 +18,7 @@ class AssignmentCard extends StatelessWidget {
         subtitle: Text('Due: ${assignment.dueDate}'),
         trailing: const Icon(Icons.arrow_forward_ios),
         onTap: () {
-          final cubit = context.read<AssignmentCubit>();
+          var cubit = context.read<AssignmentCubit>();
           Navigator.push(
             context,
             MaterialPageRoute(

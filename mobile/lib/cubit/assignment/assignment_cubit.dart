@@ -13,7 +13,7 @@ class AssignmentCubit extends Cubit<AssignmentState> {
   Future<void> loadAssignments() async {
     emit(AssignmentLoading());
     try {
-      final assignments = await _assignmentService.getAssignment();
+      var assignments = await _assignmentService.getAssignment();
       emit(AssignmentLoaded(assignments));
     } catch (e) {
       emit(AssignmentError(e.toString()));
@@ -41,7 +41,7 @@ class AssignmentCubit extends Cubit<AssignmentState> {
         size,
         mimeType,
         (sent, total) {
-          final progress = sent / total;
+          var progress = sent / total;
           emit(AssignmentSubmitting(currentAssignments, progress));
         }
       );
