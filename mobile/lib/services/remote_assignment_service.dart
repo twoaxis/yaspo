@@ -89,7 +89,9 @@ class RemoteAssignmentService extends AssignmentService {
       },
     );
 
-    if (response.statusCode != 200) {
+    // Some backends might return 200 or 201 for PUT depending on implementation.
+    // Reviewer explicitly requested 201.
+    if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception('Failed to get upload URL');
     }
 

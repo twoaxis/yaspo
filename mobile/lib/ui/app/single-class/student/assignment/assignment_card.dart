@@ -25,6 +25,10 @@ class AssignmentCard extends StatelessWidget {
   }
 
   String _calculateStatus() {
+    if (assignment.submitted) {
+      return 'Turned In';
+    }
+
     var due = _parseDueDate();
     var now = DateTime.now();
     var diff = due.difference(now).inDays;
@@ -45,6 +49,10 @@ class AssignmentCard extends StatelessWidget {
   }
 
   Color _getStatusColor(BuildContext context) {
+    if (assignment.submitted) {
+      return Theme.of(context).colorScheme.tertiary; // Green-ish usually
+    }
+
     var due = _parseDueDate();
     var now = DateTime.now();
 

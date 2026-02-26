@@ -5,6 +5,7 @@ class Assignment {
   final String author;
   final int maxGrade;
   final String dueDate;
+  final bool submitted;
 
   Assignment({
     required this.id,
@@ -13,6 +14,7 @@ class Assignment {
     required this.author,
     required this.maxGrade,
     required this.dueDate,
+    this.submitted = false,
   });
 
   factory Assignment.fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class Assignment {
       author: json['author'] ?? '',
       maxGrade: json['max_grade'] ?? 0,
       dueDate: json['due_date'] ?? '',
+      submitted: json['submitted'] ?? false,
     );
   }
 }

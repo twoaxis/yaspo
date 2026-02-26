@@ -93,6 +93,30 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                   if (widget.assignment.submitted) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.tertiaryContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.check_circle, color: Theme.of(context).colorScheme.onTertiaryContainer),
+                          const SizedBox(width: 12),
+                          Text(
+                            'Turned In',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onTertiaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+
                   Text(
                     'Due Date',
                     style: TextStyle(
@@ -181,7 +205,7 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
                     const SizedBox(height: 8),
                     Center(child: Text('${(progress * 100).toStringAsFixed(1)}%')),
                     const SizedBox(height: 24),
-                  ] else ...[
+                  ] else if (!widget.assignment.submitted) ...[
                      Center(
                        child: PrimaryButton(
                          text: _selectedFile == null ? 'Select File' : 'Submit Assignment',
