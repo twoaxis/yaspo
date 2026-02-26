@@ -1,9 +1,12 @@
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
+import 'package:yaspo_mobile/model/quiz/submission.dart';
 
 abstract class QuizService {
   Future<List<Quiz>> getQuizzes();
   Future<Quiz> getQuiz(String id);
+  Future<List<Submission>> getSubmissions(String quizId);
+  Future<SubmissionDetail> getSubmission(String quizId, String submissionId);
   Future<String> createQuiz(
     String title,
     bool isPublished,

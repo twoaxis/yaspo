@@ -191,11 +191,6 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         var quiz = quizzes[index];
         return QuizWidget(
           quiz: quiz,
-          onDelete: () {
-            setState(() {
-              quizzes.removeWhere((a) => a.id == quiz.id);
-            });
-          },
           onRefresh: fetchQuizzes,
         );
       },

@@ -4,6 +4,7 @@ import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/exceptions/quiz_exception.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
+import 'package:yaspo_mobile/model/quiz/submission.dart';
 
 class RemoteQuizService implements QuizService {
   @override
@@ -31,6 +32,32 @@ class RemoteQuizService implements QuizService {
       if (e.response?.statusCode == 404) {
         throw QuizNotFound();
       }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<Submission>> getSubmissions(String quizId) async {
+    try {
+      var response = await authenticatedDio.get('/quizzes/$quizId/submissions');
+      if (response.statusCode == 200) {
+        return (response.data as List).map((e) => Submission.fromJson(e)).toList();
+      }
+      return [];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<SubmissionDetail> getSubmission(String quizId, String submissionId) async {
+    try {
+      var response = await authenticatedDio.get('/quizzes/$quizId/submissions/$submissionId');
+      if (response.statusCode == 200) {
+        return SubmissionDetail.fromJson(response.data);
+      }
+      throw Exception('Failed to load submission');
+    } catch (e) {
       rethrow;
     }
   }
