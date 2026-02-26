@@ -30,6 +30,7 @@ dependencies:
   firebase_messaging: ^16.1.1
   flutter_file_dialog: ^3.0.3
   collection: ^1.19.1
+  file_picker: ^10.3.10
 
 dev_dependencies:
   flutter_test:

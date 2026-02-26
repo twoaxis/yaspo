@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/assignment/assignment_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/more/more_screen.dart';
 
 class StudentAppHost extends StatefulWidget {
@@ -14,7 +15,7 @@ class _App extends State<StudentAppHost> {
 
   final List<Widget> pages = [
     const AnnouncementScreen(),
-    const Center(child: Text('Assignments')),
+    const AssignmentScreen(),
     const MoreScreen(),
   ];
 
