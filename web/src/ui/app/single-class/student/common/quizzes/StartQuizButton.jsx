@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import styled from "styled-components";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faClock } from "@fortawesome/free-solid-svg-icons";
+import { useNavigate } from "react-router-dom";
+import Button from "../../../../../common/input/Button";
+
+const DisabledButton = styled(Button)`
+    background-color: #ccc;
+    cursor: not-allowed;
+    &:hover {
+        background-color: #ccc;
+        transform: none;
+        box-shadow: none;
+    }
+`;
+
+export default function StartQuizButton({ quiz }) {
+    const navigate = useNavigate();
+    const [timeLeft, setTimeLeft] = useState(null);
+    const [isEnabled, setIsEnabled] = useState(false);
+
+    useEffect(() => {
+        const checkTime = () => {
+            if (!quiz.starts_at) {
+                setIsEnabled(true);
+                return;
+            }
+
+            const now = new Date();
+            const start = new Date(quiz.starts_at);
+            const diff = start - now;
+
+            if (diff <= 0) {
+                setIsEnabled(true);
+                setTimeLeft(null);
+            } else {
+                setIsEnabled(false);
+                setTimeLeft(diff);
+            }
+        };
+
+        checkTime();
+        const interval = setInterval(checkTime, 1000);
+
+        return () => clearInterval(interval);
+    }, [quiz.starts_at]);
+
+    const formatTime = (ms) => {
+        const seconds = Math.floor((ms / 1000) % 60);
+        const minutes = Math.floor((ms / (1000 * 60)) % 60);
+        const hours = Math.floor((ms / (1000 * 60 * 60)) % 24);
+        const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+
+        if (days > 0) return `in ${days} day${days > 1 ? 's' : ''}`;
+        if (hours > 0) return `in ${hours} hour${hours > 1 ? 's' : ''}`;
+        if (minutes > 0) return `in ${minutes} minute${minutes > 1 ? 's' : ''}`;
+        return `in ${seconds} second${seconds !== 1 ? 's' : ''}`;
+    };
+
+    if (isEnabled) {
+        return (
+            <Button onClick={() => navigate(`/student/quizzes/${quiz.id}/take`)}>
+                Start Quiz
+            </Button>
+        );
+    }
+
+    return (
+        <DisabledButton disabled>
+            <FontAwesomeIcon icon={faClock} style={{ marginRight: '8px' }} />
+            Starts {timeLeft !== null ? formatTime(timeLeft) : ''}
+        </DisabledButton>
+    );
+}

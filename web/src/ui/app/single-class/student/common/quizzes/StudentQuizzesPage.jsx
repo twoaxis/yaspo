@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import QuizService from "../../../../../../services/quiz.service";
 import EmptyState from "../../../../../common/notice/EmptyState";
 import Button from "../../../../../common/input/Button";
+import StartQuizButton from "./StartQuizButton";
 
 const Page = styled("section")`
 	width: 100%;
@@ -137,9 +138,7 @@ export default function StudentQuizzesPage() {
 											{quiz.questions_count} Questions
 										</CardInfo>
 									</div>
-									<Button onClick={() => navigate(`/student/quizzes/${quiz.id}/take`)}>
-										Start Quiz
-									</Button>
+									<StartQuizButton quiz={quiz} />
 								</Card>
 							))}
 						</Grid>
