@@ -144,7 +144,7 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                         const SizedBox(height: 24),
                         _buildDetailRow('Total Points', '${quiz.totalPoints}'),
                         const SizedBox(height: 12),
-                        _buildDetailRow('Questions', '${quiz.questionsCount ?? 0}'),
+                        _buildDetailRow('Questions', '${quiz.questions?.length ?? quiz.questionsCount ?? 0}'),
                         const SizedBox(height: 12),
                         _buildDetailRow('Time Limit', '${quiz.timeLimitInMinutes} mins'),
                         const SizedBox(height: 12),
@@ -171,6 +171,7 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                                 children: [
                                   PrimaryButton(
                                     text: 'Update Quiz',
+                                    enabled: !quiz.isPublished,
                                     onPressed: () async {
                                       var result = await Navigator.push(
                                         context,
