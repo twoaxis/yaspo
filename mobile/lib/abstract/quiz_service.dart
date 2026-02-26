@@ -1,6 +1,7 @@
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/submission.dart';
+import 'package:yaspo_mobile/model/quiz/quiz_session.dart';
 
 abstract class QuizService {
   Future<List<Quiz>> getQuizzes();
@@ -25,4 +26,9 @@ abstract class QuizService {
     List<Question> questions,
   );
   Future<void> deleteQuiz(String id);
+
+  // Student methods
+  Future<QuizSession> startQuizSession(String quizId);
+  Future<QuizScore> submitQuiz(String quizId, List<Map<String, dynamic>> answers);
+  Future<QuizScore> getQuizScore(String quizId);
 }

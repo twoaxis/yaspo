@@ -4,6 +4,7 @@ import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/exceptions/quiz_exception.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
+import 'package:yaspo_mobile/model/quiz/quiz_session.dart';
 import 'package:yaspo_mobile/model/quiz/submission.dart';
 
 class RemoteQuizService implements QuizService {
@@ -133,6 +134,64 @@ class RemoteQuizService implements QuizService {
       if (response.statusCode != 200) {
         throw Exception('Failed to delete quiz');
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw QuizNotFound();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizSession> startQuizSession(String quizId) async {
+    try {
+      var response = await authenticatedDio.post('/quizzes/$quizId/start');
+      if (response.statusCode == 200) {
+        return QuizSession.fromJson(response.data);
+      }
+      throw Exception('Failed to start quiz session');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw QuizAlreadyTaken();
+      }
+      if (e.response?.statusCode == 403) {
+        throw QuizAccessDenied();
+      }
+      if (e.response?.statusCode == 404) {
+        throw QuizNotFound();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizScore> submitQuiz(String quizId, List<Map<String, dynamic>> answers) async {
+    try {
+      var data = {'answers': answers};
+      var response = await authenticatedDio.post('/quizzes/$quizId/submit', data: data);
+      if (response.statusCode == 200) {
+        return QuizScore.fromJson(response.data);
+      }
+      throw Exception('Failed to submit quiz');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw QuizNotFound();
+      }
+      if (e.response?.statusCode == 403) {
+        throw QuizAccessDenied();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizScore> getQuizScore(String quizId) async {
+    try {
+      var response = await authenticatedDio.get('/quizzes/$quizId/score');
+      if (response.statusCode == 200) {
+        return QuizScore.fromJson(response.data);
+      }
+      throw Exception('Failed to get score');
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         throw QuizNotFound();

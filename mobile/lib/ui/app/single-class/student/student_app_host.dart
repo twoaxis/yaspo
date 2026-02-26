@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/assignment/assignment_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/more/more_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/quiz/student_quiz_list_screen.dart';
 
 class StudentAppHost extends StatefulWidget {
   const StudentAppHost({super.key});
@@ -16,6 +17,7 @@ class _App extends State<StudentAppHost> {
   final List<Widget> pages = [
     const AnnouncementScreen(),
     const AssignmentScreen(),
+    const StudentQuizListScreen(),
     const MoreScreen(),
   ];
 
@@ -56,6 +58,10 @@ class _App extends State<StudentAppHost> {
             BottomNavigationBarItem(
               icon: Icon(Icons.check_box_outlined),
               label: 'Assignments',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.quiz_outlined),
+              label: 'Quizzes',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.menu_outlined),
