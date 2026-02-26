@@ -4,6 +4,9 @@ import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/exceptions/quiz_exception.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
+import 'package:yaspo_mobile/model/quiz/quiz_result.dart';
+import 'package:yaspo_mobile/model/quiz/quiz_session.dart';
+import 'package:yaspo_mobile/model/quiz/quiz_submission_answer.dart';
 import 'package:yaspo_mobile/model/quiz/submission.dart';
 
 class RemoteQuizService implements QuizService {
@@ -137,6 +140,50 @@ class RemoteQuizService implements QuizService {
       if (e.response?.statusCode == 404) {
         throw QuizNotFound();
       }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizSession> startQuiz(String quizId) async {
+    try {
+      var response = await authenticatedDio.post('/quizzes/$quizId/start');
+      if (response.statusCode == 200) {
+        return QuizSession.fromJson(response.data);
+      }
+      throw Exception('Failed to start quiz');
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizResult> submitQuiz(String quizId, List<QuizSubmissionAnswer> answers) async {
+    try {
+      var response = await authenticatedDio.post(
+        '/quizzes/$quizId/submit',
+        data: {
+          'answers': answers.map((e) => e.toJson()).toList(),
+        },
+      );
+      if (response.statusCode == 200) {
+        return QuizResult.fromJson(response.data);
+      }
+      throw Exception('Failed to submit quiz');
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizResult> getQuizScore(String quizId) async {
+    try {
+      var response = await authenticatedDio.get('/quizzes/$quizId/score');
+      if (response.statusCode == 200) {
+        return QuizResult.fromJson(response.data);
+      }
+      throw Exception('Failed to get quiz score');
+    } catch (e) {
       rethrow;
     }
   }

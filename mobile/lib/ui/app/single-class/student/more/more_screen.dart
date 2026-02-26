@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/profile/profile_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/grade_sheets/student_grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/more/row_item.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/quiz/student_quizzes_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/values/version.dart';
@@ -154,7 +155,18 @@ class MoreScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    RowItem(icon: Icons.list, title: 'Quizzes', onTap: () {}),
+                    RowItem(
+                      icon: Icons.list,
+                      title: 'Quizzes',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const StudentQuizzesScreen(),
+                          ),
+                        );
+                      },
+                    ),
                     Divider(
                       color: Theme.of(context).colorScheme.outline,
                       height: 2,
