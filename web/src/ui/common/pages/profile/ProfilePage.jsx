@@ -1,9 +1,11 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import styled from "styled-components";
 import UserContext from "../../../../context/UserContext";
 import AuthService from "../../../../services/auth.service";
+import UserService from "../../../../services/user.service";
+import usePermission from "../../../../hooks/usePermission";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
+import { faUser, faSignOutAlt, faPen, faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
 
 const Page = styled.section`
 	width: 100%;
@@ -49,6 +51,34 @@ const Name = styled.h1`
 	color: #222;
 `;
 
+const NameInput = styled.input`
+	font-size: 32px;
+	font-weight: 600;
+	margin: 0;
+	color: #222;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	padding: 0 4px;
+	max-width: 300px;
+`;
+
+const EditButton = styled.button`
+	background: none;
+	border: none;
+	cursor: pointer;
+	color: #666;
+	margin-left: 10px;
+	font-size: 20px;
+	&:hover {
+		color: #333;
+	}
+`;
+
+const NameContainer = styled.div`
+	display: flex;
+	align-items: center;
+`;
+
 const Role = styled.p`
 	font-size: 18px;
 	color: #a31d1d;
@@ -85,11 +115,26 @@ const LogoutButton = styled.button`
 `;
 
 export default function ProfilePage() {
-	const { user } = useContext(UserContext);
+	const { user, setUser } = useContext(UserContext);
 	const authService = new AuthService();
+	const userService = new UserService();
+	const { hasPermission } = usePermission();
+
+	const [isEditing, setIsEditing] = useState(false);
+	const [newName, setNewName] = useState(user?.name || "");
 
 	const handleLogout = async () => {
 		await authService.logout();
+	};
+
+	const handleSave = async () => {
+		try {
+			await userService.updateSelfProfile(newName);
+			setUser({ ...user, name: newName });
+			setIsEditing(false);
+		} catch (err) {
+			console.error("Failed to update profile", err);
+		}
 	};
 
 	if (!user) return null;
@@ -103,7 +148,37 @@ export default function ProfilePage() {
 					<FontAwesomeIcon icon={faUser} />
 				</AvatarContainer>
 				<UserInfo>
-					<Name>{user.name}</Name>
+					<NameContainer>
+						{isEditing ? (
+							<>
+								<NameInput
+									value={newName}
+									onChange={(e) => setNewName(e.target.value)}
+								/>
+								<EditButton onClick={handleSave}>
+									<FontAwesomeIcon icon={faCheck} />
+								</EditButton>
+								<EditButton onClick={() => {
+									setIsEditing(false);
+									setNewName(user.name);
+								}}>
+									<FontAwesomeIcon icon={faTimes} />
+								</EditButton>
+							</>
+						) : (
+							<>
+								<Name>{user.name}</Name>
+								{hasPermission("MANAGE_SELF_PROFILE") && (
+									<EditButton onClick={() => {
+										setNewName(user.name);
+										setIsEditing(true);
+									}}>
+										<FontAwesomeIcon icon={faPen} />
+									</EditButton>
+								)}
+							</>
+						)}
+					</NameContainer>
 					<Role>{roleDisplay}</Role>
 					<Email>{user.email}</Email>
 				</UserInfo>
