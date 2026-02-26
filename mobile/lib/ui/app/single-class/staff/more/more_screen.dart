@@ -11,6 +11,7 @@ import 'package:yaspo_mobile/ui/app/profile/profile_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/row_item.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/quizzes_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
@@ -50,8 +51,8 @@ class MoreScreen extends StatelessWidget {
       {
         "icon": Icons.list,
         "title": 'Quizzes',
-        "permission": null,
-        "page": null,
+        "permission": Permission.EDUCATOR,
+        "page": const QuizzesScreen(),
       },
       {
         "icon": Icons.file_copy_outlined,

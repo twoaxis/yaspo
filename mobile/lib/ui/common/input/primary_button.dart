@@ -7,12 +7,16 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.enabled = true,
     this.testKey = "",
+    this.backgroundColor,
+    this.textColor,
   });
 
   final VoidCallback? onPressed;
   final String text;
   final bool enabled;
   final String testKey;
+  final Color? backgroundColor;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +27,7 @@ class PrimaryButton extends StatelessWidget {
         key: Key(testKey),
         style: ElevatedButton.styleFrom(
           backgroundColor: enabled
-              ? Theme.of(context).colorScheme.primary
+              ? (backgroundColor ?? Theme.of(context).colorScheme.primary)
               : Theme.of(context).colorScheme.onSurfaceVariant,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
@@ -32,7 +36,7 @@ class PrimaryButton extends StatelessWidget {
           text,
           style: TextStyle(
             color: enabled
-                ? Theme.of(context).colorScheme.surface
+                ? (textColor ?? Theme.of(context).colorScheme.surface)
                 : Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 16,
             fontWeight: FontWeight.w400,

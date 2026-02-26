@@ -1,0 +1,258 @@
+import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/model/quiz/question.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+
+class AddQuestionScreen extends StatefulWidget {
+  const AddQuestionScreen({super.key, this.question});
+
+  final Question? question;
+
+  @override
+  State<AddQuestionScreen> createState() => _AddQuestionScreenState();
+}
+
+class _AddQuestionScreenState extends State<AddQuestionScreen> {
+  final titleController = TextEditingController();
+  final pointsController = TextEditingController();
+  List<TextEditingController> answerControllers = [];
+  int selectedAnswerIndex = 0;
+  final formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.question != null) {
+      titleController.text = widget.question!.title;
+      pointsController.text = widget.question!.points.toString();
+      selectedAnswerIndex = widget.question!.correctAnswerIndex;
+      for (var answer in widget.question!.answers) {
+        answerControllers.add(TextEditingController(text: answer.text));
+      }
+    } else {
+      // Default 2 options
+      answerControllers.add(TextEditingController());
+      answerControllers.add(TextEditingController());
+    }
+  }
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    pointsController.dispose();
+    for (var c in answerControllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _addOption() {
+    setState(() {
+      answerControllers.add(TextEditingController());
+    });
+  }
+
+  void _removeOption(int index) {
+    if (answerControllers.length <= 2) return; // Min 2 options
+    setState(() {
+      answerControllers[index].dispose();
+      answerControllers.removeAt(index);
+      if (selectedAnswerIndex >= index && selectedAnswerIndex > 0) {
+        selectedAnswerIndex--;
+      }
+      if (selectedAnswerIndex >= answerControllers.length) {
+        selectedAnswerIndex = answerControllers.length - 1;
+      }
+    });
+  }
+
+  void _save() {
+    if (!formKey.currentState!.validate()) return;
+
+    // Validate options
+    for (var controller in answerControllers) {
+      if (controller.text.trim().isEmpty) {
+        // Show error or just rely on form validation if field is wrapped
+        // But since list is dynamic, standard form validation might be tricky unless each field is validatable.
+        // I'll add manual check here or rely on ThemedInputField validation if used inside loop.
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('All options must be filled')),
+        );
+        return;
+      }
+    }
+
+    // Sync answers list with controllers
+    // If editing, we might want to preserve IDs if possible, but the order might change if we removed/added in middle.
+    // Simpler approach: Reconstruct list. If editing and count matches and we assume order preserved, we can try to reuse ID.
+    // But since we can remove from middle, index mapping is hard.
+    // However, for Quiz creation, IDs don't matter much until saved.
+    // If we are editing an existing question from API, we should preserve IDs.
+    // But `AddQuestionScreen` just returns a `Question` object.
+
+    // Let's assume we just create new Answer objects with text.
+    // If we want to support editing existing questions with IDs, we need to track IDs along with controllers.
+
+    List<Answer> newAnswers = [];
+    // If we have existing answers, we try to match by index if length matches? No that's risky.
+    // For now, let's just create new objects. The API handles updates by ID usually but here we might send full list?
+    // The API `PUT /quizzes` expects strings for answers.
+    // The `PATCH /quizzes/{id}` expects strings too.
+    // Wait, `GET` returns objects with IDs.
+    // If I change an answer, does it update the object or create new one?
+    // If I send list of strings, backend likely recreates them or diffs them.
+    // So ID on Answer might not be crucial for sending back, only for receiving.
+
+    // Wait, `PATCH` example shows `answers` as list of strings.
+    // So IDs for answers are likely ignored or not sent in update.
+
+    for (int i = 0; i < answerControllers.length; i++) {
+       // We can reuse ID if we are editing and index < original length?
+       // That assumes no insertion/deletion in middle.
+       // Let's just send text.
+       newAnswers.add(Answer(text: answerControllers[i].text.trim()));
+    }
+
+    var question = Question(
+      id: widget.question?.id,
+      title: titleController.text.trim(),
+      correctAnswerIndex: selectedAnswerIndex,
+      points: int.tryParse(pointsController.text.trim()) ?? 1,
+      answers: newAnswers,
+    );
+
+    Navigator.pop(context, question);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing, vertical: 12),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      size: 25,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    widget.question == null ? 'Add Question' : 'Edit Question',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ThemedInputField(
+                        labelText: 'Question Title',
+                        hintText: 'What is the capital of France?',
+                        controller: titleController,
+                        textInputAction: TextInputAction.next,
+                        validator: (val) => val!.trim().isEmpty ? 'Title is required' : null,
+                      ),
+                      const SizedBox(height: 20),
+                      ThemedInputField(
+                        labelText: 'Points',
+                        hintText: '1',
+                        controller: pointsController,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.number,
+                        validator: (val) {
+                          if (val!.trim().isEmpty) return 'Points required';
+                          if (int.tryParse(val) == null) return 'Must be a number';
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Options',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: answerControllers.length,
+                        separatorBuilder: (context, index) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          return Row(
+                            children: [
+                              Radio<int>(
+                                value: index,
+                                // ignore: deprecated_member_use
+                                groupValue: selectedAnswerIndex,
+                                // ignore: deprecated_member_use
+                                onChanged: (val) {
+                                  setState(() {
+                                    selectedAnswerIndex = val!;
+                                  });
+                                },
+                              ),
+                              Expanded(
+                                child: ThemedInputField(
+                                  labelText: 'Option ${index + 1}',
+                                  hintText: 'Enter option',
+                                  controller: answerControllers[index],
+                                  textInputAction: TextInputAction.done,
+                                  validator: (val) => val!.trim().isEmpty ? 'Required' : null,
+                                ),
+                              ),
+                              if (answerControllers.length > 2)
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  color: Colors.red,
+                                  onPressed: () => _removeOption(index),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: _addOption,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add Option'),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(fullscreenSpacing),
+              child: PrimaryButton(
+                text: 'Save Question',
+                onPressed: _save,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
