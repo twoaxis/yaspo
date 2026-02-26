@@ -19,11 +19,19 @@ class AssignmentScreen extends StatefulWidget {
 class _AssignmentScreenState extends State<AssignmentScreen> {
   bool loading = false;
   bool error = false;
+  late AssignmentCubit _assignmentCubit;
 
   @override
   void initState() {
     super.initState();
+    _assignmentCubit = AssignmentCubit();
     fetchAssignments();
+  }
+
+  @override
+  void dispose() {
+    _assignmentCubit.close();
+    super.dispose();
   }
 
   Future<void> fetchAssignments() async {
@@ -37,7 +45,7 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
     try {
       var data = await GetIt.I<AssignmentService>().getAssignment();
       if (mounted) {
-        context.read<AssignmentCubit>().setAssignments(data);
+        _assignmentCubit.setAssignments(data);
       }
     } catch (_) {
       if (mounted) {
@@ -52,8 +60,8 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AssignmentCubit(),
+    return BlocProvider.value(
+      value: _assignmentCubit,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
