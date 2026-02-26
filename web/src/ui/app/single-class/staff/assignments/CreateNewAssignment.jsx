@@ -212,7 +212,11 @@ export default function CreateNewAssignment({
 					<Label>Due Date:</Label>
 					<DateField onClick={() => !pending && setOpenDate(true)}>
 						<Input
-							value={date?.date || ""}
+							value={
+								date?.fullDate
+									? date.fullDate.toLocaleString()
+									: ""
+							}
 							placeholder="DD/MM/YYYY"
 							readOnly
 							style={{ width: "100%" }}
@@ -282,6 +286,7 @@ export default function CreateNewAssignment({
 			{openDate && (
 				<Modal width={420} onDismiss={() => setOpenDate(false)}>
 					<DateModal
+						initialDate={date?.fullDate}
 						onSet={(d) => {
 							setDate(d);
 							setOpenDate(false);
