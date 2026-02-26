@@ -22,4 +22,8 @@ public class QuizResponseDto
     [JsonPropertyName("has_taken")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? HasTaken { get; set; }
+    [JsonPropertyName("starts_at")]
+    public DateTime? StartsAt { get; set; }
+    [JsonPropertyName("ends_at")]
+    public DateTime? EndsAt { get; set; }
 }

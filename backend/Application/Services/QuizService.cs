@@ -37,7 +37,9 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			TotalPoints = q.TotalPoints,
 			IsPublished = q.IsPublished,
 			QuestionsCount = q.Questions.Count(),
-            HasTaken = (userType == UserType.STUDENT) ? takenQuizIds.Contains(q.Id) : null
+            HasTaken = (userType == UserType.STUDENT) ? takenQuizIds.Contains(q.Id) : null,
+			StartsAt = q.StartsAt,
+			EndsAt = q.EndsAt
 		}).ToList();
 
         return quizDtos;
