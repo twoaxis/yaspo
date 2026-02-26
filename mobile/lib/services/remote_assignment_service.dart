@@ -80,7 +80,6 @@ class RemoteAssignmentService extends AssignmentService {
 
   @override
   Future<void> submitAssignment(String assignmentId, String filePath, int size, String mimeType, void Function(int, int) onProgress) async {
-    // 1. Get upload URL
     var response = await authenticatedDio.put(
       "/assignments/$assignmentId/submissions",
       data: {
@@ -89,32 +88,27 @@ class RemoteAssignmentService extends AssignmentService {
       },
     );
 
-    // Some backends might return 200 or 201 for PUT depending on implementation.
-    // Reviewer explicitly requested 201.
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception('Failed to get upload URL');
     }
 
     String uploadUrl = response.data['upload_url'];
 
-    // 2. Upload file
     File file = File(filePath);
-    // Use a fresh Dio instance for S3 upload to avoid auth headers or base URL issues
     Dio s3Dio = Dio();
 
     await s3Dio.put(
       uploadUrl,
-      data: file.openRead(), // Stream for large files
+      data: file.openRead(),
       options: Options(
         headers: {
           "Content-Type": mimeType,
-          "Content-Length": size, // Important for S3
+          "Content-Length": size,
         },
       ),
       onSendProgress: onProgress,
     );
 
-    // 3. Confirm submission
     var confirmResponse = await authenticatedDio.post(
       "/assignments/$assignmentId/submissions/confirm",
     );
