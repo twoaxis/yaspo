@@ -146,13 +146,24 @@ const TIMES = [
 
 const daysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
 
-export default function DateModal({ onSet }) {
+export default function DateModal({ onSet, initialDate }) {
 	const today = new Date();
+	const startDate = initialDate ? new Date(initialDate) : today;
 
-	const [year, setYear] = useState(today.getFullYear());
-	const [month, setMonth] = useState(today.getMonth());
-	const [day, setDay] = useState(today.getDate());
-	const [time, setTime] = useState(TIMES[1]);
+	const formatTime = (date) => {
+		let h = date.getHours();
+		const period = h >= 12 ? "PM" : "AM";
+		h = h % 12;
+		h = h ? h : 12;
+		return `${h.toString().padStart(2, "0")}:00 ${period}`;
+	};
+
+	const [year, setYear] = useState(startDate.getFullYear());
+	const [month, setMonth] = useState(startDate.getMonth());
+	const [day, setDay] = useState(startDate.getDate());
+	const [time, setTime] = useState(
+		initialDate ? formatTime(startDate) : TIMES[1],
+	);
 	const [openDropdown, setOpenDropdown] = useState(null);
 
 	const YEARS = useMemo(
