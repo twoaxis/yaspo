@@ -203,7 +203,9 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                             children: [
                               Radio<int>(
                                 value: index,
+                                // ignore: deprecated_member_use
                                 groupValue: selectedAnswerIndex,
+                                // ignore: deprecated_member_use
                                 onChanged: (val) {
                                   setState(() {
                                     selectedAnswerIndex = val!;
