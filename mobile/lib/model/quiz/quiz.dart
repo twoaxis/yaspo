@@ -33,8 +33,12 @@ class Quiz {
       isPublished: json['is_published'] ?? false,
       questionsCount: json['questions_count'],
       hasTaken: json['has_taken'],
-      startsAt: json['starts_at'] != null ? DateTime.parse(json['starts_at']) : null,
-      endsAt: json['ends_at'] != null ? DateTime.parse(json['ends_at']) : null,
+      startsAt: json['starts_at'] != null 
+          ? DateTime.parse(json['starts_at']) 
+          : (json['start_time'] != null ? DateTime.parse(json['start_time']) : null),
+      endsAt: json['ends_at'] != null 
+          ? DateTime.parse(json['ends_at']) 
+          : (json['end_time'] != null ? DateTime.parse(json['end_time']) : null),
       timeLimitInMinutes: json['time_limit_in_minutes'],
       questions: (json['questions'] as List<dynamic>?)
           ?.map((e) => Question.fromJson(e))

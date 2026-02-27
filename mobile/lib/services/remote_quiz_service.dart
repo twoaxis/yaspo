@@ -140,4 +140,55 @@ class RemoteQuizService implements QuizService {
       rethrow;
     }
   }
+
+  @override
+  Future<Quiz> startQuiz(String quizId) async {
+    try {
+      var response = await authenticatedDio.post('/quizzes/$quizId/start');
+      if (response.statusCode == 200) {
+        return Quiz.fromJson(response.data);
+      }
+      throw Exception('Failed to start quiz');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw Exception('Quiz already taken');
+      }
+      if (e.response?.statusCode == 404) {
+        throw QuizNotFound();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizResult> submitQuiz(
+    String quizId,
+    List<Map<String, dynamic>> answers,
+  ) async {
+    try {
+      var response = await authenticatedDio.post(
+        '/quizzes/$quizId/submit',
+        data: {'answers': answers},
+      );
+      if (response.statusCode == 200) {
+        return QuizResult.fromJson(response.data);
+      }
+      throw Exception('Failed to submit quiz');
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<QuizResult> getScore(String quizId) async {
+    try {
+      var response = await authenticatedDio.get('/quizzes/$quizId/score');
+      if (response.statusCode == 200) {
+        return QuizResult.fromJson(response.data);
+      }
+      throw Exception('Failed to get score');
+    } catch (e) {
+      rethrow;
+    }
+  }
 }
