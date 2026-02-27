@@ -19,24 +19,26 @@ export default function StartQuizButton({ quiz }) {
     const navigate = useNavigate();
     const [timeLeft, setTimeLeft] = useState(null);
     const [isEnabled, setIsEnabled] = useState(false);
+    const [hasEnded, setHasEnded] = useState(false);
 
     useEffect(() => {
         const checkTime = () => {
-            if (!quiz.starts_at) {
-                setIsEnabled(true);
+            const now = new Date();
+            const start = quiz.starts_at ? new Date(quiz.starts_at) : null;
+            const end = quiz.ends_at ? new Date(quiz.ends_at) : null;
+
+            if (end && now > end) {
+                setIsEnabled(false);
+                setHasEnded(true);
                 return;
             }
 
-            const now = new Date();
-            const start = new Date(quiz.starts_at);
-            const diff = start - now;
-
-            if (diff <= 0) {
+            if (!start || now >= start) {
                 setIsEnabled(true);
                 setTimeLeft(null);
             } else {
                 setIsEnabled(false);
-                setTimeLeft(diff);
+                setTimeLeft(start - now);
             }
         };
 
@@ -44,7 +46,7 @@ export default function StartQuizButton({ quiz }) {
         const interval = setInterval(checkTime, 1000);
 
         return () => clearInterval(interval);
-    }, [quiz.starts_at]);
+    }, [quiz.starts_at, quiz.ends_at]);
 
     const formatTime = (ms) => {
         const seconds = Math.floor((ms / 1000) % 60);
@@ -57,6 +59,15 @@ export default function StartQuizButton({ quiz }) {
         if (minutes > 0) return `in ${minutes} minute${minutes > 1 ? 's' : ''}`;
         return `in ${seconds} second${seconds !== 1 ? 's' : ''}`;
     };
+
+    if (hasEnded) {
+        return (
+            <DisabledButton disabled>
+                <FontAwesomeIcon icon={faClock} style={{ marginRight: '8px' }} />
+                Expired
+            </DisabledButton>
+        );
+    }
 
     if (isEnabled) {
         return (

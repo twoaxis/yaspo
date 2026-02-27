@@ -108,8 +108,10 @@ export default function StudentQuizzesPage() {
 		})();
 	}, []);
 
-	const upcomingQuizzes = quizzes.filter(q => !q.has_taken);
+	const now = new Date();
+	const upcomingQuizzes = quizzes.filter(q => !q.has_taken && new Date(q.ends_at) > now);
 	const completedQuizzes = quizzes.filter(q => q.has_taken);
+	const missedQuizzes = quizzes.filter(q => !q.has_taken && new Date(q.ends_at) <= now);
 
 	if (pending) return <LoadingSpinner icon={faSpinner} spin={true} />;
 	if (error) return <EmptyState message="Error loading quizzes" icon={faClipboardList} />;
@@ -161,6 +163,26 @@ export default function StudentQuizzesPage() {
 									<Button onClick={() => navigate(`/student/quizzes/${quiz.id}/result`)} style={{ backgroundColor: '#555' }}>
 										View Results
 									</Button>
+								</Card>
+							))}
+						</Grid>
+					</>
+				)}
+
+				{missedQuizzes.length > 0 && (
+					<>
+						<SectionTitle>Missed Quizzes</SectionTitle>
+						<Grid>
+							{missedQuizzes.map(quiz => (
+								<Card key={quiz.id}>
+									<div>
+										<CardTitle>{quiz.title}</CardTitle>
+										<CardInfo>
+											<FontAwesomeIcon icon={faCheckCircle} />
+											{quiz.questions_count} Questions
+										</CardInfo>
+									</div>
+									<StartQuizButton quiz={quiz} />
 								</Card>
 							))}
 						</Grid>
