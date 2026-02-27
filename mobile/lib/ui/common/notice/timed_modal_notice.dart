@@ -96,6 +96,7 @@ class _TimedModalNoticeState extends State<_TimedModalNotice>
                 return LinearProgressIndicator(
                   value: _controller.value,
                   minHeight: 8,
+                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 );
               },
