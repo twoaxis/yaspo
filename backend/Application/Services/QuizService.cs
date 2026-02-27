@@ -38,8 +38,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			IsPublished = q.IsPublished,
 			QuestionsCount = q.Questions.Count(),
             HasTaken = (userType == UserType.STUDENT) ? takenQuizIds.Contains(q.Id) : null,
-			StartsAt = q.StartsAt,
-			EndsAt = q.EndsAt
+			StartsAt = q.StartsAt.ToUniversalTime(),
+			EndsAt = q.EndsAt.ToUniversalTime()
 		}).ToList();
 
         return quizDtos;
@@ -59,8 +59,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			TotalPoints = quiz.TotalPoints,
 			IsPublished = quiz.IsPublished,
             TimeLimitInMinutes = quiz.TimeLimitInMinutes,
-			StartsAt = quiz.StartsAt?.ToUniversalTime(),
-			EndsAt = quiz.EndsAt?.ToUniversalTime(),
+			StartsAt = quiz.StartsAt.ToUniversalTime(),
+			EndsAt = quiz.EndsAt.ToUniversalTime(),
 			Questions = [.. quiz.Questions.Select(q => new QuestionDto
             {
                 Id = q.Id,
@@ -162,8 +162,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		var newTitle = string.IsNullOrEmpty(request.Title) ? existingQuiz.Title : request.Title;
         var newIsPublished = string.IsNullOrEmpty(request.IsPublished.ToString()) ?existingQuiz.IsPublished : request.IsPublished;
         var newTimeLimit = string.IsNullOrEmpty(request.TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : request.TimeLimitInMinutes;
-		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt ?? DateTime.UtcNow;
-		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt ?? newStartsAt.AddMinutes(newTimeLimit);
+		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt;
+		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt;
 
 		var newQuestions = new List<Question>();
 

@@ -254,6 +254,28 @@ public class QuizServiceTests
     }
 
     [Fact]
+    public async Task StartQuiz_ShouldThrowIfTooLate()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string quizId = "q1";
+        string studentId = "student";
+        var quiz = new Quiz
+        {
+            Id = quizId,
+            ClassId = classId,
+            StartsAt = DateTime.UtcNow.AddHours(-2),
+            EndsAt = DateTime.UtcNow.AddHours(-1) // Ended in past
+        };
+
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(tenantId, studentId, quizId));
+    }
+
+    [Fact]
     public async Task StartQuiz_ShouldThrowIfAlreadyTaken()
     {
         string tenantId = "tenant";

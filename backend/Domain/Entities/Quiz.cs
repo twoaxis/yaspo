@@ -14,8 +14,8 @@ public class Quiz
     public bool IsPublished { get; set; } = false;
     public string EducatorId { get; set; } = null!;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-	public DateTime? StartsAt { get; set; } 
-	public DateTime? EndsAt { get; set; } 
+	public DateTime StartsAt { get; set; } 
+	public DateTime EndsAt { get; set; } 
     public int TimeLimitInMinutes { get; set; } = 0;
     public string ClassId { get; set; } = null!;
     public Class Class { get; set; } = null!;
