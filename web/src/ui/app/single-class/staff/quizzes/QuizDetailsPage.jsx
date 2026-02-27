@@ -159,9 +159,9 @@ export default function QuizDetailsPage() {
 		(async () => {
 			try {
 				const promises = [
-					quizService.GetQuiz(id),
-					quizService.GetSubmissions(id),
-					quizService.GetAverageScore(id),
+					quizService.getQuiz(id),
+					quizService.getSubmissions(id),
+					quizService.getAverageScore(id),
 				];
 
 				if (!students || students.length === 0) {
@@ -186,7 +186,7 @@ export default function QuizDetailsPage() {
 
 	const handleDelete = async () => {
 		try {
-			await quizService.DeleteQuiz(id);
+			await quizService.deleteQuiz(id);
 			navigate("/staff/quizzes");
 		} catch (error) {
 			console.error("Failed to delete quiz:", error);

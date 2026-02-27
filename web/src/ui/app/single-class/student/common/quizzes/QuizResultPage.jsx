@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import QuizService from "../../../../../../services/quiz.service";
+import QuizzesService from "../../../../../../services/quizzes.service";
 import Button from "../../../../../common/input/Button";
 import EmptyState from "../../../../../common/notice/EmptyState";
 
@@ -105,7 +105,7 @@ export default function QuizResultPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
     const location = useLocation();
-	const quizService = new QuizService();
+	const quizService = new QuizzesService();
 
 	const [loading, setLoading] = useState(true);
 	const [result, setResult] = useState(null);

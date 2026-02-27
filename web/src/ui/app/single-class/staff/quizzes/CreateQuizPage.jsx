@@ -295,7 +295,7 @@ export default function CreateQuizPage() {
 					answers: q.options.map((opt) => opt.value),
 				})),
 			};
-			await quizService.AddQuizzes(payload);
+			await quizService.createQuiz(payload);
 			setQuestions([]);
 			setDuration("");
 			setQuizName("");

@@ -103,7 +103,7 @@ export default function QuizQuestionsViewPage() {
 	useEffect(() => {
 		(async () => {
 			try {
-				const data = await quizService.GetQuiz(id);
+				const data = await quizService.getQuiz(id);
 				setQuiz(data);
 				setLoading(false);
 			} catch (error) {

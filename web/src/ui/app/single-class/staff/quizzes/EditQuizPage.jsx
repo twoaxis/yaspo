@@ -184,7 +184,7 @@ export default function EditQuizPage() {
 	useEffect(() => {
 		(async () => {
 			try {
-				const data = await quizService.GetQuiz(id);
+				const data = await quizService.getQuiz(id);
 				
 				if (data.is_published) {
 					navigate(`/staff/quizzes/${id}/questions`, { replace: true });
@@ -374,7 +374,7 @@ export default function EditQuizPage() {
 					answers: q.options.map((opt) => opt.value),
 				})),
 			};
-			await quizService.UpdateQuiz(id, payload);
+			await quizService.updateQuiz(id, payload);
 			navigate(`/staff/quizzes/${id}`);
 		} catch (error) {
 			console.error(error.response?.data);

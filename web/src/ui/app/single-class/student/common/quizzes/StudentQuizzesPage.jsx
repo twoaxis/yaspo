@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faClipboardList, faCheckCircle, faClock } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
-import QuizService from "../../../../../../services/quiz.service";
+import QuizzesService from "../../../../../../services/quizzes.service";
 import EmptyState from "../../../../../common/notice/EmptyState";
 import Button from "../../../../../common/input/Button";
 import StartQuizButton from "./StartQuizButton";
@@ -86,7 +86,7 @@ const LoadingSpinner = styled(FontAwesomeIcon)`
 `;
 
 export default function StudentQuizzesPage() {
-	const quizService = new QuizService();
+	const quizService = new QuizzesService();
 	const navigate = useNavigate();
 
 	const [pending, setPending] = useState(true);
@@ -96,7 +96,7 @@ export default function StudentQuizzesPage() {
 	useEffect(() => {
 		(async () => {
 			try {
-				const allQuizzes = await quizService.getAllQuizzes();
+				const allQuizzes = await quizService.getQuizzes();
 				const publishedQuizzes = allQuizzes.filter(q => q.is_published);
 				setQuizzes(publishedQuizzes);
 			} catch (e) {

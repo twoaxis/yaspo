@@ -119,8 +119,8 @@ export default function QuizSubmissionsPage() {
 		(async () => {
 			try {
 				const [quizData, subsData] = await Promise.all([
-					quizService.GetQuiz(id),
-					quizService.GetSubmissions(id),
+					quizService.getQuiz(id),
+					quizService.getSubmissions(id),
 				]);
 				setQuiz(quizData);
 				setSubmissions(subsData);
@@ -135,7 +135,7 @@ export default function QuizSubmissionsPage() {
 	const fetchSubmissionDetails = async (submissionId) => {
 		setDetailsLoading(true);
 		try {
-			const details = await quizService.GetSubmissionDetails(id, submissionId);
+			const details = await quizService.getSubmissionDetails(id, submissionId);
 			setSubmissionDetails(details);
 			setDetailsLoading(false);
 		} catch (error) {

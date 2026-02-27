@@ -64,7 +64,7 @@ export default function Quizzes() {
 	useEffect(() => {
 		(async () => {
 			try {
-				const data = await quizzesService.GetQuizzes();
+				const data = await quizzesService.getQuizzes();
 				setQuizzes(data);
 				setloading(false);
 			} catch (error) {

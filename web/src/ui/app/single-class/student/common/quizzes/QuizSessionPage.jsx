@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock, faArrowLeft, faArrowRight, faSpinner, faThLarge } from "@fortawesome/free-solid-svg-icons";
-import QuizService from "../../../../../../services/quiz.service";
+import QuizzesService from "../../../../../../services/quizzes.service";
 import Button from "../../../../../common/input/Button";
 
 const Page = styled("div")`
@@ -183,7 +183,7 @@ const LoadingOverlay = styled("div")`
 export default function QuizSessionPage() {
 	const { id: quizId } = useParams();
 	const navigate = useNavigate();
-	const quizService = new QuizService();
+	const quizService = new QuizzesService();
 
 	const [session, setSession] = useState(null);
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
