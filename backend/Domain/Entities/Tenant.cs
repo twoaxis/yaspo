@@ -9,11 +9,12 @@ public class Tenant
 	public string Plan { get; set; } = null!;
 	public Tenant() { }
 
-	public Tenant(string id, string name, TenantType type)
+	public Tenant(string id, string name, TenantType type ,string plan)
 	{
 		Id = id;
 		Name = name;
 		Type = type;
-	
+		Plan = plan;
+
 	}
 }

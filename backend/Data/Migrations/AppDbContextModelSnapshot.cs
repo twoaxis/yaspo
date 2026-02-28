@@ -512,6 +512,10 @@ namespace Data.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("name");
 
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Type")
                         .HasColumnType("longtext")
                         .HasColumnName("type");

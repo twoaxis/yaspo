@@ -1,5 +1,6 @@
 ﻿Plans:
-  Basic:
+  SINGLE_CLASS_BASIC:
+    name: Basic
     price: 9.99
     limits:
       staff:
@@ -8,7 +9,8 @@
         educators: 3
       students: 30
 
-  Pro:
+  SINGLE_CLASS_PRO:
+    name: Pro
     price: 19.99
     limits:
       staff:
@@ -17,7 +19,8 @@
         educators: 10
       students: 100
 
-  Premium:
+  SINGLE_CLASS_PREMIUM:
+    name: Premium
     price: 49.99
     limits:
       staff:

@@ -4,7 +4,6 @@ using Api.Filters;
 using Application.Services;
 using Data;
 using Data.Repositories;
-using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Infrastructure;
@@ -19,9 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 var conn = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Configuration
-	.AddYamlFile("Plans.yaml", optional: false, reloadOnChange: true);
-
-
+	.AddYamlFile("Plans.yml", optional: false, reloadOnChange: true);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -171,3 +168,5 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.Run();
+
+

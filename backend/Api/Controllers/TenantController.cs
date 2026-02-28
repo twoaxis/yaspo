@@ -15,6 +15,21 @@ public class TenantController(TenantService tenantService) : ControllerBase
 {
 	public readonly TenantService _tenantService = tenantService;
 
+
+	[Authorize(Policy = "RequireStaff")]
+	[HttpGet("/plans/single-class")]
+
+	public async Task<IActionResult> GetAllSingleClassPlans()
+	{
+		var tenantClaim = User.FindFirst("tenant")?.Value;
+		if (!string.IsNullOrEmpty(tenantClaim) && tenantClaim.Trim() != "{}")
+			return Forbid();
+
+		var plans = await _tenantService.GetAllSingleClassPlans();
+		return Ok(plans);
+	}
+
+
 	[Authorize(Policy = "RequireStaff")]
 	[HttpPut("single")]
 	public async Task<IActionResult> CreateSingleClass([FromBody] SingleClassCreationDTO request)

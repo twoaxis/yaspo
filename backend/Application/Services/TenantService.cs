@@ -4,27 +4,52 @@ using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Application.Services;
 
-public class TenantService(ITenantRepository tenantRepository, IUserRepository userRepository, IClassRepository classRepository)
+public class TenantService(ITenantRepository tenantRepository, IUserRepository userRepository, IClassRepository classRepository, IServiceProvider serviceProvider)
 {
 	private readonly ITenantRepository _tenantRepository = tenantRepository;
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IClassRepository _classRepository = classRepository;
-	//private readonly IConfiguration _configuration = configuration;
+	private readonly IServiceProvider _serviceProvider = serviceProvider;
 
+    public async Task<List<SingleClassPlanDTO>> GetAllSingleClassPlans()
+    {
+        var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception("Configuration not found");
 
-	//public async Task<SingleClassPlanDTO> GetAllSingleClassPlans()
-	//{
-		
+		var plans = configuration
+	           .GetSection("Plans")
+	           .GetChildren()
+	           .Where(p => p.Key.StartsWith("SINGLE_CLASS_"))
+	           .Select(p => new SingleClassPlanDTO
+	           {
+		          Name = p.GetValue<string>("name")!,
+		          Price = p.GetValue<decimal>("price"),
+		          Students = p.GetSection("limits").GetValue<int>("students"),
+		          Staff = new StaffLimitsDTO
+		          {
+			             Total = p.GetSection("limits:staff").GetValue<int>("total"),
+			             Admins = p.GetSection("limits:staff").GetValue<int>("admins"),
+			             Educators = p.GetSection("limits:staff").GetValue<int>("educators")
+		          }
+	           }).ToList();
 
-	//}
+		return plans;
+    }
 
 	public async Task CreateSingleClassTenant(string userId, string name, string plan)
 	{
 		var tenantId = Guid.NewGuid().ToString();
-		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS);
+
+		//check the plan exists
+		var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception();
+		var planSection = configuration.GetSection("Plans").GetChildren().FirstOrDefault(p => p.Key.StartsWith("SINGLE_CLASS_") && p.GetValue<string>("name") == plan);
+		if (planSection == null)
+			throw new PlanNotFoundException();
+
+		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS, plan);
 
 		var classId = Guid.NewGuid().ToString();
 		await _classRepository.CreateClass(classId, name, tenantId);

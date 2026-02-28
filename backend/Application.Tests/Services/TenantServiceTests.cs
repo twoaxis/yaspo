@@ -16,14 +16,15 @@ public class TenantServiceTests
 
 	private readonly TenantService _tenantService;
 
-	public TenantServiceTests()
-	{
-		_tenantService = new TenantService(
-			_mockTenantRepository.Object,
-			_mockUserRepository.Object,
-			_mockClassRepository.Object
-		);
-	}
+    public TenantServiceTests()
+    {
+        _tenantService = new TenantService(
+            _mockTenantRepository.Object,
+            _mockUserRepository.Object,
+            _mockClassRepository.Object,
+            Mock.Of<IServiceProvider>() 
+        );
+    }
 
 	[Fact]
 	public async Task CreateSingleClassTenant_Success()
@@ -37,7 +38,8 @@ public class TenantServiceTests
 		_mockTenantRepository.Verify(r => r.CreateTenant(
 			It.IsAny<string>(),
 			testName,
-			TenantType.SINGLE_CLASS), 
+			TenantType.SINGLE_CLASS,
+			testPlan), 
 			Times.Once);
 
 		_mockClassRepository.Verify(r => r.CreateClass(
@@ -93,7 +95,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
+			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS, "Test-Plan"));
 
 		await Assert.ThrowsAsync<InvalidCredentialsException>(
 			() => _tenantService.DeleteTenant(testUuid, testTenantId, "any_password"));
@@ -111,7 +113,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
+			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS, "test-plan"));
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class("class_id", "class name", testTenantId)
