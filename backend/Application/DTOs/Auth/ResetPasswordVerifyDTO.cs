@@ -11,5 +11,3 @@ public class ResetPasswordVerifyDTO
     [JsonPropertyName("otp")]
     public string Otp { get; set; } = string.Empty;
 }
-
-

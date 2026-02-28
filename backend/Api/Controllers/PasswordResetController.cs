@@ -19,7 +19,7 @@ public class PasswordResetController(PasswordResetService passwordResetService) 
             return BadRequest(ModelState);
         }
 
-        await _passwordResetService.Request(request.Email);
+        await _passwordResetService.RequestPasswordReset(request.Email);
         return Ok();
     }
 
@@ -33,7 +33,7 @@ public class PasswordResetController(PasswordResetService passwordResetService) 
 
         try
         {
-            await _passwordResetService.Verify(request.Email, request.Otp);
+            await _passwordResetService.VerifyPasswordReset(request.Email, request.Otp);
             return Ok();
         }
         catch (ResetPasswordVerifyException)
@@ -43,7 +43,7 @@ public class PasswordResetController(PasswordResetService passwordResetService) 
     }
 
     [HttpPost("submit")]
-    public async Task<IActionResult> Submit([FromBody] ResetPasswordSubmitDTO request)
+    public async Task<IActionResult> SubmitPasswordReset([FromBody] ResetPasswordSubmitDTO request)
     {
         if (!ModelState.IsValid)
         {
@@ -52,7 +52,7 @@ public class PasswordResetController(PasswordResetService passwordResetService) 
 
         try
         {
-            await _passwordResetService.Submit(request.Email, request.Otp, request.NewPassword);
+            await _passwordResetService.SubmitPasswordReset(request.Email, request.Otp, request.NewPassword);
             return Ok();
         }
         catch (SubmitNewPasswordException)

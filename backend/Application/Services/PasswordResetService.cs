@@ -12,7 +12,7 @@ public class PasswordResetService(
     private readonly IPasswordResetTokenRepository _passwordResetTokenRepository = passwordResetTokenRepository;
     private readonly IEmailProvider _emailProvider = emailProvider;
 
-    public async Task Request(string email)
+    public async Task RequestPasswordReset(string email)
     {
         var user = await _userRepository.GetUserByEmail(email);
 
@@ -23,7 +23,7 @@ public class PasswordResetService(
 
         await _passwordResetTokenRepository.DeleteByUserId(user.Id);
 
-        await _passwordResetTokenRepository.Create(
+        await _passwordResetTokenRepository.CreateResetPassword(
             id: Guid.NewGuid().ToString(),
             userId: user.Id,
             code: otp,
@@ -33,7 +33,7 @@ public class PasswordResetService(
         _emailProvider.SendEmail(user.Email, "Reset Password", $"Your OTP is {otp}");
     }
 
-    public async Task Verify(string email, string otp)
+    public async Task VerifyPasswordReset(string email, string otp)
     {
         var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
@@ -46,9 +46,9 @@ public class PasswordResetService(
             throw new InvalidTokenException();
     }
 
-    public async Task Submit(string email, string otp, string newPassword)
+    public async Task SubmitPasswordReset(string email, string otp, string newPassword)
     {
-        await Verify(email, otp);
+        await VerifyPasswordReset(email, otp);
 
         var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
@@ -56,5 +56,4 @@ public class PasswordResetService(
         await _userRepository.SetUserPassword(user.Id, hashed);
     }
 }
-
 

@@ -1,4 +1,4 @@
-﻿
+
 using Application.DTOs.Auth;
 using Domain.Entities;
 using Domain.Enums;
@@ -8,12 +8,18 @@ using System.Security.Cryptography;
 
 namespace Application.Services;
 
-public class AuthService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IFcmTokenRepository fcmTokenRepository, IUserJwtProvider userJwtProvider)
+public class AuthService(
+	IUserRepository userRepository,
+	IRefreshTokenRepository refreshTokenRepository,
+	IFcmTokenRepository fcmTokenRepository,
+	IUserJwtProvider userJwtProvider,
+	PasswordResetService passwordResetService)
 {
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 	private readonly IFcmTokenRepository _fcmTokenRepository = fcmTokenRepository;
 	private readonly IUserJwtProvider _userJwtProvider = userJwtProvider;
+	private readonly PasswordResetService _passwordResetService = passwordResetService;
 
 	public async Task<AuthResponseDTO> Signup(string name, string email, string password, string? fcmToken)
 	{
@@ -114,5 +120,20 @@ public class AuthService(IUserRepository userRepository, IRefreshTokenRepository
 			if (fcmTokenFromDb?.UserId == userId)
 				await _fcmTokenRepository.DeleteToken(fcmToken);
 		}
+	}
+
+	public async Task RequestPasswordReset(string email)
+	{
+		await _passwordResetService.RequestPasswordReset(email);
+	}
+
+	public async Task VerifyPasswordReset(string email, string otp)
+	{
+		await _passwordResetService.VerifyPasswordReset(email, otp);
+	}
+
+	public async Task SubmitPasswordReset(string email, string otp, string newPassword)
+	{
+		await _passwordResetService.SubmitPasswordReset(email, otp, newPassword);
 	}
 }

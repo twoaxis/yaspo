@@ -14,5 +14,3 @@ public class ResetPasswordSubmitDTO
     [JsonPropertyName("new_password")]
     public string NewPassword { get; set; } = string.Empty;
 }
-
-
