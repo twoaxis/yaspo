@@ -4,6 +4,7 @@ using Api.Filters;
 using Application.Services;
 using Data;
 using Data.Repositories;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Infrastructure;

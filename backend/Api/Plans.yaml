@@ -1,0 +1,27 @@
+﻿Plans:
+  Basic:
+    price: 9.99
+    limits:
+      staff:
+        total: 3
+        admins: 0
+        educators: 3
+      students: 30
+
+  Pro:
+    price: 19.99
+    limits:
+      staff:
+        total: 10
+        admins: 10
+        educators: 10
+      students: 100
+
+  Premium:
+    price: 49.99
+    limits:
+      staff:
+        total: 20
+        admins: 20
+        educators: 20
+      students: 300
