@@ -1,7 +1,9 @@
-﻿using Domain.Entities;
+﻿using Application.DTOs.Tenant;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
+using Microsoft.Extensions.Configuration;
 
 namespace Application.Services;
 
@@ -10,11 +12,19 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 	private readonly ITenantRepository _tenantRepository = tenantRepository;
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IClassRepository _classRepository = classRepository;
+	//private readonly IConfiguration _configuration = configuration;
 
-	public async Task CreateSingleClassTenant(string userId, string name, string planId)
+
+	//public async Task<SingleClassPlanDTO> GetAllSingleClassPlans()
+	//{
+		
+
+	//}
+
+	public async Task CreateSingleClassTenant(string userId, string name, string plan)
 	{
 		var tenantId = Guid.NewGuid().ToString();
-		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS, planId);
+		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS);
 
 		var classId = Guid.NewGuid().ToString();
 		await _classRepository.CreateClass(classId, name, tenantId);

@@ -11,10 +11,9 @@ namespace Api.Controllers;
 
 [Route("tenant")]
 [ApiController]
-public class TenantController(TenantService tenantService , PlanService planService) : ControllerBase
+public class TenantController(TenantService tenantService) : ControllerBase
 {
 	public readonly TenantService _tenantService = tenantService;
-	private readonly PlanService _planService = planService;
 
 	[Authorize(Policy = "RequireStaff")]
 	[HttpPut("single")]
@@ -30,11 +29,9 @@ public class TenantController(TenantService tenantService , PlanService planServ
 			return BadRequest(ModelState);
 		}
 		try
-		{
+		{ 
 
-			var plan = _planService.GetSingleClassPlan(request.Plan);
-
-			await _tenantService.CreateSingleClassTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name, plan.Id);
+			await _tenantService.CreateSingleClassTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name ,request.Plan);
 
 			return Ok();
 
