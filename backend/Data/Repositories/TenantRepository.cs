@@ -15,9 +15,9 @@ public class TenantRepository(AppDbContext appDbContext) : ITenantRepository
 					.FirstOrDefaultAsync(t => t.Id == id);
 	}
 
-	public async Task CreateTenant(string id, string name, TenantType type, string planId)
+	public async Task CreateTenant(string id, string name, TenantType type)
 	{
-		_context.Tenants.Add(new Tenant(id, name, type, planId));
+		_context.Tenants.Add(new Tenant(id, name, type));
 		await _context.SaveChangesAsync();
 	}
 
