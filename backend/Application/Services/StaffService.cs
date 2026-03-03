@@ -73,7 +73,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
 
 		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
-		var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception("Configuration not found");
+		var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception();
 
         var planSection = configuration.GetSection("Plans").GetChildren()
             .FirstOrDefault(p => tenant.Type != null && p.Key.StartsWith(tenant.Type.ToString()) && p.GetValue<string>("name") == tenant.Plan);
