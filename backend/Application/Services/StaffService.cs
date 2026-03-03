@@ -3,15 +3,19 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Application.Services;
 
-public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository)
+public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IServiceProvider serviceProvider, ITenantRepository tenantRepository)
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IEmailProvider _emailProvider = emailProvider;
     private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 	private readonly IClassRepository _classRepository = classRepository;
+	private readonly IServiceProvider _serviceProvider = serviceProvider;
+	private readonly ITenantRepository _tenantRepository = tenantRepository;
 
 	public async Task<List<StaffDTO>> GetStaff(string tenantId)
 	{
@@ -67,7 +71,22 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		if(existingStaff != null)
 			 throw new UserExistsException(); // my fault 
 
-        string userPassword;
+
+		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
+		var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception("Configuration not found");
+
+        var planSection = configuration.GetSection("Plans").GetChildren()
+            .FirstOrDefault(p => tenant.Type != null && p.Key.StartsWith(tenant.Type.ToString()) && p.GetValue<string>("name") == tenant.Plan);
+
+		if (planSection == null)
+			throw new PlanNotFoundException();
+
+		var staffLimit = planSection.GetSection("limits:staff").GetValue<int>("total");
+		var currentStaffCount = (await _userRepository.GetAllStaffByTenantId(tenantId)).Count;
+		if (currentStaffCount >= staffLimit)
+			throw new StaffLimitReachedException();
+
+		string userPassword;
         if (autogeneratePassword)
         {
             userPassword = GenerateRandomPassword();

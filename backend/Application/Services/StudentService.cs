@@ -2,17 +2,21 @@
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Security.Cryptography;
 
 namespace Application.Services;
 
-public class StudentService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IEmailProvider emailProvider)
+public class StudentService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IEmailProvider emailProvider, IServiceProvider serviceProvider, ITenantRepository tenantRepository)
 {
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 	private readonly IClassRepository _classRepository = classRepository;
 	private readonly IEmailProvider _emailProvider = emailProvider;
+	private readonly IServiceProvider _serviceProvider = serviceProvider;
+	private readonly ITenantRepository _tenantRepository = tenantRepository;
 
 	public async Task<List<StudentDTO>> GetStudents(string tenantId)
 	{
@@ -58,6 +62,19 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		if (existingStudent != null)
 		{
 			throw new UserExistsException();
+		}
+
+		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
+		var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception();
+
+		var planSection = configuration.GetSection("Plans").GetChildren().FirstOrDefault(p => p.Key.StartsWith(tenant.Type.ToString()) && p.GetValue<string>("name") == tenant.Plan);
+		if (planSection == null)
+			throw new PlanNotFoundException();
+		var studentsLimit = planSection.GetSection("limits").GetValue<int>("students");
+		var currentStudentsCount = (await _userRepository.GetAllStudentsByTenantId(tenantId)).Count;
+		if (currentStudentsCount >= studentsLimit)
+		{
+			throw new StudentLimitExceededException();
 		}
 
 		string userPassword;

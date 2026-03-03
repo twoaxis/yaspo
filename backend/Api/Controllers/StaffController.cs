@@ -89,7 +89,16 @@ public class StaffController(StaffService staffService) : ControllerBase
 		{
 			return BadRequest();
 		}
-    }
+		catch(PlanNotFoundException)
+		{
+			return BadRequest();
+		}
+		catch (StaffLimitReachedException)
+		{
+			return Forbid();
+		}
+
+	}
 
     [HttpPatch("{id}")]
     [Authorize(Policy = "RequireManageStaff")]

@@ -11,6 +11,7 @@ namespace Api.Controllers;
 
 [Route("tenant")]
 [ApiController]
+
 public class TenantController(TenantService tenantService) : ControllerBase
 {
 	public readonly TenantService _tenantService = tenantService;
@@ -18,7 +19,6 @@ public class TenantController(TenantService tenantService) : ControllerBase
 
 	[Authorize(Policy = "RequireStaff")]
 	[HttpGet("/plans/single-class")]
-
 	public async Task<IActionResult> GetAllSingleClassPlans()
 	{
 		var tenantClaim = User.FindFirst("tenant")?.Value;

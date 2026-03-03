@@ -91,6 +91,14 @@ public class StudentController(StudentService studentService) : ControllerBase
 		{
 			return BadRequest();
 		}
+		catch (PlanNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (StudentLimitExceededException)
+		{
+			return Forbid();
+		}
 	}
 
 	[HttpPatch("{id}")]

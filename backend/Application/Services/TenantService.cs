@@ -15,9 +15,9 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 	private readonly IClassRepository _classRepository = classRepository;
 	private readonly IServiceProvider _serviceProvider = serviceProvider;
 
-    public async Task<List<SingleClassPlanDTO>> GetAllSingleClassPlans()
+    public Task<List<SingleClassPlanDTO>> GetAllSingleClassPlans()
     {
-        var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception("Configuration not found");
+        var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception();
 
 		var plans = configuration
 	           .GetSection("Plans")
@@ -36,14 +36,13 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		          }
 	           }).ToList();
 
-		return plans;
+		return Task.FromResult(plans);
     }
 
 	public async Task CreateSingleClassTenant(string userId, string name, string plan)
 	{
 		var tenantId = Guid.NewGuid().ToString();
 
-		//check the plan exists
 		var configuration = _serviceProvider.GetService<IConfiguration>() ?? throw new Exception();
 		var planSection = configuration.GetSection("Plans").GetChildren().FirstOrDefault(p => p.Key.StartsWith("SINGLE_CLASS_") && p.GetValue<string>("name") == plan);
 		if (planSection == null)
