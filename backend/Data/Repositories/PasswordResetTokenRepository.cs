@@ -8,7 +8,7 @@ public class PasswordResetTokenRepository(AppDbContext appDbContext) : IPassword
 {
     private readonly AppDbContext _context = appDbContext;
 
-    public async Task CreateResetPassword(string id, string userId, string code, DateTime expiredAt)
+    public async Task ResetPassword(string id, string userId, string code, DateTime expiredAt)
     {
         _context.PasswordResetTokens.Add(new PasswordResetToken
         {
