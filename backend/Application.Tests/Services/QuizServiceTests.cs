@@ -141,7 +141,14 @@ public class QuizServiceTests
     public async Task CreateQuiz_ShouldThrowIfDatesInvalid()
     {
         var request = new QuizRequestDto { TimeLimitInMinutes = 60, StartsAt = DateTime.UtcNow, EndsAt = DateTime.UtcNow.AddMinutes(-1) };
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.CreateQuiz("tenant", "educator", request));
+        await Assert.ThrowsAsync<InvalidQuizException>(() => _quizService.CreateQuiz("tenant", "educator", request));
+    }
+
+    [Fact]
+    public async Task CreateQuiz_ShouldThrowIfStartInPast()
+    {
+        var request = new QuizRequestDto { TimeLimitInMinutes = 60, StartsAt = DateTime.UtcNow.AddMinutes(-5) };
+        await Assert.ThrowsAsync<InvalidQuizException>(() => _quizService.CreateQuiz("tenant", "educator", request));
     }
 
     [Fact]

@@ -84,11 +84,6 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		if (request.TimeLimitInMinutes <= 0)
 			throw new OutOfRangeException();
 
-		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt >= request.EndsAt)
-		{
-			throw new InvalidOperationException();
-		}
-
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 
         var uuid = Guid.NewGuid().ToString();
@@ -130,6 +125,16 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		var startsAt = request.StartsAt ?? DateTime.UtcNow;
 		var endsAt = request.EndsAt ?? startsAt.AddMinutes(TimeLimitInMinutes);
 
+		if (request.StartsAt.HasValue && startsAt < DateTime.UtcNow)
+		{
+			throw new InvalidQuizException("Quiz start time cannot be in the past.");
+		}
+
+		if (endsAt <= startsAt)
+		{
+			throw new InvalidQuizException("Quiz end time must be after start time.");
+		}
+
 		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, classes[0].Id, questions);
 
 		return uuid;
@@ -153,17 +158,25 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
             throw new OutOfRangeException();
         }
 
-		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt >= request.EndsAt)
-		{
-			throw new InvalidOperationException();
-		}
-
 
 		var newTitle = string.IsNullOrEmpty(request.Title) ? existingQuiz.Title : request.Title;
         var newIsPublished = string.IsNullOrEmpty(request.IsPublished.ToString()) ?existingQuiz.IsPublished : request.IsPublished;
         var newTimeLimit = string.IsNullOrEmpty(request.TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : request.TimeLimitInMinutes;
 		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt;
 		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt;
+
+		var startChanged = request.StartsAt.HasValue;
+		var endChanged = request.EndsAt.HasValue;
+
+		if (startChanged && newStartsAt < DateTime.UtcNow)
+		{
+			throw new InvalidQuizException("Quiz start time cannot be in the past.");
+		}
+
+		if ((startChanged || endChanged) && newEndsAt <= newStartsAt)
+		{
+			throw new InvalidQuizException("Quiz end time must be after start time.");
+		}
 
 		var newQuestions = new List<Question>();
 

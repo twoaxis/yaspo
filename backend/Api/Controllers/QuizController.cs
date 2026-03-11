@@ -69,6 +69,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 				id
 			});
 		}
+        catch (InvalidQuizException e)
+        {
+            return BadRequest(new { message = e.Message });
+        }
         catch (UnauthorizedAccessException)
         {
             return Forbid();
@@ -96,6 +100,10 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             await _quizService.UpdateQuiz(tenant!.Id, id, request);
             return Ok();
+        }
+        catch (InvalidQuizException e)
+        {
+            return BadRequest(new { message = e.Message });
         }
         catch (UnauthorizedAccessException)
         {
