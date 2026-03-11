@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -163,19 +164,22 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
           Navigator.pop(context, newAssignment);
         },
       );
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         await GetIt.I<AnalyticsService>().trackEvent(
           'update_assignment',
           parameters: {'status': 'failed'},
         );
         if (!mounted) return;
+        String msg = 'Failed to create assignment';
+        if (e is OfflineException) msg = e.message;
+
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
           iconColor: Theme.of(context).colorScheme.primary,
-          text: 'Failed to create assignment',
+          text: msg,
           onComplete: (_) {},
         );
       }

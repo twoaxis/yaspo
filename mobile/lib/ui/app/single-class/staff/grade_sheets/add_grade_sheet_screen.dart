@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -69,12 +70,15 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
         parameters: {'status': 'failed'},
       );
       if (mounted) {
+        String msg = "An error has occurred";
+        if (e is OfflineException) msg = e.message;
+
         showTimedModalNotice(
           context: context,
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
           iconColor: Theme.of(context).colorScheme.primary,
-          text: "An error has occurred",
+          text: msg,
           onComplete: (_) {},
         );
       }

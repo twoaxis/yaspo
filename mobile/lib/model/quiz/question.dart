@@ -47,4 +47,11 @@ class Answer {
   factory Answer.fromJson(Map<String, dynamic> json) {
     return Answer(id: json['id'], text: json['text'] ?? '');
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (id != null) 'id': id,
+      'text': text,
+    };
+  }
 }

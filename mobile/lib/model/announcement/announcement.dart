@@ -19,4 +19,13 @@ class Announcement {
       createdAt: json['created_at'] ?? '',
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'content': content,
+      'author': authorName,
+      'created_at': createdAt,
+    };
+  }
 }

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/exceptions/quiz_exception.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/add_question_screen.dart';
@@ -238,6 +239,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
       if (mounted) {
         String msg = 'Failed to save quiz';
         if (e is QuizUpdateFailed) msg = e.message;
+        if (e is OfflineException) msg = e.message;
+        
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),

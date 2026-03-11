@@ -49,4 +49,19 @@ class Quiz {
           .toList(),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'total_points': totalPoints,
+      'is_published': isPublished,
+      'questions_count': questionsCount,
+      'has_taken': hasTaken,
+      'starts_at': startsAt?.toIso8601String(),
+      'ends_at': endsAt?.toIso8601String(),
+      'time_limit_in_minutes': timeLimitInMinutes,
+      'questions': questions?.map((e) => e.toJson()).toList(),
+    };
+  }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -100,6 +100,20 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
         text: "An error has occurred",
         onComplete: (_) {},
       );
+    } catch (e) {
+      if (mounted) {
+        String msg = "An error has occurred";
+        if (e is OfflineException) msg = e.message;
+
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: msg,
+          onComplete: (_) {},
+        );
+      }
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }

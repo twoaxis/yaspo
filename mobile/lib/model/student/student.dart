@@ -20,6 +20,15 @@ class Student {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'email': email,
+      'created_at': createdAt,
+    };
+  }
+
   factory Student.empty() {
     return Student(id: "", name: "", email: "", createdAt: "");
   }

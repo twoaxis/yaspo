@@ -58,7 +58,5 @@ flutter:
     - assets/images/organization.png
     - assets/images/single-class.png
 
-
 dependency_overrides:
     path_provider_android: 2.2.23
-

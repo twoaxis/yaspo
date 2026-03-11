@@ -28,4 +28,16 @@ class Assignment {
       submitted: json['submitted'] ?? false,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'author': author,
+      'max_grade': maxGrade,
+      'due_date': dueDate,
+      'submitted': submitted,
+    };
+  }
 }

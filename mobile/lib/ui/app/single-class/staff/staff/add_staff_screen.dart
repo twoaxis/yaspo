@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -122,12 +123,15 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         parameters: {'status': 'failed', 'error': 'unknown_error'},
       );
       if (mounted) {
+        String msg = "An error has occurred";
+        if (e is OfflineException) msg = e.message;
+
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
           iconColor: Theme.of(context).colorScheme.primary,
-          text: "An error has occurred",
+          text: msg,
           onComplete: (_) {},
         );
       }

@@ -14,4 +14,13 @@ class GradeSheet {
       grade: json['grade'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'visible': visible,
+      'grade': grade,
+    };
+  }
 }

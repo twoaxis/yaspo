@@ -27,6 +27,17 @@ class Staff {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'email': email,
+      'permissions': permissions.map((p) => p.name).toList(),
+      'created_at': createdAt,
+    };
+  }
+
+
   factory Staff.empty() {
     return Staff(id: "", name: "", email: "", permissions: [], createdAt: "");
   }

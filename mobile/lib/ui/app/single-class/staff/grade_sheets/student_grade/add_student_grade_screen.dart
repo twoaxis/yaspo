@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -107,6 +108,20 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         text: "An error has occurred",
         onComplete: (_) {},
       );
+    } catch (e) {
+      if (mounted) {
+        String msg = "An error has occurred";
+        if (e is OfflineException) msg = e.message;
+
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: msg,
+          onComplete: (_) {},
+        );
+      }
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }
