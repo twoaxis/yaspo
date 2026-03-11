@@ -262,9 +262,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(
-                            context,
-                          ).colorScheme.primary.withAlpha(204),
+                          activeColor: Theme.of(context).colorScheme.primary.withAlpha(204),
                           checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Visible",

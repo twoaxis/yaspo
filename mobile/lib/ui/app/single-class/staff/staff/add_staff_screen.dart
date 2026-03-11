@@ -197,8 +197,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                           labelText: "E-mail",
                           textInputAction: TextInputAction.next,
                           hintText: "ahmedElbelehy@twoaxis.org",
-                          validator: (input) =>
-                              validateEmail(input, isSubmitted: emailSubmitted),
+                          validator: (input) => validateEmail(input, isSubmitted: emailSubmitted),
                         ),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
@@ -241,9 +240,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             "Send user instructions on how to login.",
                             style: TextStyle(
                               color: autoGeneratePassword
-                                  ? Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant
+                                  ? Theme.of(context).colorScheme.onSurfaceVariant
                                   : Theme.of(context).colorScheme.onSurface,
                               fontSize: 16,
                             ),
@@ -279,14 +276,10 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                                     .toLowerCase()
                                     .split(' ')
                                     .map(
-                                      (e) =>
-                                          e[0].toUpperCase() + e.substring(1),
-                                    )
+                                      (e) => e[0].toUpperCase() + e.substring(1))
                                     .join(' '),
                                 style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                               value: selectedPermissions.contains(permission),

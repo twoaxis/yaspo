@@ -67,10 +67,7 @@ ${snapshot.error}''',
                 children: [
                   Text(
                     widget.quizTitle,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 40),
@@ -84,27 +81,20 @@ ${snapshot.error}''',
                           value: result.score / result.totalPoints,
                           strokeWidth: 12,
                           color: _getScoreColor(percentage),
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.outline.withValues(alpha: 0.2),
+                          backgroundColor: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
                         ),
                       ),
                       Column(
                         children: [
                           Text(
                             '$percentage%',
-                            style: const TextStyle(
-                              fontSize: 48,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
                           ),
                           Text(
                             'Score: ${result.score} / ${result.totalPoints}',
                             style: TextStyle(
                               fontSize: 16,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.6),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)
                             ),
                           ),
                         ],

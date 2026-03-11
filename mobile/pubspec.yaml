@@ -34,6 +34,7 @@ dependencies:
   credential_manager: ^2.0.8
   excel: ^4.0.6
   path: ^1.9.1
+  build_runner: ^2.12.2
 
 
 dev_dependencies:

@@ -112,24 +112,9 @@ Please try again later.''');
         }
 
         var now = DateTime.now();
-        var upcomingQuizzes = quizzes
-            .where(
-              (q) =>
-                  !(q.hasTaken ?? false) &&
-                  (q.endsAt == null || q.endsAt!.isAfter(now)),
-            )
-            .toList();
-        var completedQuizzes = quizzes
-            .where((q) => q.hasTaken ?? false)
-            .toList();
-        var missedQuizzes = quizzes
-            .where(
-              (q) =>
-                  !(q.hasTaken ?? false) &&
-                  q.endsAt != null &&
-                  q.endsAt!.isBefore(now),
-            )
-            .toList();
+        var upcomingQuizzes = quizzes.where((q) => !(q.hasTaken ?? false) && (q.endsAt == null || q.endsAt!.isAfter(now))).toList();
+        var completedQuizzes = quizzes.where((q) => q.hasTaken ?? false).toList();
+        var missedQuizzes = quizzes.where((q) => !(q.hasTaken ?? false) && q.endsAt != null && q.endsAt!.isBefore(now)).toList();
 
         return ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
