@@ -125,15 +125,19 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		var startsAt = request.StartsAt ?? DateTime.UtcNow;
 		var endsAt = request.EndsAt ?? startsAt.AddMinutes(TimeLimitInMinutes);
 
-		if (request.StartsAt.HasValue && startsAt < DateTime.UtcNow)
+		if (request.StartsAt.HasValue && request.EndsAt.HasValue && (request.StartsAt < DateTime.UtcNow || request.EndsAt <= request.StartsAt))
 		{
-			throw new InvalidQuizException("Quiz start time cannot be in the past.");
+			throw new InvalidOperationException();
 		}
 
-		if (endsAt <= startsAt)
-		{
-			throw new InvalidQuizException("Quiz end time must be after start time.");
-		}
+		//if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt < DateTime.UtcNow)
+		//{
+		//	throw new InvalidOperationException();
+		//}
+		//if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.EndsAt <= request.StartsAt)
+		//{
+		//	throw new InvalidOperationException();
+		//}
 
 		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, classes[0].Id, questions);
 
@@ -165,18 +169,6 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt;
 		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt;
 
-		var startChanged = request.StartsAt.HasValue;
-		var endChanged = request.EndsAt.HasValue;
-
-		if (startChanged && newStartsAt < DateTime.UtcNow)
-		{
-			throw new InvalidQuizException("Quiz start time cannot be in the past.");
-		}
-
-		if ((startChanged || endChanged) && newEndsAt <= newStartsAt)
-		{
-			throw new InvalidQuizException("Quiz end time must be after start time.");
-		}
 
 		var newQuestions = new List<Question>();
 
