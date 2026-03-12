@@ -130,15 +130,6 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			throw new InvalidOperationException();
 		}
 
-		//if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.StartsAt < DateTime.UtcNow)
-		//{
-		//	throw new InvalidOperationException();
-		//}
-		//if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.EndsAt <= request.StartsAt)
-		//{
-		//	throw new InvalidOperationException();
-		//}
-
 		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, classes[0].Id, questions);
 
 		return uuid;
