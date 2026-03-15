@@ -101,7 +101,7 @@ public class AuthController(AuthService authService) : ControllerBase
 		return Ok();
 	}
 
-	[HttpPost("reset-password-verify")]
+	[HttpPost("reset-password/verify")]
 	public async Task<IActionResult> Verify([FromBody] ResetPasswordVerifyDTO request)
 	{
 		if (!ModelState.IsValid)
@@ -120,7 +120,7 @@ public class AuthController(AuthService authService) : ControllerBase
 		}
 	}
 
-	[HttpPost("reset-password-submit")]
+	[HttpPost("reset-password/submit")]
 	public async Task<IActionResult> SubmitPasswordReset([FromBody] ResetPasswordSubmitDTO request)
 	{
 		if (!ModelState.IsValid)
