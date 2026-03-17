@@ -89,4 +89,55 @@ public class AuthController(AuthService authService) : ControllerBase
 			return Unauthorized();
 		}
 	}
+	[HttpPost("reset-password")]
+	public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequestDTO request)
+	{
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		await _authService.RequestPasswordReset(request.Email);
+		return Ok();
+	}
+
+	[HttpPost("reset-password/verify")]
+	public async Task<IActionResult> Verify([FromBody] ResetPasswordVerifyDTO request)
+	{
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _authService.VerifyPasswordReset(request.Email, request.Otp);
+			return Ok();
+		}
+		catch (ResetPasswordVerifyException)
+		{
+			return Unauthorized();
+		}
+	}
+
+	[HttpPost("reset-password/submit")]
+	public async Task<IActionResult> SubmitPasswordReset([FromBody] ResetPasswordSubmitDTO request)
+	{
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			await _authService.SubmitPasswordReset(request.Email, request.Otp, request.NewPassword);
+			return Ok();
+		}
+		catch (SubmitNewPasswordException)
+		{
+			return Unauthorized();
+		}
+	}
+
+
 }
