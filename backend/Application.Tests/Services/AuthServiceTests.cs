@@ -13,6 +13,8 @@ public class AuthServiceTests
 	private readonly Mock<IRefreshTokenRepository> _mockRefreshRepo = new();
 	private readonly Mock<IUserJwtProvider> _mockJwtProvider = new();
 	private readonly Mock<IFcmTokenRepository> _mockFcmTokenRepo = new();
+	private readonly Mock<IPasswordResetTokenRepository> _mockPasswordResetTokenRepo = new();
+	private readonly Mock<IEmailProvider> _mockEmailProvider = new();
 
 	private readonly AuthService _authService;
 
@@ -22,7 +24,9 @@ public class AuthServiceTests
 			_mockUserRepo.Object,
 			_mockRefreshRepo.Object,
 			_mockFcmTokenRepo.Object,
-			_mockJwtProvider.Object
+			_mockJwtProvider.Object,
+			_mockPasswordResetTokenRepo.Object,
+			_mockEmailProvider.Object
 		);
 	}
 

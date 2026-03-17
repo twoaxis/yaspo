@@ -155,6 +155,88 @@ paths:
         "200":
           description: Logout successful
 
+
+  /auth/reset-password:
+    post:
+      tags:
+        - Authentication
+      summary: Request a password reset.
+      description: Request a password reset email for the given email address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              example:
+                email: string@example.com
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "200":
+          description: Request successful.
+
+  /auth/reset-password/verify:
+    post:
+      tags:
+        - Authentication
+      summary: Verify password reset OTP.
+      description: Verify the OTP sent to the user's email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                otp:
+                  type: string
+              example:
+                email: string@example.com
+                otp: "123456"
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401":
+          description: Invalid OTP or Email
+        "200":
+          description: Verification successful.
+
+  /auth/reset-password/submit:
+    post:
+      tags:
+        - Authentication
+      summary: Submit new password.
+      description: Submit a new password with a verified OTP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                otp:
+                  type: string
+                new_password:
+                  type: string
+              example:
+                email: string@example.com
+                otp: "123456"
+                new_password: newpassword123
+      responses:
+        "400":
+          description: Invalid or missing fields
+        "401":
+          description: Invalid OTP or Email
+        "200":
+          description: Password reset successful.
   /students:
     get:
       tags:
