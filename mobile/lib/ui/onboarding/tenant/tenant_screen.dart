@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_details_widget.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_plan_screen.dart';
@@ -82,13 +83,18 @@ class TenantScreen extends StatelessWidget {
                       ),
                       PrimaryButton(
                         text: "Create a single class",
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => TenantPlanScreen(),
-                            ),
+                        onPressed: () async {
+                          await AnalyticsServices.trackTenantSelection(
+                            'single_class',
                           );
+                          if (context.mounted) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => TenantPlanScreen(),
+                              ),
+                            );
+                          }
                         },
                       ),
                     ],
@@ -152,13 +158,19 @@ class TenantScreen extends StatelessWidget {
                       ),
                       PrimaryButton(
                         text: "Create an organization",
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => TenantPlanScreen(),
-                            ),
+                        onPressed: () async {
+                          await AnalyticsServices.trackTenantSelection(
+                            'organization',
                           );
+
+                          if (context.mounted) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => TenantPlanScreen(),
+                              ),
+                            );
+                          }
                         },
                       ),
                     ],
