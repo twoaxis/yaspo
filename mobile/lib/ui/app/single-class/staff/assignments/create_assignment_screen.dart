@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -111,6 +112,8 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         dueDate,
         user.name,
       );
+
+      await AnalyticsServices.trackAddAssignment();
 
       if (!mounted) return;
 

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -41,6 +42,9 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
         isVisible,
       );
 
+      await AnalyticsServices.trackAddGradeSheet(
+        gradeNameController.text.trim(),
+      );
       if (!mounted) return;
       context.read<GradeSheetCubit>().addGradeSheet(newGradeSheet);
       showTimedModalNotice(

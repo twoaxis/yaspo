@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -79,6 +80,9 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         permissions: selectedPermissions.toList(),
       );
 
+      await AnalyticsServices.trackAddStaff(
+        isEducator: selectedPermissions.contains(Permission.EDUCATOR),
+      );
       if (!mounted) return;
 
       showTimedModalNotice(

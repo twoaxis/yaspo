@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -51,6 +52,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
     if (!isButtonEnabled || isSubmitting) return;
     setState(() => isSubmitting = true);
     try {
+      AnalyticsServices.trackClassCreated(classNameController.text.trim());
       await GetIt.I<TenantService>().createTenant(
         classNameController.text.trim(),
         widget.tenantPlan,

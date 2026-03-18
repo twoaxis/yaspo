@@ -5,6 +5,7 @@ import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/exceptions/quiz_exception.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/add_question_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -196,6 +197,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
         );
       }
 
+      await AnalyticsServices.trackAddQuiz();
       if (mounted) {
         showTimedModalNotice(
           context: context,

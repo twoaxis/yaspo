@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
@@ -60,6 +61,9 @@ class _LoginScreenState extends State<LoginScreen>
         response.refreshToken,
       );
 
+      await AnalyticsServices.identifyUser(userData.id, 'staff');
+      await AnalyticsServices.trackLoginSuccess(userData.type.name);
+
       if (mounted) {
         context.read<UserCubit>().setUserModel(userData);
       }
@@ -70,6 +74,7 @@ class _LoginScreenState extends State<LoginScreen>
       var hasPermission = await notificationService.hasPermission();
 
       if (tenant == null) {
+        await AnalyticsServices.trackTenantSkip('staff');
         if (mounted) {
           showTimedModalNotice(
             context: context,
@@ -88,6 +93,7 @@ class _LoginScreenState extends State<LoginScreen>
       } else {
         if (mounted) {
           if (hasPermission) {
+            await AnalyticsServices.trackLoginSuccess(userType.name);
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
@@ -102,6 +108,7 @@ class _LoginScreenState extends State<LoginScreen>
               (_) => false,
             );
           } else {
+            await AnalyticsServices.disabledNotifications(userType.name);
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(builder: (_) => const NotificationScreen()),
@@ -111,6 +118,7 @@ class _LoginScreenState extends State<LoginScreen>
         }
       }
     } on InvalidCredentialException {
+      await AnalyticsServices.trackLoginFailure('invalid_credentials');
       if (mounted) {
         showTimedModalNotice(
           context: context,
@@ -122,6 +130,7 @@ class _LoginScreenState extends State<LoginScreen>
         );
       }
     } catch (e) {
+      await AnalyticsServices.trackLoginFailure('unknown_error');
       if (mounted) {
         showTimedModalNotice(
           context: context,

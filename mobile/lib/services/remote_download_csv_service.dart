@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:csv/csv.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:yaspo_mobile/abstract/download_csv_service.dart';
+import 'package:yaspo_mobile/services/analytics_services.dart';
 
 class RemoteCsvDownloadService extends DownloadCsvService {
   @override
@@ -18,6 +19,9 @@ class RemoteCsvDownloadService extends DownloadCsvService {
       var params = SaveFileDialogParams(data: bytes, fileName: "$fileName.csv");
 
       var savedPath = await FlutterFileDialog.saveFile(params: params);
+
+      await AnalyticsServices.trackDownloadCsvSheet();
+
       return savedPath != null;
     } on Exception catch (_) {
       return false;
