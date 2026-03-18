@@ -91,9 +91,9 @@ class _LoginScreenState extends State<LoginScreen>
           );
         }
       } else {
+        await AnalyticsServices.trackLoginSuccess(userType.name);
         if (mounted) {
           if (hasPermission) {
-            await AnalyticsServices.trackLoginSuccess(userType.name);
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
@@ -109,11 +109,13 @@ class _LoginScreenState extends State<LoginScreen>
             );
           } else {
             await AnalyticsServices.disabledNotifications(userType.name);
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              (_) => false,
-            );
+            if (mounted) {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                (_) => false,
+              );
+            }
           }
         }
       }
