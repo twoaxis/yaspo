@@ -25,7 +25,16 @@ class StudentService {
 	}
 
 	async updateStudent(id, body) {
-		await authenticatedAxios.patch(`/students/${id}`, body);
+		try {
+			await authenticatedAxios.patch(`/students/${id}`, body);
+		} catch (err) {
+			if (err.response) {
+				if (err.response.status === 409) {
+					throw new EmailAlreadyExistsError();
+				}
+			}
+			throw err;
+		}
 	}
 
 	async resetPassword(id, body) {
