@@ -4,31 +4,11 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Home Page</title>
-	<link rel="stylesheet" href="./static/css/home.css">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Knewave&family=Sen:wght@400..800&display=swap" rel="stylesheet">
 
 </head>
 <body>
 	<header>
-		<nav>
-			<div class="list">
-				<h1>YASPO</h1>
-				<div id="links">
-					<a href="#">For Small-classes</a>
-					<a href="#">For Organizations</a>
-					<a href="#">Blog</a>
-					<a href="./pricing/single-class.html">Pricing</a>
-					<a href="#">Support</a>
-					<a href="#">Contact Us</a>
-				</div>
-			</div>
-			<div class="nav-button">
-				<button class="styled-button">Get Started</button>
-				<a href="">Login</a>
-			</div>
-		</nav>
+		<%= require('html-loader!./_components/navbar.html').default || require('html-loader!./_components/navbar.html') %>
 		<div id="intro">
 			<h1>A new, better way of learning.</h1>
 			<p>YASPO is your go-to fully-complete education platform to enhance your teaching journey. </p>
@@ -143,17 +123,7 @@
 		<button>Get started</button>
 	</div>
 	<img src="static/img/out-transition.png" alt="Transition Image" class="out-transition">
-	<div id="footer">
-		<h1>YASPO</h1>
-		<div>
-			<p>A</p>
-			<img src="static/img/twoaxis.png" alt="twoaxis">
-			<p>Project</p>
-		</div>
-		<p>(c) TwoAxis 2025. All Rights Reserved.</p>
-	</div>	
-	
-
+	<%= require('html-loader!./_components/footer.html').default || require('html-loader!./_components/footer.html') %>
 </body>
 </html>
 
