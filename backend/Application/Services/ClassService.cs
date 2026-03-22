@@ -72,14 +72,6 @@ public class ClassService(
 
 		var classEntity = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
 
-		// Since Entity Framework is configured with cascade deletes on most relationships (Announcements,
-		// GradeSheets, Assignments, Quizzes are all tied to ClassId and usually cascade by default in migrations),
-		// calling DeleteClass should cascade or we may need to make sure the repository correctly deletes it.
-		// However, it's safer to just rely on DB constraints or EF Core's Delete behavior.
-		// We're just executing `_context.Classes.Where(c => c.Id == id).ExecuteDeleteAsync();` in the repository,
-		// which relies on database cascade deletes (if configured) or throws if there are restrict constraints.
-		// Let's assume database cascade is enabled based on the user prompt "Deleting a class also deletes the announcements, assignments, quizzes, grade sheets, etc."
-
 		await _classRepository.DeleteClass(id, tenantId);
 	}
 }
