@@ -6,6 +6,7 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
+import { EmailAlreadyExistsError } from "../../../../../errors/student.errors";
 
 const Form = styled.form`
 	z-index: 2;
@@ -66,7 +67,11 @@ export default function UpdateStudentModal({
 
 			onDismiss();
 		} catch (err) {
-			setServerError(err.message);
+			if (err instanceof EmailAlreadyExistsError) {
+				setServerError("Email already exists.");
+			} else {
+				setServerError(err.message);
+			}
 		}
 	};
 
