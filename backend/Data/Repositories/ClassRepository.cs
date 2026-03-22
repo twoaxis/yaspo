@@ -33,4 +33,23 @@ public class ClassRepository(AppDbContext appDbContext) : IClassRepository
 			.Where(u => u.TenantId == tenantId)
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
 	}
+
+	public async Task<Class?> GetClassById(string id, string tenantId)
+	{
+		return await _context.Classes.FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId);
+	}
+
+	public async Task DeleteClass(string id, string tenantId)
+	{
+		await _context.Classes
+			.Where(c => c.Id == id && c.TenantId == tenantId)
+			.ExecuteDeleteAsync();
+	}
+
+	public async Task UpdateClass(string id, string tenantId, string name)
+	{
+		await _context.Classes
+			.Where(c => c.Id == id && c.TenantId == tenantId)
+			.ExecuteUpdateAsync(c => c.SetProperty(c => c.Name, name));
+	}
 }
