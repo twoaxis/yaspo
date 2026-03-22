@@ -8,4 +8,5 @@ public enum PermissionType
 	MANAGE_STUDENTS,
 	MANAGE_SELF_PROFILE,
 	EDUCATOR,
+	MANAGE_CLASSES,
 }
