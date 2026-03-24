@@ -10,7 +10,7 @@ using Domain.Enums;
 
 namespace Api.Controllers;
 
-[Route("assignments")]
+[Route("classes/{classId}/assignments")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
 public class AssignmentController(AssignmentService assignmentService) : ControllerBase
@@ -19,24 +19,24 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 
     [HttpGet]
 	[Authorize(Policy = "RequireStudentOrEducator")]
-    public async Task<IActionResult> GetAssignments()
+    public async Task<IActionResult> GetAssignments([FromRoute] string classId)
     {
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!.Id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!, classId, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 		return Ok(assignments);
 	}
 
 	[HttpGet("{id}")]
 	[Authorize(Policy = "RequireStudentOrEducator")]
-	public async Task<IActionResult> GetAssignment([FromRoute] string id)
+	public async Task<IActionResult> GetAssignment([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		
 		try
 		{
-			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!.Id, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!));
+			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!, classId, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!));
 
 			return Ok(assignment);
 		}
@@ -52,12 +52,12 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 
 	[HttpGet("{id}/submissions")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> GetAssignmentSubmissions([FromRoute] string id)
+	public async Task<IActionResult> GetAssignmentSubmissions([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		try
 		{
-			var submissions = await _assignmentService.GetAssignmentSubmissions(tenant!.Id, id);
+			var submissions = await _assignmentService.GetAssignmentSubmissions(tenant!, classId, id);
 			return Ok(submissions);
 		}
 		catch (AssignmentNotFoundException)
@@ -73,7 +73,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 
 	[HttpPut]
     [Authorize(Policy = "RequireEducator")]
-    public async Task<IActionResult> CreateAssignment([FromBody] CreateAssignmentDTO request)
+    public async Task<IActionResult> CreateAssignment([FromRoute] string classId, [FromBody] CreateAssignmentDTO request)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
         if (!ModelState.IsValid)
@@ -81,13 +81,13 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-        var id = await _assignmentService.CreateAssignment(tenant!.Id, request.Title, request.Description, request.MaxGrade, request.DueDate, userId, request.IsVisible);
+        var id = await _assignmentService.CreateAssignment(tenant!, classId, request.Title, request.Description, request.MaxGrade, request.DueDate, userId, request.IsVisible);
         return StatusCode(StatusCodes.Status201Created, new { id });
     }
 
     [HttpPost("{id}")]
     [Authorize(Policy = "RequireEducator")]
-    public async Task<IActionResult> UpdateAssignment([FromRoute] string id, [FromBody] UpdateAssignmentDTO request)
+    public async Task<IActionResult> UpdateAssignment([FromRoute] string classId, [FromRoute] string id, [FromBody] UpdateAssignmentDTO request)
     {
         if (!ModelState.IsValid)
         {
@@ -96,7 +96,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
         try
         {
-            await _assignmentService.UpdateAssignment(tenant!.Id, id, request.Title, request.Description, request.DueDate, request.MaxGrade, request.IsVisible);
+            await _assignmentService.UpdateAssignment(tenant!, classId, id, request.Title, request.Description, request.DueDate, request.MaxGrade, request.IsVisible);
             return Ok();
         }
         catch (AssignmentNotFoundException)
@@ -110,12 +110,12 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     }
     [HttpDelete("{id}")]
     [Authorize(Policy = "RequireEducator")]
-    public async Task<IActionResult> DeleteAssignment([FromRoute] string id)
+    public async Task<IActionResult> DeleteAssignment([FromRoute] string classId, [FromRoute] string id)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
         try
         {
-            await _assignmentService.DeleteAssignment(tenant!.Id, id);
+            await _assignmentService.DeleteAssignment(tenant!, classId, id);
             return NoContent();
         }
         catch (AssignmentNotFoundException)
@@ -131,7 +131,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 
 	[HttpGet("{id}/submissions/{submissionId}/file")]
 	[Authorize(Policy = "RequireStudentOrEducator")]
-	public async Task<IActionResult> GetSubmissionFile([FromRoute] string id, [FromRoute] string submissionId)
+	public async Task<IActionResult> GetSubmissionFile([FromRoute] string classId, [FromRoute] string id, [FromRoute] string submissionId)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
@@ -139,7 +139,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 
 		try
 		{
-			var response = await _assignmentService.GetSubmissionFile(tenant!.Id, id, submissionId, userId, userType);
+			var response = await _assignmentService.GetSubmissionFile(tenant!, classId, id, submissionId, userId, userType);
 			return Ok(response);
 		}
 		catch (AssignmentNotFoundException)
@@ -158,13 +158,13 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 
 	[HttpPut("{id}/submissions")]
 	[Authorize(Policy = "RequireStudent")]
-	public async Task<IActionResult> SubmitAssignment([FromRoute] string id, [FromBody] AssignmentSubmissionRequestDTO request)
+	public async Task<IActionResult> SubmitAssignment([FromRoute] string classId, [FromRoute] string id, [FromBody] AssignmentSubmissionRequestDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		try
 		{
-			var response = await _assignmentService.SubmitAssignment(tenant!.Id, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Size, request.Type);
+			var response = await _assignmentService.SubmitAssignment(tenant!, classId, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Size, request.Type);
 
 			return StatusCode(StatusCodes.Status201Created, response);
 		}
@@ -187,13 +187,13 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 	}
 	[HttpPost("{id}/submissions/confirm")]
 	[Authorize(Policy = "RequireStudent")]
-	public async Task<IActionResult> ConfirmAssignment([FromRoute] string id)
+	public async Task<IActionResult> ConfirmAssignment([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		try
 		{
-			await _assignmentService.ConfirmSubmission(tenant!.Id, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+			await _assignmentService.ConfirmSubmission(tenant!, classId, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return Ok();
 		}

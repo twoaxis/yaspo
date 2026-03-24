@@ -3,6 +3,7 @@ using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
+using Application.DTOs.Tenant;
 using Domain.Interfaces;
 using Moq;
 
@@ -30,9 +31,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetAllQuizzes(classId)).ReturnsAsync(quizzes);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(It.IsAny<string>(), classId)).ReturnsAsync(new List<QuizSubmission>());
 
-        var result = await _quizService.GetAllQuizzes(tenantId, UserType.STAFF);
+        var result = await _quizService.GetAllQuizzes(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", UserType.STAFF);
 
         Assert.Single(result);
         Assert.Equal("Quiz 1", result.First().Title);
@@ -56,10 +59,12 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetAllQuizzes(classId)).ReturnsAsync(quizzes);
+        _mockQuizRepository.Setup(r => r.GetStudentSubmissions(It.IsAny<string>(), classId)).ReturnsAsync(new List<QuizSubmission>());
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync(submissions);
 
-        var result = await _quizService.GetAllQuizzes(tenantId, UserType.STUDENT, studentId);
+        var result = await _quizService.GetAllQuizzes(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", UserType.STUDENT, studentId);
 
         Assert.Equal(2, result.Count);
         var q1 = result.First(q => q.Id == "q1");
@@ -78,9 +83,10 @@ public class QuizServiceTests
         var quiz = new Quiz { Id = quizId, Title = "Quiz 1", ClassId = classId };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId, classId)).ReturnsAsync(quiz);
 
-        var result = await _quizService.GetQuizById(quizId, tenantId);
+        var result = await _quizService.GetQuizById(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId);
 
         Assert.NotNull(result);
         Assert.Equal("Quiz 1", result.Title);
@@ -94,9 +100,10 @@ public class QuizServiceTests
         string quizId = "q1";
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId, classId)).ReturnsAsync((Quiz?)null);
 
-        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetQuizById(quizId, tenantId));
+        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetQuizById(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId));
     }
 
     [Fact]
@@ -113,8 +120,9 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
 
-        var uuid = await _quizService.CreateQuiz(tenantId, educatorId, request);
+        var uuid = await _quizService.CreateQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", educatorId, request);
 
         _mockQuizRepository.Verify(r => r.CreateQuiz(
             It.IsAny<string>(),
@@ -134,14 +142,15 @@ public class QuizServiceTests
     public async Task CreateQuiz_ShouldThrowIfTimeLimitInvalid()
     {
         var request = new QuizRequestDto { TimeLimitInMinutes = 0 };
-        await Assert.ThrowsAsync<OutOfRangeException>(() => _quizService.CreateQuiz("tenant", "educator", request));
+        await Assert.ThrowsAsync<OutOfRangeException>(() => _quizService.CreateQuiz(new TokenTenantDTO { Id = "tenant", Type = TenantType.SINGLE_CLASS }, "single", "educator", request));
     }
 
 	[Fact]
 	public async Task CreateQuiz_ShouldThrowIfDatesInvalid()
 	{
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId("tenant")).ReturnsAsync([new Class("classId", "Class Name", "tenant")]);
 		var request = new QuizRequestDto { TimeLimitInMinutes = 60, StartsAt = DateTime.UtcNow, EndsAt = DateTime.UtcNow.AddMinutes(-1) };
-		await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.CreateQuiz("tenant", "educator", request));
+		await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.CreateQuiz(new TokenTenantDTO { Id = "tenant", Type = TenantType.SINGLE_CLASS }, "single", "educator", request));
 
 	}
 
@@ -160,9 +169,10 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
 
-        await _quizService.UpdateQuiz(tenantId, quizId, request);
+        await _quizService.UpdateQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId, request);
 
         _mockQuizRepository.Verify(r => r.UpdateQuiz(
             quizId,
@@ -185,9 +195,10 @@ public class QuizServiceTests
         var request = new UpdateQuizRequestDto { };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
 
-        await Assert.ThrowsAsync<InvalidTenantException>(() => _quizService.UpdateQuiz(tenantId, quizId, request));
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _quizService.UpdateQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId, request));
     }
 
     [Fact]
@@ -200,9 +211,10 @@ public class QuizServiceTests
         var request = new UpdateQuizRequestDto { };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.UpdateQuiz(tenantId, quizId, request));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.UpdateQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId, request));
     }
 
     [Fact]
@@ -223,10 +235,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
-        var result = await _quizService.StartQuiz(tenantId, studentId, quizId);
+        var result = await _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId);
 
         Assert.NotNull(result);
         _mockQuizRepository.Verify(r => r.AddQuizSubmission(It.IsAny<string>(), quizId, studentId, It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Once);
@@ -248,10 +261,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(tenantId, studentId, quizId));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId));
     }
 
     [Fact]
@@ -270,10 +284,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(tenantId, studentId, quizId));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId));
     }
 
     [Fact]
@@ -290,10 +305,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync(submissions);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(tenantId, studentId, quizId));
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId));
         // Expecting default message or empty because we removed the specific message in service
     }
 
@@ -322,10 +338,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetQuizSession(quizId, studentId)).ReturnsAsync(session);
 
-        var result = await _quizService.SubmitQuiz(tenantId, studentId, quizId, [
+        var result = await _quizService.SubmitQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId, [
             new QuizSubmissionAnswerDto { QuestionId = "q1", SelectedAnswerIndex = 0 }
         ]);
 
@@ -351,10 +368,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetQuizSession(quizId, "student")).ReturnsAsync(session);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.SubmitQuiz(tenantId, "student", quizId, []));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.SubmitQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", "student", quizId, []));
     }
 
     [Fact]
@@ -371,10 +389,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync(submissions);
 
-        var result = await _quizService.GetQuizScore(tenantId, studentId, quizId);
+        var result = await _quizService.GetQuizScore(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId);
 
         Assert.Equal(8, result.Score);
         Assert.Equal(10, result.TotalPoints);
@@ -390,10 +409,11 @@ public class QuizServiceTests
         var quiz = new Quiz { Id = quizId, ClassId = classId };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
-        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetQuizScore(tenantId, studentId, quizId));
+        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetQuizScore(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId));
     }
 
     [Fact]
@@ -405,9 +425,10 @@ public class QuizServiceTests
         var quiz = new Quiz { Id = quizId, Title = "Quiz 1", ClassId = classId };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
 
-        await _quizService.DeleteQuiz(quizId, tenantId);
+        await _quizService.DeleteQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId);
 
         _mockQuizRepository.Verify(r => r.DeleteQuiz(quizId), Times.Once);
     }
@@ -426,10 +447,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetQuizSubmissions(quizId)).ReturnsAsync(submissions);
 
-        var result = await _quizService.GetSubmissionsForQuiz(quizId, tenantId);
+        var result = await _quizService.GetSubmissionsForQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId);
 
         Assert.Equal(2, result.Count);
         Assert.Equal("Student 1", result.First(s => s.Id == "s1").StudentName);
@@ -445,9 +467,10 @@ public class QuizServiceTests
         var quiz = new Quiz { Id = quizId, ClassId = "otherClass" };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
 
-        await Assert.ThrowsAsync<InvalidTenantException>(() => _quizService.GetSubmissionsForQuiz(quizId, tenantId));
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _quizService.GetSubmissionsForQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId));
     }
 
     [Fact]
@@ -470,9 +493,10 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetSubmissionById(submissionId)).ReturnsAsync(submission);
 
-        var result = await _quizService.GetSubmissionDetails(submissionId, quizId, tenantId);
+        var result = await _quizService.GetSubmissionDetails(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId, submissionId);
 
         Assert.NotNull(result);
         Assert.Equal(submissionId, result.Id);
@@ -488,7 +512,7 @@ public class QuizServiceTests
         string quizId = "q1";
         _mockQuizRepository.Setup(r => r.GetSubmissionById(submissionId)).ReturnsAsync((QuizSubmission?)null);
 
-        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetSubmissionDetails(submissionId, quizId, "tenant"));
+        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetSubmissionDetails(new TokenTenantDTO { Id = "tenant", Type = TenantType.SINGLE_CLASS }, "single", quizId, submissionId));
     }
 
     [Fact]
@@ -507,7 +531,7 @@ public class QuizServiceTests
 
         _mockQuizRepository.Setup(r => r.GetSubmissionById(submissionId)).ReturnsAsync(submission);
 
-        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetSubmissionDetails(submissionId, quizId, tenantId));
+        await Assert.ThrowsAsync<QuizNotFoundException>(() => _quizService.GetSubmissionDetails(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId, submissionId));
     }
 
     [Fact]
@@ -524,10 +548,11 @@ public class QuizServiceTests
         };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetQuizSubmissions(quizId)).ReturnsAsync(submissions);
 
-        var result = await _quizService.GetQuizAverageScore(quizId, tenantId);
+        var result = await _quizService.GetQuizAverageScore(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId);
 
         Assert.Equal(15, result);
     }
@@ -541,10 +566,11 @@ public class QuizServiceTests
         var quiz = new Quiz { Id = quizId, ClassId = classId };
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+        _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetQuizSubmissions(quizId)).ReturnsAsync([]);
 
-        var result = await _quizService.GetQuizAverageScore(quizId, tenantId);
+        var result = await _quizService.GetQuizAverageScore(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", quizId);
 
         Assert.Equal(0, result);
     }

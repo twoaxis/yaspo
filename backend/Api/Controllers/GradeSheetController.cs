@@ -10,7 +10,7 @@ using System.Security.Claims;
 
 namespace Api.Controllers;
 
-[Route("grade-sheets")]
+[Route("classes/{classId}/grade-sheets")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
 public class GradeSheetController(GradeSheetService gradeSheetService) : ControllerBase
@@ -19,27 +19,27 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 	[HttpGet]
 	[Authorize(Policy = "RequireStudentOrEducator")]
-	public async Task<IActionResult> GetGradeSheets()
+	public async Task<IActionResult> GetGradeSheets([FromRoute] string classId)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		var userType = Enum.Parse<UserType>(User.FindFirst("type")?.Value!);
 		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-		var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!.Id, userType, userId!);
+		var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!, classId, userType, userId!);
 
 		return Ok(gradeSheets);
 	}
 
 	[HttpGet("{id}/grade")]
 	[Authorize(Policy = "RequireStudent")]
-	public async Task<IActionResult> GetMyGrade([FromRoute] string id)
+	public async Task<IActionResult> GetMyGrade([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		var studentId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
 		try
 		{
-			var grade = await _gradeSheetService.GetStudentGradeForSheet(tenant!.Id, id, studentId);
+			var grade = await _gradeSheetService.GetStudentGradeForSheet(tenant!, classId, id, studentId);
 			return Ok(grade);
 		}
 		catch (GradeSheetNotFoundException)
@@ -59,13 +59,13 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	[HttpGet("{id}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> GetGradeRecords([FromRoute] string id)
+	public async Task<IActionResult> GetGradeRecords([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		try
 		{
-			var gradeSheets = await _gradeSheetService.GetGradeSheetRecords(tenant!.Id, id);
+			var gradeSheets = await _gradeSheetService.GetGradeSheetRecords(tenant!, classId, id);
 
 			return Ok(gradeSheets);
 		}
@@ -82,7 +82,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	[HttpPut]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> CreateGradeSheet([FromBody] CreateGradeSheetDTO request)
+	public async Task<IActionResult> CreateGradeSheet([FromRoute] string classId, [FromBody] CreateGradeSheetDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -91,7 +91,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 			return BadRequest(ModelState);
 		}
 
-		var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!.Id, request.IsVisible);
+		var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!, classId, request.IsVisible);
 
 		return StatusCode(StatusCodes.Status201Created, new {
 			id
@@ -101,7 +101,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	[HttpPut("{id}/records")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> AddStudentRecord([FromRoute] string id, [FromBody] CreateGradeRecordDTO request)
+	public async Task<IActionResult> AddStudentRecord([FromRoute] string classId, [FromRoute] string id, [FromBody] CreateGradeRecordDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -112,7 +112,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			var recordId = await _gradeSheetService.AddSingleClassStudentGrade(tenant!.Id, id, request.StudentId, request.Grade);
+			var recordId = await _gradeSheetService.AddSingleClassStudentGrade(tenant!, classId, id, request.StudentId, request.Grade);
 
 			return StatusCode(StatusCodes.Status201Created, new
 			{
@@ -141,7 +141,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	[HttpDelete("{sheetId}/records/{recordId}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> DeleteStudentRecord([FromRoute] string sheetId, [FromRoute] string recordId)
+	public async Task<IActionResult> DeleteStudentRecord([FromRoute] string classId, [FromRoute] string sheetId, [FromRoute] string recordId)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -152,7 +152,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.DeleteStudentRecord(tenant!.Id, sheetId, recordId);
+			await _gradeSheetService.DeleteStudentRecord(tenant!, classId, sheetId, recordId);
 
 			return NoContent();
 		}
@@ -178,7 +178,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	[HttpPatch("{sheetId}/records/{recordId}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> UpdateStudentRecord([FromRoute] string sheetId, [FromRoute] string recordId, [FromBody] SetStudentGradeDTO setStudentGradeDTO)
+	public async Task<IActionResult> UpdateStudentRecord([FromRoute] string classId, [FromRoute] string sheetId, [FromRoute] string recordId, [FromBody] SetStudentGradeDTO setStudentGradeDTO)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -189,7 +189,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.UpdateStudentRecord(tenant!.Id, sheetId, recordId, setStudentGradeDTO.Grade);
+			await _gradeSheetService.UpdateStudentRecord(tenant!, classId, sheetId, recordId, setStudentGradeDTO.Grade);
 
 			return Ok();
 		}
@@ -216,7 +216,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	[HttpDelete("{id}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> DeleteGradeSheet([FromRoute] string id)
+	public async Task<IActionResult> DeleteGradeSheet([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -227,7 +227,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.DeleteSingleClassGradeSheet(id, tenant!.Id);
+			await _gradeSheetService.DeleteSingleClassGradeSheet(tenant!, classId, id);
 
 			return NoContent();
 		}
@@ -244,7 +244,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	[HttpPost("{id}/visible")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> SetGradeSheetVisibility([FromRoute] string id, [FromBody] SetGradeSheetVisibilityDTO request)
+	public async Task<IActionResult> SetGradeSheetVisibility([FromRoute] string classId, [FromRoute] string id, [FromBody] SetGradeSheetVisibilityDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -255,7 +255,7 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.SetSingleClassGradeSheetVisibility(id, tenant!.Id, request.IsVisible);
+			await _gradeSheetService.SetSingleClassGradeSheetVisibility(tenant!, classId, id, request.IsVisible);
 
 			return Ok();
 		}
