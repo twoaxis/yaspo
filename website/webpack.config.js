@@ -1,6 +1,5 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
@@ -65,24 +64,6 @@ export default {
   plugins: [
     new MiniCssExtractPlugin({
       filename: 'static/css/[name].css',
-    }),
-    new HtmlWebpackPlugin({
-      template: './index.html',
-      filename: 'index.html',
-      chunks: ['home'],
-      minify: true,
-    }),
-    new HtmlWebpackPlugin({
-      template: './pricing/single-class.html',
-      filename: 'pricing/single-class.html',
-      chunks: ['pricing'],
-      minify: true,
-    }),
-    new HtmlWebpackPlugin({
-      template: './pricing/organization.html',
-      filename: 'pricing/organization.html',
-      chunks: ['pricing'],
-      minify: true,
     }),
     new CopyWebpackPlugin({
       patterns: [

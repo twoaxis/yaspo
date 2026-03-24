@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>wep-price</title>
-
+	<link rel="stylesheet" href="/static/css/pricing.css">
+	<script defer src="/static/js/pricing.bundle.js"></script>
 </head>
 <body>
     <header>
-		<%= require('html-loader!../_components/navbar.html').default || require('html-loader!../_components/navbar.html') %>
+		<module href="/_components/navbar.html"></module>
 		<div id="intro">
 			<h1>Teach like never before.</h1>
 			<p>Pick one of the affordable plans that fit your needs. </p>
@@ -16,7 +17,7 @@
 	</header>
 	<div id="choose-class">
 		<button class="styled-button">For Single-class</button>
-		<a href="./organization.html">For Organizations</a>
+		<a href="/pricing/organization.html">For Organizations</a>
 	</div>
 	<div id="prices">
 		<div class="price">
@@ -58,6 +59,6 @@
 		<a href="">Terms of Service &</a>
 		<a href=""> Privacy Policy.</a>
 	</div>
-	<%= require('html-loader!../_components/footer.html').default || require('html-loader!../_components/footer.html') %>
+	<module href="/_components/footer.html"></module>
 </body>
 </html>

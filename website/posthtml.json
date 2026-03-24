@@ -1,0 +1,9 @@
+{
+    "plugins": {
+        "posthtml-modules": {
+            "root": "./",
+            "initial": true
+        },
+        "htmlnano": {}
+    }
+}

@@ -4,30 +4,31 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Home Page</title>
-
+	<link rel="stylesheet" href="/static/css/home.css">
+	<script defer src="/static/js/home.bundle.js"></script>
 </head>
 <body>
 	<header>
-		<%= require('html-loader!./_components/navbar.html').default || require('html-loader!./_components/navbar.html') %>
+		<module href="/_components/navbar.html"></module>
 		<div id="intro">
 			<h1>A new, better way of learning.</h1>
 			<p>YASPO is your go-to fully-complete education platform to enhance your teaching journey. </p>
 		</div>
 		<div id="screenshot">
-			<img src="static/img/screenshot.png" alt="YASPO Screen">
+			<img src="/static/img/screenshot.png" alt="YASPO Screen">
 		</div>
 	</header>
-	<img src="static/img/in-transition.png" alt="Transition Image" class="in-transition">
+	<img src="/static/img/in-transition.png" alt="Transition Image" class="in-transition">
 	<div id="connect">
 		<div>
 			<h1>Connect with your students.</h1>
 			<p>Reach your students everywhere with our innovative mobile clients.</p>
 		</div>
 		<div>
-			<img src="static/img/phone.png" alt="phones">
+			<img src="/static/img/phone.png" alt="phones">
 		</div>
 	</div>
-	<img src="static/img/out-transition.png" alt="Transition Image" class="out-transition">
+	<img src="/static/img/out-transition.png" alt="Transition Image" class="out-transition">
 	<div id="school"> 
 		<div>
 			<h1>Check how YASPO is helping small classes boost their productivity.</h1>
@@ -35,7 +36,7 @@
 			<button class="styled-button">Read More</button>
 		</div>
 		<div>
-			<img src="static/img/students.png" alt="this is aclass">
+			<img src="/static/img/students.png" alt="this is aclass">
 		</div>
 	</div>
 	<div id="home"> 
@@ -45,28 +46,28 @@
 			<button class="styled-button">Read More</button>
 		</div>
 		<div>
-			<img src="static/img/school.png" alt="">
+			<img src="/static/img/school.png" alt="">
 		</div>
 	</div>
 	<div id="latest-news">
 		<h1>Latest News</h1>
 		<div id="news">
 			<div>
-				<img src="static/img/student1.png" alt="helps kids">
+				<img src="/static/img/student1.png" alt="helps kids">
 				<h1>How YASPO helps kids learn.</h1>
 				<a href="#">Learn more
 					<span>→</span>
 				</a>
 			</div>
 			<div>
-				<img src="static/img/teacher.png" alt="mental health">
+				<img src="/static/img/teacher.png" alt="mental health">
 				<h1>Managing your mental health.</h1>
 				<a href="#">Learn more
 					<span>→</span>
 				</a>
 			</div>
 			<div>
-				<img src="static/img/student2.png" alt="helps kids">
+				<img src="/static/img/student2.png" alt="helps kids">
 				<h1>How YASPO helps kids learn.</h1>
 				<a href="#">Learn more
 					<span>→</span>
@@ -117,13 +118,13 @@
 
 		</table>
 	</div>
-	<img src="static/img/in-transition.png" alt="Transition Image" class="in-transition">
+	<img src="/static/img/in-transition.png" alt="Transition Image" class="in-transition">
 	<div id="teach">
 		<h1>Ready to elevate your teaching experience?</h1>
 		<button>Get started</button>
 	</div>
-	<img src="static/img/out-transition.png" alt="Transition Image" class="out-transition">
-	<%= require('html-loader!./_components/footer.html').default || require('html-loader!./_components/footer.html') %>
+	<img src="/static/img/out-transition.png" alt="Transition Image" class="out-transition">
+	<module href="/_components/footer.html"></module>
 </body>
 </html>
 
