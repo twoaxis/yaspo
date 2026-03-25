@@ -8,6 +8,7 @@ import { UserExistsError } from "../../../errors/auth.errors";
 import ErrorNotice from "../../common/notice/Error";
 import UserContext from "../../../context/UserContext";
 import { decodeToken } from "../../../util/token.util";
+import { trackEvent } from "../../../lib/analytics";
 
 const Container = styled.div`
 	display: flex;
@@ -98,6 +99,8 @@ export default function Signup() {
 			localStorage.setItem("refresh_token", data["refresh_token"]);
 
 			userContext.setUser(decodeToken(data["access_token"]));
+
+			trackEvent("user_signup", { method: "email" });
 
 			navigate("/onboarding");
 	

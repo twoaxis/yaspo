@@ -6,6 +6,7 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Form = styled.form`
 	z-index: 2;
@@ -112,6 +113,8 @@ export default function StudentModal({ onDismiss }) {
 			const updatedStudents = await studentservice.getStudents();
 
 			setStudents(updatedStudents);
+
+			trackEvent("add_student", { email: AutoPass.email });
 
 			onDismiss();
 		} catch (err) {

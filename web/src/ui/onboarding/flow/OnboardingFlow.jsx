@@ -7,6 +7,7 @@ import TenantService from "../../../services/tenant.service";
 import AuthService from "../../../services/auth.service";
 import UserContext from "../../../context/UserContext";
 import { decodeToken } from "../../../util/token.util";
+import { trackEvent } from "../../../lib/analytics";
 
 export default function OnboardingFlow() {
 
@@ -44,6 +45,8 @@ export default function OnboardingFlow() {
 
 			const token = await authService.forceRefresh();
 			userContext.setUser(decodeToken(token));
+
+			trackEvent("onboarding_complete", { type, plan });
 
 			navigate("/");
 		}

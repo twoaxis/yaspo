@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StudentService from "../../../../../services/student.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentModal from "./StudentModal";
 import UpdateStudentModal from "./UpdateStudentModal";
@@ -59,6 +60,7 @@ export default function StudentsPage() {
 			setStudents((prev) =>
 				prev.filter((s) => s.id !== selectedStudent.id),
 			);
+			trackEvent("delete_student", { student_id: selectedStudent.id });
 			setSelectedStudent(null);
 			setShowAlert(false);
 		} catch (err) {

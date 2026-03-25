@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import QuizzesService from "../../../../../services/quizzes.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Form = styled.form`
 	width: 100%;
@@ -296,6 +297,7 @@ export default function CreateQuizPage() {
 				})),
 			};
 			await quizService.createQuiz(payload);
+			trackEvent("create_quiz", { title: quizName, question_count: questions.length });
 			setQuestions([]);
 			setDuration("");
 			setQuizName("");

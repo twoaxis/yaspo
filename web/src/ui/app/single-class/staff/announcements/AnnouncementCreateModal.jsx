@@ -3,6 +3,7 @@ import Button from "../../../../common/input/Button";
 import { useContext, useEffect, useRef, useState } from "react";
 import AnnouncementService from "../../../../../services/announcement.service";
 import UserContext from "../../../../../context/UserContext";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Wrapper = styled("form")`
 	display: flex;
@@ -73,6 +74,8 @@ export default function AnnouncementCreateModal({ addAnnouncement }) {
 				author: user.name,
 				created_at: new Date(),
 			});
+
+			trackEvent("create_announcement");
 
 			setContent("");
 			e.target.reset();

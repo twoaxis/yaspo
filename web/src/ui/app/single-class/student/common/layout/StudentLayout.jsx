@@ -1,5 +1,6 @@
 import Sidebar from "../../../../../common/sidebar/Sidebar";
 import { Outlet } from "react-router-dom";
+import PageViewTracker from "../../../../../../lib/PageViewTracker";
 import styled from "styled-components";
 import UserContext from "../../../../../../context/UserContext";
 import { faBars, faFile, faMessage, faSquareCheck } from "@fortawesome/free-solid-svg-icons";
@@ -39,6 +40,7 @@ const navItems = [
 export default function StudentLayout() {
 	return (
 		<>
+			<PageViewTracker />
 			<UserContext.Consumer>
 				{({ user }) =>
 					<Sidebar
