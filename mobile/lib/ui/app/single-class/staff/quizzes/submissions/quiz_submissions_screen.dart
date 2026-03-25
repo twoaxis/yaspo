@@ -88,53 +88,64 @@ class _QuizSubmissionsScreenState extends State<QuizSubmissionsScreen> {
                 child: loading
                     ? const Center(child: CircularProgressIndicator())
                     : error
-                        ? Center(
-                            child: Text(
-                              'Failed to load submissions',
-                              style: TextStyle(color: Theme.of(context).colorScheme.error),
-                            ),
-                          )
-                        : submissions.isEmpty
-                            ? Center(
-                                child: Text(
-                                  'No submissions yet',
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                                  ),
-                                ),
-                              )
-                            : ListView.separated(
-                                itemCount: submissions.length,
-                                separatorBuilder: (context, index) => const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  var sub = submissions[index];
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: Theme.of(context).colorScheme.outline),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: ListTile(
-                                      title: Text(sub.studentName),
-                                      subtitle: Text('Submitted: ${dateFormat.format(sub.submittedAt)}'),
-                                      trailing: Text(
-                                        'Score: ${sub.totalScore}',
-                                        style: const TextStyle(fontWeight: FontWeight.bold),
-                                      ),
-                                      onTap: () {
-                                         Navigator.push(
-                                           context,
-                                           MaterialPageRoute(
-                                             builder: (_) => SubmissionDetailsScreen(
-                                               quizId: widget.quizId,
-                                               submissionId: sub.id,
-                                             ),
-                                           ),
-                                         );
-                                      },
-                                    ),
-                                  );
-                                },
+                    ? Center(
+                        child: Text(
+                          'Failed to load submissions',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      )
+                    : submissions.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No submissions yet',
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.6),
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: submissions.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          var sub = submissions[index];
+                          return Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Theme.of(context).colorScheme.outline,
                               ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: ListTile(
+                              title: Text(sub.studentName),
+                              subtitle: Text(
+                                'Submitted: ${dateFormat.format(sub.submittedAt)}',
+                              ),
+                              trailing: Text(
+                                'Score: ${sub.totalScore}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => SubmissionDetailsScreen(
+                                      quizId: widget.quizId,
+                                      submissionId: sub.id,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),

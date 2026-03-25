@@ -102,7 +102,10 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                 child: Row(
                   children: [
                     IconButton(
-                      onPressed: () => Navigator.pop(context, true), // Refresh list on return
+                      onPressed: () => Navigator.pop(
+                        context,
+                        true,
+                      ), // Refresh list on return
                       icon: Icon(
                         Icons.arrow_back,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -144,29 +147,47 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                         const SizedBox(height: 24),
                         _buildDetailRow('Total Points', '${quiz.totalPoints}'),
                         const SizedBox(height: 12),
-                        _buildDetailRow('Questions', '${quiz.questions?.length ?? quiz.questionsCount ?? 0}'),
+                        _buildDetailRow(
+                          'Questions',
+                          '${quiz.questions?.length ?? quiz.questionsCount ?? 0}',
+                        ),
                         const SizedBox(height: 12),
-                        _buildDetailRow('Time Limit', '${quiz.timeLimitInMinutes} mins'),
+                        _buildDetailRow(
+                          'Time Limit',
+                          '${quiz.timeLimitInMinutes} mins',
+                        ),
                         const SizedBox(height: 12),
                         if (quiz.startsAt != null)
-                          _buildDetailRow('Starts At', dateFormat.format(quiz.startsAt!)),
+                          _buildDetailRow(
+                            'Starts At',
+                            dateFormat.format(quiz.startsAt!),
+                          ),
                         const SizedBox(height: 12),
                         if (quiz.endsAt != null)
-                          _buildDetailRow('Ends At', dateFormat.format(quiz.endsAt!)),
+                          _buildDetailRow(
+                            'Ends At',
+                            dateFormat.format(quiz.endsAt!),
+                          ),
                         const SizedBox(height: 32),
                         PrimaryButton(
                           text: 'View Submissions',
                           onPressed: () {
-                             Navigator.push(
-                               context,
-                               MaterialPageRoute(builder: (_) => QuizSubmissionsScreen(quizId: quiz.id)),
-                             );
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    QuizSubmissionsScreen(quizId: quiz.id),
+                              ),
+                            );
                           },
                         ),
                         const SizedBox(height: 16),
                         BlocBuilder<UserCubit, User?>(
                           builder: (context, user) {
-                            if (user?.permissions.contains(Permission.EDUCATOR) ?? false) {
+                            if (user?.permissions.contains(
+                                  Permission.EDUCATOR,
+                                ) ??
+                                false) {
                               return Column(
                                 children: [
                                   PrimaryButton(
@@ -175,14 +196,21 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                                     onPressed: () async {
                                       var result = await Navigator.push(
                                         context,
-                                        MaterialPageRoute(builder: (_) => CreateEditQuizScreen(quiz: quiz)),
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              CreateEditQuizScreen(quiz: quiz),
+                                        ),
                                       );
                                       if (result == true) {
                                         _refresh();
                                       }
                                     },
-                                    backgroundColor: Theme.of(context).colorScheme.secondary,
-                                    textColor: Theme.of(context).colorScheme.onSecondary,
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.secondary,
+                                    textColor: Theme.of(
+                                      context,
+                                    ).colorScheme.onSecondary,
                                   ),
                                   const SizedBox(height: 16),
                                   PrimaryButton(
@@ -245,7 +273,9 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
           label,
           style: TextStyle(
             fontSize: 16,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.7),
           ),
         ),
         Text(

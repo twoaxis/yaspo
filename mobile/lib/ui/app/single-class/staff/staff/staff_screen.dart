@@ -131,10 +131,8 @@ class _StaffScreenState extends State<StaffScreen> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: staffs.length,
-        separatorBuilder: (context, index) => Divider(
-          color: Theme.of(context).colorScheme.outline,
-          height: 2,
-        ),
+        separatorBuilder: (context, index) =>
+            Divider(color: Theme.of(context).colorScheme.outline, height: 2),
         itemBuilder: (context, index) {
           var staff = staffs[index];
           return StaffWidget(

@@ -78,9 +78,12 @@ class _ChooseStudentScreenState extends State<ChooseStudentScreen> {
     var students = context.watch<StudentCubit>().state;
     var records = context.watch<GradeSheetRecordCubit>().state;
     var gradedIds = records.map((r) => r.studentId).toSet();
-    var availableStudents = students.where((s) => !gradedIds.contains(s.id)).toList();
+    var availableStudents = students
+        .where((s) => !gradedIds.contains(s.id))
+        .toList();
 
-    var filteredStudents = availableStudents.where((s) => s.name.toLowerCase().contains(searchQuery.toLowerCase()))
+    var filteredStudents = availableStudents
+        .where((s) => s.name.toLowerCase().contains(searchQuery.toLowerCase()))
         .toList();
 
     if (students.isEmpty) {
@@ -108,10 +111,8 @@ class _ChooseStudentScreenState extends State<ChooseStudentScreen> {
         shrinkWrap: true,
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: filteredStudents.length,
-        separatorBuilder: (_, _) => Divider(
-          color: Theme.of(context).colorScheme.outline,
-          height: 2,
-        ),
+        separatorBuilder: (_, _) =>
+            Divider(color: Theme.of(context).colorScheme.outline, height: 2),
         itemBuilder: (context, index) {
           var student = filteredStudents[index];
           return GestureDetector(

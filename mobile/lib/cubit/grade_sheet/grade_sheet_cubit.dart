@@ -19,7 +19,12 @@ class GradeSheetCubit extends Cubit<List<GradeSheet>> {
   void updateGradeSheetVisibility(String gradeSheetId, bool visible) {
     var updatedSheets = state.map((sheet) {
       if (sheet.id == gradeSheetId) {
-        return GradeSheet(id: sheet.id, name: sheet.name, visible: visible, grade: sheet.grade);
+        return GradeSheet(
+          id: sheet.id,
+          name: sheet.name,
+          visible: visible,
+          grade: sheet.grade,
+        );
       }
       return sheet;
     }).toList();

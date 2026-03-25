@@ -17,7 +17,8 @@ class SubmissionDetailsScreen extends StatefulWidget {
   final String submissionId;
 
   @override
-  State<SubmissionDetailsScreen> createState() => _SubmissionDetailsScreenState();
+  State<SubmissionDetailsScreen> createState() =>
+      _SubmissionDetailsScreenState();
 }
 
 class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
@@ -40,7 +41,10 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
 
     try {
       var quizData = await GetIt.I<QuizService>().getQuiz(widget.quizId);
-      var subData = await GetIt.I<QuizService>().getSubmission(widget.quizId, widget.submissionId);
+      var subData = await GetIt.I<QuizService>().getSubmission(
+        widget.quizId,
+        widget.submissionId,
+      );
 
       if (mounted) {
         setState(() {
@@ -64,7 +68,10 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: fullscreenSpacing,
+                vertical: 12,
+              ),
               child: Row(
                 children: [
                   IconButton(
@@ -93,13 +100,15 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
               child: loading
                   ? const Center(child: CircularProgressIndicator())
                   : error || submission == null || quiz == null
-                      ? Center(
-                          child: Text(
-                            'Failed to load details',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
-                          ),
-                        )
-                      : _buildContent(),
+                  ? Center(
+                      child: Text(
+                        'Failed to load details',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    )
+                  : _buildContent(),
             ),
           ],
         ),
@@ -149,7 +158,10 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
               var question = quiz!.questions![index];
               var answer = submission!.answers.firstWhere(
                 (a) => a.questionId == question.id,
-                orElse: () => SubmissionAnswer(questionId: question.id!, selectedAnswerIndex: -1),
+                orElse: () => SubmissionAnswer(
+                  questionId: question.id!,
+                  selectedAnswerIndex: -1,
+                ),
               );
 
               return _buildQuestionResult(question, answer, index + 1);
@@ -161,7 +173,11 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
     );
   }
 
-  Widget _buildQuestionResult(Question question, SubmissionAnswer answer, int number) {
+  Widget _buildQuestionResult(
+    Question question,
+    SubmissionAnswer answer,
+    int number,
+  ) {
     bool isCorrect = answer.selectedAnswerIndex == question.correctAnswerIndex;
     bool isUnanswered = answer.selectedAnswerIndex == -1;
 
@@ -172,8 +188,8 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
           color: isUnanswered
               ? Theme.of(context).colorScheme.outline
               : isCorrect
-                  ? Colors.green
-                  : Colors.red,
+              ? Colors.green
+              : Colors.red,
           width: 2,
         ),
         borderRadius: BorderRadius.circular(8),
@@ -196,7 +212,9 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
 
             Color color = Colors.transparent;
             if (isSelected) {
-              color = isCorrect ? Colors.green.withValues(alpha: 0.2) : Colors.red.withValues(alpha: 0.2);
+              color = isCorrect
+                  ? Colors.green.withValues(alpha: 0.2)
+                  : Colors.red.withValues(alpha: 0.2);
             }
             if (isCorrectOption && !isCorrect && !isUnanswered) {
               // Highlight correct answer if user was wrong
@@ -212,7 +230,8 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
                 border: isSelected || isCorrectOption
                     ? Border.all(
                         color: isCorrectOption ? Colors.green : Colors.red,
-                        width: isSelected ? 2 : 1)
+                        width: isSelected ? 2 : 1,
+                      )
                     : null,
               ),
               child: Row(
@@ -220,11 +239,17 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
                   Icon(
                     isSelected
                         ? (isCorrect ? Icons.check_circle : Icons.cancel)
-                        : (isCorrectOption ? Icons.check_circle_outline : Icons.radio_button_unchecked),
+                        : (isCorrectOption
+                              ? Icons.check_circle_outline
+                              : Icons.radio_button_unchecked),
                     size: 16,
                     color: isSelected
                         ? (isCorrect ? Colors.green : Colors.red)
-                        : (isCorrectOption ? Colors.green : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
+                        : (isCorrectOption
+                              ? Colors.green
+                              : Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.5)),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(question.answers[i].text)),

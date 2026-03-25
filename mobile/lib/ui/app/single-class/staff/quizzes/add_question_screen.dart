@@ -108,10 +108,10 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     // So IDs for answers are likely ignored or not sent in update.
 
     for (int i = 0; i < answerControllers.length; i++) {
-       // We can reuse ID if we are editing and index < original length?
-       // That assumes no insertion/deletion in middle.
-       // Let's just send text.
-       newAnswers.add(Answer(text: answerControllers[i].text.trim()));
+      // We can reuse ID if we are editing and index < original length?
+      // That assumes no insertion/deletion in middle.
+      // Let's just send text.
+      newAnswers.add(Answer(text: answerControllers[i].text.trim()));
     }
 
     var question = Question(
@@ -132,7 +132,10 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: fullscreenSpacing,
+                vertical: 12,
+              ),
               child: Row(
                 children: [
                   IconButton(
@@ -157,7 +160,9 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: fullscreenSpacing,
+                ),
                 child: Form(
                   key: formKey,
                   child: Column(
@@ -168,7 +173,8 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                         hintText: 'What is the capital of France?',
                         controller: titleController,
                         textInputAction: TextInputAction.next,
-                        validator: (val) => val!.trim().isEmpty ? 'Title is required' : null,
+                        validator: (val) =>
+                            val!.trim().isEmpty ? 'Title is required' : null,
                       ),
                       const SizedBox(height: 20),
                       ThemedInputField(
@@ -179,7 +185,9 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                         keyboardType: TextInputType.number,
                         validator: (val) {
                           if (val!.trim().isEmpty) return 'Points required';
-                          if (int.tryParse(val) == null) return 'Must be a number';
+                          if (int.tryParse(val) == null) {
+                            return 'Must be a number';
+                          }
                           return null;
                         },
                       ),
@@ -197,7 +205,8 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: answerControllers.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 12),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           return Row(
                             children: [
@@ -218,7 +227,8 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                                   hintText: 'Enter option',
                                   controller: answerControllers[index],
                                   textInputAction: TextInputAction.done,
-                                  validator: (val) => val!.trim().isEmpty ? 'Required' : null,
+                                  validator: (val) =>
+                                      val!.trim().isEmpty ? 'Required' : null,
                                 ),
                               ),
                               if (answerControllers.length > 2)
@@ -245,10 +255,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(fullscreenSpacing),
-              child: PrimaryButton(
-                text: 'Save Question',
-                onPressed: _save,
-              ),
+              child: PrimaryButton(text: 'Save Question', onPressed: _save),
             ),
           ],
         ),

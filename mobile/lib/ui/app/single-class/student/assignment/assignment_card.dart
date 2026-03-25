@@ -17,9 +17,9 @@ class AssignmentCard extends StatelessWidget {
       // Fallback for different formats if necessary, or just return now
       // Assuming ISO 8601 from backend but sometimes it might be 'dd/MM/yyyy' based on other code
       try {
-         return DateFormat('dd/MM/yyyy').parse(assignment.dueDate.trim());
+        return DateFormat('dd/MM/yyyy').parse(assignment.dueDate.trim());
       } catch (e) {
-         return DateTime.now();
+        return DateTime.now();
       }
     }
   }
@@ -34,11 +34,11 @@ class AssignmentCard extends StatelessWidget {
     var diff = due.difference(now).inDays;
 
     if (now.isAfter(due)) {
-       return 'Overdue';
+      return 'Overdue';
     }
 
     if (diff == 0) {
-       return 'Due Today';
+      return 'Due Today';
     }
 
     if (diff < 7) {
@@ -123,7 +123,9 @@ class AssignmentCard extends StatelessWidget {
             Icon(
               Icons.arrow_forward_ios,
               size: 16,
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.5),
             ),
           ],
         ),

@@ -144,10 +144,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           labelText: "Name",
                           hintText: "Your Name",
                           textInputAction: TextInputAction.next,
-                          validator: (input) => validateName(
-                            input,
-                            isSubmitted: nameSubmitted,
-                          ),
+                          validator: (input) =>
+                              validateName(input, isSubmitted: nameSubmitted),
                         ),
                         const SizedBox(height: 31),
                         // Email is disabled/read-only as API does not support updating it via /users/me
@@ -162,7 +160,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         Text(
                           "Email cannot be changed.",
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                             fontSize: 12,
                           ),
                         ),
@@ -173,10 +173,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               PrimaryButton(
                 text: isSubmitting ? "Saving..." : "Save Changes",
-                onPressed:
-                    isFormValid && hasDataChanged && !isSubmitting
-                        ? updateProfile
-                        : null,
+                onPressed: isFormValid && hasDataChanged && !isSubmitting
+                    ? updateProfile
+                    : null,
                 enabled: isFormValid && hasDataChanged && !isSubmitting,
               ),
               const SizedBox(height: 24),

@@ -505,8 +505,15 @@ paths:
         "200":
           description: Updated tenant successfully.
 
-  /announcements:
+  /classes/{classId}/announcements:
     get:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Announcements
       summary: Get latest announcements from a single class.
@@ -544,6 +551,13 @@ paths:
                     author_name: "Mohamed Eldahtoury"
                     created_at: "2025-10-23T02:39:06.128345"
     put:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Announcements
       summary: Publish an announcement to a single class
@@ -577,7 +591,7 @@ paths:
                   id:
                     type: string
                     example: "715a0fbe-3780-40e8-a1c9-8d35eea7d77c"
-  /announcements/{id}:
+  /classes/{classId}/announcements/{id}:
     delete:
       tags:
         - Announcements
@@ -587,6 +601,12 @@ paths:
         - bearerAuth: []
 
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -605,8 +625,15 @@ paths:
         "204":
           description: Deleted announcement successfully.
 
-  /grade-sheets:
+  /classes/{classId}/grade-sheets:
     get:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Grade Sheets
       summary: Get grade sheets
@@ -646,6 +673,13 @@ paths:
                     name: "Science 2025"
                     grade: "A+"
     put:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Grade Sheets
       summary: Create a new grade sheet
@@ -683,11 +717,17 @@ paths:
                     type: string
                     example: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
 
-  /grade-sheets/{id}:
+  /classes/{classId}/grade-sheets/{id}:
     get:
       tags:
         - Grade Sheets
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -729,11 +769,17 @@ paths:
                     student_id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
                     is_visible: "10"
 
-  /grade-sheets/{id}/records:
+  /classes/{classId}/grade-sheets/{id}/records:
     put:
       tags:
         - Grade Sheets
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -775,11 +821,17 @@ paths:
                   id:
                     type: string
                     example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
-  /grade-sheets/{sheetId}:
+  /classes/{classId}/grade-sheets/{sheetId}:
     delete:
       tags:
         - Grade Sheets
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: sheetId
           in: path
           required: true
@@ -802,11 +854,17 @@ paths:
         "204":
           description: Deleted Successfully
 
-  /grade-sheets/{sheetId}/visible:
+  /classes/{classId}/grade-sheets/{sheetId}/visible:
     post:
       tags:
         - Grade Sheets
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: sheetId
           in: path
           required: true
@@ -839,11 +897,17 @@ paths:
         "200":
           description: Updated visibility successsfully
 
-  /grade-sheets/{sheetId}/records/{recordId}:
+  /classes/{classId}/grade-sheets/{sheetId}/records/{recordId}:
     delete:
       tags:
         - Grade Sheets
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: sheetId
           in: path
           required: true
@@ -875,6 +939,12 @@ paths:
       tags:
         - Grade Sheets
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: sheetId
           in: path
           required: true
@@ -1177,8 +1247,15 @@ paths:
           description: Reset password was successful
 
   
-  /quizzes:
+  /classes/{classId}/quizzes:
     get:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Quizzes
       description: Fetch all quizzes in a single class.
@@ -1219,6 +1296,13 @@ paths:
                   has_taken: false
 
     put:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Quizzes
       summary: Create a new quiz
@@ -1293,7 +1377,7 @@ paths:
                   id:
                     type: string
 
-  /quizzes/{id}:
+  /classes/{classId}/quizzes/{id}:
     get:
       tags:
         - Quizzes
@@ -1301,6 +1385,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1371,6 +1461,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1438,6 +1534,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1455,7 +1557,7 @@ paths:
         "200":
           description: Quiz deleted successfully
 
-  /quizzes/{id}/start:
+  /classes/{classId}/quizzes/{id}/start:
     post:
       tags:
         - Quizzes
@@ -1464,6 +1566,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1514,7 +1622,7 @@ paths:
         "404":
           description: Quiz not found
 
-  /quizzes/{id}/submit:
+  /classes/{classId}/quizzes/{id}/submit:
     post:
       tags:
         - Quizzes
@@ -1523,6 +1631,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1562,7 +1676,7 @@ paths:
         "404":
           description: Quiz not found
 
-  /quizzes/{id}/score:
+  /classes/{classId}/quizzes/{id}/score:
     get:
       tags:
         - Quizzes
@@ -1571,6 +1685,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1591,7 +1711,7 @@ paths:
         "404":
           description: Quiz or submission not found
 
-  /quizzes/{id}/submissions:
+  /classes/{classId}/quizzes/{id}/submissions:
     get:
       tags:
         - Quizzes
@@ -1600,6 +1720,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1635,7 +1761,7 @@ paths:
         "404":
           description: Quiz not found
 
-  /quizzes/{id}/submissions/{submissionId}:
+  /classes/{classId}/quizzes/{id}/submissions/{submissionId}:
     get:
       tags:
         - Quizzes
@@ -1644,6 +1770,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1693,7 +1825,7 @@ paths:
         "400":
           description: Submission does not belong to the specified quiz
 
-  /quizzes/{id}/average-score:
+  /classes/{classId}/quizzes/{id}/average-score:
     get:
       tags:
         - Quizzes
@@ -1702,6 +1834,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1725,8 +1863,15 @@ paths:
         "404":
           description: Quiz not found
 
-  /assignments:
+  /classes/{classId}/assignments:
     put:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Assignments
       summary: Publish an assignment to a single class
@@ -1774,6 +1919,13 @@ paths:
                     example: "715a0fbe-3780-40e8-a1c9-8d35eea7d77c"
 
     get:
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
       tags:
         - Assignments
       description: Fetch all assignments.
@@ -1826,11 +1978,17 @@ paths:
                       max_grade: 100
                       due_date: "2026-01-17T18:50:40.412Z"
 
-  /assignments/{id}:
+  /classes/{classId}/assignments/{id}:
     post:
       tags:
         - Assignments
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1884,6 +2042,12 @@ paths:
         - bearerAuth: []
 
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1902,7 +2066,7 @@ paths:
         "204":
           description: Deleted assignment successfully.
 
-  /assignments/{id}/submissions:
+  /classes/{classId}/assignments/{id}/submissions:
     get:
       tags:
         - Assignments
@@ -1911,6 +2075,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1952,6 +2122,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -1984,7 +2160,7 @@ paths:
         "200":
           description: Submitted assignment successfully.
 
-  /assignments/{id}/submissions/{submissionId}/file:
+  /classes/{classId}/assignments/{id}/submissions/{submissionId}/file:
     get:
       tags:
         - Assignments
@@ -1993,6 +2169,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true
@@ -2022,7 +2204,7 @@ paths:
                   url:
                     type: string
 
-  /assignments/{id}/submissions/confirm:
+  /classes/{classId}/assignments/{id}/submissions/confirm:
     post:
       tags:
         - Assignments
@@ -2031,6 +2213,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: classId
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
         - name: id
           in: path
           required: true

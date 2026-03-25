@@ -2,34 +2,35 @@ using Application.DTOs.GradeSheets;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
+using Application.DTOs.Tenant;
 
 namespace Application.Services;
 
-public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUserRepository userRepository, IClassRepository classRepository, IFcmTokenRepository fcmTokenRepository, INotificationProvider notificationProvider)
+public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUserRepository userRepository, IClassRepository classRepository, IFcmTokenRepository fcmTokenRepository, INotificationProvider notificationProvider) : BaseClassService(classRepository)
 {
 	private readonly IGradeSheetRepository _gradeSheetRepository = gradeSheetRepository;
 	private readonly IUserRepository _userRepository = userRepository;
-	private readonly IClassRepository _classRepository = classRepository;
+
 	private readonly IFcmTokenRepository _fcmTokenRepository = fcmTokenRepository;
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
-	public async Task<List<GradeSheetDTO>> GetSingleClassGradeSheets(string tenantId, UserType type, string userId)
+	public async Task<List<GradeSheetDTO>> GetSingleClassGradeSheets(TokenTenantDTO tenant, string classId, UserType type, string userId)
 	{
 		if(type == UserType.STAFF)
 		{
-			return await GetGradeSheetsForStaff(tenantId);
+			return await GetGradeSheetsForStaff(tenant, classId);
 		}
 		else
 		{
-			return await GetGradeSheetsForStudents(tenantId, userId);
+			return await GetGradeSheetsForStudents(tenant, classId, userId);
 		}
 	}
 
-	private async Task<List<GradeSheetDTO>> GetGradeSheetsForStaff(string tenantId)
+	private async Task<List<GradeSheetDTO>> GetGradeSheetsForStaff(TokenTenantDTO tenant, string classId)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		var sheets = await _gradeSheetRepository.GetGradeSheetsByClassId(classes[0].Id);
+		var sheets = await _gradeSheetRepository.GetGradeSheetsByClassId(resolvedClassId);
 
 		List<GradeSheetDTO> list = [];
 
@@ -46,12 +47,12 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		return list;
 	}
 
-	private async Task<List<GradeSheetDTO>> GetGradeSheetsForStudents(string tenantId, string studentId)
+	private async Task<List<GradeSheetDTO>> GetGradeSheetsForStudents(TokenTenantDTO tenant, string classId, string studentId)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		var classId = classes[0].Id;
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		var sheets = await _gradeSheetRepository.GetVisibleGradeSheetsWithRecordForStudent(classId, studentId);
+
+		var sheets = await _gradeSheetRepository.GetVisibleGradeSheetsWithRecordForStudent(resolvedClassId, studentId);
 
 		return [.. sheets.Select(sheet => new GradeSheetDTO
 		{
@@ -62,13 +63,13 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		})];
 	}
 
-	public async Task<StudentGradeDTO> GetStudentGradeForSheet(string tenantId, string gradeSheetId, string studentId)
+	public async Task<StudentGradeDTO> GetStudentGradeForSheet(TokenTenantDTO tenant, string classId, string gradeSheetId, string studentId)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		var classId = classes[0].Id;
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+
 
 		var sheet = await _gradeSheetRepository.GetGradeSheet(gradeSheetId) ?? throw new GradeSheetNotFoundException();
-		if (sheet.ClassId != classId) throw new InvalidTenantException();
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
 		if (!sheet.IsVisible) throw new GradeSheetNotFoundException();
 
 		var record = await _gradeSheetRepository.GetStudentRecordByStudentId(gradeSheetId, studentId)
@@ -81,13 +82,13 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 			Grade = record.Grade,
 		};
 	}
-	public async Task<List<GradeRecordDTO>> GetGradeSheetRecords(string tenantId, string id)
+	public async Task<List<GradeRecordDTO>> GetGradeSheetRecords(TokenTenantDTO tenant, string classId, string id)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
 		var sheet = await _gradeSheetRepository.GetGradeSheet(id) ?? throw new GradeSheetNotFoundException();
 
-		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
 
 		List<GradeRecordDTO> list = [];
 
@@ -104,33 +105,33 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		return list;
 	}
 
-	public async Task<string> CreateSingleClassGradeSheet(string name, string tenantId, bool isVisible)
+	public async Task<string> CreateSingleClassGradeSheet(string name, TokenTenantDTO tenant, string classId, bool isVisible)
 	{
 		var uuid = Guid.NewGuid().ToString();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		await _gradeSheetRepository.CreateGradeSheet(uuid, name, classes[0].Id, isVisible);
+		await _gradeSheetRepository.CreateGradeSheet(uuid, name, resolvedClassId, isVisible);
 
 		return uuid;
 	}
-	public async Task DeleteSingleClassGradeSheet(string id, string tenantId)
+	public async Task DeleteSingleClassGradeSheet(TokenTenantDTO tenant, string classId, string id)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
 		var sheet = await _gradeSheetRepository.GetGradeSheet(id) ?? throw new GradeSheetNotFoundException();
 
-		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
 
 		await _gradeSheetRepository.DeleteGradeSheet(id);
 	}
 
-	public async Task SetSingleClassGradeSheetVisibility(string id, string tenantId, bool visible)
+	public async Task SetSingleClassGradeSheetVisibility(TokenTenantDTO tenant, string classId, string id, bool visible)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
 		var sheet = await _gradeSheetRepository.GetGradeSheet(id) ?? throw new GradeSheetNotFoundException();
 
-		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
 
 		bool wasHidden = !sheet.IsVisible;
 		bool becomingVisible = visible && wasHidden;
@@ -140,23 +141,23 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		if (becomingVisible)
 		{
 			var studentIds = sheet.Grades.Select(g => g.StudentId).ToList();
-			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(classes[0].Id, studentIds);
+			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(resolvedClassId, studentIds);
 			await _notificationProvider.SendNotifications(tokens, "Grades are in!", $"Your grade in \"{sheet.Name}\" is now available.");
 		}
 	}
 
-	public async Task<string> AddSingleClassStudentGrade(string tenantId, string gradeSheetId, string studentId, string grade)
+	public async Task<string> AddSingleClassStudentGrade(TokenTenantDTO tenant, string classId, string gradeSheetId, string studentId, string grade)
 	{
 		var uuid = Guid.NewGuid().ToString();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
 		var sheet = await _gradeSheetRepository.GetGradeSheet(gradeSheetId) ?? throw new GradeSheetNotFoundException();
 
-		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
 
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
 
-		if (student.TenantId != tenantId) throw new InvalidTenantException();
+		if (student.TenantId != tenant.Id) throw new InvalidTenantException();
 		else if (student.Type != UserType.STUDENT) throw new InvalidUserTypeException();
 
 		await _gradeSheetRepository.AddStudentRecord(uuid, gradeSheetId, studentId, grade);
@@ -164,18 +165,18 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		
 		if (sheet.IsVisible)
 		{
-			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(classes[0].Id, [studentId]);
+			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(resolvedClassId, [studentId]);
 			await _notificationProvider.SendNotifications(tokens, "New Grade Added", $"A new grade has been added to {sheet.Name}");
 		}
 
 		return uuid;
 	}
-	public async Task DeleteStudentRecord(string tenantId, string gradeSheetId, string recordId)
+	public async Task DeleteStudentRecord(TokenTenantDTO tenant, string classId, string gradeSheetId, string recordId)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
 		var sheet = await _gradeSheetRepository.GetGradeSheet(gradeSheetId) ?? throw new GradeSheetNotFoundException();
-		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
 
 		var record = await _gradeSheetRepository.GetStudentRecordByRecordId(recordId) ?? throw new GradeRecordNotFoundException();
 		if (record.GradeSheetId != gradeSheetId) throw new InvalidGradeSheetException();
@@ -183,12 +184,12 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		await _gradeSheetRepository.DeleteStudentRecord(recordId);
 
 	}
-	public async Task UpdateStudentRecord(string tenantId, string gradeSheetId, string recordId, string grade)
+	public async Task UpdateStudentRecord(TokenTenantDTO tenant, string classId, string gradeSheetId, string recordId, string grade)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
 		var sheet = await _gradeSheetRepository.GetGradeSheet(gradeSheetId) ?? throw new GradeSheetNotFoundException();
-		if (sheet.ClassId != classes[0].Id) throw new InvalidTenantException();
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
 
 		var record = await _gradeSheetRepository.GetStudentRecordByRecordId(recordId) ?? throw new GradeRecordNotFoundException();
 		if (record.GradeSheetId != gradeSheetId) throw new InvalidGradeSheetException();
@@ -197,7 +198,7 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		
 		if (sheet.IsVisible)
 		{
-			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(classes[0].Id, [record.StudentId]);
+			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(resolvedClassId, [record.StudentId]);
 			await _notificationProvider.SendNotifications(tokens, "Grade Updated", $"Your grade in {sheet.Name} has been updated");
 		}
 	}

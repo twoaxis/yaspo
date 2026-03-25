@@ -105,13 +105,16 @@ class AssignmentWidget extends StatelessWidget {
                       onTap: () async {
                         var confirm = await showCustomDialog(
                           context: context,
-                          title: 'Are you sure you want to delete this assignment?',
+                          title:
+                              'Are you sure you want to delete this assignment?',
                           message: 'This action cannot be undone.',
                           confirmText: 'Delete',
                         );
                         if (confirm == null || !confirm.$1) return;
                         try {
-                          await GetIt.I<AssignmentService>().deleteAssignment(assignment.id);
+                          await GetIt.I<AssignmentService>().deleteAssignment(
+                            assignment.id,
+                          );
                           onDelete();
                           if (context.mounted) {
                             showTimedModalNotice(
@@ -145,7 +148,8 @@ class AssignmentWidget extends StatelessWidget {
                         var updateAssignment = await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => UpdateAssignmentScreen(assignments: assignment),
+                            builder: (context) =>
+                                UpdateAssignmentScreen(assignments: assignment),
                           ),
                         );
                         if (updateAssignment != null && context.mounted) {

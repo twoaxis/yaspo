@@ -1,6 +1,6 @@
 import 'package:yaspo_mobile/enums/permission.dart';
 
-class Staff{
+class Staff {
   final String id;
   final String name;
   final String email;
@@ -27,8 +27,7 @@ class Staff{
     );
   }
 
-
   factory Staff.empty() {
-    return Staff(id: "", name: "" , email: "" , permissions: [] , createdAt: "");
+    return Staff(id: "", name: "", email: "", permissions: [], createdAt: "");
   }
 }

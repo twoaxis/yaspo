@@ -55,7 +55,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
       if (mounted) {
         setState(() {
           titleController.text = fullQuiz.title;
-          timeLimitController.text = fullQuiz.timeLimitInMinutes?.toString() ?? '';
+          timeLimitController.text =
+              fullQuiz.timeLimitInMinutes?.toString() ?? '';
           isPublished = fullQuiz.isPublished;
           startsAt = fullQuiz.startsAt;
           endsAt = fullQuiz.endsAt;
@@ -69,7 +70,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
         setState(() => isLoading = false);
         Navigator.pop(context); // Close if failed
         ScaffoldMessenger.of(context).showSnackBar(
-           const SnackBar(content: Text('Failed to load quiz details')),
+          const SnackBar(content: Text('Failed to load quiz details')),
         );
       }
     }
@@ -77,7 +78,9 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
 
   void _updateDateControllers() {
     if (startsAt != null) {
-      startsAtController.text = DateFormat('dd/MM/yyyy HH:mm').format(startsAt!);
+      startsAtController.text = DateFormat(
+        'dd/MM/yyyy HH:mm',
+      ).format(startsAt!);
     }
     if (endsAt != null) {
       endsAtController.text = DateFormat('dd/MM/yyyy HH:mm').format(endsAt!);
@@ -94,7 +97,9 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
   }
 
   Future<void> _pickDateTime(bool isStart) async {
-    var initial = isStart ? (startsAt ?? DateTime.now()) : (endsAt ?? DateTime.now());
+    var initial = isStart
+        ? (startsAt ?? DateTime.now())
+        : (endsAt ?? DateTime.now());
     var date = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -111,7 +116,13 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
     );
     if (time == null) return;
 
-    var result = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    var result = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
 
     setState(() {
       if (isStart) {
@@ -126,9 +137,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
   Future<void> _addOrEditQuestion({Question? question, int? index}) async {
     var result = await Navigator.push<Question>(
       context,
-      MaterialPageRoute(
-        builder: (_) => AddQuestionScreen(question: question),
-      ),
+      MaterialPageRoute(builder: (_) => AddQuestionScreen(question: question)),
     );
 
     if (result != null) {
@@ -145,16 +154,22 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
   Future<void> _submit() async {
     if (!formKey.currentState!.validate()) return;
     if (startsAt == null || endsAt == null) {
-       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dates are required')));
-       return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Dates are required')));
+      return;
     }
     if (endsAt!.isBefore(startsAt!)) {
-       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('End date must be after start date')));
-       return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('End date must be after start date')),
+      );
+      return;
     }
     if (questions.isEmpty) {
-       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('At least one question is required')));
-       return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('At least one question is required')),
+      );
+      return;
     }
 
     setState(() => isSubmitting = true);
@@ -187,7 +202,9 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           duration: const Duration(seconds: 3),
           icon: Icons.check_circle_outline,
           iconColor: Theme.of(context).colorScheme.tertiary,
-          text: widget.quiz == null ? 'Quiz created successfully' : 'Quiz updated successfully',
+          text: widget.quiz == null
+              ? 'Quiz created successfully'
+              : 'Quiz updated successfully',
           onComplete: (_) {
             Navigator.pop(context, true); // Return true to signal refresh
           },
@@ -221,7 +238,10 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: fullscreenSpacing,
+                vertical: 12,
+              ),
               child: Row(
                 children: [
                   IconButton(
@@ -246,7 +266,9 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: fullscreenSpacing,
+                ),
                 child: Form(
                   key: formKey,
                   child: Column(
@@ -257,7 +279,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         hintText: 'Midterm Exam',
                         controller: titleController,
                         textInputAction: TextInputAction.next,
-                        validator: (val) => val!.trim().isEmpty ? 'Title is required' : null,
+                        validator: (val) =>
+                            val!.trim().isEmpty ? 'Title is required' : null,
                       ),
                       const SizedBox(height: 20),
                       ThemedInputField(
@@ -268,7 +291,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         readonly: true,
                         suffixIcon: Icons.calendar_today,
                         ontap: () => _pickDateTime(true),
-                        validator: (val) => val!.trim().isEmpty ? 'Required' : null,
+                        validator: (val) =>
+                            val!.trim().isEmpty ? 'Required' : null,
                       ),
                       const SizedBox(height: 20),
                       ThemedInputField(
@@ -279,7 +303,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         readonly: true,
                         suffixIcon: Icons.calendar_today,
                         ontap: () => _pickDateTime(false),
-                        validator: (val) => val!.trim().isEmpty ? 'Required' : null,
+                        validator: (val) =>
+                            val!.trim().isEmpty ? 'Required' : null,
                       ),
                       const SizedBox(height: 20),
                       ThemedInputField(
@@ -289,16 +314,20 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         textInputAction: TextInputAction.done,
                         keyboardType: TextInputType.number,
                         validator: (val) {
-                           if (val!.trim().isEmpty) return 'Required';
-                           if (int.tryParse(val) == null) return 'Must be a number';
-                           return null;
+                          if (val!.trim().isEmpty) return 'Required';
+                          if (int.tryParse(val) == null) {
+                            return 'Must be a number';
+                          }
+                          return null;
                         },
                       ),
                       const SizedBox(height: 10),
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         controlAffinity: ListTileControlAffinity.leading,
-                        activeColor: Theme.of(context).colorScheme.primary.withAlpha(204),
+                        activeColor: Theme.of(
+                          context,
+                        ).colorScheme.primary.withAlpha(204),
                         checkColor: Theme.of(context).colorScheme.surface,
                         title: Text(
                           "Published",
@@ -337,26 +366,33 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: questions.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 12),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           var q = questions[index];
                           return Container(
                             decoration: BoxDecoration(
-                              border: Border.all(color: Theme.of(context).colorScheme.outline),
+                              border: Border.all(
+                                color: Theme.of(context).colorScheme.outline,
+                              ),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: ListTile(
                               title: Text(q.title),
                               subtitle: Text('${q.points} points'),
                               trailing: IconButton(
-                                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                ),
                                 onPressed: () {
                                   setState(() {
                                     questions.removeAt(index);
                                   });
                                 },
                               ),
-                              onTap: () => _addOrEditQuestion(question: q, index: index),
+                              onTap: () =>
+                                  _addOrEditQuestion(question: q, index: index),
                             ),
                           );
                         },

@@ -1,60 +1,60 @@
 import authenticatedAxios from "../lib/authenticated-client";
 
 class QuizzesService {
-	async getQuizzes() {
-		const response = await authenticatedAxios.get("/quizzes");
+	async getQuizzes(classId = 'single') {
+		const response = await authenticatedAxios.get(`/classes/${classId}/quizzes`);
 		return response.data;
 	}
 
-	async createQuiz(data) {
-		const response = await authenticatedAxios.put("/quizzes", data);
+	async createQuiz(data, classId = 'single') {
+		const response = await authenticatedAxios.put(`/classes/${classId}/quizzes`, data);
 		return response.data;
 	}
 
-	async getQuiz(id) {
-		const response = await authenticatedAxios.get(`/quizzes/${id}`);
+	async getQuiz(id, classId = 'single') {
+		const response = await authenticatedAxios.get(`/classes/${classId}/quizzes/${id}`);
 		return response.data;
 	}
 
-	async updateQuiz(id, data) {
-		const response = await authenticatedAxios.patch(`/quizzes/${id}`, data);
+	async updateQuiz(id, data, classId = 'single') {
+		const response = await authenticatedAxios.patch(`/classes/${classId}/quizzes/${id}`, data);
 		return response.data;
 	}
 
-	async deleteQuiz(id) {
-		const response = await authenticatedAxios.delete(`/quizzes/${id}`);
+	async deleteQuiz(id, classId = 'single') {
+		const response = await authenticatedAxios.delete(`/classes/${classId}/quizzes/${id}`);
 		return response.data;
 	}
 
-	async getSubmissions(id) {
-		const response = await authenticatedAxios.get(`/quizzes/${id}/submissions`);
+	async getSubmissions(id, classId = 'single') {
+		const response = await authenticatedAxios.get(`/classes/${classId}/quizzes/${id}/submissions`);
 		return response.data;
 	}
 
-	async getSubmissionDetails(id, submissionId) {
-		const response = await authenticatedAxios.get(`/quizzes/${id}/submissions/${submissionId}`);
+	async getSubmissionDetails(id, submissionId, classId = 'single') {
+		const response = await authenticatedAxios.get(`/classes/${classId}/quizzes/${id}/submissions/${submissionId}`);
 		return response.data;
 	}
 
-	async getAverageScore(id) {
-		const response = await authenticatedAxios.get(`/quizzes/${id}/average-score`);
+	async getAverageScore(id, classId = 'single') {
+		const response = await authenticatedAxios.get(`/classes/${classId}/quizzes/${id}/average-score`);
 		return response.data;
 	}
 
-	async startQuiz(id) {
-		const response = await authenticatedAxios.post(`/quizzes/${id}/start`);
+	async startQuiz(id, classId = 'single') {
+		const response = await authenticatedAxios.post(`/classes/${classId}/quizzes/${id}/start`);
 		return response.data;
 	}
 
-	async submitQuiz(id, answers) {
-		const response = await authenticatedAxios.post(`/quizzes/${id}/submit`, {
+	async submitQuiz(id, answers, classId = 'single') {
+		const response = await authenticatedAxios.post(`/classes/${classId}/quizzes/${id}/submit`, {
 			answers,
 		});
 		return response.data;
 	}
 
-	async getQuizScore(id) {
-		const response = await authenticatedAxios.get(`/quizzes/${id}/score`);
+	async getQuizScore(id, classId = 'single') {
+		const response = await authenticatedAxios.get(`/classes/${classId}/quizzes/${id}/score`);
 		return response.data;
 	}
 }

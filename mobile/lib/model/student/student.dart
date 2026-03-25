@@ -15,8 +15,8 @@ class Student {
     return Student(
       id: json['id'],
       name: json['name'],
-      email: json['email'] ,
-      createdAt: json['created_at'] ,
+      email: json['email'],
+      createdAt: json['created_at'],
     );
   }
 

@@ -127,8 +127,8 @@ class _MyAppState extends State<MyApp> {
       await GetIt.I<TokenStorageService>().clearTokens();
 
       if (mounted) context.read<UserCubit>().setUserModel(null);
-    } catch (_) {}
-    finally {
+    } catch (_) {
+    } finally {
       setState(() {
         isLoading = false;
       });

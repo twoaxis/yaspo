@@ -123,7 +123,8 @@ class RecordWidget extends StatelessWidget {
                       Navigator.pop(modalContext);
                       var result = await showCustomDialog(
                         context: context,
-                        title: "Are you sure you want to delete this student's grade?",
+                        title:
+                            "Are you sure you want to delete this student's grade?",
                         message: "This action cannot be undone.",
                         confirmText: "Delete",
                       );
@@ -192,7 +193,10 @@ class RecordWidget extends StatelessWidget {
             const SizedBox(width: 17),
             Expanded(
               child: Text(
-                context.read<StudentCubit>().getStudentById(record.studentId)!.name,
+                context
+                    .read<StudentCubit>()
+                    .getStudentById(record.studentId)!
+                    .name,
                 style: TextStyle(
                   fontSize: 16,
                   color: Theme.of(context).colorScheme.onSurface,

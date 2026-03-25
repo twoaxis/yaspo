@@ -3,6 +3,7 @@ using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
+using Application.DTOs.Tenant;
 using Domain.Interfaces;
 using Moq;
 using System.Runtime.InteropServices.Marshalling;
@@ -39,11 +40,12 @@ public class AnnouncementServiceTests
 		string testAuthorId = "Test Author ID";
 		string testAuthorName = "Test Author Name";
 
+        _mockClassRepository.Setup(r => r.GetClassById(testClassId, testTenantId)).ReturnsAsync(new Class(testClassId, testClassName, testTenantId));
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class(testClassId, testClassName, testTenantId)
 			]);
 
-		string uuid = await _announcementService.CreateSingleClassAnnouncement(testTenantId, testContent, testAuthorId, testAuthorName);
+		string uuid = await _announcementService.CreateSingleClassAnnouncement(new TokenTenantDTO { Id = testTenantId, Type = TenantType.SINGLE_CLASS }, "single", testContent, testAuthorId, testAuthorName);
 
 		_mockClassRepository.Verify(r => r.GetAllClassesByTenantId(testTenantId), Times.Once);
 
@@ -75,13 +77,14 @@ public class AnnouncementServiceTests
 			new("test announcement ID", testContent, testClassId, testAuthorId, DateTime.UtcNow) { Author = new("id1", "Existing User 1", "test1@example.com", "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) }
 		};
 
+        _mockClassRepository.Setup(r => r.GetClassById(testClassId, testTenantId)).ReturnsAsync(new Class(testClassId, testClassName, testTenantId));
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class(testClassId, testClassName, testContent)
 			]);
 
 		_mockAnnouncementRepository.Setup(r => r.GetAnnouncementsByClassId(testClassId)).ReturnsAsync(mockAnnouncements);
 
-		var announcements = await _announcementService.GetSingleClassAnnouncements(testTenantId);
+		var announcements = await _announcementService.GetSingleClassAnnouncements(new TokenTenantDTO { Id = testTenantId, Type = TenantType.SINGLE_CLASS }, "single");
 
 		_mockClassRepository.Verify(r => r.GetAllClassesByTenantId(testTenantId), Times.Once);
 		_mockAnnouncementRepository.Verify(r => r.GetAnnouncementsByClassId(testClassId), Times.Once);
@@ -99,6 +102,7 @@ public class AnnouncementServiceTests
 		string testClassName = "Test Class Name";
 		string testContent = "Test Announcement";
 
+        _mockClassRepository.Setup(r => r.GetClassById(testClassId, testTenantId)).ReturnsAsync(new Class(testClassId, testClassName, testTenantId));
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class(testClassId, testClassName, testTenantId)
 			]);
@@ -107,7 +111,7 @@ public class AnnouncementServiceTests
 			new Announcement(testAnnouncementId, testContent, "Different Class Id", "", DateTime.UtcNow)
 			);
 
-		await Assert.ThrowsAsync<InvalidClassException>(() => _announcementService.DeleteSingleClassAnnouncement(testTenantId, testAnnouncementId));
+		await Assert.ThrowsAsync<InvalidClassException>(() => _announcementService.DeleteSingleClassAnnouncement(new TokenTenantDTO { Id = testTenantId, Type = TenantType.SINGLE_CLASS }, "single", testAnnouncementId));
 
 	}
 
@@ -120,6 +124,7 @@ public class AnnouncementServiceTests
 		string testClassName = "Test Class Name";
 		string testContent = "Test Announcement";
 
+        _mockClassRepository.Setup(r => r.GetClassById(testClassId, testTenantId)).ReturnsAsync(new Class(testClassId, testClassName, testTenantId));
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class(testClassId, testClassName, testTenantId)
 			]);
@@ -128,7 +133,7 @@ public class AnnouncementServiceTests
 			new Announcement(testAnnouncementId, testContent, testClassId, "", DateTime.UtcNow)
 			);
 
-		await _announcementService.DeleteSingleClassAnnouncement(testTenantId, testAnnouncementId);
+		await _announcementService.DeleteSingleClassAnnouncement(new TokenTenantDTO { Id = testTenantId, Type = TenantType.SINGLE_CLASS }, "single", testAnnouncementId);
 
 		_mockAnnouncementRepository.Verify(r => r.DeleteAnnouncement(testAnnouncementId), Times.Once);
 

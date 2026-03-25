@@ -3,18 +3,26 @@ import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/submission.dart';
 
 abstract class QuizService {
-  Future<List<Quiz>> getQuizzes();
-  Future<Quiz> getQuiz(String id);
-  Future<List<Submission>> getSubmissions(String quizId);
-  Future<SubmissionDetail> getSubmission(String quizId, String submissionId);
+  Future<List<Quiz>> getQuizzes([String classId = 'single']);
+  Future<Quiz> getQuiz(String id, [String classId = 'single']);
+  Future<List<Submission>> getSubmissions(
+    String quizId, [
+    String classId = 'single',
+  ]);
+  Future<SubmissionDetail> getSubmission(
+    String quizId,
+    String submissionId, [
+    String classId = 'single',
+  ]);
   Future<String> createQuiz(
     String title,
     bool isPublished,
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
-    List<Question> questions,
-  );
+    List<Question> questions, [
+    String classId = 'single',
+  ]);
   Future<void> updateQuiz(
     String id,
     String title,
@@ -22,14 +30,19 @@ abstract class QuizService {
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
-    List<Question> questions,
-  );
-  Future<void> deleteQuiz(String id);
+    List<Question> questions, [
+    String classId = 'single',
+  ]);
+  Future<void> deleteQuiz(String id, [String classId = 'single']);
 
   // Student methods
-  Future<Quiz> startQuiz(String quizId);
-  Future<QuizResult> submitQuiz(String quizId, List<Map<String, dynamic>> answers);
-  Future<QuizResult> getScore(String quizId);
+  Future<Quiz> startQuiz(String quizId, [String classId = 'single']);
+  Future<QuizResult> submitQuiz(
+    String quizId,
+    List<Map<String, dynamic>> answers, [
+    String classId = 'single',
+  ]);
+  Future<QuizResult> getScore(String quizId, [String classId = 'single']);
 }
 
 class QuizResult {

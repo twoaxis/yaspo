@@ -3,6 +3,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
+using Application.DTOs.Tenant;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,25 +13,25 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class QuizService(IQuizRepository quizRepository ,IClassRepository classRepository)
+public class QuizService(IQuizRepository quizRepository ,IClassRepository classRepository) : BaseClassService(classRepository)
 {
     private readonly IQuizRepository _quizRepository = quizRepository;
-    private readonly IClassRepository _classRepository = classRepository;
-    public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(string tenantId, UserType userType, string? studentId = null)
-    {
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-        string classId = classes[0].Id;
 
-		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(classId);
+    public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(TokenTenantDTO tenant, string classId, UserType userType, string? studentId = null)
+    {
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+
+
+		ICollection<Quiz> quizzes = await _quizRepository.GetAllQuizzes(resolvedClassId);
 
         List<string> takenQuizIds = [];
         if (!string.IsNullOrEmpty(studentId))
         {
-             var submissions = await _quizRepository.GetStudentSubmissions(studentId, classId);
-             takenQuizIds = submissions.Select(s => s.QuizId).ToList();
+             var submissions = await _quizRepository.GetStudentSubmissions(studentId, resolvedClassId);
+             takenQuizIds = submissions?.Select(s => s.QuizId).ToList() ?? new List<string>();
         }
 
-		var quizDtos = quizzes.Select(q => new QuizResponseDto
+		var quizDtos = (quizzes ?? new List<Quiz>()).Select(q => new QuizResponseDto
 		{
 			Id = q.Id,
 			Title = q.Title,
@@ -46,11 +47,11 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
     }
 
-    public async Task<QuizDto> GetQuizById(string quizId , string tenantId)
+    public async Task<QuizDto> GetQuizById(TokenTenantDTO tenant, string classId, string quizId)
     {
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		var quiz = await _quizRepository.GetQuizById(quizId , classes[0].Id) ?? throw new QuizNotFoundException();
+		var quiz = await _quizRepository.GetQuizById(quizId , resolvedClassId) ?? throw new QuizNotFoundException();
 
 		var quizDto = new QuizDto
         {
@@ -78,13 +79,13 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         return quizDto;
     }
 
-    public async Task<string> CreateQuiz(string tenantId, string educatorId, QuizRequestDto request)
+    public async Task<string> CreateQuiz(TokenTenantDTO tenant, string classId, string educatorId, QuizRequestDto request)
     {
 
 		if (request.TimeLimitInMinutes <= 0)
 			throw new OutOfRangeException();
 
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
         var uuid = Guid.NewGuid().ToString();
 
@@ -130,17 +131,17 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			throw new InvalidOperationException();
 		}
 
-		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, classes[0].Id, questions);
+		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, resolvedClassId, questions);
 
 		return uuid;
     }
 
-    public async Task UpdateQuiz(string tenantId, string quizId, UpdateQuizRequestDto request)
+    public async Task UpdateQuiz(TokenTenantDTO tenant, string classId, string quizId, UpdateQuizRequestDto request)
     {
         var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		if (classes[0].Id != existingQuiz.ClassId)
+		if (resolvedClassId != existingQuiz.ClassId)
 			throw new InvalidTenantException();
 
         if (existingQuiz.IsPublished || existingQuiz.Questions.Count == 0)
@@ -199,17 +200,17 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
     }
 
-	public async Task<QuizSessionResponseDto> StartQuiz(string tenantId, string studentId, string quizId)
+	public async Task<QuizSessionResponseDto> StartQuiz(TokenTenantDTO tenant, string classId, string studentId, string quizId)
 	{
 		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 			
-		if (classes[0].Id != quiz.ClassId)
+		if (resolvedClassId != quiz.ClassId)
 		{
 			throw new InvalidTenantException();
 		}
 
-        var submissions = await _quizRepository.GetStudentSubmissions(studentId, classes[0].Id);
+        var submissions = await _quizRepository.GetStudentSubmissions(studentId, resolvedClassId);
         if (submissions.Any(s => s.QuizId == quizId))
         {
             throw new InvalidOperationException();
@@ -246,12 +247,12 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		};
 	}
 
-	public async Task<QuizResultDto> SubmitQuiz(string tenantId, string studentId, string quizId, List<QuizSubmissionAnswerDto> answers)
+	public async Task<QuizResultDto> SubmitQuiz(TokenTenantDTO tenant, string classId, string studentId, string quizId, List<QuizSubmissionAnswerDto> answers)
 	{
 		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		if (classes[0].Id != quiz.ClassId)
+		if (resolvedClassId != quiz.ClassId)
 		{
 			throw new InvalidTenantException();
 		}
@@ -294,17 +295,17 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         };
 	}
 
-    public async Task<QuizResultDto> GetQuizScore(string tenantId, string studentId, string quizId)
+    public async Task<QuizResultDto> GetQuizScore(TokenTenantDTO tenant, string classId, string studentId, string quizId)
     {
         var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
-        var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+        var resolvedClassId = await ResolveClassId(tenant, classId);
 
-        if (classes[0].Id != quiz.ClassId)
+        if (resolvedClassId != quiz.ClassId)
         {
              throw new InvalidTenantException();
         }
 
-        var submissions = await _quizRepository.GetStudentSubmissions(studentId, classes[0].Id);
+        var submissions = await _quizRepository.GetStudentSubmissions(studentId, resolvedClassId);
         var submission = submissions.FirstOrDefault(s => s.QuizId == quizId);
 
         if (submission == null)
@@ -319,13 +320,13 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
         };
     }
 
-    public async Task DeleteQuiz(string quizId, string tenantId)
+    public async Task DeleteQuiz(TokenTenantDTO tenant, string classId, string quizId)
     {
 		var existingQuiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
 
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		if (classes[0].Id != existingQuiz.ClassId)
+		if (resolvedClassId != existingQuiz.ClassId)
 		{
 			throw new InvalidTenantException();
 		}
@@ -333,12 +334,12 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		await _quizRepository.DeleteQuiz(quizId);
     }
 
-	public async Task<List<QuizSubmissionListItemDto>> GetSubmissionsForQuiz(string quizId, string tenantId)
+	public async Task<List<QuizSubmissionListItemDto>> GetSubmissionsForQuiz(TokenTenantDTO tenant, string classId, string quizId)
 	{
 		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		if (classes[0].Id != quiz.ClassId)
+		if (resolvedClassId != quiz.ClassId)
 		{
 			throw new InvalidTenantException();
 		}
@@ -356,7 +357,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		}).ToList();
 	}
 
-	public async Task<QuizSubmissionDetailDto> GetSubmissionDetails(string submissionId, string quizId, string tenantId)
+	public async Task<QuizSubmissionDetailDto> GetSubmissionDetails(TokenTenantDTO tenant, string classId, string quizId, string submissionId)
 	{
 		var submission = await _quizRepository.GetSubmissionById(submissionId) ?? throw new QuizNotFoundException();
 
@@ -372,8 +373,8 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 			throw new QuizNotFoundException();
 		}
 
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		if (classes[0].Id != quiz.ClassId)
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+		if (resolvedClassId != quiz.ClassId)
 		{
 			throw new InvalidTenantException();
 		}
@@ -394,12 +395,12 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 		};
 	}
 
-	public async Task<double> GetQuizAverageScore(string quizId, string tenantId)
+	public async Task<double> GetQuizAverageScore(TokenTenantDTO tenant, string classId, string quizId)
 	{
 		var quiz = await _quizRepository.GetQuizById(quizId) ?? throw new QuizNotFoundException();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var resolvedClassId = await ResolveClassId(tenant, classId);
 
-		if (classes[0].Id != quiz.ClassId)
+		if (resolvedClassId != quiz.ClassId)
 		{
 			throw new InvalidTenantException();
 		}

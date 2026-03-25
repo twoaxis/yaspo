@@ -112,17 +112,17 @@ void main() {
     await tester.pump();
 
     await tester.tap(find.widgetWithText(PrimaryButton, 'Post Announcement'));
-    
+
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
     verify(
       mockAnnouncementService.addAnnouncement(userName, announcementContent),
     ).called(1);
-    
+
     expect(find.text('Failed to add announcement'), findsOneWidget);
     expect(find.byType(AddAnnouncementScreen), findsOneWidget);
-    
+
     await tester.pumpAndSettle();
     expect(find.text('Failed to add announcement'), findsNothing);
   });

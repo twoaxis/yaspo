@@ -11,7 +11,7 @@ using Api.Filters;
 
 namespace Api.Controllers;
 
-[Route("announcements")]
+[Route("classes/{classId}/announcements")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
 public class AnnouncementController(AnnouncementService announcementService) : ControllerBase
@@ -21,7 +21,7 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	[HttpPut] 
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")] 
-	public async Task<IActionResult> CreateSingleClassAnnouncement([FromBody] CreateAnnouncementDTO request)
+	public async Task<IActionResult> CreateSingleClassAnnouncement([FromRoute] string classId, [FromBody] CreateAnnouncementDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -30,7 +30,7 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 			return BadRequest(ModelState);
 		}
 
-		var id = await _announcementService.CreateSingleClassAnnouncement(tenant!.Id, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
+		var id = await _announcementService.CreateSingleClassAnnouncement(tenant!, classId, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
 
 		return StatusCode(StatusCodes.Status201Created, new {
 			id
@@ -39,11 +39,11 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 
 	[HttpGet]
 	[Authorize(Policy = "RequireStudentOrEducator")]
-	public async Task<IActionResult> GetSingleClassAnnouncements()
+	public async Task<IActionResult> GetSingleClassAnnouncements([FromRoute] string classId)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		var announcements = await _announcementService.GetSingleClassAnnouncements(tenant!.Id);
+		var announcements = await _announcementService.GetSingleClassAnnouncements(tenant!, classId);
 
 		return Ok(announcements);
 	}
@@ -51,13 +51,13 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	[HttpDelete("{id}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
-	public async Task<IActionResult> DeleteAnnouncement([FromRoute] string id)
+	public async Task<IActionResult> DeleteAnnouncement([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
 		try
 		{
-			await _announcementService.DeleteSingleClassAnnouncement(tenant!.Id, id);
+			await _announcementService.DeleteSingleClassAnnouncement(tenant!, classId, id);
 
 			return NoContent();
 		}

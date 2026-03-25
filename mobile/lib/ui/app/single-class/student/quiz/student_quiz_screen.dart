@@ -64,9 +64,7 @@ class _StudentQuizScreenState extends State<StudentQuizScreen> {
     return BlocProvider.value(
       value: _quizCubit,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Quizzes'),
-        ),
+        appBar: AppBar(title: const Text('Quizzes')),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
@@ -98,43 +96,59 @@ Please try again later.''');
           return _buildMessage("No quizzes available.");
         }
 
-        final now = DateTime.now();
-        final upcomingQuizzes = quizzes.where((q) => !(q.hasTaken ?? false) && (q.endsAt == null || q.endsAt!.isAfter(now))).toList();
-        final completedQuizzes = quizzes.where((q) => q.hasTaken ?? false).toList();
-        final missedQuizzes = quizzes.where((q) => !(q.hasTaken ?? false) && q.endsAt != null && q.endsAt!.isBefore(now)).toList();
+        var now = DateTime.now();
+        var upcomingQuizzes = quizzes
+            .where(
+              (q) =>
+                  !(q.hasTaken ?? false) &&
+                  (q.endsAt == null || q.endsAt!.isAfter(now)),
+            )
+            .toList();
+        var completedQuizzes = quizzes
+            .where((q) => q.hasTaken ?? false)
+            .toList();
+        var missedQuizzes = quizzes
+            .where(
+              (q) =>
+                  !(q.hasTaken ?? false) &&
+                  q.endsAt != null &&
+                  q.endsAt!.isBefore(now),
+            )
+            .toList();
 
         return ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
             if (upcomingQuizzes.isNotEmpty) ...[
               const SectionHeader(title: 'Upcoming Quizzes'),
-              ...upcomingQuizzes.map((q) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: QuizCard(
-                  quiz: q,
-                  onTap: () => _onQuizTap(context, q),
+              ...upcomingQuizzes.map(
+                (q) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: QuizCard(quiz: q, onTap: () => _onQuizTap(context, q)),
                 ),
-              )),
+              ),
             ],
             if (completedQuizzes.isNotEmpty) ...[
               const SectionHeader(title: 'Completed Quizzes'),
-              ...completedQuizzes.map((q) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: QuizCard(
-                  quiz: q,
-                  onTap: () => _onQuizTap(context, q),
+              ...completedQuizzes.map(
+                (q) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: QuizCard(quiz: q, onTap: () => _onQuizTap(context, q)),
                 ),
-              )),
+              ),
             ],
             if (missedQuizzes.isNotEmpty) ...[
               const SectionHeader(title: 'Missed Quizzes'),
-              ...missedQuizzes.map((q) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: QuizCard(
-                  quiz: q,
-                  onTap: () => {}, // Disable tapping for missed quizzes if they can't be taken
+              ...missedQuizzes.map(
+                (q) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: QuizCard(
+                    quiz: q,
+                    onTap: () =>
+                        {}, // Disable tapping for missed quizzes if they can't be taken
+                  ),
                 ),
-              )),
+              ),
             ],
           ],
         );
@@ -147,15 +161,14 @@ Please try again later.''');
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => QuizResultScreen(quizId: quiz.id, quizTitle: quiz.title),
+          builder: (context) =>
+              QuizResultScreen(quizId: quiz.id, quizTitle: quiz.title),
         ),
       );
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => QuizSessionScreen(quiz: quiz),
-        ),
+        MaterialPageRoute(builder: (context) => QuizSessionScreen(quiz: quiz)),
       ).then((_) => fetchQuizzes());
     }
   }
@@ -172,7 +185,9 @@ Please try again later.''');
                 message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.5),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),

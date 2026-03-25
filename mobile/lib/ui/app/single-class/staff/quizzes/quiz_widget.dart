@@ -3,11 +3,7 @@ import 'package:yaspo_mobile/model/quiz/quiz.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/quiz_details_screen.dart';
 
 class QuizWidget extends StatelessWidget {
-  const QuizWidget({
-    super.key,
-    required this.quiz,
-    required this.onRefresh,
-  });
+  const QuizWidget({super.key, required this.quiz, required this.onRefresh});
 
   final Quiz quiz;
   final VoidCallback onRefresh;
@@ -18,9 +14,7 @@ class QuizWidget extends StatelessWidget {
       onTap: () async {
         var result = await Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => QuizDetailsScreen(quiz: quiz),
-          ),
+          MaterialPageRoute(builder: (_) => QuizDetailsScreen(quiz: quiz)),
         );
         if (result == true) {
           onRefresh();
@@ -56,7 +50,9 @@ class QuizWidget extends StatelessWidget {
                       '${quiz.questionsCount ?? 0} Questions • ${quiz.totalPoints} Points',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -77,7 +73,9 @@ class QuizWidget extends StatelessWidget {
               Icon(
                 Icons.arrow_forward_ios,
                 size: 16,
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.5),
               ),
             ],
           ),

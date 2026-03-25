@@ -42,10 +42,10 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
     setState(() {
       isButtonEnabled =
           assignmentController.text.trim().isNotEmpty &&
-              descriptionController.text.trim().isNotEmpty &&
-              dueDateController.text.trim().isNotEmpty &&
-              totalMarksController.text.trim().isNotEmpty &&
-              _selectedDueDate != null;
+          descriptionController.text.trim().isNotEmpty &&
+          dueDateController.text.trim().isNotEmpty &&
+          totalMarksController.text.trim().isNotEmpty &&
+          _selectedDueDate != null;
     });
   }
 
@@ -88,7 +88,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
     if (picked != null) {
       _selectedDueDate = picked;
       dueDateController.text =
-      '${picked.day.toString().padLeft(2, '0')}/'
+          '${picked.day.toString().padLeft(2, '0')}/'
           '${picked.month.toString().padLeft(2, '0')}/'
           '${picked.year}';
       checkInput();
@@ -214,7 +214,9 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(context).colorScheme.primary.withAlpha(204),
+                          activeColor: Theme.of(
+                            context,
+                          ).colorScheme.primary.withAlpha(204),
                           checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Visible",

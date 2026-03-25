@@ -33,7 +33,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
 
   Future<void> _startQuizSession() async {
     try {
-      final quizData = await GetIt.I<QuizService>().startQuiz(widget.quiz.id);
+      var quizData = await GetIt.I<QuizService>().startQuiz(widget.quiz.id);
       if (mounted) {
         setState(() {
           _sessionCubit = QuizSessionCubit(quizData);
@@ -56,7 +56,7 @@ $e''');
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
-      final diff = _endTime.difference(DateTime.now().toUtc());
+      var diff = _endTime.difference(DateTime.now().toUtc());
       if (diff.isNegative) {
         _timer?.cancel();
         _submitQuiz();
@@ -80,12 +80,14 @@ $e''');
 
     _sessionCubit.setSubmitting(true);
     try {
-      final answers = _sessionCubit.state.answers.entries.map((e) => {
-        'questionId': e.key,
-        'selectedAnswerIndex': e.value,
-      }).toList();
+      var answers = _sessionCubit.state.answers.entries
+          .map((e) => {'questionId': e.key, 'selectedAnswerIndex': e.value})
+          .toList();
 
-      final result = await GetIt.I<QuizService>().submitQuiz(widget.quiz.id, answers);
+      var result = await GetIt.I<QuizService>().submitQuiz(
+        widget.quiz.id,
+        answers,
+      );
 
       if (mounted) {
         Navigator.pushReplacement(
@@ -154,22 +156,32 @@ $e''');
         canPop: false,
         onPopInvokedWithResult: (didPop, result) async {
           if (didPop) return;
-          final shouldPop = await showDialog<bool>(
+          var shouldPop = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
               title: const Text('Discard Quiz?'),
-              content: const Text('Leaving now will not submit your answers. Are you sure?'),
+              content: const Text(
+                'Leaving now will not submit your answers. Are you sure?',
+              ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
                 TextButton(
-                  onPressed: () => Navigator.pop(context, true), 
-                  child: Text('Leave', style: TextStyle(color: Theme.of(context).colorScheme.error))
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    'Leave',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ),
               ],
             ),
           );
           if (shouldPop ?? false) {
-             if (context.mounted) Navigator.pop(context);
+            if (context.mounted) Navigator.pop(context);
           }
         },
         child: Scaffold(
@@ -181,8 +193,10 @@ $e''');
                 Text(
                   _formatDuration(_timeLeft),
                   style: TextStyle(
-                    fontSize: 14, 
-                    color: _timeLeft.inMinutes < 1 ? Colors.red : Theme.of(context).colorScheme.primary,
+                    fontSize: 14,
+                    color: _timeLeft.inMinutes < 1
+                        ? Colors.red
+                        : Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -197,7 +211,8 @@ $e''');
           ),
           body: BlocBuilder<QuizSessionCubit, QuizSessionState>(
             builder: (context, state) {
-              final question = state.quiz.questions![state.currentQuestionIndex];
+              var question =
+                  state.quiz.questions![state.currentQuestionIndex];
               return Padding(
                 padding: const EdgeInsets.all(24.0),
                 child: Column(
@@ -206,37 +221,48 @@ $e''');
                     Text(
                       'Question ${state.currentQuestionIndex + 1} / ${state.quiz.questions!.length}',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.6),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       question.title,
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     const SizedBox(height: 32),
                     Expanded(
                       child: ListView.separated(
                         itemCount: question.answers.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 16),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 16),
                         itemBuilder: (context, index) {
-                          final answer = question.answers[index];
-                          final isSelected = state.answers[question.id] == index;
+                          var answer = question.answers[index];
+                          var isSelected =
+                              state.answers[question.id] == index;
                           return InkWell(
-                            onTap: () => _sessionCubit.answerQuestion(question.id!, index),
+                            onTap: () => _sessionCubit.answerQuestion(
+                              question.id!,
+                              index,
+                            ),
                             child: Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: isSelected 
-                                      ? Theme.of(context).colorScheme.primary 
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.primary
                                       : Theme.of(context).colorScheme.outline,
                                   width: isSelected ? 2 : 1,
                                 ),
-                                color: isSelected 
-                                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+                                color: isSelected
+                                    ? Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.1)
                                     : null,
                               ),
                               child: Row(
@@ -245,7 +271,11 @@ $e''');
                                     String.fromCharCode(65 + index),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      color: isSelected ? Theme.of(context).colorScheme.primary : null,
+                                      color: isSelected
+                                          ? Theme.of(
+                                              context,
+                                            ).colorScheme.primary
+                                          : null,
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -270,7 +300,8 @@ $e''');
   }
 
   Widget _buildNavigationButtons(QuizSessionState state) {
-    final isLast = state.currentQuestionIndex == state.quiz.questions!.length - 1;
+    var isLast =
+        state.currentQuestionIndex == state.quiz.questions!.length - 1;
     return Row(
       children: [
         if (state.currentQuestionIndex > 0)
@@ -279,7 +310,9 @@ $e''');
               onPressed: _sessionCubit.previousQuestion,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, 50),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: const Text('Previous'),
             ),
@@ -287,7 +320,9 @@ $e''');
         if (state.currentQuestionIndex > 0) const SizedBox(width: 16),
         Expanded(
           child: PrimaryButton(
-            text: isLast ? (state.submitting ? 'Submitting...' : 'Submit') : 'Next',
+            text: isLast
+                ? (state.submitting ? 'Submitting...' : 'Submit')
+                : 'Next',
             enabled: !state.submitting,
             onPressed: isLast ? _submitQuiz : _sessionCubit.nextQuestion,
           ),
@@ -310,20 +345,29 @@ $e''');
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Jump to Question', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Jump to Question',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 20),
                     GridView.builder(
                       shrinkWrap: true,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 5,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 5,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10,
+                          ),
                       itemCount: state.quiz.questions!.length,
                       itemBuilder: (context, index) {
-                        final questionId = state.quiz.questions![index].id;
-                        final isAnswered = state.answers.containsKey(questionId);
-                        final isCurrent = state.currentQuestionIndex == index;
+                        var questionId = state.quiz.questions![index].id;
+                        var isAnswered = state.answers.containsKey(
+                          questionId,
+                        );
+                        var isCurrent = state.currentQuestionIndex == index;
                         return InkWell(
                           onTap: () {
                             _sessionCubit.goToQuestion(index);
@@ -332,11 +376,14 @@ $e''');
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
-                              color: isCurrent 
-                                  ? Theme.of(context).colorScheme.primary 
-                                  : (isAnswered 
-                                      ? Theme.of(context).colorScheme.primaryContainer 
-                                      : Theme.of(context).colorScheme.outline.withValues(alpha: 0.1)),
+                              color: isCurrent
+                                  ? Theme.of(context).colorScheme.primary
+                                  : (isAnswered
+                                        ? Theme.of(
+                                            context,
+                                          ).colorScheme.primaryContainer
+                                        : Theme.of(context).colorScheme.outline
+                                              .withValues(alpha: 0.1)),
                             ),
                             alignment: Alignment.center,
                             child: Text(
