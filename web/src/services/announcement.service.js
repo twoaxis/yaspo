@@ -1,19 +1,19 @@
 import authenticatedAxios from "../lib/authenticated-client";
 
 class AnnouncementService {
-	async getAnnouncements() {
-		const response = await authenticatedAxios.get("/announcements");
+	async getAnnouncements(classId = 'single') {
+		const response = await authenticatedAxios.get(`/classes/${classId}/announcements`);
 
 		return response.data;
 	}
-	async createAnnouncement(content) {
-		const response = await authenticatedAxios.put("/announcements", {
+	async createAnnouncement(content, classId = 'single') {
+		const response = await authenticatedAxios.put(`/classes/${classId}/announcements`, {
 			content,
 		});
 		return response.data; 
 	}
-	async deleteAnnouncement(id) {
-		await authenticatedAxios.delete(`/announcements/${id}`);
+	async deleteAnnouncement(id, classId = 'single') {
+		await authenticatedAxios.delete(`/classes/${classId}/announcements/${id}`);
 	}
 }
 
