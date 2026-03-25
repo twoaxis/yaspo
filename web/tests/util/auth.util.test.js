@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import sinon from 'sinon';
-import { onLogout, logOut } from '../src/util/auth.util.js';
+import { onLogout, logOut } from '../../src/util/auth.util.js';
 
 describe('auth.util - logOut / onLogout', () => {
 	it('registers and retrieves a logout callback', () => {

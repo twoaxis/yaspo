@@ -1,11 +1,11 @@
 import React, { useContext } from 'react';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import StudentContextProvider from '../src/context/providers/StudentContextProvider.jsx';
-import StudentContext from '../src/context/StudentContext.js';
+import StudentContextProvider from '../../../src/context/providers/StudentContextProvider.jsx';
+import StudentContext from '../../../src/context/StudentContext.js';
 
 // Mock the StudentService
-vi.mock('../src/services/student.service.js', () => {
+vi.mock('../../../src/services/student.service.js', () => {
 	return {
 		default: class MockStudentService {
 			getStudents = vi.fn().mockResolvedValue([{ id: 1, name: 'Alice' }, { id: 2, name: 'Bob' }]);

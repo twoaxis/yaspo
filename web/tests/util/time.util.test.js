@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import sinon from 'sinon';
-import { formatTime } from '../src/util/time.util.js';
+import { formatTime } from '../../src/util/time.util.js';
 
 describe('time.util - formatTime', () => {
 	let clock;

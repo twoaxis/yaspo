@@ -1,8 +1,8 @@
 import React from 'react';
 import { renderHook } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import usePermission from '../src/hooks/usePermission.js';
-import UserContext from '../src/context/UserContext.js';
+import usePermission from '../../src/hooks/usePermission.js';
+import UserContext from '../../src/context/UserContext.js';
 
 describe('usePermission hook', () => {
 
