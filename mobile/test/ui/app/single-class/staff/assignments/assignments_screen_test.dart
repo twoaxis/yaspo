@@ -26,7 +26,11 @@ void main() {
         id: "userId",
         name: "Teacher",
         email: "teacher@example.com",
-        tenant: Tenant(id: "tenantId", name: "Tenant", type: TenantType.SINGLE_CLASS),
+        tenant: Tenant(
+          id: "tenantId",
+          name: "Tenant",
+          type: TenantType.SINGLE_CLASS,
+        ),
         type: UserType.STAFF,
         permissions: [Permission.EDUCATOR],
       ),
@@ -35,11 +39,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<UserCubit>(
         create: (_) => userCubit,
-        child: const MaterialApp(
-          home: Scaffold(
-            body: AssignmentsScreen(),
-          ),
-        ),
+        child: const MaterialApp(home: Scaffold(body: AssignmentsScreen())),
       ),
     );
   }
@@ -49,7 +49,9 @@ void main() {
     GetIt.I.reset();
   });
 
-  testWidgets("Should show assignments from service", (WidgetTester tester) async {
+  testWidgets("Should show assignments from service", (
+    WidgetTester tester,
+  ) async {
     var assignments = [
       Assignment(
         id: "1",
@@ -69,7 +71,9 @@ void main() {
       ),
     ];
 
-    when(mockAssignmentService.getAssignment()).thenAnswer((_) async => assignments);
+    when(
+      mockAssignmentService.getAssignment(),
+    ).thenAnswer((_) async => assignments);
 
     GetIt.I.registerSingleton<AssignmentService>(mockAssignmentService);
 
@@ -92,28 +96,37 @@ void main() {
     expect(find.text("No assignments yet. Create one!"), findsOneWidget);
   });
 
-  testWidgets("Should show error message when service fails", (WidgetTester tester) async {
-    when(mockAssignmentService.getAssignment()).thenThrow(Exception("Failed to load"));
+  testWidgets("Should show error message when service fails", (
+    WidgetTester tester,
+  ) async {
+    when(
+      mockAssignmentService.getAssignment(),
+    ).thenThrow(Exception("Failed to load"));
 
     GetIt.I.registerSingleton<AssignmentService>(mockAssignmentService);
 
     await setupWidget(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text("Failed to load assignments.\nPlease try again later."), findsOneWidget);
+    expect(
+      find.text("Failed to load assignments.\nPlease try again later."),
+      findsOneWidget,
+    );
   });
 
   testWidgets("Should delete assignment", (WidgetTester tester) async {
     var assignment = Assignment(
-        id: "1",
-        title: "Math Homework",
-        description: "Solve problems 1-10",
-        author: "Teacher",
-        maxGrade: 100,
-        dueDate: DateTime.now().add(const Duration(days: 1)).toIso8601String(),
+      id: "1",
+      title: "Math Homework",
+      description: "Solve problems 1-10",
+      author: "Teacher",
+      maxGrade: 100,
+      dueDate: DateTime.now().add(const Duration(days: 1)).toIso8601String(),
     );
 
-    when(mockAssignmentService.getAssignment()).thenAnswer((_) async => [assignment]);
+    when(
+      mockAssignmentService.getAssignment(),
+    ).thenAnswer((_) async => [assignment]);
     when(mockAssignmentService.deleteAssignment("1")).thenAnswer((_) async {});
 
     GetIt.I.registerSingleton<AssignmentService>(mockAssignmentService);

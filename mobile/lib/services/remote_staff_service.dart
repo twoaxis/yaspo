@@ -129,7 +129,7 @@ class RemoteStaffService extends StaffService {
       if (response.statusCode == 200) {
         return Staff.fromJson(response.data);
       }
-    } on DioException catch(e) {
+    } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         throw UserNotFoundException();
       }

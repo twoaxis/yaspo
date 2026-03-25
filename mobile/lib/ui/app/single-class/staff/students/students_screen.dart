@@ -115,10 +115,8 @@ class _StudentsScreenState extends State<StudentsScreen> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: students.length,
-        separatorBuilder: (context, index) => Divider(
-          color: Theme.of(context).colorScheme.outline,
-          height: 2,
-        ),
+        separatorBuilder: (context, index) =>
+            Divider(color: Theme.of(context).colorScheme.outline, height: 2),
         itemBuilder: (context, index) {
           var student = students[index];
           return StudentWidget(

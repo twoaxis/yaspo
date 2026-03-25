@@ -2,7 +2,6 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 
 class RemoteTenantService extends TenantService {
-
   @override
   Future<void> createTenant(String name, String plan) async {
     var response = await authenticatedDio.put(

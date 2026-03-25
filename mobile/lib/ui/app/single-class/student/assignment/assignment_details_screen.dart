@@ -15,7 +15,8 @@ class AssignmentDetailsScreen extends StatefulWidget {
   const AssignmentDetailsScreen({super.key, required this.assignment});
 
   @override
-  State<AssignmentDetailsScreen> createState() => _AssignmentDetailsScreenState();
+  State<AssignmentDetailsScreen> createState() =>
+      _AssignmentDetailsScreenState();
 }
 
 class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
@@ -123,7 +124,7 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-                if (widget.assignment.submitted) ...[
+              if (widget.assignment.submitted) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -132,12 +133,19 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.check_circle, color: Theme.of(context).colorScheme.onTertiaryContainer),
+                      Icon(
+                        Icons.check_circle,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onTertiaryContainer,
+                      ),
                       const SizedBox(width: 12),
                       Text(
                         'Turned In',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onTertiaryContainer,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onTertiaryContainer,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -194,12 +202,17 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.insert_drive_file, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      Icon(
+                        Icons.insert_drive_file,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -211,18 +224,22 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
-                            Text('${(_selectedFile!.size / 1024).toStringAsFixed(1)} KB'),
+                            Text(
+                              '${(_selectedFile!.size / 1024).toStringAsFixed(1)} KB',
+                            ),
                           ],
                         ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
-                        onPressed: isSubmitting ? null : () {
-                          setState(() {
-                            _selectedFile = null;
-                          });
-                        },
-                      )
+                        onPressed: isSubmitting
+                            ? null
+                            : () {
+                                setState(() {
+                                  _selectedFile = null;
+                                });
+                              },
+                      ),
                     ],
                   ),
                 ),
@@ -236,18 +253,20 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
                 Center(child: Text('${(progress * 100).toStringAsFixed(1)}%')),
                 const SizedBox(height: 24),
               ] else if (!widget.assignment.submitted) ...[
-                  Center(
-                    child: PrimaryButton(
-                      text: _selectedFile == null ? 'Select File' : 'Submit Assignment',
-                      onPressed: () {
-                        if (_selectedFile == null) {
-                          _pickFile();
-                        } else {
-                          _submit();
-                        }
-                      },
-                    ),
+                Center(
+                  child: PrimaryButton(
+                    text: _selectedFile == null
+                        ? 'Select File'
+                        : 'Submit Assignment',
+                    onPressed: () {
+                      if (_selectedFile == null) {
+                        _pickFile();
+                      } else {
+                        _submit();
+                      }
+                    },
                   ),
+                ),
               ],
             ],
           ),

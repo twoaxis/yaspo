@@ -57,7 +57,10 @@ class RecordHeader extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => ChooseStudentScreen(gradeSheetId: gradeSheet.id)),
+              MaterialPageRoute(
+                builder: (_) =>
+                    ChooseStudentScreen(gradeSheetId: gradeSheet.id),
+              ),
             );
           },
         ),
@@ -77,7 +80,9 @@ class RecordHeader extends StatelessWidget {
                 );
                 if (result == null || !result.$1) return;
 
-                await GetIt.I<GradeSheetService>().deleteGradeSheet(gradeSheet.id);
+                await GetIt.I<GradeSheetService>().deleteGradeSheet(
+                  gradeSheet.id,
+                );
                 if (!context.mounted) return;
                 context.read<GradeSheetCubit>().removeGradeSheet(gradeSheet.id);
                 showTimedModalNotice(
@@ -98,12 +103,15 @@ class RecordHeader extends StatelessWidget {
               icon: Icons.edit_outlined,
               onTap: () async {
                 var liveSheet = context
-                    .read<GradeSheetCubit>().state.firstWhere((s) => s.id == gradeSheet.id);
+                    .read<GradeSheetCubit>()
+                    .state
+                    .firstWhere((s) => s.id == gradeSheet.id);
 
                 var result = await showCustomDialog(
                   context: context,
                   title: "Change Visibility",
-                  message: "Choose whether this grade is visible to the student.",
+                  message:
+                      "Choose whether this grade is visible to the student.",
                   confirmText: "Update",
                   hasCheckbox: true,
                   initialCheckboxValue: liveSheet.visible ?? false,
@@ -113,7 +121,10 @@ class RecordHeader extends StatelessWidget {
                 var (confirmed, newVisibility) = result;
                 if (!confirmed) return;
 
-                await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(gradeSheet.id, newVisibility);
+                await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
+                  gradeSheet.id,
+                  newVisibility,
+                );
                 onUpdatedVisibility(newVisibility);
                 if (!context.mounted) return;
                 showTimedModalNotice(
@@ -169,12 +180,19 @@ class RecordHeader extends StatelessWidget {
                   for (var r in records) {
                     rows.add([
                       if (context.mounted)
-                        context.read<StudentCubit>().getStudentById(r.studentId)!.name.toLowerCase(),
+                        context
+                            .read<StudentCubit>()
+                            .getStudentById(r.studentId)!
+                            .name
+                            .toLowerCase(),
                       r.grade,
                     ]);
                   }
 
-                  var didSave = await GetIt.I<DownloadCsvService>().downloadCSV(fileName, rows);
+                  var didSave = await GetIt.I<DownloadCsvService>().downloadCSV(
+                    fileName,
+                    rows,
+                  );
 
                   if (!context.mounted) return;
 

@@ -103,7 +103,9 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
                       "Failed to load assignments.\nPlease try again later.",
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),
@@ -127,7 +129,9 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
                       "No assignments yet.",
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),

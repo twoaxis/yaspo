@@ -9,7 +9,8 @@ class StudentGradeSheetsScreen extends StatefulWidget {
   const StudentGradeSheetsScreen({super.key});
 
   @override
-  State<StudentGradeSheetsScreen> createState() => _StudentGradeSheetsScreenState();
+  State<StudentGradeSheetsScreen> createState() =>
+      _StudentGradeSheetsScreenState();
 }
 
 class _StudentGradeSheetsScreenState extends State<StudentGradeSheetsScreen> {
@@ -161,7 +162,9 @@ class _StudentGradeSheetsScreenState extends State<StudentGradeSheetsScreen> {
                     fontWeight: FontWeight.bold,
                     color: sheet.grade != null
                         ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        : Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
               ],

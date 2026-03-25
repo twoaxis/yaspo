@@ -41,13 +41,17 @@ void main() {
     GetIt.I.reset();
   });
 
-  testWidgets("Should navigate to TenantScreen on success", (WidgetTester tester) async {
+  testWidgets("Should navigate to TenantScreen on success", (
+    WidgetTester tester,
+  ) async {
     const fakeName = "John Doe";
     const fakeEmail = "test@twoaxis.org";
     const fakePassword = "fakePassword";
     const fakeFcmToken = "fakeFcmToken";
 
-    when(mockNotificationService.getFcmToken()).thenAnswer((_) async => fakeFcmToken);
+    when(
+      mockNotificationService.getFcmToken(),
+    ).thenAnswer((_) async => fakeFcmToken);
 
     Tenant fakeTenant = Tenant(
       id: "test tenant Id",
@@ -64,14 +68,23 @@ void main() {
       permissions: [],
     );
 
-    String fakeAccessToken = JWT(fakeUser.toJson()).sign(SecretKey("test-secret"));
+    String fakeAccessToken = JWT(
+      fakeUser.toJson(),
+    ).sign(SecretKey("test-secret"));
     String fakeRefreshToken = "fake refresh token";
 
-    when(mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken))
-        .thenAnswer((_) async => AuthResponse(accessToken: fakeAccessToken, refreshToken: fakeRefreshToken));
+    when(
+      mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken),
+    ).thenAnswer(
+      (_) async => AuthResponse(
+        accessToken: fakeAccessToken,
+        refreshToken: fakeRefreshToken,
+      ),
+    );
 
-    when(mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken))
-        .thenAnswer((_) async {});
+    when(
+      mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
+    ).thenAnswer((_) async {});
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
@@ -82,30 +95,42 @@ void main() {
     await tester.enterText(find.byKey(const Key("name")), fakeName);
     await tester.enterText(find.byKey(const Key("email")), fakeEmail);
     await tester.enterText(find.byKey(const Key("password")), fakePassword);
-    await tester.enterText(find.byKey(const Key("confirm_password")), fakePassword);
+    await tester.enterText(
+      find.byKey(const Key("confirm_password")),
+      fakePassword,
+    );
 
     // Ensure form is scrolled so button is visible
     await tester.ensureVisible(find.byKey(const Key("signup_button")));
     await tester.tap(find.byKey(const Key("signup_button")));
     await tester.pumpAndSettle();
 
-    verify(mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken)).called(1);
-    verify(mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken)).called(1);
+    verify(
+      mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken),
+    ).called(1);
+    verify(
+      mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
+    ).called(1);
 
     expect(find.byType(SignupScreen), findsNothing);
     expect(find.byType(TenantScreen), findsOneWidget);
   });
 
-  testWidgets("Should show error if user already exists", (WidgetTester tester) async {
+  testWidgets("Should show error if user already exists", (
+    WidgetTester tester,
+  ) async {
     const fakeName = "John Doe";
     const fakeEmail = "test@twoaxis.org";
     const fakePassword = "fakePassword";
     const fakeFcmToken = "fakeFcmToken";
 
-    when(mockNotificationService.getFcmToken()).thenAnswer((_) async => fakeFcmToken);
+    when(
+      mockNotificationService.getFcmToken(),
+    ).thenAnswer((_) async => fakeFcmToken);
 
-    when(mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken))
-        .thenThrow(UserExistException());
+    when(
+      mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken),
+    ).thenThrow(UserExistException());
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
@@ -116,7 +141,10 @@ void main() {
     await tester.enterText(find.byKey(const Key("name")), fakeName);
     await tester.enterText(find.byKey(const Key("email")), fakeEmail);
     await tester.enterText(find.byKey(const Key("password")), fakePassword);
-    await tester.enterText(find.byKey(const Key("confirm_password")), fakePassword);
+    await tester.enterText(
+      find.byKey(const Key("confirm_password")),
+      fakePassword,
+    );
 
     await tester.ensureVisible(find.byKey(const Key("signup_button")));
     await tester.tap(find.byKey(const Key("signup_button")));
@@ -124,7 +152,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500)); // Wait for animation
     await tester.pump(const Duration(milliseconds: 3000)); // Wait for animation
 
-    verify(mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken)).called(1);
+    verify(
+      mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken),
+    ).called(1);
 
     expect(find.text("User already exist"), findsOneWidget);
   });

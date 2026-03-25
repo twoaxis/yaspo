@@ -26,7 +26,8 @@ class MoreScreen extends StatelessWidget {
     Future<void> logout() async {
       String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
 
-      String? refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
+      String? refreshToken = await GetIt.I<TokenStorageService>()
+          .getRefreshToken();
 
       await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
       await GetIt.I<TokenStorageService>().clearTokens();
@@ -71,7 +72,7 @@ class MoreScreen extends StatelessWidget {
         "title": "Class Settings",
         "permission": null,
         "page": ClassSettingsScreen(),
-      }
+      },
     ];
 
     return SafeArea(
@@ -219,9 +220,7 @@ class MoreScreen extends StatelessWidget {
                             if (page == null) return;
                             Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (_) => page,
-                              ),
+                              MaterialPageRoute(builder: (_) => page),
                             );
                           },
                         );

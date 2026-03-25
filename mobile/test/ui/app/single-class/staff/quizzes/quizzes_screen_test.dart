@@ -26,7 +26,11 @@ void main() {
         id: "userId",
         name: "Teacher",
         email: "teacher@example.com",
-        tenant: Tenant(id: "tenantId", name: "Tenant", type: TenantType.SINGLE_CLASS),
+        tenant: Tenant(
+          id: "tenantId",
+          name: "Tenant",
+          type: TenantType.SINGLE_CLASS,
+        ),
         type: UserType.STAFF,
         permissions: [Permission.EDUCATOR],
       ),
@@ -35,11 +39,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<UserCubit>(
         create: (_) => userCubit,
-        child: const MaterialApp(
-          home: Scaffold(
-            body: QuizzesScreen(),
-          ),
-        ),
+        child: const MaterialApp(home: Scaffold(body: QuizzesScreen())),
       ),
     );
   }
@@ -92,7 +92,9 @@ void main() {
     expect(find.text("No quizzes yet. Create one!"), findsOneWidget);
   });
 
-  testWidgets("Should show error message when service fails", (WidgetTester tester) async {
+  testWidgets("Should show error message when service fails", (
+    WidgetTester tester,
+  ) async {
     when(mockQuizService.getQuizzes()).thenThrow(Exception("Failed to load"));
 
     GetIt.I.registerSingleton<QuizService>(mockQuizService);
@@ -100,6 +102,9 @@ void main() {
     await setupWidget(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text("Failed to load quizzes.\nPlease try again later."), findsOneWidget);
+    expect(
+      find.text("Failed to load quizzes.\nPlease try again later."),
+      findsOneWidget,
+    );
   });
 }

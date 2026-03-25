@@ -33,8 +33,7 @@ void setupAuthenticatedDio() {
   authenticatedDio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
-        var accessToken = await GetIt.I<TokenStorageService>()
-            .getAccessToken();
+        var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
         if (accessToken != null) {
           options.headers['Authorization'] = 'Bearer $accessToken';
         }
@@ -51,9 +50,7 @@ void setupAuthenticatedDio() {
             try {
               var token = await _waitForTokenRefresh();
               originalRequest.headers['Authorization'] = 'Bearer $token';
-              var retryResponse = await authenticatedDio.fetch(
-                originalRequest,
-              );
+              var retryResponse = await authenticatedDio.fetch(originalRequest);
               return handler.resolve(retryResponse);
             } catch (e) {
               return handler.reject(e as DioException);
@@ -81,9 +78,7 @@ void setupAuthenticatedDio() {
 
               originalRequest.headers['Authorization'] =
                   'Bearer $newAccessToken';
-              var retryResponse = await authenticatedDio.fetch(
-                originalRequest,
-              );
+              var retryResponse = await authenticatedDio.fetch(originalRequest);
               return handler.resolve(retryResponse);
             } catch (e) {
               _processQueue(e, null);

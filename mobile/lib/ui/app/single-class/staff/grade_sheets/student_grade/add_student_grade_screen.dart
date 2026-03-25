@@ -135,7 +135,8 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
                           labelText: "Grade",
                           textInputAction: TextInputAction.done,
                           hintText: "A+",
-                          validator: (v) => v == null || v.isEmpty ? "Enter a grade" : null,
+                          validator: (v) =>
+                              v == null || v.isEmpty ? "Enter a grade" : null,
                         ),
                         const SizedBox(height: 30),
                       ],

@@ -176,10 +176,8 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
         shrinkWrap: true,
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: filtered.length,
-        separatorBuilder: (_, _) => Divider(
-          color: Theme.of(context).colorScheme.outline,
-          height: 2,
-        ),
+        separatorBuilder: (_, _) =>
+            Divider(color: Theme.of(context).colorScheme.outline, height: 2),
         itemBuilder: (context, index) {
           var record = filtered[index];
           return RecordWidget(
@@ -187,10 +185,14 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
             record: record,
             students: context.read<StudentCubit>().state,
             onDelete: () {
-              context.read<GradeSheetRecordCubit>().deleteStudentRecord(record.id);
+              context.read<GradeSheetRecordCubit>().deleteStudentRecord(
+                record.id,
+              );
             },
             onUpdate: (updatedRecord) {
-              context.read<GradeSheetRecordCubit>().updateStudentRecord(updatedRecord);
+              context.read<GradeSheetRecordCubit>().updateStudentRecord(
+                updatedRecord,
+              );
             },
           );
         },

@@ -9,8 +9,8 @@ class QuizResultScreen extends StatefulWidget {
   final QuizResult? initialResult;
 
   const QuizResultScreen({
-    super.key, 
-    required this.quizId, 
+    super.key,
+    required this.quizId,
     required this.quizTitle,
     this.initialResult,
   });
@@ -35,16 +35,14 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Quiz Result'),
-      ),
+      appBar: AppBar(title: const Text('Quiz Result')),
       body: FutureBuilder<QuizResult>(
         future: _resultFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          
+
           if (snapshot.hasError) {
             return Center(
               child: Text(
@@ -56,8 +54,8 @@ ${snapshot.error}''',
             );
           }
 
-          final result = snapshot.data!;
-          final percentage = (result.score / result.totalPoints * 100).round();
+          var result = snapshot.data!;
+          var percentage = (result.score / result.totalPoints * 100).round();
 
           return Center(
             child: Padding(
@@ -67,7 +65,10 @@ ${snapshot.error}''',
                 children: [
                   Text(
                     widget.quizTitle,
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 40),
@@ -81,20 +82,27 @@ ${snapshot.error}''',
                           value: result.score / result.totalPoints,
                           strokeWidth: 12,
                           color: _getScoreColor(percentage),
-                          backgroundColor: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.outline.withValues(alpha: 0.2),
                         ),
                       ),
                       Column(
                         children: [
                           Text(
                             '$percentage%',
-                            style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontSize: 48,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           Text(
                             'Score: ${result.score} / ${result.totalPoints}',
                             style: TextStyle(
-                              fontSize: 16, 
-                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)
+                              fontSize: 16,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withValues(alpha: 0.6),
                             ),
                           ),
                         ],

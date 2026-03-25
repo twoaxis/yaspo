@@ -127,7 +127,9 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
                           child: CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
                             controlAffinity: ListTileControlAffinity.leading,
-                            activeColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                            activeColor: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.8),
                             checkColor: Theme.of(context).colorScheme.surface,
                             title: Text(
                               "Visible",

@@ -19,7 +19,8 @@ class Question {
       title: json['title'] ?? '',
       correctAnswerIndex: json['correct_answer_index'] ?? 0,
       points: json['points'] ?? 1,
-      answers: (json['answers'] as List<dynamic>?)
+      answers:
+          (json['answers'] as List<dynamic>?)
               ?.map((e) => Answer.fromJson(e))
               .toList() ??
           [],
@@ -44,9 +45,6 @@ class Answer {
   Answer({this.id, required this.text});
 
   factory Answer.fromJson(Map<String, dynamic> json) {
-    return Answer(
-      id: json['id'],
-      text: json['text'] ?? '',
-    );
+    return Answer(id: json['id'], text: json['text'] ?? '');
   }
 }

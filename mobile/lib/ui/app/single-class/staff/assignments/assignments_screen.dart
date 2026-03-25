@@ -56,9 +56,11 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
       assignments.insert(0, assignment);
     });
   }
-  
+
   void _updateAssignment(Assignment updatedAssignment) {
-    var assignmentIndex = assignments.indexWhere((s) => s.id == updatedAssignment.id);
+    var assignmentIndex = assignments.indexWhere(
+      (s) => s.id == updatedAssignment.id,
+    );
     if (assignmentIndex != -1) {
       setState(() {
         assignments[assignmentIndex] = updatedAssignment;
@@ -106,7 +108,9 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                   "Failed to load assignments.\nPlease try again later.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -130,7 +134,9 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                   "No assignments yet. Create one!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -155,7 +161,8 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
             setState(() {
               assignments.removeWhere((a) => a.id == assignment.id);
             });
-          }, onUpdate: _updateAssignment,
+          },
+          onUpdate: _updateAssignment,
         );
       },
     );

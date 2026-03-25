@@ -19,10 +19,8 @@ class StudentWidget extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ProfileInfoScreen(
-              studentId: student.id,
-              onDelete: onDelete,
-            ),
+            builder: (_) =>
+                ProfileInfoScreen(studentId: student.id, onDelete: onDelete),
           ),
         );
       },

@@ -23,7 +23,9 @@ class RemoteQuizService implements QuizService {
   @override
   Future<Quiz> getQuiz(String id, [String classId = 'single']) async {
     try {
-      var response = await authenticatedDio.get('/classes/$classId/quizzes/$id');
+      var response = await authenticatedDio.get(
+        '/classes/$classId/quizzes/$id',
+      );
       if (response.statusCode == 200) {
         return Quiz.fromJson(response.data);
       }
@@ -37,11 +39,18 @@ class RemoteQuizService implements QuizService {
   }
 
   @override
-  Future<List<Submission>> getSubmissions(String quizId, [String classId = 'single']) async {
+  Future<List<Submission>> getSubmissions(
+    String quizId, [
+    String classId = 'single',
+  ]) async {
     try {
-      var response = await authenticatedDio.get('/classes/$classId/quizzes/$quizId/submissions');
+      var response = await authenticatedDio.get(
+        '/classes/$classId/quizzes/$quizId/submissions',
+      );
       if (response.statusCode == 200) {
-        return (response.data as List).map((e) => Submission.fromJson(e)).toList();
+        return (response.data as List)
+            .map((e) => Submission.fromJson(e))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -50,9 +59,15 @@ class RemoteQuizService implements QuizService {
   }
 
   @override
-  Future<SubmissionDetail> getSubmission(String quizId, String submissionId, [String classId = 'single']) async {
+  Future<SubmissionDetail> getSubmission(
+    String quizId,
+    String submissionId, [
+    String classId = 'single',
+  ]) async {
     try {
-      var response = await authenticatedDio.get('/classes/$classId/quizzes/$quizId/submissions/$submissionId');
+      var response = await authenticatedDio.get(
+        '/classes/$classId/quizzes/$quizId/submissions/$submissionId',
+      );
       if (response.statusCode == 200) {
         return SubmissionDetail.fromJson(response.data);
       }
@@ -69,8 +84,9 @@ class RemoteQuizService implements QuizService {
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
-    List<Question> questions,
-  [String classId = 'single']) async {
+    List<Question> questions, [
+    String classId = 'single',
+  ]) async {
     var data = {
       'title': title,
       'is_published': isPublished,
@@ -81,7 +97,10 @@ class RemoteQuizService implements QuizService {
     };
 
     try {
-      var response = await authenticatedDio.put('/classes/$classId/quizzes', data: data);
+      var response = await authenticatedDio.put(
+        '/classes/$classId/quizzes',
+        data: data,
+      );
       if (response.statusCode == 201) {
         return response.data['id'];
       }
@@ -99,8 +118,9 @@ class RemoteQuizService implements QuizService {
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
-    List<Question> questions,
-  [String classId = 'single']) async {
+    List<Question> questions, [
+    String classId = 'single',
+  ]) async {
     var data = {
       'title': title,
       'is_published': isPublished,
@@ -111,7 +131,10 @@ class RemoteQuizService implements QuizService {
     };
 
     try {
-      var response = await authenticatedDio.patch('/classes/$classId/quizzes/$id', data: data);
+      var response = await authenticatedDio.patch(
+        '/classes/$classId/quizzes/$id',
+        data: data,
+      );
       if (response.statusCode != 200) {
         throw QuizUpdateFailed();
       }
@@ -129,7 +152,9 @@ class RemoteQuizService implements QuizService {
   @override
   Future<void> deleteQuiz(String id, [String classId = 'single']) async {
     try {
-      var response = await authenticatedDio.delete('/classes/$classId/quizzes/$id');
+      var response = await authenticatedDio.delete(
+        '/classes/$classId/quizzes/$id',
+      );
       if (response.statusCode != 200) {
         throw Exception('Failed to delete quiz');
       }
@@ -144,7 +169,9 @@ class RemoteQuizService implements QuizService {
   @override
   Future<Quiz> startQuiz(String quizId, [String classId = 'single']) async {
     try {
-      var response = await authenticatedDio.post('/classes/$classId/quizzes/$quizId/start');
+      var response = await authenticatedDio.post(
+        '/classes/$classId/quizzes/$quizId/start',
+      );
       if (response.statusCode == 200) {
         return Quiz.fromJson(response.data);
       }
@@ -163,8 +190,9 @@ class RemoteQuizService implements QuizService {
   @override
   Future<QuizResult> submitQuiz(
     String quizId,
-    List<Map<String, dynamic>> answers,
-  [String classId = 'single']) async {
+    List<Map<String, dynamic>> answers, [
+    String classId = 'single',
+  ]) async {
     try {
       var response = await authenticatedDio.post(
         '/classes/$classId/quizzes/$quizId/submit',
@@ -180,9 +208,14 @@ class RemoteQuizService implements QuizService {
   }
 
   @override
-  Future<QuizResult> getScore(String quizId, [String classId = 'single']) async {
+  Future<QuizResult> getScore(
+    String quizId, [
+    String classId = 'single',
+  ]) async {
     try {
-      var response = await authenticatedDio.get('/classes/$classId/quizzes/$quizId/score');
+      var response = await authenticatedDio.get(
+        '/classes/$classId/quizzes/$quizId/score',
+      );
       if (response.statusCode == 200) {
         return QuizResult.fromJson(response.data);
       }

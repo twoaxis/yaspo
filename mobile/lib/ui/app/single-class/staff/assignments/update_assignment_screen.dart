@@ -64,11 +64,13 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
   }
 
   void checkInput() {
-    bool hasChanges = assignmentController.text.trim() != _initialTitle ||
+    bool hasChanges =
+        assignmentController.text.trim() != _initialTitle ||
         descriptionController.text.trim() != _initialDescription ||
         totalMarksController.text.trim() != _initialMaxGrade ||
         dueDateController.text.trim() != _initialDueDate;
-    bool allFilled = assignmentController.text.trim().isNotEmpty &&
+    bool allFilled =
+        assignmentController.text.trim().isNotEmpty &&
         descriptionController.text.trim().isNotEmpty &&
         totalMarksController.text.trim().isNotEmpty &&
         dueDateController.text.trim().isNotEmpty;
@@ -96,7 +98,7 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
     if (picked != null) {
       _selectedDueDate = picked;
       dueDateController.text =
-      '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+          '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
       checkInput();
     }
   }
@@ -198,7 +200,9 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
                 child: SingleChildScrollView(
                   child: Form(
                     key: formKey,
-                    autovalidateMode: isSubmitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+                    autovalidateMode: isSubmitted
+                        ? AutovalidateMode.always
+                        : AutovalidateMode.disabled,
                     child: Column(
                       children: [
                         ThemedInputField(
@@ -206,7 +210,8 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
                           hintText: 'Algebra Worksheet 1',
                           controller: assignmentController,
                           textInputAction: TextInputAction.next,
-                          validator: (val) => val!.trim().isEmpty ? 'Title is required' : null,
+                          validator: (val) =>
+                              val!.trim().isEmpty ? 'Title is required' : null,
                         ),
                         const SizedBox(height: 20),
                         ThemedInputField(
@@ -215,7 +220,9 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
                           controller: descriptionController,
                           textInputAction: TextInputAction.next,
                           keyboardType: TextInputType.multiline,
-                          validator: (val) => val!.trim().isEmpty ? 'Description is required' : null,
+                          validator: (val) => val!.trim().isEmpty
+                              ? 'Description is required'
+                              : null,
                         ),
                         const SizedBox(height: 20),
                         ThemedInputField(
@@ -226,7 +233,9 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
                           suffixIcon: Icons.calendar_today_outlined,
                           readonly: true,
                           ontap: () => _pickDate(context),
-                          validator: (val) => val!.trim().isEmpty ? 'Due date is required' : null,
+                          validator: (val) => val!.trim().isEmpty
+                              ? 'Due date is required'
+                              : null,
                         ),
                         const SizedBox(height: 20),
                         ThemedInputField(
@@ -235,13 +244,17 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
                           controller: totalMarksController,
                           textInputAction: TextInputAction.done,
                           keyboardType: TextInputType.number,
-                          validator: (val) => val!.trim().isEmpty ? 'Total marks required' : null,
+                          validator: (val) => val!.trim().isEmpty
+                              ? 'Total marks required'
+                              : null,
                         ),
                         const SizedBox(height: 10),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
-                          activeColor: Theme.of(context).colorScheme.primary.withAlpha(204),
+                          activeColor: Theme.of(
+                            context,
+                          ).colorScheme.primary.withAlpha(204),
                           checkColor: Theme.of(context).colorScheme.surface,
                           title: Text(
                             "Visible",

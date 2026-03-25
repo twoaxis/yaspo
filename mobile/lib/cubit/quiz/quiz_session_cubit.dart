@@ -37,13 +37,17 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
 
   void nextQuestion() {
     if (state.currentQuestionIndex < state.quiz.questions!.length - 1) {
-      emit(state.copyWith(currentQuestionIndex: state.currentQuestionIndex + 1));
+      emit(
+        state.copyWith(currentQuestionIndex: state.currentQuestionIndex + 1),
+      );
     }
   }
 
   void previousQuestion() {
     if (state.currentQuestionIndex > 0) {
-      emit(state.copyWith(currentQuestionIndex: state.currentQuestionIndex - 1));
+      emit(
+        state.copyWith(currentQuestionIndex: state.currentQuestionIndex - 1),
+      );
     }
   }
 
@@ -54,7 +58,7 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   }
 
   void answerQuestion(String questionId, int answerIndex) {
-    final newAnswers = Map<String, int>.from(state.answers);
+    var newAnswers = Map<String, int>.from(state.answers);
     newAnswers[questionId] = answerIndex;
     emit(state.copyWith(answers: newAnswers));
   }

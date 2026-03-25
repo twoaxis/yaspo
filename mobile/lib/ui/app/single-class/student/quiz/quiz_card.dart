@@ -35,9 +35,12 @@ class _QuizCardState extends State<QuizCard> {
     super.dispose();
   }
 
-  bool get _isStarted => widget.quiz.startsAt == null || _now.isAfter(widget.quiz.startsAt!);
-  bool get _isEnded => widget.quiz.endsAt != null && _now.isAfter(widget.quiz.endsAt!);
-  bool get _canTake => _isStarted && !_isEnded && !(widget.quiz.hasTaken ?? false);
+  bool get _isStarted =>
+      widget.quiz.startsAt == null || _now.isAfter(widget.quiz.startsAt!);
+  bool get _isEnded =>
+      widget.quiz.endsAt != null && _now.isAfter(widget.quiz.endsAt!);
+  bool get _canTake =>
+      _isStarted && !_isEnded && !(widget.quiz.hasTaken ?? false);
 
   String _getStatusText() {
     if (widget.quiz.hasTaken ?? false) {
@@ -49,7 +52,7 @@ class _QuizCardState extends State<QuizCard> {
     }
 
     if (!_isStarted) {
-      final diff = widget.quiz.startsAt!.difference(_now);
+      var diff = widget.quiz.startsAt!.difference(_now);
       if (diff.inDays > 0) {
         return 'Starts in ${diff.inDays} ${diff.inDays == 1 ? 'day' : 'days'}';
       }
@@ -62,7 +65,7 @@ class _QuizCardState extends State<QuizCard> {
       return 'Starting soon...';
     }
 
-    final diff = widget.quiz.endsAt!.difference(_now);
+    var diff = widget.quiz.endsAt!.difference(_now);
     if (diff.inDays > 0) {
       return 'Ends in ${diff.inDays} ${diff.inDays == 1 ? 'day' : 'days'}';
     }
@@ -87,8 +90,8 @@ class _QuizCardState extends State<QuizCard> {
 
   @override
   Widget build(BuildContext context) {
-    final statusText = _getStatusText();
-    final statusColor = _getStatusColor(context);
+    var statusText = _getStatusText();
+    var statusColor = _getStatusColor(context);
 
     return InkWell(
       onTap: _canTake || (widget.quiz.hasTaken ?? false) ? widget.onTap : null,
@@ -99,9 +102,11 @@ class _QuizCardState extends State<QuizCard> {
             color: Theme.of(context).colorScheme.outline,
             width: 1,
           ),
-          color: _canTake || (widget.quiz.hasTaken ?? false) 
-              ? null 
-              : Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+          color: _canTake || (widget.quiz.hasTaken ?? false)
+              ? null
+              : Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         ),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -123,11 +128,19 @@ class _QuizCardState extends State<QuizCard> {
                 if (widget.quiz.hasTaken ?? false)
                   const Icon(Icons.check_circle, color: Colors.green)
                 else if (_canTake)
-                  Icon(Icons.play_circle_outline, color: Theme.of(context).colorScheme.primary)
+                  Icon(
+                    Icons.play_circle_outline,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
                 else if (!_isStarted)
                   const Icon(Icons.timer_outlined, color: Colors.orange)
                 else
-                   Icon(Icons.lock_outline, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
+                  Icon(
+                    Icons.lock_outline,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
@@ -148,7 +161,9 @@ class _QuizCardState extends State<QuizCard> {
                   '${widget.quiz.questionsCount ?? 0} Questions',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
               ],
