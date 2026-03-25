@@ -6,11 +6,12 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "npm run watch",
+    "clean": "rimraf dist/*",
     "build:webpack": "webpack --mode production",
-    "build:html": "posthtml *.html -o dist -c posthtml.json && posthtml pricing/*.html -o dist/pricing -c posthtml.json",
-    "build": "run-s build:*",
+    "build:html": "posthtml src/views/*.html -o dist -c posthtml.json && posthtml src/views/pricing/*.html -o dist/pricing -c posthtml.json",
+    "build": "run-s clean build:*",
     "serve": "browser-sync start --server \"dist\" --files \"dist\"",
-    "watch:html": "onchange \"**/*.html\" -- npm run build:html",
+    "watch:html": "onchange \"src/views/**/*.html\" -- npm run build:html",
     "watch:webpack": "webpack --mode development --watch",
     "watch": "npm run build && run-p serve watch:*"
   },
@@ -32,8 +33,9 @@
     "postcss": "^8.5.8",
     "postcss-loader": "^8.2.1",
     "posthtml": "^0.16.7",
-    "posthtml-cli": "^0.10.0",
+    "posthtml-cli": "^0.7.7",
     "posthtml-modules": "^0.9.1",
+    "rimraf": "^6.1.3",
     "webpack": "^5.105.4",
     "webpack-cli": "^7.0.2",
     "webpack-dev-server": "^5.2.3"
