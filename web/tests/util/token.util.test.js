@@ -1,10 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { decodeToken } from '../../src/util/token.util.js';
 
-// Since jwt-decode handles the actual decoding, we just want to ensure
-// that decodeToken calls jwtDecode correctly and returns the result.
-// Let's mock the 'jwt-decode' module.
-
 vi.mock('jwt-decode', () => ({
 	jwtDecode: (token) => {
 		if (token === 'valid.token.string') {

@@ -6,8 +6,6 @@ describe('time.util - formatTime', () => {
 	let clock;
 
 	beforeEach(() => {
-		// Set a fixed date so tests are predictable
-		// e.g., Oct 15, 2023, 12:00:00 PM
 		const fixedDate = new Date('2023-10-15T12:00:00.000Z');
 		clock = sinon.useFakeTimers(fixedDate.getTime());
 	});
@@ -31,17 +29,17 @@ describe('time.util - formatTime', () => {
 	});
 
 	it('returns "X seconds ago" for dates less than 1 minute ago', () => {
-		const secondsAgo = new Date('2023-10-15T11:59:30.000Z'); // 30 sec ago
+		const secondsAgo = new Date('2023-10-15T11:59:30.000Z');
 		expect(formatTime(secondsAgo)).to.equal('30 seconds ago');
 	});
 
 	it('returns "1 second ago" for exactly 1 second ago', () => {
 		const oneSecondAgo = new Date('2023-10-15T11:59:59.000Z');
-		expect(formatTime(oneSecondAgo)).to.equal('Now'); // Less than 10 seconds logic catches this
+		expect(formatTime(oneSecondAgo)).to.equal('Now');
 	});
 
 	it('returns "X minutes ago" for dates less than 1 hour ago', () => {
-		const minutesAgo = new Date('2023-10-15T11:45:00.000Z'); // 15 min ago
+		const minutesAgo = new Date('2023-10-15T11:45:00.000Z');
 		expect(formatTime(minutesAgo)).to.equal('15 minutes ago');
 	});
 
@@ -51,7 +49,7 @@ describe('time.util - formatTime', () => {
 	});
 
 	it('returns "X hours ago" for dates less than 24 hours ago', () => {
-		const hoursAgo = new Date('2023-10-15T08:00:00.000Z'); // 4 hours ago
+		const hoursAgo = new Date('2023-10-15T08:00:00.000Z');
 		expect(formatTime(hoursAgo)).to.equal('4 hours ago');
 	});
 
@@ -61,21 +59,19 @@ describe('time.util - formatTime', () => {
 	});
 
 	it('returns "Yesterday at [time]" for dates 1 day ago', () => {
-		const yesterday = new Date('2023-10-14T10:00:00.000Z'); // 1 day, 2 hours ago
-		// The exact time string depends on the JS environment locale, but we can check if it starts with Yesterday
+		const yesterday = new Date('2023-10-14T10:00:00.000Z');
 		const result = formatTime(yesterday);
 		expect(result).to.match(/^Yesterday at /);
 	});
 
 	it('returns "X days ago" for dates less than 7 days ago (but > 1 day)', () => {
-		const daysAgo = new Date('2023-10-12T12:00:00.000Z'); // 3 days ago
+		const daysAgo = new Date('2023-10-12T12:00:00.000Z');
 		expect(formatTime(daysAgo)).to.equal('3 days ago');
 	});
 
 	it('returns formatted date string for dates 7 or more days ago', () => {
-		const olderDate = new Date('2023-10-01T12:00:00.000Z'); // 14 days ago
+		const olderDate = new Date('2023-10-01T12:00:00.000Z');
 		const result = formatTime(olderDate);
-		// Time output matches "[date] at [time]" locale string logic.
 		expect(result).to.include('at');
 	});
 });

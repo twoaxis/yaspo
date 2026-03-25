@@ -4,7 +4,6 @@ import { describe, it, expect, vi } from 'vitest';
 import StudentContextProvider from '../../../src/context/providers/StudentContextProvider.jsx';
 import StudentContext from '../../../src/context/StudentContext.js';
 
-// Mock the StudentService
 vi.mock('../../../src/services/student.service.js', () => {
 	return {
 		default: class MockStudentService {
@@ -13,7 +12,6 @@ vi.mock('../../../src/services/student.service.js', () => {
 	};
 });
 
-// A dummy component to consume the context
 const DummyConsumer = () => {
 	const { students, fetchStudents } = useContext(StudentContext);
 
@@ -37,15 +35,12 @@ describe('StudentContextProvider', () => {
 			</StudentContextProvider>
 		);
 
-		// At first render before useEffect resolves, count should be 0
 		expect(screen.getByTestId('student-count')).toHaveTextContent('0');
 
-		// Wait for the mock fetch to resolve and state to update
 		await waitFor(() => {
 			expect(screen.getByTestId('student-count')).toHaveTextContent('2');
 		});
 
-		// Check if list renders
 		expect(screen.getByText('Alice')).toBeInTheDocument();
 		expect(screen.getByText('Bob')).toBeInTheDocument();
 	});
@@ -61,14 +56,12 @@ describe('StudentContextProvider', () => {
 			expect(screen.getByTestId('student-count')).toHaveTextContent('2');
 		});
 
-		// Trigger fetch again via dummy component
 		const button = screen.getByRole('button', { name: /refetch/i });
 
 		await act(async () => {
 			button.click();
 		});
 
-		// Result shouldn't change functionally but it verifies the function does not throw
 		expect(screen.getByTestId('student-count')).toHaveTextContent('2');
 	});
 });

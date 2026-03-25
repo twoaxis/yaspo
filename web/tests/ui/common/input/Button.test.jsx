@@ -17,12 +17,9 @@ describe('Button component', () => {
 		const buttonElement = screen.getByRole('button', { name: /disabled button/i });
 
 		expect(buttonElement).toBeDisabled();
-		// Assert that styled-components rule applied opacity correctly, or at least exists
-		// Note: jest-dom is useful here for general states.
 	});
 
 	it('calls onClick when clicked', () => {
-		// Mock the click function
 		let clicked = false;
 		const handleClick = () => { clicked = true; };
 
