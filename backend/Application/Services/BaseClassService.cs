@@ -19,7 +19,7 @@ public abstract class BaseClassService(IClassRepository classRepository)
             {
                 return classes[0].Id;
             }
-            throw new InvalidClassException(); // Or another exception depending on what's appropriate
+            throw new InvalidClassException();
         }
 
         if (!classes.Any(c => c.Id == classId))
