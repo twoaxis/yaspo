@@ -24,6 +24,14 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 
 	}
 
+	public async Task CreateOrganizationTenant(string userId, string name)
+	{
+		var tenantId = Guid.NewGuid().ToString();
+		await _tenantRepository.CreateTenant(tenantId, name, TenantType.ORGANIZATION);
+
+		await _userRepository.SetUserTenant(userId, tenantId);
+	}
+
 	public async Task DeleteTenant(string userId, string tenantId, string password)
 	{
 		var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();

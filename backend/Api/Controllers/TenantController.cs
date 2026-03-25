@@ -34,6 +34,25 @@ public class TenantController(TenantService tenantService) : ControllerBase
 
 	}
 
+	[Authorize(Policy = "RequireStaff")]
+	[HttpPut("organization")]
+	public async Task<IActionResult> CreateOrganization([FromBody] OrganizationCreationDTO request)
+	{
+		var tenantClaim = User.FindFirst("tenant")?.Value;
+		if (!string.IsNullOrEmpty(tenantClaim) && tenantClaim.Trim() != "{}")
+			return Forbid();
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		await _tenantService.CreateOrganizationTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name);
+
+		return Ok();
+
+	}
+
 	[HttpDelete]
 	[ServiceFilter(typeof(TenantFilter))]
 	[Authorize(Policy = "RequireStaff")]

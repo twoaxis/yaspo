@@ -52,6 +52,25 @@ public class TenantServiceTests
 	}
 
 	[Fact]
+	public async Task CreateOrganizationTenant_Success()
+	{
+		string testUuid = "test-uuid";
+		string testName = "test name";
+
+		await _tenantService.CreateOrganizationTenant(testUuid, testName);
+
+		_mockTenantRepository.Verify(r => r.CreateTenant(
+			It.IsAny<string>(),
+			testName,
+			TenantType.ORGANIZATION),
+			Times.Once);
+
+		_mockUserRepository.Verify(r => r.SetUserTenant(
+			testUuid, It.IsAny<string>()),
+			Times.Once);
+	}
+
+	[Fact]
 	public async Task DeleteTenant_ShouldThrowAnExceptionWhenUserNotFound()
 	{
 		string testUuid = "test-uuid";
