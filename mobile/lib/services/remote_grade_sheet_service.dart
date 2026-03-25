@@ -54,6 +54,7 @@ class RemoteGradeSheet extends GradeSheetService {
   Future<void> updateGradeSheetVisibility(
     String gradeSheetId,
     bool visible,
+    [String classId = 'single']
   ) async {
     try {
       var response = await authenticatedDio.post(
