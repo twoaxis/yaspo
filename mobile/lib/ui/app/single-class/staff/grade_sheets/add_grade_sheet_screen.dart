@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -41,9 +41,9 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
         gradeNameController.text.trim(),
         isVisible,
       );
-
-      await AnalyticsServices.trackAddGradeSheet(
-        gradeNameController.text.trim(),
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_grade_sheet',
+        parameters: {'sheet_name': gradeNameController.text.trim()},
       );
       if (!mounted) return;
       context.read<GradeSheetCubit>().addGradeSheet(newGradeSheet);

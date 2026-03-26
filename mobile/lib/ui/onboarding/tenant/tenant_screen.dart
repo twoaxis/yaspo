@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_details_widget.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_plan_screen.dart';
@@ -84,8 +85,9 @@ class TenantScreen extends StatelessWidget {
                       PrimaryButton(
                         text: "Create a single class",
                         onPressed: () async {
-                          await AnalyticsServices.trackTenantSelection(
-                            'single_class',
+                          await GetIt.I<AnalyticsService>().trackEvent(
+                            'select_tenant_type',
+                            parameters: {'tenant_type': 'single_class'},
                           );
                           if (context.mounted) {
                             Navigator.push(
@@ -159,8 +161,9 @@ class TenantScreen extends StatelessWidget {
                       PrimaryButton(
                         text: "Create an organization",
                         onPressed: () async {
-                          await AnalyticsServices.trackTenantSelection(
-                            'organization',
+                          await GetIt.I<AnalyticsService>().trackEvent(
+                            'select_tenant_type',
+                            parameters: {'tenant_type': 'organization'},
                           );
 
                           if (context.mounted) {

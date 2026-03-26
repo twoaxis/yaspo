@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
@@ -61,8 +61,11 @@ class _LoginScreenState extends State<LoginScreen>
         response.refreshToken,
       );
 
-      await AnalyticsServices.identifyUser(userData.id, 'staff');
-      await AnalyticsServices.trackLoginSuccess(userData.type.name);
+      await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_login_success',
+        parameters: {'type': userData.type.name},
+      );
 
       if (mounted) {
         context.read<UserCubit>().setUserModel(userData);
@@ -74,7 +77,11 @@ class _LoginScreenState extends State<LoginScreen>
       var hasPermission = await notificationService.hasPermission();
 
       if (tenant == null) {
-        await AnalyticsServices.trackTenantSkip('staff');
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'skip_tenant_selection',
+          parameters: {'type': 'staff'},
+        );
+
         if (mounted) {
           showTimedModalNotice(
             context: context,
@@ -91,7 +98,10 @@ class _LoginScreenState extends State<LoginScreen>
           );
         }
       } else {
-        await AnalyticsServices.trackLoginSuccess(userType.name);
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'user_login_success',
+          parameters: {'type': userType.name},
+        );
         if (mounted) {
           if (hasPermission) {
             Navigator.pushAndRemoveUntil(
@@ -108,7 +118,10 @@ class _LoginScreenState extends State<LoginScreen>
               (_) => false,
             );
           } else {
-            await AnalyticsServices.disabledNotifications(userType.name);
+            await GetIt.I<AnalyticsService>().trackEvent(
+              'notifications_disabled',
+              parameters: {'type': userType.name},
+            );
             if (mounted) {
               Navigator.pushAndRemoveUntil(
                 context,
@@ -120,7 +133,10 @@ class _LoginScreenState extends State<LoginScreen>
         }
       }
     } on InvalidCredentialException {
-      await AnalyticsServices.trackLoginFailure('invalid_credentials');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_login_error',
+        parameters: {'error': 'invalid_credentials'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,
@@ -132,7 +148,10 @@ class _LoginScreenState extends State<LoginScreen>
         );
       }
     } catch (e) {
-      await AnalyticsServices.trackLoginFailure('unknown_error');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_login_error',
+        parameters: {'error': 'unknown_error'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

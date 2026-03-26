@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -48,7 +48,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
             context.read<UserCubit>().state!.name,
             addController.text.trim(),
           );
-      await AnalyticsServices.trackAddAnnouncement();
+      await GetIt.I<AnalyticsService>().trackEvent('add_announcement');
       if (!mounted) return;
       showTimedModalNotice(
         context: context,

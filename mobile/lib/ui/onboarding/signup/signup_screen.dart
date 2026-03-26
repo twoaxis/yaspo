@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -66,8 +66,11 @@ class _SignupScreenState extends State<SignupScreen>
         response.refreshToken,
       );
 
-      await AnalyticsServices.identifyUser(userData.id, 'staff');
-      await AnalyticsServices.trackSignupSuccess('staff');
+      await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_signup_success',
+        parameters: {'type': 'staff'},
+      );
       if (mounted) {
         context.read<UserCubit>().setUserModel(userData);
       }
@@ -78,7 +81,10 @@ class _SignupScreenState extends State<SignupScreen>
         );
       }
     } on UserExistException {
-      await AnalyticsServices.trackSignupFailure('user_exists');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_signup_error',
+        parameters: {'error': 'user_exists'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,
@@ -90,7 +96,10 @@ class _SignupScreenState extends State<SignupScreen>
         );
       }
     } catch (e) {
-      await AnalyticsServices.trackSignupFailure('unknown_error');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_signup_error',
+        parameters: {'error': 'unknown_error'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

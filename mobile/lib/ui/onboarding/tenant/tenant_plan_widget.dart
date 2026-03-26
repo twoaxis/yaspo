@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_class_name_screen.dart';
 
@@ -73,8 +74,9 @@ class TenantPlanWidget extends StatelessWidget {
           PrimaryButton(
             text: "Choose",
             onPressed: () async {
-              await AnalyticsServices.trackPlanSelection(
-                tenantText.toLowerCase(),
+              await GetIt.I<AnalyticsService>().trackEvent(
+                'select_billing_plan',
+                parameters: {'plan_name': tenantText.toLowerCase()},
               );
               if (context.mounted) {
                 Navigator.push(

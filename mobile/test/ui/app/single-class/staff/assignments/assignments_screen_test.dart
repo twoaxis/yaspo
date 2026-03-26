@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
@@ -14,10 +15,12 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignments_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignment_widget.dart';
 
+import '../../../../../mocks/analytics.mocks.dart';
 import '../../../../../mocks/assignment.mocks.dart';
 
 void main() {
   late MockAssignmentService mockAssignmentService;
+  late MockAnalyticsService mockAnalyticsService;
 
   Future<void> setupWidget(WidgetTester tester) async {
     var userCubit = UserCubit();
@@ -46,6 +49,7 @@ void main() {
 
   setUp(() {
     mockAssignmentService = MockAssignmentService();
+    mockAnalyticsService = MockAnalyticsService();
     GetIt.I.reset();
   });
 
@@ -76,6 +80,7 @@ void main() {
     ).thenAnswer((_) async => assignments);
 
     GetIt.I.registerSingleton<AssignmentService>(mockAssignmentService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
     await tester.pumpAndSettle();
@@ -89,6 +94,7 @@ void main() {
     when(mockAssignmentService.getAssignment()).thenAnswer((_) async => []);
 
     GetIt.I.registerSingleton<AssignmentService>(mockAssignmentService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
     await tester.pumpAndSettle();
@@ -104,6 +110,7 @@ void main() {
     ).thenThrow(Exception("Failed to load"));
 
     GetIt.I.registerSingleton<AssignmentService>(mockAssignmentService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
     await tester.pumpAndSettle();
@@ -130,6 +137,7 @@ void main() {
     when(mockAssignmentService.deleteAssignment("1")).thenAnswer((_) async {});
 
     GetIt.I.registerSingleton<AssignmentService>(mockAssignmentService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
     await tester.pumpAndSettle();

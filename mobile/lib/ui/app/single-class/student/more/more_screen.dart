@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/app/profile/profile_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/grade_sheets/student_grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/quiz/student_quiz_screen.dart';
@@ -27,9 +27,8 @@ class MoreScreen extends StatelessWidget {
           .getRefreshToken();
       await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
       await GetIt.I<TokenStorageService>().clearTokens();
-
-      await AnalyticsServices.trackLogout();
-      await AnalyticsServices.clearUser();
+      await GetIt.I<AnalyticsService>().trackEvent('user_logout');
+      await GetIt.I<AnalyticsService>().clearUser();
 
       if (context.mounted) {
         context.read<UserCubit>().setUserModel(null);

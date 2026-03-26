@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
@@ -13,10 +14,12 @@ import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/add_announcement_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
+import '../../../mocks/analytics.mocks.dart';
 import '../../../mocks/announcement.mocks.dart';
 
 void main() {
   late MockAnnouncementService mockAnnouncementService;
+  late MockAnalyticsService mockAnalyticsService;
 
   const announcementId = '123';
   const announcementContent = 'Test content';
@@ -51,6 +54,7 @@ void main() {
 
   setUp(() {
     mockAnnouncementService = MockAnnouncementService();
+    mockAnalyticsService = MockAnalyticsService();
     resetMockitoState();
     GetIt.I.reset();
   });
@@ -68,6 +72,7 @@ void main() {
     );
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
     await tester.pumpAndSettle();
@@ -101,6 +106,7 @@ void main() {
     ).thenThrow(Exception('Test error'));
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
     await tester.pumpAndSettle();

@@ -1,8 +1,9 @@
 import 'dart:typed_data';
 import 'package:csv/csv.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/download_csv_service.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 
 class RemoteCsvDownloadService extends DownloadCsvService {
   @override
@@ -20,7 +21,7 @@ class RemoteCsvDownloadService extends DownloadCsvService {
 
       var savedPath = await FlutterFileDialog.saveFile(params: params);
 
-      await AnalyticsServices.trackDownloadCsvSheet();
+      await GetIt.I<AnalyticsService>().trackEvent('download_excel_sheet');
 
       return savedPath != null;
     } on Exception catch (_) {

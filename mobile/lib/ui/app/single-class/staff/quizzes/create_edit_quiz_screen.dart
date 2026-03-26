@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/exceptions/quiz_exception.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/add_question_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -196,8 +196,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           questions,
         );
       }
-
-      await AnalyticsServices.trackAddQuiz();
+      await GetIt.I<AnalyticsService>().trackEvent('add_quiz');
       if (mounted) {
         showTimedModalNotice(
           context: context,

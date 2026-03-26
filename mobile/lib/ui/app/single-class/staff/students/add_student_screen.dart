@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
-import 'package:yaspo_mobile/services/analytics_services.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -56,9 +56,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     if (!formKey.currentState!.validate()) return;
     setState(() => isSubmitting = true);
     try {
-      await AnalyticsServices.trackAddStudent(
-        autoGeneratePassword: autoGeneratePassword,
-        sendInstructions: sendInstructions,
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_student',
+        parameters: {
+          'auto_generated_password': autoGeneratePassword,
+          'sent_instructions': sendInstructions,
+        },
       );
       var newStudent = await GetIt.I<StudentService>().addStudent(
         nameController.text.trim(),
