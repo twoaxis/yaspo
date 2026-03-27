@@ -54,6 +54,10 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
     try {
       var fullQuiz = await GetIt.I<QuizService>().getQuiz(widget.quiz!.id);
       if (mounted) {
+        GetIt.I<AnalyticsService>().trackEvent(
+          'fetch_quiz_details',
+          parameters: {'status': 'success'},
+        );
         setState(() {
           titleController.text = fullQuiz.title;
           timeLimitController.text =
@@ -67,6 +71,10 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
         });
       }
     } catch (e) {
+      GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_quiz_details',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         setState(() => isLoading = false);
         Navigator.pop(context); // Close if failed
@@ -141,6 +149,11 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
       MaterialPageRoute(builder: (_) => AddQuestionScreen(question: question)),
     );
 
+    GetIt.I<AnalyticsService>().trackEvent(
+      'add_or_edit_question',
+      parameters: {'status': 'success'},
+    );
+
     if (result != null) {
       setState(() {
         if (index != null) {
@@ -196,7 +209,10 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           questions,
         );
       }
-      await GetIt.I<AnalyticsService>().trackEvent('add_quiz');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_or_update_quiz',
+        parameters: {'status': 'success'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,
@@ -212,6 +228,10 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_or_update_quiz',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         String msg = 'Failed to save quiz';
         if (e is QuizUpdateFailed) msg = e.message;

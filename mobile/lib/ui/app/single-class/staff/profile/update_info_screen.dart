@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
@@ -113,6 +114,10 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
           nameController.text.trim(),
           emailController.text.trim(),
         );
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_student_info',
+          parameters: {'status': 'success'},
+        );
 
         if (!mounted) return;
 
@@ -139,6 +144,10 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
               ? selectedPermissions.toList()
               : null,
         );
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_staff_info',
+          parameters: {'status': 'success'},
+        );
         result = Staff(
           id: widget.staff!.id,
           name: nameController.text.trim(),
@@ -158,6 +167,26 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         onComplete: (_) => Navigator.pop(context, result),
       );
     } on EmailAlreadyExist {
+      if (isStudent) {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_info',
+          parameters: {
+            'type': 'student',
+            'status': 'failed',
+            'error': 'student_exists',
+          },
+        );
+      } else {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_info',
+          parameters: {
+            'type': 'staff',
+            'status': 'failed',
+            'error': 'staff_exists',
+          },
+        );
+      }
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),
@@ -167,6 +196,26 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         onComplete: (_) {},
       );
     } catch (_) {
+      if (isStudent) {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_info',
+          parameters: {
+            'type': 'student',
+            'status': 'failed',
+            'error': 'unknown_error',
+          },
+        );
+      } else {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_info',
+          parameters: {
+            'type': 'staff',
+            'status': 'failed',
+            'error': 'unknown_error',
+          },
+        );
+      }
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),

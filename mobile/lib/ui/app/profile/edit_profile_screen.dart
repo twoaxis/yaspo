@@ -85,9 +85,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       GetIt.I<AnalyticsService>().trackEvent(
         'update_profile',
-        parameters: {'type': widget.user.type},
+        parameters: {'type': widget.user.type, 'status': 'success'},
       );
     } catch (_) {
+      GetIt.I<AnalyticsService>().trackEvent(
+        'update_profile',
+        parameters: {'type': widget.user.type, 'status': 'failed'},
+      );
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),

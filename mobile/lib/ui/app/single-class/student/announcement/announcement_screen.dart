@@ -36,7 +36,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
       var data = await GetIt.I<AnnouncementService>().getAnnouncements();
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_announcements',
-        parameters: {'status': 'success'},
+        parameters: {'type': 'student', 'status': 'success'},
       );
       if (mounted) {
         setState(() {
@@ -46,7 +46,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     } catch (_) {
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_announcements',
-        parameters: {'status': 'failed'},
+        parameters: {'type': 'student', 'status': 'failed'},
       );
       if (mounted) {
         setState(() => error = true);

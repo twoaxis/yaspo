@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
@@ -82,7 +83,10 @@ class RecordWidget extends StatelessWidget {
                           sheetId,
                           newGrade,
                         );
-
+                        await GetIt.I<AnalyticsService>().trackEvent(
+                          'update_student_grade',
+                          parameters: {'status': 'success'},
+                        );
                         onUpdate(
                           GradeSheetRecord(
                             id: record.id,
@@ -102,6 +106,10 @@ class RecordWidget extends StatelessWidget {
                           );
                         }
                       } catch (_) {
+                        await GetIt.I<AnalyticsService>().trackEvent(
+                          'update_student_grade',
+                          parameters: {'status': 'failed'},
+                        );
                         if (context.mounted) {
                           showTimedModalNotice(
                             context: context,
@@ -136,6 +144,10 @@ class RecordWidget extends StatelessWidget {
                           sheetId,
                           record.id,
                         );
+                        await GetIt.I<AnalyticsService>().trackEvent(
+                          'delete_student_grade',
+                          parameters: {'status': 'success'},
+                        );
                         if (context.mounted) {
                           showTimedModalNotice(
                             context: context,
@@ -148,6 +160,13 @@ class RecordWidget extends StatelessWidget {
                         }
                         onDelete();
                       } on NotGradeSheetFound {
+                        await GetIt.I<AnalyticsService>().trackEvent(
+                          'delete_student_grade',
+                          parameters: {
+                            'status': 'failed',
+                            'error': 'grade_sheet_not_found',
+                          },
+                        );
                         if (context.mounted) {
                           showTimedModalNotice(
                             context: context,
@@ -159,6 +178,13 @@ class RecordWidget extends StatelessWidget {
                           );
                         }
                       } catch (_) {
+                        await GetIt.I<AnalyticsService>().trackEvent(
+                          'delete_student_grade',
+                          parameters: {
+                            'status': 'failed',
+                            'error': 'unknown_error',
+                          },
+                        );
                         if (context.mounted) {
                           showTimedModalNotice(
                             context: context,

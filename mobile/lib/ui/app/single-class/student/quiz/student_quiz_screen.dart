@@ -48,7 +48,7 @@ class _StudentQuizScreenState extends State<StudentQuizScreen> {
       var data = await GetIt.I<QuizService>().getQuizzes();
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_quizzes',
-        parameters: {'status': 'success'},
+        parameters: {'type': 'student', 'status': 'success'},
       );
       if (mounted) {
         _quizCubit.setQuizzes(data.where((q) => q.isPublished).toList());
@@ -56,7 +56,7 @@ class _StudentQuizScreenState extends State<StudentQuizScreen> {
     } catch (_) {
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_quizzes',
-        parameters: {'status': 'failed'},
+        parameters: {'type': 'student', 'status': 'failed'},
       );
       if (mounted) {
         setState(() => error = true);

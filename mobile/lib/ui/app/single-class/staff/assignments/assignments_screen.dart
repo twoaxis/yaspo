@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
@@ -35,12 +36,20 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
 
     try {
       var data = await GetIt.I<AssignmentService>().getAssignment();
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_assignment',
+        parameters: {'type': 'staff', 'status': 'success'},
+      );
       if (mounted) {
         setState(() {
           assignments = data;
         });
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_assignment',
+        parameters: {'type': 'staff', 'status': 'failed'},
+      );
       if (mounted) {
         setState(() => error = true);
       }
@@ -51,13 +60,17 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
     }
   }
 
-  void _createAssignment(Assignment assignment) {
+  void _createAssignment(Assignment assignment) async {
     setState(() {
       assignments.insert(0, assignment);
     });
+    await GetIt.I<AnalyticsService>().trackEvent(
+      'create_assignment',
+      parameters: {'status': 'success'},
+    );
   }
 
-  void _updateAssignment(Assignment updatedAssignment) {
+  void _updateAssignment(Assignment updatedAssignment) async {
     var assignmentIndex = assignments.indexWhere(
       (s) => s.id == updatedAssignment.id,
     );
@@ -66,6 +79,10 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
         assignments[assignmentIndex] = updatedAssignment;
       });
     }
+    await GetIt.I<AnalyticsService>().trackEvent(
+      'update_assignment',
+      parameters: {'status': 'success'},
+    );
   }
 
   @override

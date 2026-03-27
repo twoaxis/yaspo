@@ -47,7 +47,7 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
       var data = await GetIt.I<AssignmentService>().getAssignment();
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_assignments',
-        parameters: {'status': 'success'},
+        parameters: {'type': 'student', 'status': 'success'},
       );
       if (mounted) {
         _assignmentCubit.setAssignments(data);
@@ -55,7 +55,7 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
     } catch (_) {
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_assignments',
-        parameters: {'status': 'failed'},
+        parameters: {'type': 'student', 'status': 'failed'},
       );
       if (mounted) {
         setState(() => error = true);

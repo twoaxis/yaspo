@@ -131,16 +131,41 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                                   id,
                                 );
                                 await GetIt.I<AnalyticsService>().trackEvent(
-                                  'remove_student',
+                                  'remove_user',
+                                  parameters: {
+                                    'type': 'student',
+                                    'status': 'success',
+                                  },
                                 );
                               } else {
                                 await GetIt.I<StaffService>().deleteStaff(id);
                                 await GetIt.I<AnalyticsService>().trackEvent(
-                                  'remove_staff',
+                                  'remove_user',
+                                  parameters: {
+                                    'type': 'staff',
+                                    'status': 'success',
+                                  },
                                 );
                               }
                               widget.onDelete();
                             } catch (_) {
+                              if (isStudent) {
+                                await GetIt.I<AnalyticsService>().trackEvent(
+                                  'remove_user',
+                                  parameters: {
+                                    'type': 'student',
+                                    'status': 'failed',
+                                  },
+                                );
+                              } else {
+                                await GetIt.I<AnalyticsService>().trackEvent(
+                                  'remove_user',
+                                  parameters: {
+                                    'type': 'staff',
+                                    'status': 'failed',
+                                  },
+                                );
+                              }
                               if (context.mounted) {
                                 showTimedModalNotice(
                                   context: context,

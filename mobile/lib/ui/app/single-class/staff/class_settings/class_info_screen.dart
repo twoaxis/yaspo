@@ -42,7 +42,10 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
         textFieldController.text.trim(),
       );
 
-      await GetIt.I<AnalyticsService>().trackEvent('update_class');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_class',
+        parameters: {'status': 'success'},
+      );
 
       if (mounted) {
         var userCubit = context.read<UserCubit>();
@@ -73,6 +76,10 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_class',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
@@ -58,6 +59,10 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         widget.gradeSheetId,
         gradeController.text.trim(),
       );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_student_record',
+        parameters: {'status': 'success'},
+      );
       if (!mounted) return;
       context.read<GradeSheetRecordCubit>().addStudentRecord(record);
       showTimedModalNotice(
@@ -72,6 +77,11 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         },
       );
     } on NotGradeSheetFound {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_student_record',
+        parameters: {'status': 'failed', 'error': 'grade_sheet_not_found'},
+      );
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: Duration(seconds: 3),
@@ -81,6 +91,11 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         onComplete: (_) {},
       );
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_student_record',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
+      );
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: Duration(seconds: 3),

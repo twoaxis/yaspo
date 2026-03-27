@@ -34,7 +34,7 @@ class MoreScreen extends StatelessWidget {
       await GetIt.I<TokenStorageService>().clearTokens();
       await GetIt.I<AnalyticsService>().trackEvent(
         'user_logout',
-        parameters: {'type': 'staff'},
+        parameters: {'type': 'staff', 'status': 'success'},
       );
       await GetIt.I<AnalyticsService>().clearUser();
 

@@ -49,7 +49,7 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
         );
         GetIt.I<AnalyticsService>().trackEvent(
           'reset_password',
-          parameters: {'type': 'student'},
+          parameters: {'type': 'student', 'status': 'success'},
         );
       } else {
         await GetIt.I<StaffService>().resetStaffPassword(
@@ -60,7 +60,7 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
         );
         GetIt.I<AnalyticsService>().trackEvent(
           'reset_password',
-          parameters: {'type': 'staff'},
+          parameters: {'type': 'staff', 'status': 'success'},
         );
       }
 
@@ -75,6 +75,17 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
         onComplete: (_) => Navigator.pop(context),
       );
     } catch (_) {
+      if (widget.student != null) {
+        GetIt.I<AnalyticsService>().trackEvent(
+          'reset_password',
+          parameters: {'type': 'student', 'status': 'failed'},
+        );
+      } else {
+        GetIt.I<AnalyticsService>().trackEvent(
+          'reset_password',
+          parameters: {'type': 'staff', 'status': 'failed'},
+        );
+      }
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),

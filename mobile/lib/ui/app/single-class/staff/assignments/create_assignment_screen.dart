@@ -113,7 +113,10 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         user.name,
       );
 
-      await GetIt.I<AnalyticsService>().trackEvent('add_assignment');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_assignment',
+        parameters: {'status': 'success'},
+      );
 
       if (!mounted) return;
 
@@ -129,6 +132,11 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
       );
     } catch (_) {
       if (mounted) {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_assignment',
+          parameters: {'status': 'failed'},
+        );
+        if (!mounted) return;
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),

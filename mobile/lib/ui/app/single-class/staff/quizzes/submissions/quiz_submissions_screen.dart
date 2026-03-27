@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/model/quiz/submission.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/submissions/submission_details_screen.dart';
@@ -20,6 +21,8 @@ class _QuizSubmissionsScreenState extends State<QuizSubmissionsScreen> {
   bool loading = true;
   bool error = false;
 
+  late final bool isStudent;
+
   @override
   void initState() {
     super.initState();
@@ -34,12 +37,20 @@ class _QuizSubmissionsScreenState extends State<QuizSubmissionsScreen> {
 
     try {
       var data = await GetIt.I<QuizService>().getSubmissions(widget.quizId);
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_submissions',
+        parameters: {'status': 'success'},
+      );
       if (mounted) {
         setState(() {
           submissions = data;
         });
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_submissions',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         setState(() => error = true);
       }

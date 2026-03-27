@@ -34,7 +34,7 @@ class _StudentGradeSheetsScreenState extends State<StudentGradeSheetsScreen> {
     try {
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_grade_sheets',
-        parameters: {'status': 'success'},
+        parameters: {'type': 'student', 'status': 'success'},
       );
       var sheets = await GetIt.I<GradeSheetService>().getGradeSheets();
       if (mounted) {
@@ -43,7 +43,7 @@ class _StudentGradeSheetsScreenState extends State<StudentGradeSheetsScreen> {
     } catch (_) {
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_grade_sheets',
-        parameters: {'status': 'failed'},
+        parameters: {'type': 'student', 'status': 'failed'},
       );
       if (mounted) setState(() => error = true);
     } finally {

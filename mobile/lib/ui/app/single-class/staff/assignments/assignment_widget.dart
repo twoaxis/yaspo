@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
@@ -116,6 +117,10 @@ class AssignmentWidget extends StatelessWidget {
                             assignment.id,
                           );
                           onDelete();
+                          await GetIt.I<AnalyticsService>().trackEvent(
+                            'delete_assignment',
+                            parameters: {'status': 'success'},
+                          );
                           if (context.mounted) {
                             showTimedModalNotice(
                               context: context,
@@ -127,6 +132,10 @@ class AssignmentWidget extends StatelessWidget {
                             );
                           }
                         } catch (_) {
+                          await GetIt.I<AnalyticsService>().trackEvent(
+                            'delete_assignment',
+                            parameters: {'status': 'failed'},
+                          );
                           if (context.mounted) {
                             showTimedModalNotice(
                               context: context,

@@ -45,6 +45,10 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
         'add_grade_sheet',
         parameters: {'sheet_name': gradeNameController.text.trim()},
       );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_grade_sheet',
+        parameters: {'status': 'success'},
+      );
       if (!mounted) return;
       context.read<GradeSheetCubit>().addGradeSheet(newGradeSheet);
       showTimedModalNotice(
@@ -58,6 +62,10 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
         },
       );
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_grade_sheet',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

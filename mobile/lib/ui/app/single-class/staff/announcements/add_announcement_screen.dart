@@ -49,7 +49,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
             addController.text.trim(),
           );
       await GetIt.I<AnalyticsService>().trackEvent(
-        'add_announcement',
+        'add_announcements',
         parameters: {'status': 'success'},
       );
       if (!mounted) return;

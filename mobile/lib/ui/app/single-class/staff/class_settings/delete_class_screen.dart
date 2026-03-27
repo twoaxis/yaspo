@@ -51,7 +51,10 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
         textFieldController.text.trim(),
       );
 
-      await GetIt.I<AnalyticsService>().trackEvent('delete_class');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'delete_class',
+        parameters: {'status': 'success'},
+      );
 
       var tokenBox = await Hive.openBox('token');
       await tokenBox.delete('access_token');
@@ -75,6 +78,10 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'delete_class',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,
