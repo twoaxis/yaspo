@@ -312,6 +312,10 @@ void main() {
         ),
       ],
     );
+
+    GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
+
     await setupWidget(tester, fakeUser: fakeUser);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.add), findsNothing);
