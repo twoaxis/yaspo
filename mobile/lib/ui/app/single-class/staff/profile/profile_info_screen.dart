@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
@@ -129,8 +130,14 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                                 await GetIt.I<StudentService>().deleteStudent(
                                   id,
                                 );
+                                await GetIt.I<AnalyticsService>().trackEvent(
+                                  'remove_student',
+                                );
                               } else {
                                 await GetIt.I<StaffService>().deleteStaff(id);
+                                await GetIt.I<AnalyticsService>().trackEvent(
+                                  'remove_staff',
+                                );
                               }
                               widget.onDelete();
                             } catch (_) {

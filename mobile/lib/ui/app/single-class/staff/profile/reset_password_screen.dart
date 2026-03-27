@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
@@ -46,12 +47,20 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
           autoGeneratePassword ? null : passwordController.text.trim(),
           autoGeneratePassword ? null : sendInstructions,
         );
+        GetIt.I<AnalyticsService>().trackEvent(
+          'reset_password',
+          parameters: {'type': 'student'},
+        );
       } else {
-        await GetIt.I<StaffService>().resetStuffPassword(
+        await GetIt.I<StaffService>().resetStaffPassword(
           widget.staff!.id,
           autoGeneratePassword,
           autoGeneratePassword ? null : passwordController.text.trim(),
           autoGeneratePassword ? null : sendInstructions,
+        );
+        GetIt.I<AnalyticsService>().trackEvent(
+          'reset_password',
+          parameters: {'type': 'staff'},
         );
       }
 

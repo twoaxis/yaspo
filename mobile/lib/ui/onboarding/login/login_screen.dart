@@ -63,8 +63,8 @@ class _LoginScreenState extends State<LoginScreen>
 
       await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
       await GetIt.I<AnalyticsService>().trackEvent(
-        'user_login_success',
-        parameters: {'type': userData.type.name},
+        'user_login',
+        parameters: {'status': 'success', 'type': userData.type.name},
       );
 
       if (mounted) {
@@ -77,10 +77,7 @@ class _LoginScreenState extends State<LoginScreen>
       var hasPermission = await notificationService.hasPermission();
 
       if (tenant == null) {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'skip_tenant_selection',
-          parameters: {'type': 'staff'},
-        );
+        await GetIt.I<AnalyticsService>().trackEvent('skip_tenant_selection');
 
         if (mounted) {
           showTimedModalNotice(
@@ -98,10 +95,6 @@ class _LoginScreenState extends State<LoginScreen>
           );
         }
       } else {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'user_login_success',
-          parameters: {'type': userType.name},
-        );
         if (mounted) {
           if (hasPermission) {
             Navigator.pushAndRemoveUntil(
@@ -134,8 +127,8 @@ class _LoginScreenState extends State<LoginScreen>
       }
     } on InvalidCredentialException {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'user_login_error',
-        parameters: {'error': 'invalid_credentials'},
+        'user_login',
+        parameters: {'status': 'failed', 'error': 'invalid_credentials'},
       );
       if (mounted) {
         showTimedModalNotice(
@@ -149,8 +142,8 @@ class _LoginScreenState extends State<LoginScreen>
       }
     } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'user_login_error',
-        parameters: {'error': 'unknown_error'},
+        'user_login',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
       );
       if (mounted) {
         showTimedModalNotice(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -31,11 +32,19 @@ class _StudentGradeSheetsScreenState extends State<StudentGradeSheetsScreen> {
     });
 
     try {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_grade_sheets',
+        parameters: {'status': 'success'},
+      );
       var sheets = await GetIt.I<GradeSheetService>().getGradeSheets();
       if (mounted) {
         context.read<GradeSheetCubit>().setGradeSheets(sheets);
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_grade_sheets',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) setState(() => error = true);
     } finally {
       if (mounted) setState(() => loading = false);

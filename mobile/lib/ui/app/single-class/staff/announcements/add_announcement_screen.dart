@@ -48,7 +48,10 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
             context.read<UserCubit>().state!.name,
             addController.text.trim(),
           );
-      await GetIt.I<AnalyticsService>().trackEvent('add_announcement');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_announcement',
+        parameters: {'status': 'success'},
+      );
       if (!mounted) return;
       showTimedModalNotice(
         context: context,
@@ -61,6 +64,10 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
         },
       );
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_announcement',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

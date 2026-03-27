@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_header.dart';
@@ -36,12 +37,20 @@ class _StaffScreenState extends State<StaffScreen> {
 
     try {
       var data = await GetIt.I<StaffService>().getStaff();
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_staff',
+        parameters: {'status': 'success'},
+      );
       if (mounted) {
         setState(() {
           staffs = data;
         });
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_staff',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) setState(() => error = true);
     } finally {
       if (mounted) setState(() => loading = false);

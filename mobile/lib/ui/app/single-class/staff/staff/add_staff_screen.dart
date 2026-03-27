@@ -82,6 +82,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_staff',
         parameters: {
+          'status': 'success',
           'is_educator': selectedPermissions
               .contains(Permission.EDUCATOR)
               .toString(),
@@ -100,15 +101,25 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         },
       );
     } on EmailAlreadyExist {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "E-mail is already used",
-        onComplete: (_) {},
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_staff',
+        parameters: {'status': 'failed', 'error': 'staff_exists'},
       );
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: "E-mail is already used",
+          onComplete: (_) {},
+        );
+      }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_staff',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

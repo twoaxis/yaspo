@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/cubit/quiz/quiz_session_cubit.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
@@ -89,6 +90,11 @@ $e''');
         answers,
       );
 
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'submit_quiz',
+        parameters: {'status': 'success'},
+      );
+
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -102,6 +108,10 @@ $e''');
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'submit_quiz',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         _sessionCubit.setSubmitting(false);
         _showErrorDialog('''Failed to submit quiz. Please try again.
@@ -211,8 +221,7 @@ $e''');
           ),
           body: BlocBuilder<QuizSessionCubit, QuizSessionState>(
             builder: (context, state) {
-              var question =
-                  state.quiz.questions![state.currentQuestionIndex];
+              var question = state.quiz.questions![state.currentQuestionIndex];
               return Padding(
                 padding: const EdgeInsets.all(24.0),
                 child: Column(
@@ -243,8 +252,7 @@ $e''');
                             const SizedBox(height: 16),
                         itemBuilder: (context, index) {
                           var answer = question.answers[index];
-                          var isSelected =
-                              state.answers[question.id] == index;
+                          var isSelected = state.answers[question.id] == index;
                           return InkWell(
                             onTap: () => _sessionCubit.answerQuestion(
                               question.id!,
@@ -300,8 +308,7 @@ $e''');
   }
 
   Widget _buildNavigationButtons(QuizSessionState state) {
-    var isLast =
-        state.currentQuestionIndex == state.quiz.questions!.length - 1;
+    var isLast = state.currentQuestionIndex == state.quiz.questions!.length - 1;
     return Row(
       children: [
         if (state.currentQuestionIndex > 0)
@@ -364,9 +371,7 @@ $e''');
                       itemCount: state.quiz.questions!.length,
                       itemBuilder: (context, index) {
                         var questionId = state.quiz.questions![index].id;
-                        var isAnswered = state.answers.containsKey(
-                          questionId,
-                        );
+                        var isAnswered = state.answers.containsKey(questionId);
                         var isCurrent = state.currentQuestionIndex == index;
                         return InkWell(
                           onTap: () {

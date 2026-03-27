@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -49,6 +50,8 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
       await GetIt.I<TenantService>().deleteTenant(
         textFieldController.text.trim(),
       );
+
+      await GetIt.I<AnalyticsService>().trackEvent('delete_class');
 
       var tokenBox = await Hive.openBox('token');
       await tokenBox.delete('access_token');

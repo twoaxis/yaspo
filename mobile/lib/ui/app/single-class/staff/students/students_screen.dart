@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/student_widget.dart';
@@ -34,11 +35,19 @@ class _StudentsScreenState extends State<StudentsScreen> {
     });
 
     try {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_students',
+        parameters: {'status': 'success'},
+      );
       var data = await GetIt.I<StudentService>().getStudents();
       if (mounted) {
         context.read<StudentCubit>().setStudents(data);
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_students',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) setState(() => error = true);
     } finally {
       if (mounted) setState(() => loading = false);

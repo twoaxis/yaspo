@@ -59,6 +59,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_student',
         parameters: {
+          'status': 'success',
           'auto_generated_password': autoGeneratePassword,
           'sent_instructions': sendInstructions,
         },
@@ -85,15 +86,25 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         },
       );
     } on EmailAlreadyExist {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "E-mail is already used",
-        onComplete: (_) {},
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_students',
+        parameters: {'status': 'failed', 'error': 'student_exists'},
       );
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: "E-mail is already used",
+          onComplete: (_) {},
+        );
+      }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_students',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

@@ -53,8 +53,11 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
     setState(() => isSubmitting = true);
     try {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'class_created',
-        parameters: {'class_name': classNameController.text.trim()},
+        'create_class',
+        parameters: {
+          'status': 'success',
+          'class_name': classNameController.text.trim(),
+        },
       );
       await GetIt.I<TenantService>().createTenant(
         classNameController.text.trim(),
@@ -92,6 +95,10 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'create_class',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

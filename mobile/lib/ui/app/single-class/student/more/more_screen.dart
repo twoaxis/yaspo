@@ -27,7 +27,10 @@ class MoreScreen extends StatelessWidget {
           .getRefreshToken();
       await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
       await GetIt.I<TokenStorageService>().clearTokens();
-      await GetIt.I<AnalyticsService>().trackEvent('user_logout');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_logout',
+        parameters: {'type': 'student'},
+      );
       await GetIt.I<AnalyticsService>().clearUser();
 
       if (context.mounted) {

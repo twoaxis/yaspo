@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/assignment/assignment_cubit.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
@@ -65,6 +66,10 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
             }
           },
         );
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'submit_assignment',
+          parameters: {'status': 'success'},
+        );
 
         // Update local list in Cubit
         if (mounted) {
@@ -94,6 +99,10 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
           );
         }
       } catch (e) {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'submit_assignment',
+          parameters: {'status': 'failed'},
+        );
         if (mounted) {
           showTimedModalNotice(
             context: context,

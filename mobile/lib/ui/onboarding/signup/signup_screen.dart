@@ -68,8 +68,8 @@ class _SignupScreenState extends State<SignupScreen>
 
       await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
       await GetIt.I<AnalyticsService>().trackEvent(
-        'user_signup_success',
-        parameters: {'type': 'staff'},
+        'user_signup',
+        parameters: {'status': 'success', 'type': 'staff'},
       );
       if (mounted) {
         context.read<UserCubit>().setUserModel(userData);
@@ -82,8 +82,8 @@ class _SignupScreenState extends State<SignupScreen>
       }
     } on UserExistException {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'user_signup_error',
-        parameters: {'error': 'user_exists'},
+        'user_signup',
+        parameters: {'status': 'failed', 'error': 'user_exists'},
       );
       if (mounted) {
         showTimedModalNotice(
@@ -97,8 +97,8 @@ class _SignupScreenState extends State<SignupScreen>
       }
     } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'user_signup_error',
-        parameters: {'error': 'unknown_error'},
+        'user_signup',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
       );
       if (mounted) {
         showTimedModalNotice(
