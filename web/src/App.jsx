@@ -43,6 +43,7 @@ import StaffIndex from "./ui/app/single-class/staff/common/StaffIndex";
 import AssignmentsPage from "./ui/app/single-class/student/common/assignments/AssignmentsPage";
 import AssignmentDetailsPage from "./ui/app/single-class/student/common/assignments/AssignmentDetailsPage";
 import AssignmentSubmissions from "./ui/app/single-class/staff/assignments/AssignmentSubmissions";
+import ClassesPage from "./ui/app/organization/staff/classes/ClassesPage";
 
 export default function App() {
 	const Redirect = () => {
@@ -84,6 +85,15 @@ export default function App() {
 		{
 			path: "/",
 			element: <Navigate to={Redirect()} />,
+		},
+		{
+			path: "/org/classes",
+			element:
+				user && user.type === "STAFF" ? (
+					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <ClassesPage />
+				) : (
+					<Navigate to="/auth/login" />
+				),
 		},
 		{
 			path: "/staff",
