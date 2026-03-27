@@ -17,6 +17,7 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcemen
 
 import '../../../mocks/analytics.mocks.dart';
 import '../../../mocks/announcement.mocks.dart';
+import '../../../../../mocks/announcement.mocks.dart';
 
 void main() {
   late MockAnnouncementService mockAnnouncementService;
