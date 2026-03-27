@@ -11,13 +11,6 @@ namespace Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "Order",
-                table: "answers",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
-
             migrationBuilder.CreateTable(
                 name: "password_reset_tokens",
                 columns: table => new
@@ -53,10 +46,6 @@ namespace Data.Migrations
         {
             migrationBuilder.DropTable(
                 name: "password_reset_tokens");
-
-            migrationBuilder.DropColumn(
-                name: "Order",
-                table: "answers");
         }
     }
 }

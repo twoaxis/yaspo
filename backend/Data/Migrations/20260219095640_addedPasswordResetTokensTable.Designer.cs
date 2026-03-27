@@ -65,7 +65,8 @@ namespace Data.Migrations
                         .HasColumnName("id");
 
                     b.Property<int>("Order")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("order");
 
                     b.Property<string>("QuestionId")
                         .IsRequired()
