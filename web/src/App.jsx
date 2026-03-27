@@ -50,6 +50,7 @@ export default function App() {
 		if (!user) return "/auth/login";
 		if (Object.keys(user.tenant).length === 0) return "/onboarding/";
 		if (user.type === "STUDENT") return "/student/";
+		if (user.tenant.type === "ORGANIZATION") return "/org/classes";
 		return "/staff";
 	};
 
