@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import ChooseTenantType from "../single-class/ChooseTenant";
 import ChoosePlan from "../single-class/ChoosePlan";
 import ChooseClassName from "../single-class/ChooseClassName";
+import ChooseOrgPlan from "../organization/ChoosePlan";
+import ChooseOrganizationName from "../organization/ChooseOrganizationName";
 import TenantService from "../../../services/tenant.service";
 import AuthService from "../../../services/auth.service";
 import UserContext from "../../../context/UserContext";
@@ -40,6 +42,8 @@ export default function OnboardingFlow() {
 		try {
 			if(type === "SINGLE_CLASS") {
 				await tenantService.createSingleClass(plan, name);
+			} else if (type === "ORGANIZATION") {
+				await tenantService.createOrganization(plan, name);
 			}
 
 			const token = await authService.forceRefresh();
@@ -55,8 +59,10 @@ export default function OnboardingFlow() {
 	return (
 		<>
 			{ progression === 0 && <ChooseTenantType setTenantType={setTenantType} /> }
-			{ progression === 1 && <ChoosePlan setPlan={setPlanType} onBack={onBack}/> }
-			{ progression === 2 && <ChooseClassName submit={submit} onBack={onBack} /> }
+			{ progression === 1 && type === "SINGLE_CLASS" && <ChoosePlan setPlan={setPlanType} onBack={onBack}/> }
+			{ progression === 1 && type === "ORGANIZATION" && <ChooseOrgPlan setPlan={setPlanType} onBack={onBack}/> }
+			{ progression === 2 && type === "SINGLE_CLASS" && <ChooseClassName submit={submit} onBack={onBack} /> }
+			{ progression === 2 && type === "ORGANIZATION" && <ChooseOrganizationName submit={submit} onBack={onBack} /> }
 		</>
 	)
 }
