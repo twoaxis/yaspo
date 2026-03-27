@@ -24,3 +24,19 @@ jobs:
           
       - run: npm install
       - run: npm run build
+
+  test:
+    name: Test web app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./web
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use node.js 22.0.0
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+
+      - run: npm install
+      - run: npm run test
