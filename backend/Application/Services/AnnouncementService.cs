@@ -3,6 +3,7 @@ using Application.DTOs.Announcements;
 using Domain.Interfaces;
 using Domain.Exceptions;
 using Application.DTOs.Tenant;
+using Domain.Enums;
 
 namespace Application.Services;
 
@@ -30,7 +31,7 @@ public class AnnouncementService(IAnnouncementRepository announcementRepository,
 		return uuid;
 	}
 
-	public async Task<List<AnnouncementDTO>> GetSingleClassAnnouncements(TokenTenantDTO tenant, string classId, Domain.Enums.UserType userType, string userId)
+	public async Task<List<AnnouncementDTO>> GetSingleClassAnnouncements(TokenTenantDTO tenant, string classId, UserType userType, string userId)
 	{
 		var resolvedClassId = await ResolveClassId(tenant, classId);
 		await ValidateUserInClass(userId, userType, resolvedClassId);
@@ -56,7 +57,7 @@ public class AnnouncementService(IAnnouncementRepository announcementRepository,
 	public async Task DeleteSingleClassAnnouncement(TokenTenantDTO tenant, string classId, string announcementId, string userId)
 	{
 		var resolvedClassId = await ResolveClassId(tenant, classId);
-		await ValidateUserInClass(userId, Domain.Enums.UserType.STAFF, resolvedClassId);
+		await ValidateUserInClass(userId, UserType.STAFF, resolvedClassId);
 
 		var announcement  = await _announcementRepository.GetAnnouncementById(announcementId) ?? throw new AnnouncementNotFoundException();
 		

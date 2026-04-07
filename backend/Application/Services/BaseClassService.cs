@@ -40,7 +40,6 @@ public abstract class BaseClassService(IClassRepository classRepository, IUserRe
             var isEducator = user.Permissions.Any(p => p.Type == PermissionType.EDUCATOR);
             if (!isEducator)
             {
-                // Non-educator staff do not have class constraints
                 return;
             }
         }
