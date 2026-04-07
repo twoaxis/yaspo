@@ -39,7 +39,8 @@ public class QuizController(QuizService quizService) : ControllerBase
 
 		try
 		{
-			var quiz = await _quizService.GetQuizById(tenant!, classId, id);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			var quiz = await _quizService.GetQuizById(tenant!, classId, id, userId);
 			return Ok(quiz);
 		}
 		catch (QuizNotFoundException)
@@ -94,7 +95,8 @@ public class QuizController(QuizService quizService) : ControllerBase
         }
         try
         {
-            await _quizService.UpdateQuiz(tenant!, classId, id, request);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+            await _quizService.UpdateQuiz(tenant!, classId, id, request, userId);
             return Ok();
         }
         catch (UnauthorizedAccessException)
@@ -211,8 +213,8 @@ public class QuizController(QuizService quizService) : ControllerBase
 
 		try
         {
-       
-            await _quizService.DeleteQuiz(tenant!, classId, id);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+            await _quizService.DeleteQuiz(tenant!, classId, id, userId);
             return Ok();
         }
         catch (QuizNotFoundException)
@@ -234,7 +236,8 @@ public class QuizController(QuizService quizService) : ControllerBase
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		try
 		{
-			var submissions = await _quizService.GetSubmissionsForQuiz(tenant!, classId, id);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			var submissions = await _quizService.GetSubmissionsForQuiz(tenant!, classId, id, userId);
 			return Ok(submissions);
 		}
 		catch (QuizNotFoundException)
@@ -254,7 +257,8 @@ public class QuizController(QuizService quizService) : ControllerBase
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		try
 		{
-			var submission = await _quizService.GetSubmissionDetails(tenant!, classId, id, submissionId);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			var submission = await _quizService.GetSubmissionDetails(tenant!, classId, id, submissionId, userId);
 			return Ok(submission);
 		}
 		catch (QuizNotFoundException)
@@ -274,7 +278,8 @@ public class QuizController(QuizService quizService) : ControllerBase
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		try
 		{
-			var averageScore = await _quizService.GetQuizAverageScore(tenant!, classId, id);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			var averageScore = await _quizService.GetQuizAverageScore(tenant!, classId, id, userId);
 			return Ok(new { averageScore });
 		}
 		catch (QuizNotFoundException)

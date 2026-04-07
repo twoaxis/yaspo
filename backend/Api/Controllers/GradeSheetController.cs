@@ -65,7 +65,8 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			var gradeSheets = await _gradeSheetService.GetGradeSheetRecords(tenant!, classId, id);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			var gradeSheets = await _gradeSheetService.GetGradeSheetRecords(tenant!, classId, id, userId);
 
 			return Ok(gradeSheets);
 		}
@@ -85,13 +86,14 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 	public async Task<IActionResult> CreateGradeSheet([FromRoute] string classId, [FromBody] CreateGradeSheetDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
 		}
 
-		var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!, classId, request.IsVisible);
+		var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!, classId, request.IsVisible, userId);
 
 		return StatusCode(StatusCodes.Status201Created, new {
 			id
@@ -112,7 +114,8 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			var recordId = await _gradeSheetService.AddSingleClassStudentGrade(tenant!, classId, id, request.StudentId, request.Grade);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			var recordId = await _gradeSheetService.AddSingleClassStudentGrade(tenant!, classId, id, request.StudentId, request.Grade, userId);
 
 			return StatusCode(StatusCodes.Status201Created, new
 			{
@@ -152,7 +155,8 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.DeleteStudentRecord(tenant!, classId, sheetId, recordId);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			await _gradeSheetService.DeleteStudentRecord(tenant!, classId, sheetId, recordId, userId);
 
 			return NoContent();
 		}
@@ -189,7 +193,8 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.UpdateStudentRecord(tenant!, classId, sheetId, recordId, setStudentGradeDTO.Grade);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			await _gradeSheetService.UpdateStudentRecord(tenant!, classId, sheetId, recordId, setStudentGradeDTO.Grade, userId);
 
 			return Ok();
 		}
@@ -227,7 +232,8 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.DeleteSingleClassGradeSheet(tenant!, classId, id);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			await _gradeSheetService.DeleteSingleClassGradeSheet(tenant!, classId, id, userId);
 
 			return NoContent();
 		}
@@ -255,7 +261,8 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.SetSingleClassGradeSheetVisibility(tenant!, classId, id, request.IsVisible);
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			await _gradeSheetService.SetSingleClassGradeSheetVisibility(tenant!, classId, id, request.IsVisible, userId);
 
 			return Ok();
 		}

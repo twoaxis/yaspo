@@ -36,7 +36,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		
 		try
 		{
-			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!, classId, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!));
+			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!, classId, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return Ok(assignment);
 		}
@@ -55,9 +55,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 	public async Task<IActionResult> GetAssignmentSubmissions([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 		try
 		{
-			var submissions = await _assignmentService.GetAssignmentSubmissions(tenant!, classId, id);
+			var submissions = await _assignmentService.GetAssignmentSubmissions(tenant!, classId, id, userId);
 			return Ok(submissions);
 		}
 		catch (AssignmentNotFoundException)
@@ -94,9 +95,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         try
         {
-            await _assignmentService.UpdateAssignment(tenant!, classId, id, request.Title, request.Description, request.DueDate, request.MaxGrade, request.IsVisible);
+            await _assignmentService.UpdateAssignment(tenant!, classId, id, request.Title, request.Description, request.DueDate, request.MaxGrade, request.IsVisible, userId);
             return Ok();
         }
         catch (AssignmentNotFoundException)
@@ -113,9 +115,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     public async Task<IActionResult> DeleteAssignment([FromRoute] string classId, [FromRoute] string id)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         try
         {
-            await _assignmentService.DeleteAssignment(tenant!, classId, id);
+            await _assignmentService.DeleteAssignment(tenant!, classId, id, userId);
             return NoContent();
         }
         catch (AssignmentNotFoundException)

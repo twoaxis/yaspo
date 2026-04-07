@@ -7,7 +7,7 @@ using Application.DTOs.Tenant;
 
 namespace Application.Services;
 
-public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider, IS3Storage s3Storage) : BaseClassService(classRepository)
+public class AssignmentService(IAssignmentRepository assignmentRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider, IS3Storage s3Storage, IUserRepository userRepository) : BaseClassService(classRepository, userRepository)
 {
     private readonly IAssignmentRepository _assignmentRepository = assignmentRepository;
 
@@ -18,6 +18,8 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	public async Task<List<AssignmentDTO>> GetSingleClassAssignments(TokenTenantDTO tenant, string classId, UserType type, string userId)
 	{
 		var resolvedClassId = await ResolveClassId(tenant, classId);
+		await ValidateUserInClass(userId, type, resolvedClassId);
+
 		var assignments = await _assignmentRepository.GetAssignmentsByClassId(resolvedClassId);
 
 		assignments = type == UserType.STUDENT
@@ -48,9 +50,11 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 		return list;
 	}
-	public async Task<AssignmentDTO> GetSingleClassAssignment(TokenTenantDTO tenant, string classId, string assignmentId, UserType type)
+	public async Task<AssignmentDTO> GetSingleClassAssignment(TokenTenantDTO tenant, string classId, string assignmentId, UserType type, string userId)
 	{
 		var resolvedClassId = await ResolveClassId(tenant, classId);
+		await ValidateUserInClass(userId, type, resolvedClassId);
+
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 
 		if (assignment.ClassId != resolvedClassId)
@@ -72,8 +76,10 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 	public async Task<string> CreateAssignment(TokenTenantDTO tenant, string classId, string title, string description, int maxGrade, DateTime dueDate, string userId, bool visible)
 	{
-		var uuid = Guid.NewGuid().ToString();
 		var resolvedClassId = await ResolveClassId(tenant, classId);
+		await ValidateUserInClass(userId, UserType.STAFF, resolvedClassId);
+
+		var uuid = Guid.NewGuid().ToString();
 
 		await _assignmentRepository.CreateAssignment(uuid, resolvedClassId, title, description, DateTime.UtcNow, maxGrade, dueDate, userId, visible);
 
@@ -85,24 +91,31 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		return uuid;
 	}
 
-	public async Task UpdateAssignment(TokenTenantDTO tenant, string classId, string assignmentId, string title, string description, DateTime dueDate, int maxGrade, bool visible)
+	public async Task UpdateAssignment(TokenTenantDTO tenant, string classId, string assignmentId, string title, string description, DateTime dueDate, int maxGrade, bool visible, string userId)
     {
-        var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
         var resolvedClassId = await ResolveClassId(tenant, classId);
+        await ValidateUserInClass(userId, UserType.STAFF, resolvedClassId);
+
+        var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
         if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
         await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade, visible);
     }
 
-    public async Task DeleteAssignment(TokenTenantDTO tenant, string classId, string assignmentId)
+    public async Task DeleteAssignment(TokenTenantDTO tenant, string classId, string assignmentId, string userId)
     {
-        var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
         var resolvedClassId = await ResolveClassId(tenant, classId);
+        await ValidateUserInClass(userId, UserType.STAFF, resolvedClassId);
+
+        var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
         if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
         await _assignmentRepository.DeleteAssignment(assignmentId);
     }
 
 	public async Task<AssignmentSubmissionResponseDTO> SubmitAssignment(TokenTenantDTO tenant, string classId, string assignmentId, string studentId, long size, string type)
 	{
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+		await ValidateUserInClass(studentId, UserType.STUDENT, resolvedClassId);
+
 		var maxSize = 10 * 1024 * 1024;
 		List<string> allowedTypes = ["application/pdf", "application/zip"];
 
@@ -110,7 +123,6 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		if (size > maxSize) throw new InvalidFileException();
 
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
-		var resolvedClassId = await ResolveClassId(tenant, classId);
 		
 		if(!assignment.IsVisible) throw new AssignmentNotFoundException();
 		if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
@@ -141,8 +153,10 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	}
 	public async Task<AssignmentSubmissionFileDTO> GetSubmissionFile(TokenTenantDTO tenant, string classId, string assignmentId, string submissionId, string userId, UserType type)
 	{
-		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 		var resolvedClassId = await ResolveClassId(tenant, classId);
+		await ValidateUserInClass(userId, type, resolvedClassId);
+
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 
 		if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
 
@@ -169,9 +183,10 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 	public async Task ConfirmSubmission(TokenTenantDTO tenant, string classId, string assignmentId, string studentId)
 	{
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+		await ValidateUserInClass(studentId, UserType.STUDENT, resolvedClassId);
 
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
-		var resolvedClassId = await ResolveClassId(tenant, classId);
 
 		if(!assignment.IsVisible) throw new AssignmentNotFoundException();
 		if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
@@ -190,10 +205,12 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		}
 	}
 
-	public async Task<List<AssignmentSubmissionDTO>> GetAssignmentSubmissions(TokenTenantDTO tenant, string classId, string assignmentId)
+	public async Task<List<AssignmentSubmissionDTO>> GetAssignmentSubmissions(TokenTenantDTO tenant, string classId, string assignmentId, string userId)
 	{
-		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 		var resolvedClassId = await ResolveClassId(tenant, classId);
+		await ValidateUserInClass(userId, UserType.STAFF, resolvedClassId);
+
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
 		if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
 
 		var submissions = await _assignmentRepository.GetSubmissionsByAssignmentId(assignmentId);

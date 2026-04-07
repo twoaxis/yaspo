@@ -18,4 +18,5 @@ public interface IUserRepository
     Task AddUserToClass(string userId, string classId);
     Task RemoveUserFromClass(string userId, string classId);
 	Task DeleteUser(string id);
+	Task<bool> IsUserInClass(string userId, string classId);
 }

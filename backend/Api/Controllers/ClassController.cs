@@ -109,4 +109,128 @@ public class ClassController(ClassService classService) : ControllerBase
 			return Forbid();
 		}
 	}
+
+	[HttpPut("{classId}/students/{studentId}")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> AssignStudentToClass([FromRoute] string classId, [FromRoute] string studentId)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _classService.AssignStudentToClass(tenant!.Id, classId, studentId);
+			return Ok();
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return BadRequest();
+		}
+	}
+
+	[HttpDelete("{classId}/students/{studentId}")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> RemoveStudentFromClass([FromRoute] string classId, [FromRoute] string studentId)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _classService.RemoveStudentFromClass(tenant!.Id, classId, studentId);
+			return Ok();
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return BadRequest();
+		}
+	}
+
+	[HttpPut("{classId}/staff/{staffId}")]
+	[Authorize(Policy = "RequireManageStaff")]
+	public async Task<IActionResult> AssignStaffToClass([FromRoute] string classId, [FromRoute] string staffId)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _classService.AssignStaffToClass(tenant!.Id, classId, staffId);
+			return Ok();
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return BadRequest();
+		}
+		catch (InvalidPermissionException)
+		{
+			return BadRequest();
+		}
+	}
+
+	[HttpDelete("{classId}/staff/{staffId}")]
+	[Authorize(Policy = "RequireManageStaff")]
+	public async Task<IActionResult> RemoveStaffFromClass([FromRoute] string classId, [FromRoute] string staffId)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _classService.RemoveStaffFromClass(tenant!.Id, classId, staffId);
+			return Ok();
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return BadRequest();
+		}
+		catch (InvalidPermissionException)
+		{
+			return BadRequest();
+		}
+	}
 }

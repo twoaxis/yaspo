@@ -127,5 +127,12 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			await _context.SaveChangesAsync();
 		}
 	}
+
+	public async Task<bool> IsUserInClass(string userId, string classId)
+	{
+		return await _context.Users
+			.Where(u => u.Id == userId)
+			.AnyAsync(u => u.Classes.Any(c => c.Id == classId));
+	}
 }
  

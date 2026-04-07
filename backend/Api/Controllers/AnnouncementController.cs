@@ -42,8 +42,10 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	public async Task<IActionResult> GetSingleClassAnnouncements([FromRoute] string classId)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+		var userType = Enum.Parse<Domain.Enums.UserType>(User.FindFirst("type")?.Value!);
 
-		var announcements = await _announcementService.GetSingleClassAnnouncements(tenant!, classId);
+		var announcements = await _announcementService.GetSingleClassAnnouncements(tenant!, classId, userType, userId);
 
 		return Ok(announcements);
 	}
@@ -54,10 +56,11 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	public async Task<IActionResult> DeleteAnnouncement([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
 		try
 		{
-			await _announcementService.DeleteSingleClassAnnouncement(tenant!, classId, id);
+			await _announcementService.DeleteSingleClassAnnouncement(tenant!, classId, id, userId);
 
 			return NoContent();
 		}
