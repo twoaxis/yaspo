@@ -5,6 +5,7 @@ import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_widget.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StaffScreen extends StatefulWidget {
@@ -90,7 +91,11 @@ class _StaffScreenState extends State<StaffScreen> {
 
   Widget _buildContent() {
     if (loading && staffs.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView.separated(
+        itemCount: 10,
+        separatorBuilder: (_, _) => const SizedBox(height: 16),
+        itemBuilder: (context, index) => const MemberSkeleton(),
+      );
     }
 
     if ((error || staffs.isEmpty) && !loading) {

@@ -4,6 +4,7 @@ import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcement_widget.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcements_header.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {
@@ -81,7 +82,11 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
 
   Widget _buildContent() {
     if (loading && announcements.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView.separated(
+        itemCount: 10,
+        separatorBuilder: (_, _) => const SizedBox(height: 16),
+        itemBuilder: (context, index) => const AnnouncementSkeleton(),
+      );
     }
 
     if (error && announcements.isEmpty) {

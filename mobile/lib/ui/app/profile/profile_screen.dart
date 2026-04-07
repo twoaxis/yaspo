@@ -4,6 +4,7 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/profile/edit_profile_screen.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -18,7 +19,7 @@ class ProfileScreen extends StatelessWidget {
           child: BlocBuilder<UserCubit, User?>(
             builder: (context, user) {
               if (user == null) {
-                return const Center(child: CircularProgressIndicator());
+                return ProfileSkeleton();
               }
 
               bool canEdit = user.permissions.contains(
@@ -28,7 +29,8 @@ class ProfileScreen extends StatelessWidget {
               String role = user.type.name.toLowerCase();
               role = role[0].toUpperCase() + role.substring(1);
 
-              return Column(
+              return
+                Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Row(

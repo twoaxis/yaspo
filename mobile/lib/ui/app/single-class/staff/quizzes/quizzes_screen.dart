@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/create_edit_quiz_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/quiz_widget.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class QuizzesScreen extends StatefulWidget {
@@ -131,7 +132,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
 
   Widget _buildContent() {
     if (loading && quizzes.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView.separated(
+        itemCount: 10,
+        separatorBuilder: (_, _) => const SizedBox(height: 16),
+        itemBuilder: (context, index) => const QuizSkeleton(),
+      );
     }
 
     if (error && quizzes.isEmpty) {

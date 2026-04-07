@@ -12,6 +12,7 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/submissions/quiz_
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class QuizDetailsScreen extends StatefulWidget {
@@ -131,103 +132,111 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                   onRefresh: _refresh,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          quiz.title,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildStatusBadge(context),
-                        const SizedBox(height: 24),
-                        _buildDetailRow('Total Points', '${quiz.totalPoints}'),
-                        const SizedBox(height: 12),
-                        _buildDetailRow(
-                          'Questions',
-                          '${quiz.questions?.length ?? quiz.questionsCount ?? 0}',
-                        ),
-                        const SizedBox(height: 12),
-                        _buildDetailRow(
-                          'Time Limit',
-                          '${quiz.timeLimitInMinutes} mins',
-                        ),
-                        const SizedBox(height: 12),
-                        if (quiz.startsAt != null)
-                          _buildDetailRow(
-                            'Starts At',
-                            dateFormat.format(quiz.startsAt!),
-                          ),
-                        const SizedBox(height: 12),
-                        if (quiz.endsAt != null)
-                          _buildDetailRow(
-                            'Ends At',
-                            dateFormat.format(quiz.endsAt!),
-                          ),
-                        const SizedBox(height: 32),
-                        PrimaryButton(
-                          text: 'View Submissions',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    QuizSubmissionsScreen(quizId: quiz.id),
+                    child: loading
+                        ? QuizDetailsSkeleton()
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                quiz.title,
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
                               ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                        BlocBuilder<UserCubit, User?>(
-                          builder: (context, user) {
-                            if (user?.permissions.contains(
-                                  Permission.EDUCATOR,
-                                ) ??
-                                false) {
-                              return Column(
-                                children: [
-                                  PrimaryButton(
-                                    text: 'Update Quiz',
-                                    enabled: !quiz.isPublished,
-                                    onPressed: () async {
-                                      var result = await Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              CreateEditQuizScreen(quiz: quiz),
+                              const SizedBox(height: 12),
+                              _buildStatusBadge(context),
+                              const SizedBox(height: 24),
+                              _buildDetailRow(
+                                'Total Points',
+                                '${quiz.totalPoints}',
+                              ),
+                              const SizedBox(height: 12),
+                              _buildDetailRow(
+                                'Questions',
+                                '${quiz.questions?.length ?? quiz.questionsCount ?? 0}',
+                              ),
+                              const SizedBox(height: 12),
+                              _buildDetailRow(
+                                'Time Limit',
+                                '${quiz.timeLimitInMinutes} mins',
+                              ),
+                              const SizedBox(height: 12),
+                              if (quiz.startsAt != null)
+                                _buildDetailRow(
+                                  'Starts At',
+                                  dateFormat.format(quiz.startsAt!),
+                                ),
+                              const SizedBox(height: 12),
+                              if (quiz.endsAt != null)
+                                _buildDetailRow(
+                                  'Ends At',
+                                  dateFormat.format(quiz.endsAt!),
+                                ),
+                              const SizedBox(height: 32),
+                              PrimaryButton(
+                                text: 'View Submissions',
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => QuizSubmissionsScreen(
+                                        quizId: quiz.id,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              BlocBuilder<UserCubit, User?>(
+                                builder: (context, user) {
+                                  if (user?.permissions.contains(
+                                        Permission.EDUCATOR,
+                                      ) ??
+                                      false) {
+                                    return Column(
+                                      children: [
+                                        PrimaryButton(
+                                          text: 'Update Quiz',
+                                          enabled: !quiz.isPublished,
+                                          onPressed: () async {
+                                            var result = await Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    CreateEditQuizScreen(
+                                                      quiz: quiz,
+                                                    ),
+                                              ),
+                                            );
+                                            if (result == true) {
+                                              _refresh();
+                                            }
+                                          },
+                                          backgroundColor: Theme.of(
+                                            context,
+                                          ).colorScheme.secondary,
+                                          textColor: Theme.of(
+                                            context,
+                                          ).colorScheme.onSecondary,
                                         ),
-                                      );
-                                      if (result == true) {
-                                        _refresh();
-                                      }
-                                    },
-                                    backgroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.secondary,
-                                    textColor: Theme.of(
-                                      context,
-                                    ).colorScheme.onSecondary,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  PrimaryButton(
-                                    text: 'Delete Quiz',
-                                    onPressed: _deleteQuiz,
-                                    backgroundColor: Colors.red,
-                                    textColor: Colors.white,
-                                  ),
-                                ],
-                              );
-                            }
-                            return const SizedBox.shrink();
-                          },
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
+                                        const SizedBox(height: 16),
+                                        PrimaryButton(
+                                          text: 'Delete Quiz',
+                                          onPressed: _deleteQuiz,
+                                          backgroundColor: Colors.red,
+                                          textColor: Colors.white,
+                                        ),
+                                      ],
+                                    );
+                                  }
+                                  return const SizedBox.shrink();
+                                },
+                              ),
+                              const SizedBox(height: 24),
+                            ],
+                          ),
                   ),
                 ),
               ),
