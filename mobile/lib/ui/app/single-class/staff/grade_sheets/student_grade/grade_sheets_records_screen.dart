@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
@@ -50,16 +51,28 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
       var records = await GetIt.I<GradeSheetService>().getRecords(
         widget.gradeSheet.id,
       );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_records',
+        parameters: {'status': 'success'},
+      );
 
       if (mounted) {
         context.read<GradeSheetRecordCubit>().setGradeSheetRecords(records);
       }
     } on NotGradeSheetFound {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_records',
+        parameters: {'status': 'failed', 'error': 'grade_sheet_not_found'},
+      );
       setState(() {
         error = true;
         errorMessage = "This grade sheet does not exist.";
       });
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_records',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
+      );
       setState(() {
         error = true;
         errorMessage = "Failed to load grade sheet records. Please try again.";

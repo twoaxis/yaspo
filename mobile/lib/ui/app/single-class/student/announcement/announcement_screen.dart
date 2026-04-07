@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announcement_widget.dart';
@@ -33,12 +34,20 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
 
     try {
       var data = await GetIt.I<AnnouncementService>().getAnnouncements();
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_announcements',
+        parameters: {'type': 'student', 'status': 'success'},
+      );
       if (mounted) {
         setState(() {
           announcements = data;
         });
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_announcements',
+        parameters: {'type': 'student', 'status': 'failed'},
+      );
       if (mounted) {
         setState(() => error = true);
       }

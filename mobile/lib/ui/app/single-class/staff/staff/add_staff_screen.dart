@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
@@ -78,7 +79,15 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         sendInstructions,
         permissions: selectedPermissions.toList(),
       );
-
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_staff',
+        parameters: {
+          'status': 'success',
+          'is_educator': selectedPermissions
+              .contains(Permission.EDUCATOR)
+              .toString(),
+        },
+      );
       if (!mounted) return;
 
       showTimedModalNotice(
@@ -92,15 +101,25 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         },
       );
     } on EmailAlreadyExist {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "E-mail is already used",
-        onComplete: (_) {},
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_staff',
+        parameters: {'status': 'failed', 'error': 'staff_exists'},
       );
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: "E-mail is already used",
+          onComplete: (_) {},
+        );
+      }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_staff',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -50,6 +51,11 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
         textFieldController.text.trim(),
       );
 
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'delete_class',
+        parameters: {'status': 'success'},
+      );
+
       var tokenBox = await Hive.openBox('token');
       await tokenBox.delete('access_token');
       await tokenBox.delete('refresh_token');
@@ -72,6 +78,10 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'delete_class',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
@@ -65,6 +66,11 @@ class _SignupScreenState extends State<SignupScreen>
         response.refreshToken,
       );
 
+      await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_signup',
+        parameters: {'status': 'success', 'type': 'staff'},
+      );
       if (mounted) {
         context.read<UserCubit>().setUserModel(userData);
       }
@@ -75,6 +81,10 @@ class _SignupScreenState extends State<SignupScreen>
         );
       }
     } on UserExistException {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_signup',
+        parameters: {'status': 'failed', 'error': 'user_exists'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,
@@ -86,6 +96,10 @@ class _SignupScreenState extends State<SignupScreen>
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_signup',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

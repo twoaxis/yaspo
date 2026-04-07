@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
@@ -17,6 +18,7 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/onboarding/signup/signup_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_screen.dart';
 
+import '../../../mocks/analytics.mocks.dart';
 import '../../../mocks/auth.mocks.dart';
 import '../../../mocks/notification.mocks.dart';
 
@@ -24,6 +26,7 @@ void main() {
   late MockAuthService mockAuthService;
   late MockTokenStorageService mockTokenStorageService;
   late MockNotificationService mockNotificationService;
+  late MockAnalyticsService mockAnalyticsService;
 
   Future<void> setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -38,6 +41,7 @@ void main() {
     mockAuthService = MockAuthService();
     mockTokenStorageService = MockTokenStorageService();
     mockNotificationService = MockNotificationService();
+    mockAnalyticsService = MockAnalyticsService();
     GetIt.I.reset();
   });
 
@@ -89,6 +93,7 @@ void main() {
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
 
@@ -135,6 +140,7 @@ void main() {
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
+    GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
 
     await setupWidget(tester);
 

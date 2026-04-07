@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
@@ -51,6 +52,13 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
     if (!isButtonEnabled || isSubmitting) return;
     setState(() => isSubmitting = true);
     try {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'create_class',
+        parameters: {
+          'status': 'success',
+          'class_name': classNameController.text.trim(),
+        },
+      );
       await GetIt.I<TenantService>().createTenant(
         classNameController.text.trim(),
         widget.tenantPlan,
@@ -87,6 +95,10 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'create_class',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

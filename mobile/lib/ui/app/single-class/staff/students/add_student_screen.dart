@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
@@ -55,6 +56,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     if (!formKey.currentState!.validate()) return;
     setState(() => isSubmitting = true);
     try {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_student',
+        parameters: {
+          'status': 'success',
+          'auto_generated_password': autoGeneratePassword,
+          'sent_instructions': sendInstructions,
+        },
+      );
       var newStudent = await GetIt.I<StudentService>().addStudent(
         nameController.text.trim(),
         emailController.text.trim(),
@@ -77,15 +86,25 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         },
       );
     } on EmailAlreadyExist {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "E-mail is already used",
-        onComplete: (_) {},
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_students',
+        parameters: {'status': 'failed', 'error': 'student_exists'},
       );
+      if (mounted) {
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: "E-mail is already used",
+          onComplete: (_) {},
+        );
+      }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_students',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

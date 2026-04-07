@@ -22,7 +22,7 @@ abstract class StaffService {
     List<Permission>? permissions,
   });
 
-  Future<void> resetStuffPassword(
+  Future<void> resetStaffPassword(
     String id,
     bool autoGenerate,
     String? password,

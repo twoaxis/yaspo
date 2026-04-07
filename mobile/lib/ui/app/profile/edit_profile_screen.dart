@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
@@ -81,7 +82,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         text: "Profile updated successfully",
         onComplete: (_) => Navigator.pop(context),
       );
+
+      GetIt.I<AnalyticsService>().trackEvent(
+        'update_profile',
+        parameters: {'type': widget.user.type, 'status': 'success'},
+      );
     } catch (_) {
+      GetIt.I<AnalyticsService>().trackEvent(
+        'update_profile',
+        parameters: {'type': widget.user.type, 'status': 'failed'},
+      );
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),

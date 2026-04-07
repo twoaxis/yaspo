@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/assignment/assignment_cubit.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
@@ -44,10 +45,18 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
 
     try {
       var data = await GetIt.I<AssignmentService>().getAssignment();
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_assignments',
+        parameters: {'type': 'student', 'status': 'success'},
+      );
       if (mounted) {
         _assignmentCubit.setAssignments(data);
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_assignments',
+        parameters: {'type': 'student', 'status': 'failed'},
+      );
       if (mounted) {
         setState(() => error = true);
       }

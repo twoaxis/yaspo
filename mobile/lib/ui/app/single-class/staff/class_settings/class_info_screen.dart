@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
@@ -41,6 +42,11 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
         textFieldController.text.trim(),
       );
 
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_class',
+        parameters: {'status': 'success'},
+      );
+
       if (mounted) {
         var userCubit = context.read<UserCubit>();
         var currentUser = userCubit.state;
@@ -70,6 +76,10 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
         );
       }
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_class',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

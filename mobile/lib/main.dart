@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
@@ -26,6 +27,7 @@ import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/firebase_options.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/services/hive_token_storage_service.dart';
+import 'package:yaspo_mobile/services/remote_analytics_service.dart';
 import 'package:yaspo_mobile/services/remote_announcement_service.dart';
 import 'package:yaspo_mobile/services/remote_assignment_service.dart';
 import 'package:yaspo_mobile/services/remote_auth_service.dart';
@@ -62,6 +64,7 @@ void main() async {
   GetIt.I.registerSingleton<StaffService>(RemoteStaffService());
   GetIt.I.registerSingleton<UserService>(RemoteUserService());
   GetIt.I.registerSingleton<QuizService>(RemoteQuizService());
+  GetIt.I.registerSingleton<AnalyticsService>(RemoteAnalyticsService());
 
   var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 

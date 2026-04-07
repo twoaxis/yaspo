@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
@@ -47,6 +48,10 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
             context.read<UserCubit>().state!.name,
             addController.text.trim(),
           );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_announcements',
+        parameters: {'status': 'success'},
+      );
       if (!mounted) return;
       showTimedModalNotice(
         context: context,
@@ -59,6 +64,10 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
         },
       );
     } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_announcement',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

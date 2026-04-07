@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
@@ -45,7 +46,10 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
         widget.quizId,
         widget.submissionId,
       );
-
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'load_quiz_data',
+        parameters: {'status': 'success'},
+      );
       if (mounted) {
         setState(() {
           quiz = quizData;
@@ -53,6 +57,10 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
         });
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'load_quiz_data',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         setState(() => error = true);
       }

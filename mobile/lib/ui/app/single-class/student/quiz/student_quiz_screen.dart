@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/cubit/quiz/quiz_cubit.dart';
 import 'package:yaspo_mobile/model/quiz/quiz.dart';
@@ -45,10 +46,18 @@ class _StudentQuizScreenState extends State<StudentQuizScreen> {
 
     try {
       var data = await GetIt.I<QuizService>().getQuizzes();
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_quizzes',
+        parameters: {'type': 'student', 'status': 'success'},
+      );
       if (mounted) {
         _quizCubit.setQuizzes(data.where((q) => q.isPublished).toList());
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_quizzes',
+        parameters: {'type': 'student', 'status': 'failed'},
+      );
       if (mounted) {
         setState(() => error = true);
       }

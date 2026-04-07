@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
@@ -61,6 +62,10 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
 
     try {
       await GetIt.I<QuizService>().deleteQuiz(quiz.id);
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'delete_quiz',
+        parameters: {'status': 'success'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,
@@ -74,6 +79,10 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
         );
       }
     } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'delete_quiz',
+        parameters: {'status': 'failed'},
+      );
       if (mounted) {
         showTimedModalNotice(
           context: context,

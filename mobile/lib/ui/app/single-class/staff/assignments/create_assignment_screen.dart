@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
@@ -112,6 +113,11 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         user.name,
       );
 
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_assignment',
+        parameters: {'status': 'success'},
+      );
+
       if (!mounted) return;
 
       showTimedModalNotice(
@@ -126,6 +132,11 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
       );
     } catch (_) {
       if (mounted) {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_assignment',
+          parameters: {'status': 'failed'},
+        );
+        if (!mounted) return;
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),

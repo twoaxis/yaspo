@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/exceptions/assignment_exception.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
@@ -115,6 +116,10 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
         int.parse(totalMarksController.text.trim()),
         _selectedDueDate!.toIso8601String(),
       );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_assignment',
+        parameters: {'status': 'success'},
+      );
       if (!mounted) return;
       showTimedModalNotice(
         context: context,
@@ -139,6 +144,11 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
       );
     } on AssignmentNotFound {
       if (mounted) {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_assignment',
+          parameters: {'status': 'failed', 'error': 'assignment_not_found'},
+        );
+        if (!mounted) return;
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),
@@ -150,6 +160,11 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
       }
     } catch (_) {
       if (mounted) {
+        await GetIt.I<AnalyticsService>().trackEvent(
+          'update_assignment',
+          parameters: {'status': 'failed', 'error': 'unknown_error'},
+        );
+        if (!mounted) return;
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),
