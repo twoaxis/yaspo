@@ -14,8 +14,7 @@ class RemoteAnnouncementService extends AnnouncementService {
   @override
   Future<List<Announcement>> getAnnouncements([String classId = 'single']) async {
     try {
-      var response = await authenticatedDio.get(
-          "/classes/$classId/announcements");
+      var response = await authenticatedDio.get("/classes/$classId/announcements");
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
         await _cache.cacheData(_cacheKey, data);

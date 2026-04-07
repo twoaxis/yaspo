@@ -94,34 +94,23 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         text: "Grade Sheet not found",
         onComplete: (_) {},
       );
-    } catch (_) {
+    } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_student_record',
         parameters: {'status': 'failed', 'error': 'unknown_error'},
       );
       if (!mounted) return;
+      String msg = "An error has occurred";
+      if (e is OfflineException) msg = e.message;
+
       showTimedModalNotice(
         context: context,
-        duration: Duration(seconds: 3),
+        duration: const Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
         iconColor: Theme.of(context).colorScheme.primary,
-        text: "An error has occurred",
+        text: msg,
         onComplete: (_) {},
       );
-    } catch (e) {
-      if (mounted) {
-        String msg = "An error has occurred";
-        if (e is OfflineException) msg = e.message;
-
-        showTimedModalNotice(
-          context: context,
-          duration: const Duration(seconds: 3),
-          icon: Icons.error_outline_outlined,
-          iconColor: Theme.of(context).colorScheme.primary,
-          text: msg,
-          onComplete: (_) {},
-        );
-      }
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }

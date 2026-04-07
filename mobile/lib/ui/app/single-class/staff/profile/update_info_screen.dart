@@ -221,7 +221,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         text: "E-mail is already used",
         onComplete: (_) {},
       );
-    } catch (_) {
+    } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
         'update_info',
         parameters: {
@@ -231,16 +231,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         },
       );
       if (!mounted) return;
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "An error has occurred",
-        onComplete: (_) {},
-      );
-    } catch (e) {
-      if (mounted) {
+
         String msg = "An error has occurred";
         if (e is OfflineException) msg = e.message;
 
@@ -252,7 +243,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
           text: msg,
           onComplete: (_) {},
         );
-      }
+
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }

@@ -117,7 +117,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           onComplete: (_) {},
         );
       }
-    } catch (_) {
+    } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_staff',
         parameters: {'status': 'failed', 'error': 'unknown_error'},

@@ -15,8 +15,7 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcements_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcement_widget.dart';
 
-import '../../../mocks/analytics.mocks.dart';
-import '../../../mocks/announcement.mocks.dart';
+import '../../../../../mocks/analytics.mocks.dart';
 import '../../../../../mocks/announcement.mocks.dart';
 
 void main() {
