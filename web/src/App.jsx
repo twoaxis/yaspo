@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import {
 	createBrowserRouter,
 	Navigate,
+	Outlet,
 	RouterProvider,
 } from "react-router-dom";
+import PageViewTracker from "./lib/PageViewTracker";
 import { decodeToken } from "./util/token.util";
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
 import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
@@ -80,7 +82,12 @@ export default function App() {
 		}
 	}, []);
 
+	const RootLayout = () => <><PageViewTracker /><Outlet /></>;
+
 	const router = createBrowserRouter([
+		{
+			element: <RootLayout />,
+			children: [
 		{
 			path: "/",
 			element: <Navigate to={Redirect()} />,
@@ -269,6 +276,8 @@ export default function App() {
 		{
 			path: "*",
 			element: <NotFoundPage />,
+		},
+		],
 		},
 	]);
 

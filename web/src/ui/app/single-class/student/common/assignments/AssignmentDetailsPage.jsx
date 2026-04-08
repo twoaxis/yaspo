@@ -6,6 +6,7 @@ import Button from "../../../../../common/input/Button";
 import Modal from "../../../../../common/prompts/Modal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFile } from "@fortawesome/free-solid-svg-icons";
+import { trackEvent } from "../../../../../../lib/analytics";
 
 const assignmentService = new AssignmentService();
 
@@ -182,6 +183,7 @@ export default function AssignmentDetailsPage() {
             await assignmentService.submitAssignment(id, selectedFile, (progress) => {
                 setUploadProgress(progress);
             });
+            trackEvent("submit_assignment", { assignment_id: id });
             setShowModal(false);
             loadAssignment(); // Refresh to update status
         } catch (e) {

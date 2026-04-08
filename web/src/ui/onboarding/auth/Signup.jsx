@@ -100,7 +100,7 @@ export default function Signup() {
 
 			userContext.setUser(decodeToken(data["access_token"]));
 
-			trackEvent("user_signup", { method: "email" });
+			trackEvent("user_signup");
 
 			navigate("/onboarding");
 	

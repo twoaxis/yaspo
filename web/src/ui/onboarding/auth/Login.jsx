@@ -91,7 +91,7 @@ export default function Login() {
 
 			userContext.setUser(decodeToken(result["access_token"]));
 
-			trackEvent("user_login", { method: "email" });
+			trackEvent("user_login");
 
 			navigate("/onboarding");
 
