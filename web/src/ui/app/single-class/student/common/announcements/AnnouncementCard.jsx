@@ -11,6 +11,7 @@ const Card = styled("div")`
 	width: 100%;
 	border-bottom: 1px solid var(--color-border);
 	background: white;
+	
 	padding: 16px 0;
 `;
 
