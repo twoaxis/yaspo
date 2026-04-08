@@ -25,9 +25,16 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		var userType = Enum.Parse<UserType>(User.FindFirst("type")?.Value!);
 		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-		var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!, classId, userType, userId!);
+		try
+		{
+			var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!, classId, userType, userId!);
 
-		return Ok(gradeSheets);
+			return Ok(gradeSheets);
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpGet("{id}/grade")]
@@ -54,6 +61,10 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpGet("{id}")]
@@ -77,6 +88,10 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpPut]
@@ -91,11 +106,18 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 			return BadRequest(ModelState);
 		}
 
-		var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!, classId, request.IsVisible);
+		try
+		{
+			var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!, classId, request.IsVisible);
 
-		return StatusCode(StatusCodes.Status201Created, new {
-			id
-		});
+			return StatusCode(StatusCodes.Status201Created, new {
+				id
+			});
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpPut("{id}/records")]
@@ -132,6 +154,10 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 			return NotFound();
 		}
 		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -172,6 +198,10 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 
 	}
 
@@ -209,6 +239,10 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 
 	}
 
@@ -239,6 +273,10 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 
 	}
 	[HttpPost("{id}/visible")]
@@ -264,6 +302,10 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 			return NotFound();
 		}
 		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}

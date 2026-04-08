@@ -31,6 +31,18 @@ public class AssignmentServiceTests
     }
 
     [Fact]
+    public async Task GetSingleClassAssignments_ShouldThrowIfInvalidClass()
+    {
+        string tenantId = "tenant";
+        string classId = "class";
+        string otherClassId = "otherClass";
+
+        _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
+
+        await Assert.ThrowsAsync<InvalidClassException>(() => _assignmentService.GetSingleClassAssignments(new TokenTenantDTO { Id = tenantId, Type = TenantType.ORGANIZATION }, otherClassId, UserType.STUDENT, "user"));
+    }
+
+    [Fact]
     public async Task GetSingleClassAssignments_ShouldReturnAssignments()
     {
         string tenantId = "tenant";

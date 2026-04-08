@@ -30,11 +30,18 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 			return BadRequest(ModelState);
 		}
 
-		var id = await _announcementService.CreateSingleClassAnnouncement(tenant!, classId, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
+		try
+		{
+			var id = await _announcementService.CreateSingleClassAnnouncement(tenant!, classId, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
 
-		return StatusCode(StatusCodes.Status201Created, new {
-			id
-		});
+			return StatusCode(StatusCodes.Status201Created, new {
+				id
+			});
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpGet]
@@ -43,9 +50,16 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		var announcements = await _announcementService.GetSingleClassAnnouncements(tenant!, classId);
+		try
+		{
+			var announcements = await _announcementService.GetSingleClassAnnouncements(tenant!, classId);
 
-		return Ok(announcements);
+			return Ok(announcements);
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpDelete("{id}")]
