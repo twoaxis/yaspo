@@ -20,7 +20,7 @@ class LocalCredentialManagerService extends CredentialManagerService {
       await _credentialManager.savePasswordCredentials(
         PasswordCredential(username: email, password: password),
       );
-    } catch () {
+    } catch (_) {
       // Ignore errors during save (user might cancel or platform issue)
     }
   }
@@ -29,11 +29,11 @@ class LocalCredentialManagerService extends CredentialManagerService {
   Future<PasswordCredential?> getCredentials() async {
     if (!_credentialManager.isSupportedPlatform) return null;
     try {
-      var credentials = await credentialManager.getCredentials(
+      var credentials = await _credentialManager.getCredentials(
         fetchOptions: FetchOptionsAndroid(passwordCredential: true),
       );
       return credentials.passwordCredential;
-    } catch () {
+    } catch (_) {
       return null;
     }
   }

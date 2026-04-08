@@ -7,7 +7,7 @@ import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 
-class RemoteGradeSheet extends GradeSheetService {
+class RemoteGradeSheetService extends GradeSheetService {
   @override
   Future<List<GradeSheet>> getGradeSheets([String classId = 'single']) async {
     var response = await authenticatedDio.get("/classes/$classId/grade-sheets");

@@ -41,6 +41,7 @@ dev_dependencies:
   mockito: ^5.6.3
   build_runner: ^2.10.5
   dart_jsonwebtoken: ^3.3.1
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
 
@@ -54,3 +55,8 @@ flutter:
     - assets/images/onboarding_image.png
     - assets/images/organization.png
     - assets/images/single-class.png
+
+dependency_overrides:
+    path_provider_android: 2.2.23
+
+

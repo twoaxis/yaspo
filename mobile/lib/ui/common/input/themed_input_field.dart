@@ -62,7 +62,7 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: TextFormField(
               readOnly: widget.readonly ?? false,
-              onTap: widget.readonly == true ? widget.ontap : null,
+              onTap: widget.ontap,
               onTapUpOutside: (event) => FocusScope.of(context).unfocus(),
               maxLines: widget.keyboardType == TextInputType.multiline ? 5 : 1,
               controller: widget.controller,
@@ -106,17 +106,17 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
                 ),
                 suffixIcon: widget.obscureText && widget.toggleVisibilityButton
                     ? GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            isVisible = !isVisible;
-                          });
-                        },
-                        child: Icon(
-                          isVisible
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
-                      )
+                  onTap: () {
+                    setState(() {
+                      isVisible = !isVisible;
+                    });
+                  },
+                  child: Icon(
+                    isVisible
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                )
                     : widget.suffixIcon != null
                     ? Icon(widget.suffixIcon)
                     : null,

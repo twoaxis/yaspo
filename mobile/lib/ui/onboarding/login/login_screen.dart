@@ -37,13 +37,8 @@ class _LoginScreenState extends State<LoginScreen>
   bool passwordSubmitted = false;
   bool loading = false;
 
-  Future<void> _getSavedCredentials() async {
-    var credential = await GetIt.I<CredentialManagerService>().getCredentials();
-    if (credential != null && mounted) {
-      emailController.text = credential.username!;
-      passwordController.text = credential.password!;
-    }
-  }
+  String? _lastFetchedEmail;
+  String? _lastFetchedPassword;
 
   Future<void> login() async {
     setState(() {
@@ -70,10 +65,13 @@ class _LoginScreenState extends State<LoginScreen>
         response.refreshToken,
       );
 
-      await GetIt.I<CredentialManagerService>().saveCredentials(
-        emailController.text.trim(),
-        passwordController.text.trim(),
-      );
+      if (emailController.text.trim() != _lastFetchedEmail ||
+          passwordController.text.trim() != _lastFetchedPassword) {
+        await GetIt.I<CredentialManagerService>().saveCredentials(
+          emailController.text.trim(),
+          passwordController.text.trim(),
+        );
+      }
 
       await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
       await GetIt.I<AnalyticsService>().trackEvent(
@@ -181,7 +179,6 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
-    _getSavedCredentials();
 
     emailController.addListener(() {
       if (emailSubmitted) {
@@ -195,6 +192,26 @@ class _LoginScreenState extends State<LoginScreen>
         formKey.currentState?.validate();
       }
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchCredentials();
+    });
+  }
+
+  Future<void> _fetchCredentials() async {
+    if (emailController.text.isNotEmpty || passwordController.text.isNotEmpty) {
+      return;
+    }
+
+    var credentials = await GetIt.I<CredentialManagerService>().getCredentials();
+    if (credentials != null && mounted) {
+      setState(() {
+        _lastFetchedEmail = credentials.username;
+        _lastFetchedPassword = credentials.password;
+        emailController.text = credentials.username ?? '';
+        passwordController.text = credentials.password ?? '';
+      });
+    }
   }
 
   @override
