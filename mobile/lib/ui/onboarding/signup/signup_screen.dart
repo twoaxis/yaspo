@@ -29,7 +29,7 @@ class _SignupScreenState extends State<SignupScreen>
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
-      TextEditingController();
+  TextEditingController();
 
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
@@ -64,6 +64,11 @@ class _SignupScreenState extends State<SignupScreen>
       await GetIt.I<TokenStorageService>().setTokens(
         response.accessToken,
         response.refreshToken,
+      );
+
+      await GetIt.I<CredentialService>().saveCredentials(
+        emailController.text.trim(),
+        passwordController.text.trim(),
       );
 
       await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');

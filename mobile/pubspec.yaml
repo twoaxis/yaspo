@@ -31,6 +31,7 @@ dependencies:
   flutter_file_dialog: ^3.0.3
   collection: ^1.19.1
   file_picker: ^10.3.10
+  credential_manager: ^2.0.8
 
 
 dev_dependencies:

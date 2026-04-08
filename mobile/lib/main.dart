@@ -8,14 +8,18 @@ import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/credential_manager_service.dart';
 import 'package:yaspo_mobile/abstract/download_csv_service.dart';
+import 'package:yaspo_mobile/abstract/connectivity_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
+import 'package:yaspo_mobile/abstract/local_cache_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/abstract/credential_service.dart';
 import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
@@ -26,7 +30,9 @@ import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/firebase_options.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/services/remote_connectivity_service.dart';
 import 'package:yaspo_mobile/services/hive_token_storage_service.dart';
+import 'package:yaspo_mobile/services/local_cache_service.dart';
 import 'package:yaspo_mobile/services/remote_analytics_service.dart';
 import 'package:yaspo_mobile/services/remote_announcement_service.dart';
 import 'package:yaspo_mobile/services/remote_assignment_service.dart';
@@ -38,6 +44,7 @@ import 'package:yaspo_mobile/services/remote_quiz_service.dart';
 import 'package:yaspo_mobile/services/remote_staff_service.dart';
 import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
+import 'package:yaspo_mobile/services/local_credential_manager_service.dart';
 import 'package:yaspo_mobile/services/remote_user_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
@@ -52,11 +59,11 @@ void main() async {
 
   var userCubit = UserCubit();
 
+  GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
   GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
   GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
-  GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheet());
-  GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
+  GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheetService());
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());
   GetIt.I.registerSingleton<NotificationService>(RemoteNotificationService());
@@ -65,6 +72,9 @@ void main() async {
   GetIt.I.registerSingleton<UserService>(RemoteUserService());
   GetIt.I.registerSingleton<QuizService>(RemoteQuizService());
   GetIt.I.registerSingleton<AnalyticsService>(RemoteAnalyticsService());
+  GetIt.I.registerSingleton<CredentialManagerService>(LocalCredentialManagerService());
+
+  await GetIt.I<CredentialManagerService>().init();
 
   var accessToken = await GetIt.I<TokenStorageService>().getAccessToken();
 
@@ -154,12 +164,12 @@ class _MyAppState extends State<MyApp> {
       home: isLoading
           ? Scaffold(body: Center(child: CircularProgressIndicator()))
           : BlocBuilder<UserCubit, User?>(
-              builder: (context, user) => switch (user?.type) {
-                null => const OnboardingScreen(),
-                UserType.STAFF => const StaffAppHost(),
-                UserType.STUDENT => const StudentAppHost(),
-              },
-            ),
+        builder: (context, user) => switch (user?.type) {
+          null => const OnboardingScreen(),
+          UserType.STAFF => const StaffAppHost(),
+          UserType.STUDENT => const StudentAppHost(),
+        },
+      ),
     );
   }
 }
