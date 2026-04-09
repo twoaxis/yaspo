@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/credential_manager_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
@@ -22,6 +23,7 @@ import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 
 import '../../../../mocks/analytics.mocks.dart';
 import '../../../../mocks/auth.mocks.dart';
+import '../../../../mocks/credential_manager.mocks.dart';
 import '../../../../mocks/notification.mocks.dart';
 import '../../../../mocks/students.mocks.dart';
 
@@ -31,6 +33,7 @@ void main() {
   late MockNotificationService mockNotificationService;
   late MockStudentService mockStudentService;
   late MockAnalyticsService mockAnalyticsService;
+  late MockCredentialManagerService mockCredentialManagerService;
 
   Future<void> setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -50,6 +53,7 @@ void main() {
     mockNotificationService = MockNotificationService();
     mockStudentService = MockStudentService();
     mockAnalyticsService = MockAnalyticsService();
+    mockCredentialManagerService = MockCredentialManagerService();
     GetIt.I.reset();
   });
 
@@ -85,7 +89,7 @@ void main() {
     when(
       mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
     ).thenAnswer(
-      (_) async => AuthResponse(
+          (_) async => AuthResponse(
         accessToken: fakeAccessToken,
         refreshToken: fakeRefreshToken,
       ),
@@ -98,12 +102,14 @@ void main() {
     when(mockNotificationService.hasPermission()).thenAnswer((_) async => true);
 
     when(mockStudentService.getStudents()).thenAnswer((_) async => []);
+    when(mockCredentialManagerService.getCredentials()).thenAnswer((_) async => null);
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
     GetIt.I.registerSingleton<StudentService>(mockStudentService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
+    GetIt.I.registerSingleton<CredentialManagerService>(mockCredentialManagerService);
 
     await setupWidget(tester);
 
@@ -125,8 +131,8 @@ void main() {
   });
 
   testWidgets("Should display error if email or password is incorrect", (
-    WidgetTester tester,
-  ) async {
+      WidgetTester tester,
+      ) async {
     const fakeEmail = "test@twoaxis.org";
     const fakePassword = "fakePassword";
     const fakeFcmToken = "fakeFcmToken";
@@ -139,9 +145,12 @@ void main() {
       mockAuthService.login(fakeEmail, fakePassword, fakeFcmToken),
     ).thenThrow(InvalidCredentialException());
 
+    when(mockCredentialManagerService.getCredentials()).thenAnswer((_) async => null);
+
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
+    GetIt.I.registerSingleton<CredentialManagerService>(mockCredentialManagerService);
 
     await setupWidget(tester);
 

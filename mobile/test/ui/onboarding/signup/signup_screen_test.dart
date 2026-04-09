@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:mockito/mockito.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/credential_manager_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
@@ -20,6 +21,7 @@ import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_screen.dart';
 
 import '../../../mocks/analytics.mocks.dart';
 import '../../../mocks/auth.mocks.dart';
+import '../../../mocks/credential_manager.mocks.dart';
 import '../../../mocks/notification.mocks.dart';
 
 void main() {
@@ -27,6 +29,7 @@ void main() {
   late MockTokenStorageService mockTokenStorageService;
   late MockNotificationService mockNotificationService;
   late MockAnalyticsService mockAnalyticsService;
+  late MockCredentialManagerService mockCredentialManagerService;
 
   Future<void> setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -42,12 +45,13 @@ void main() {
     mockTokenStorageService = MockTokenStorageService();
     mockNotificationService = MockNotificationService();
     mockAnalyticsService = MockAnalyticsService();
+    mockCredentialManagerService = MockCredentialManagerService();
     GetIt.I.reset();
   });
 
   testWidgets("Should navigate to TenantScreen on success", (
-    WidgetTester tester,
-  ) async {
+      WidgetTester tester,
+      ) async {
     const fakeName = "John Doe";
     const fakeEmail = "test@twoaxis.org";
     const fakePassword = "fakePassword";
@@ -80,7 +84,7 @@ void main() {
     when(
       mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken),
     ).thenAnswer(
-      (_) async => AuthResponse(
+          (_) async => AuthResponse(
         accessToken: fakeAccessToken,
         refreshToken: fakeRefreshToken,
       ),
@@ -89,11 +93,14 @@ void main() {
     when(
       mockTokenStorageService.setTokens(fakeAccessToken, fakeRefreshToken),
     ).thenAnswer((_) async {});
+    when(mockCredentialManagerService.getCredentials()).thenAnswer((_) async => null);
+    when(mockCredentialManagerService.saveCredentials(any, any)).thenAnswer((_) async {});
 
     GetIt.I.registerSingleton<AuthService>(mockAuthService);
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
+    GetIt.I.registerSingleton<CredentialManagerService>(mockCredentialManagerService);
 
     await setupWidget(tester);
 
@@ -105,7 +112,6 @@ void main() {
       fakePassword,
     );
 
-    // Ensure form is scrolled so button is visible
     await tester.ensureVisible(find.byKey(const Key("signup_button")));
     await tester.tap(find.byKey(const Key("signup_button")));
     await tester.pumpAndSettle();
@@ -122,8 +128,8 @@ void main() {
   });
 
   testWidgets("Should show error if user already exists", (
-    WidgetTester tester,
-  ) async {
+      WidgetTester tester,
+      ) async {
     const fakeName = "John Doe";
     const fakeEmail = "test@twoaxis.org";
     const fakePassword = "fakePassword";
@@ -141,6 +147,7 @@ void main() {
     GetIt.I.registerSingleton<TokenStorageService>(mockTokenStorageService);
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
+    GetIt.I.registerSingleton<CredentialManagerService>(mockCredentialManagerService);
 
     await setupWidget(tester);
 
@@ -154,9 +161,9 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const Key("signup_button")));
     await tester.tap(find.byKey(const Key("signup_button")));
-    await tester.pump(); // Start animation
-    await tester.pump(const Duration(milliseconds: 500)); // Wait for animation
-    await tester.pump(const Duration(milliseconds: 3000)); // Wait for animation
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 3000));
 
     verify(
       mockAuthService.signup(fakeName, fakeEmail, fakePassword, fakeFcmToken),
