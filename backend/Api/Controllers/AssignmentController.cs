@@ -23,9 +23,16 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     {
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		var assignments = await _assignmentService.GetSingleClassAssignments(tenant!, classId, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+		try
+		{
+			var assignments = await _assignmentService.GetSingleClassAssignments(tenant!, classId, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
-		return Ok(assignments);
+			return Ok(assignments);
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpGet("{id}")]
@@ -45,6 +52,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 			return NotFound();
 		}
 		catch (AssignmentNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -68,6 +79,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 
@@ -81,8 +96,15 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var userId = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-        var id = await _assignmentService.CreateAssignment(tenant!, classId, request.Title, request.Description, request.MaxGrade, request.DueDate, userId, request.IsVisible);
-        return StatusCode(StatusCodes.Status201Created, new { id });
+        try
+        {
+            var id = await _assignmentService.CreateAssignment(tenant!, classId, request.Title, request.Description, request.MaxGrade, request.DueDate, userId, request.IsVisible);
+            return StatusCode(StatusCodes.Status201Created, new { id });
+        }
+        catch (InvalidClassException)
+        {
+            return NotFound();
+        }
     }
 
     [HttpPost("{id}")]
@@ -107,6 +129,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
         {
             return NotFound();
         }
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
     }
     [HttpDelete("{id}")]
     [Authorize(Policy = "RequireEducator")]
@@ -126,6 +152,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
         {
             return NotFound();
         }
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
     }
 
 
@@ -151,6 +181,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 			return NotFound();
 		}
 		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -184,6 +218,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 	[HttpPost("{id}/submissions/confirm")]
 	[Authorize(Policy = "RequireStudent")]
@@ -213,6 +251,9 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 }
-

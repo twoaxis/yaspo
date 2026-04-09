@@ -25,9 +25,16 @@ public class QuizController(QuizService quizService) : ControllerBase
 
         Enum.TryParse(User.FindFirst("type")!.Value, out UserType userType);
 
-		var quizzes = await _quizService.GetAllQuizzes(tenant!, classId, userType, userId);
+		try
+		{
+			var quizzes = await _quizService.GetAllQuizzes(tenant!, classId, userType, userId);
 
-		return Ok(quizzes);
+			return Ok(quizzes);
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 
 	}
 
@@ -43,6 +50,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 			return Ok(quiz);
 		}
 		catch (QuizNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -81,6 +92,10 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             return BadRequest();
         }
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
     }
 
     [HttpPatch("{id}")]
@@ -113,6 +128,10 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             return BadRequest();
         }
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
     }
 
 	[HttpPost("{id}/start")]
@@ -144,6 +163,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 			return Forbid();
 		}
 		catch (QuizNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -179,6 +202,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
     [HttpGet("{id}/score")]
@@ -201,6 +228,10 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             return NotFound();
         }
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
     }
 
 	[HttpDelete("{id}")]
@@ -220,6 +251,10 @@ public class QuizController(QuizService quizService) : ControllerBase
             return NotFound();
         }
 		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -245,6 +280,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpGet("{id}/submissions/{submissionId}")]
@@ -265,6 +304,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 		{
 			return NotFound();
 		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpGet("{id}/average-score")]
@@ -282,6 +325,10 @@ public class QuizController(QuizService quizService) : ControllerBase
 			return NotFound();
 		}
 		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
