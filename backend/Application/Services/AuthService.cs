@@ -149,18 +149,25 @@ public class AuthService(
 	{
 		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
-		var token = await _passwordResetTokenRepository.GetLatestByUserId(user.Id) ?? throw new InvalidTokenException();
+		var token = await _passwordResetTokenRepository.GetLatestByUserId(user.Id) ?? throw new ResetPasswordVerifyException();
 
 		if (token.ExpiredAt <= DateTime.UtcNow)
-			throw new InvalidCredentialsException();
+			throw new ResetPasswordVerifyException();
 
 		if (token.Code != otp)
-			throw new InvalidTokenException();
+			throw new ResetPasswordVerifyException();
 	}
 
 	public async Task SubmitPasswordReset(string email, string otp, string newPassword)
 	{
-		await VerifyPasswordReset(email, otp);
+		try
+		{
+			await VerifyPasswordReset(email, otp);
+		}
+		catch (ResetPasswordVerifyException)
+		{
+			throw new SubmitNewPasswordException();
+		}
 
 		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 

@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -324,5 +324,51 @@ public class AuthServiceTests
 		_mockRefreshRepo.Verify(r => r.GetToken(refreshToken), Times.Once);
 		_mockRefreshRepo.Verify(r => r.DeleteToken(refreshToken), Times.Once);
 		_mockFcmTokenRepo.Verify(r => r.DeleteToken(fcmToken), Times.Once);
+	}
+
+	[Fact]
+	public async Task VerifyPasswordReset_ShouldThrowResetPasswordVerifyException_WhenTokenNotFound()
+	{
+		var email = "test@twoaxis.org";
+		var user = new User("test_id", "Test User", email, "hashed", UserType.STAFF, null, DateTime.UtcNow, []);
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email)).ReturnsAsync(user);
+		_mockPasswordResetTokenRepo.Setup(r => r.GetLatestByUserId(user.Id)).ReturnsAsync((PasswordResetToken?)null);
+
+		await Assert.ThrowsAsync<ResetPasswordVerifyException>(() => _authService.VerifyPasswordReset(email, "123456"));
+	}
+
+	[Fact]
+	public async Task VerifyPasswordReset_ShouldThrowResetPasswordVerifyException_WhenTokenExpired()
+	{
+		var email = "test@twoaxis.org";
+		var user = new User("test_id", "Test User", email, "hashed", UserType.STAFF, null, DateTime.UtcNow, []);
+		var token = new PasswordResetToken { Id = "token_id", Code = "123456", UserId = user.Id, ExpiredAt = DateTime.UtcNow.AddMinutes(-1) };
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email)).ReturnsAsync(user);
+		_mockPasswordResetTokenRepo.Setup(r => r.GetLatestByUserId(user.Id)).ReturnsAsync(token);
+
+		await Assert.ThrowsAsync<ResetPasswordVerifyException>(() => _authService.VerifyPasswordReset(email, "123456"));
+	}
+
+	[Fact]
+	public async Task VerifyPasswordReset_ShouldThrowResetPasswordVerifyException_WhenCodeIsIncorrect()
+	{
+		var email = "test@twoaxis.org";
+		var user = new User("test_id", "Test User", email, "hashed", UserType.STAFF, null, DateTime.UtcNow, []);
+		var token = new PasswordResetToken { Id = "token_id", Code = "123456", UserId = user.Id, ExpiredAt = DateTime.UtcNow.AddMinutes(10) };
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email)).ReturnsAsync(user);
+		_mockPasswordResetTokenRepo.Setup(r => r.GetLatestByUserId(user.Id)).ReturnsAsync(token);
+
+		await Assert.ThrowsAsync<ResetPasswordVerifyException>(() => _authService.VerifyPasswordReset(email, "wrong_code"));
+	}
+
+	[Fact]
+	public async Task SubmitPasswordReset_ShouldThrowSubmitNewPasswordException_WhenVerificationFails()
+	{
+		var email = "test@twoaxis.org";
+		var user = new User("test_id", "Test User", email, "hashed", UserType.STAFF, null, DateTime.UtcNow, []);
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email)).ReturnsAsync(user);
+		_mockPasswordResetTokenRepo.Setup(r => r.GetLatestByUserId(user.Id)).ReturnsAsync((PasswordResetToken?)null);
+
+		await Assert.ThrowsAsync<SubmitNewPasswordException>(() => _authService.SubmitPasswordReset(email, "123456", "new_password"));
 	}
 }

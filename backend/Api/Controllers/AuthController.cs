@@ -118,6 +118,10 @@ public class AuthController(AuthService authService) : ControllerBase
 		{
 			return Unauthorized();
 		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
 	}
 
 	[HttpPost("reset-password/submit")]
@@ -136,6 +140,10 @@ public class AuthController(AuthService authService) : ControllerBase
 		catch (SubmitNewPasswordException)
 		{
 			return Unauthorized();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
 		}
 	}
 
