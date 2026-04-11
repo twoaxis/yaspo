@@ -371,4 +371,22 @@ public class AuthServiceTests
 
 		await Assert.ThrowsAsync<SubmitNewPasswordException>(() => _authService.SubmitPasswordReset(email, "123456", "new_password"));
 	}
+
+	[Fact]
+	public async Task VerifyPasswordReset_ShouldThrowUserNotFoundException_WhenUserNotFound()
+	{
+		var email = "nonexistent@twoaxis.org";
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email)).ReturnsAsync((User?)null);
+
+		await Assert.ThrowsAsync<UserNotFoundException>(() => _authService.VerifyPasswordReset(email, "123456"));
+	}
+
+	[Fact]
+	public async Task SubmitPasswordReset_ShouldThrowUserNotFoundException_WhenUserNotFound()
+	{
+		var email = "nonexistent@twoaxis.org";
+		_mockUserRepo.Setup(r => r.GetUserByEmail(email)).ReturnsAsync((User?)null);
+
+		await Assert.ThrowsAsync<UserNotFoundException>(() => _authService.SubmitPasswordReset(email, "123456", "password"));
+	}
 }

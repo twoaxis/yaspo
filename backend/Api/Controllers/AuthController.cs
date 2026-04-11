@@ -114,11 +114,11 @@ public class AuthController(AuthService authService) : ControllerBase
 			await _authService.VerifyPasswordReset(request.Email, request.Otp);
 			return Ok();
 		}
-		catch (ResetPasswordVerifyException)
+		catch (Domain.Exceptions.ResetPasswordVerifyException)
 		{
 			return Unauthorized();
 		}
-		catch (UserNotFoundException)
+		catch (Domain.Exceptions.UserNotFoundException)
 		{
 			return NotFound();
 		}
@@ -137,11 +137,11 @@ public class AuthController(AuthService authService) : ControllerBase
 			await _authService.SubmitPasswordReset(request.Email, request.Otp, request.NewPassword);
 			return Ok();
 		}
-		catch (SubmitNewPasswordException)
+		catch (Domain.Exceptions.SubmitNewPasswordException)
 		{
 			return Unauthorized();
 		}
-		catch (UserNotFoundException)
+		catch (Domain.Exceptions.UserNotFoundException)
 		{
 			return NotFound();
 		}
