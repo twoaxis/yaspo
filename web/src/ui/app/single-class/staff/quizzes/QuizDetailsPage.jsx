@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faEdit, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import StudentService from "../../../../../services/student.service";
 import StudentContext from "../../../../../context/StudentContext";
 import Button from "../../../../common/input/Button";
@@ -187,6 +188,7 @@ export default function QuizDetailsPage() {
 	const handleDelete = async () => {
 		try {
 			await quizService.deleteQuiz(id);
+			trackEvent("delete_quiz", { quiz_id: id });
 			navigate("/staff/quizzes");
 		} catch (error) {
 			console.error("Failed to delete quiz:", error);

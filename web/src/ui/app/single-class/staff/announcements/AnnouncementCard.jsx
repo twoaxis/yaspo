@@ -8,6 +8,7 @@ import styled from "styled-components";
 import { formatTime } from "../../../../../util/time.util";
 import { useState } from "react";
 import AnnouncementService from "../../../../../services/announcement.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Card = styled("div")`
 	width: 100%;
@@ -149,6 +150,7 @@ export default function AnnouncementCard({
 			}
 
 			await announcementService.deleteAnnouncement(id);
+			trackEvent("delete_announcement", { announcement_id: id });
 			removeAnnouncement();
 		} catch {
 			setError(true);

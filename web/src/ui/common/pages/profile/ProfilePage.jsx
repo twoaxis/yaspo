@@ -3,6 +3,7 @@ import styled from "styled-components";
 import UserContext from "../../../../context/UserContext";
 import AuthService from "../../../../services/auth.service";
 import UserService from "../../../../services/user.service";
+import { trackEvent } from "../../../../lib/analytics";
 import usePermission from "../../../../hooks/usePermission";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser, faSignOutAlt, faPen, faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
@@ -124,6 +125,7 @@ export default function ProfilePage() {
 	const [newName, setNewName] = useState(user?.name || "");
 
 	const handleLogout = async () => {
+		trackEvent("user_logout");
 		await authService.logout();
 	};
 
@@ -131,6 +133,7 @@ export default function ProfilePage() {
 		try {
 			await userService.updateSelfProfile(newName);
 			setUser({ ...user, name: newName });
+			trackEvent("update_profile", { new_name: newName });
 			setIsEditing(false);
 		} catch (err) {
 			console.error("Failed to update profile", err);

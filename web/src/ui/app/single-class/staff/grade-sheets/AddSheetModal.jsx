@@ -3,6 +3,7 @@ import Modal from "../../../../common/prompts/Modal";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import GradesService from "../../../../../services/grades.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Title = styled.p`
 	margin-bottom: 10px;
@@ -33,6 +34,7 @@ export default function AddSheetModal({ onDismiss, onAddSheet }) {
 				name: sheetName.name,
 			});
 			const updatedSheets = await gradeService.GetGradeSheets();
+			trackEvent("create_grade_sheet", { name: sheetName.name });
 			onAddSheet(updatedSheets);
 			onDismiss();
 		} catch (error) {

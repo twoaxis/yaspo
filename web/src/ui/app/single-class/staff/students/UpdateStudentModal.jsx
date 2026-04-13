@@ -6,6 +6,7 @@ import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StudentContext from "../../../../../context/StudentContext";
 import StudentService from "../../../../../services/student.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import { EmailAlreadyExistsError } from "../../../../../errors/student.errors";
 
 const Form = styled.form`
@@ -64,6 +65,8 @@ export default function UpdateStudentModal({
 			setStudents(updatedStudents);
 
 			setSelectedStudent({ ...studentData, ...student });
+
+			trackEvent("update_student", { student_id: studentData.id });
 
 			onDismiss();
 		} catch (err) {

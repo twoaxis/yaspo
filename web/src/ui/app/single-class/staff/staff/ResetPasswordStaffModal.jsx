@@ -5,6 +5,7 @@ import Error from "../../../../common/notice/Error";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StaffService from "../../../../../services/staff.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Form = styled.form`
 	z-index: 2;
@@ -76,6 +77,7 @@ export default function ResetPasswordStaffModal({ onDismiss, staffData, onPasswo
 
 		try {
 			await staffService.resetStaffPassword(staffData.id, data);
+			trackEvent("reset_staff_password", { staff_id: staffData.id });
 			onPasswordReset();
 			onDismiss();
 		} catch (err) {

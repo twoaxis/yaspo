@@ -11,6 +11,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import NewRecord from "./NewRecord";
 import CreateRecord from "./CreateRecord";
 import GradesService from "../../../../../services/grades.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import StudentContext from "../../../../../context/StudentContext";
@@ -226,6 +227,7 @@ export default function StudentGradesPage() {
 	const handleDeleteRecord = async (recordId) => {
 		try {
 			await gradeService.deleteGradeRecord(sheetId, recordId);
+			trackEvent("delete_grade_record", { sheet_id: sheetId, record_id: recordId });
 			setRecords((prevRecords) =>
 				prevRecords.filter((record) => record.id !== recordId),
 			);
@@ -240,6 +242,7 @@ export default function StudentGradesPage() {
 		try {
 			setPendingDelete(true);
 			await gradeService.deleteGrade(sheetId);
+			trackEvent("delete_grade_sheet", { sheet_id: sheetId });
 			setShowAlert(false);
 			navigate(-1);
 		} catch (error) {

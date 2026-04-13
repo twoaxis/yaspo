@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../../../common/input/Button";
+import { trackEvent } from "../../../../../../lib/analytics";
 
 const DisabledButton = styled(Button)`
     background-color: #ccc;
@@ -71,7 +72,10 @@ export default function StartQuizButton({ quiz }) {
 
     if (isEnabled) {
         return (
-            <Button onClick={() => navigate(`/student/quizzes/${quiz.id}/take`)}>
+            <Button onClick={() => {
+                trackEvent("start_quiz", { quiz_id: quiz.id });
+                navigate(`/student/quizzes/${quiz.id}/take`);
+            }}>
                 Start Quiz
             </Button>
         );
