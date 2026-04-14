@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/credential_manager_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
@@ -29,7 +30,7 @@ class _SignupScreenState extends State<SignupScreen>
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
-      TextEditingController();
+  TextEditingController();
 
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
@@ -64,6 +65,11 @@ class _SignupScreenState extends State<SignupScreen>
       await GetIt.I<TokenStorageService>().setTokens(
         response.accessToken,
         response.refreshToken,
+      );
+
+      await GetIt.I<CredentialManagerService>().saveCredentials(
+        emailController.text.trim(),
+        passwordController.text.trim(),
       );
 
       await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');

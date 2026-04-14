@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/credential_manager_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
@@ -36,6 +37,9 @@ class _LoginScreenState extends State<LoginScreen>
   bool passwordSubmitted = false;
   bool loading = false;
 
+  String? _lastFetchedEmail;
+  String? _lastFetchedPassword;
+
   Future<void> login() async {
     setState(() {
       emailSubmitted = true;
@@ -60,6 +64,14 @@ class _LoginScreenState extends State<LoginScreen>
         response.accessToken,
         response.refreshToken,
       );
+
+      if (emailController.text.trim() != _lastFetchedEmail ||
+          passwordController.text.trim() != _lastFetchedPassword) {
+        await GetIt.I<CredentialManagerService>().saveCredentials(
+          emailController.text.trim(),
+          passwordController.text.trim(),
+        );
+      }
 
       await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
       await GetIt.I<AnalyticsService>().trackEvent(
@@ -108,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen>
                   }
                 },
               ),
-              (_) => false,
+                  (_) => false,
             );
           } else {
             await GetIt.I<AnalyticsService>().trackEvent(
@@ -119,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen>
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => const NotificationScreen()),
-                (_) => false,
+                    (_) => false,
               );
             }
           }
@@ -180,6 +192,26 @@ class _LoginScreenState extends State<LoginScreen>
         formKey.currentState?.validate();
       }
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchCredentials();
+    });
+  }
+
+  Future<void> _fetchCredentials() async {
+    if (emailController.text.isNotEmpty || passwordController.text.isNotEmpty) {
+      return;
+    }
+
+    var credentials = await GetIt.I<CredentialManagerService>().getCredentials();
+    if (credentials != null && mounted) {
+      setState(() {
+        _lastFetchedEmail = credentials.username;
+        _lastFetchedPassword = credentials.password;
+        emailController.text = credentials.username ?? '';
+        passwordController.text = credentials.password ?? '';
+      });
+    }
   }
 
   @override
