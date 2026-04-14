@@ -4,6 +4,7 @@ import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import { useParams, useNavigate } from "react-router-dom";
 
 const Form = styled.form`
@@ -375,6 +376,7 @@ export default function EditQuizPage() {
 				})),
 			};
 			await quizService.updateQuiz(id, payload);
+			trackEvent("update_quiz", { quiz_id: id, title: quizName });
 			navigate(`/staff/quizzes/${id}`);
 		} catch (error) {
 			console.error(error.response?.data);

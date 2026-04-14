@@ -7,6 +7,7 @@ import { decodeToken } from '../../../util/token.util';
 import { UserExistsError } from '../../../errors/auth.errors';
 import InputField from '../../common/input/InputField';
 import Button from '../../common/input/Button';
+import { trackEvent } from '../../../lib/analytics';
 import ErrorNotice from '../../common/notice/Error';
 
 const Image = styled("img")`
@@ -89,6 +90,8 @@ export default function Login() {
 			localStorage.setItem("refresh_token", result["refresh_token"]);
 
 			userContext.setUser(decodeToken(result["access_token"]));
+
+			trackEvent("user_login");
 
 			navigate("/onboarding");
 

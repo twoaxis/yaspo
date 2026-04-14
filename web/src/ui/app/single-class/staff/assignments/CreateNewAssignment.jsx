@@ -8,6 +8,7 @@ import { faCalendarAlt, faX } from "@fortawesome/free-solid-svg-icons";
 import ErrorNotice from "../../../../common/notice/Error";
 import { useNavigate, useParams, useOutletContext } from "react-router-dom";
 import AssignmentService from "../../../../../services/assignment.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -157,10 +158,12 @@ export default function CreateNewAssignment({
 			if (mode === "create") {
 				const created =
 					await assignmentService.createAssignment(payload);
+				trackEvent("create_assignment", { title });
 				await loadAssignments();
 				navigate(`../${created.id}/finish`, { replace: true });
 			} else {
 				await assignmentService.updateAssignment(id, payload);
+				trackEvent("update_assignment", { title });
 				await loadAssignments();
 				navigate("/staff/assignments");
 			}

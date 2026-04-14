@@ -4,6 +4,7 @@ import { WrongPasswordError } from "../../../../../errors/tenant.errors";
 import UserContext from "../../../../../context/UserContext";
 import Button from "../../../../common/input/Button";
 import TenantService from "../../../../../services/tenant.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import { useNavigate } from "react-router-dom";
 import { useContext,useState } from "react";
 import styled from "styled-components";
@@ -103,6 +104,7 @@ export default function InfoTab() {
 
 		try {
 			await tenantService.updateClassName(className);
+			trackEvent("update_class_name", { name: className });
 			setInfoSuccess("Class name updated successfully");
 			setUser({
 				...user,
@@ -133,6 +135,7 @@ export default function InfoTab() {
 
 		try {
 			await tenantService.deleteTenant(password);
+			trackEvent("delete_tenant");
 
 			setPassword("");
 			setShowModal(false);

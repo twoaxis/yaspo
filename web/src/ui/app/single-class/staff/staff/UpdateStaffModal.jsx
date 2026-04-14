@@ -5,6 +5,7 @@ import Error from "../../../../common/notice/Error";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StaffService from "../../../../../services/staff.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import { EmailAlreadyExistsError } from "../../../../../errors/student.errors";
 
 const PERMISSIONS = [
@@ -120,6 +121,7 @@ export default function UpdateStaffModal({
 				permissions: selectedPermissions,
 			});
 
+			trackEvent("update_staff", { staff_id: staffData.id });
 			onStaffUpdated();
 			onDismiss();
 		} catch (err) {

@@ -6,6 +6,7 @@ import { faSpinner, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import Button from "../../../../../common/input/Button";
 import EmptyState from "../../../../../common/notice/EmptyState";
+import { trackEvent } from "../../../../../../lib/analytics";
 
 const Page = styled("div")`
 	width: 100%;
@@ -114,6 +115,7 @@ export default function QuizResultPage() {
 	useEffect(() => {
         if (location.state && location.state.result) {
             setResult(location.state.result);
+            trackEvent("view_quiz_result", { quiz_id: id });
             setLoading(false);
             return;
         }
@@ -123,6 +125,7 @@ export default function QuizResultPage() {
 				const data = await quizService.getQuizScore(id);
 				console.log(data);
 				setResult(data);
+				trackEvent("view_quiz_result", { quiz_id: id });
 			} catch (err) {
 				console.error("Failed to fetch score", err);
 				setError(true);

@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { useEffect, useState } from "react";
 import GradesService from "../../../../../../services/grades.service";
+import { trackEvent } from "../../../../../../lib/analytics";
 
 const Container = styled.div`
 	width: calc(100% - 20px);
@@ -55,6 +56,7 @@ export default function GradesPage() {
 				}));
 
 				setGrades(formattedGrades);
+				trackEvent("view_grades", { sheets_count: formattedGrades.length });
 			} catch (err) {
 				console.error("Error fetching grades:", err);
 			}

@@ -5,6 +5,7 @@ import Error from "../../../../common/notice/Error";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import StudentService from "../../../../../services/student.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const Form = styled.form`
 	z-index: 2;
@@ -75,6 +76,7 @@ export default function ResetPasswordModal({ onDismiss, studentData }) {
 
 		try {
 			await studentservice.resetPassword(studentData.id, data);
+			trackEvent("reset_student_password", { student_id: studentData.id });
 			onDismiss();
 		} catch (err) {
 			setServerError(err.message);

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Modal from "../../../../common/prompts/Modal";
 import GradesService from "../../../../../services/grades.service";
+import { trackEvent } from "../../../../../lib/analytics";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 
@@ -36,6 +37,7 @@ export default function CreateRecord({
 			await gradeService.addGradeRecord(sheetId, StudentId, grade);
 			const updatedRecords = await gradeService.getGradeRecord(sheetId);
 			setRecords(updatedRecords);
+			trackEvent("add_grade_record", { sheet_id: sheetId, student_id: StudentId });
 			onAddRecord(updatedRecords);
 			onDismiss();
 		} catch (error) {

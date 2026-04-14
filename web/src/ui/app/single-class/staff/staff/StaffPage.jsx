@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StaffService from "../../../../../services/staff.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 import StaffModal from "./StaffModal";
 import UpdateStaffModal from "./UpdateStaffModal";
@@ -64,6 +65,7 @@ export default function StaffPage() {
 
 		try {
 			await staffService.deleteStaff(selectedStaff.id);
+			trackEvent("delete_staff", { staff_id: selectedStaff.id });
 			loadStaff();
 			setSelectedStaff(null);
 			setShowAlert(false);

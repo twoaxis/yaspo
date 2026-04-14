@@ -6,6 +6,7 @@ import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import Alert from "../../../../common/prompts/Alert";
 import { useState } from "react";
 import AssignmentService from "../../../../../services/assignment.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const assignmentService = new AssignmentService();
 
@@ -94,6 +95,7 @@ export default function AssignmentDetails() {
 		setPendingDelete(true);
 		try {
 			await assignmentService.deleteAssignment(id);
+			trackEvent("delete_assignment", { assignment_id: id });
 			await loadAssignments();
 			navigate("/staff/assignments");
 		} catch (err) {

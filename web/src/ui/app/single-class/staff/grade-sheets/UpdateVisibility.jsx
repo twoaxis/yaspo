@@ -3,6 +3,7 @@ import Modal from "../../../../common/prompts/Modal";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import GradesService from "../../../../../services/grades.service";
+import { trackEvent } from "../../../../../lib/analytics";
 
 const CheckDiv = styled.div`
 	display: flex;
@@ -44,6 +45,7 @@ export default function UpdateVisibility({ onDismiss, sheetId }) {
 		e.preventDefault();
 		try {
 			await gradeService.updateGradeVisibility(sheetId, visible);
+			trackEvent("update_grade_visibility", { sheet_id: sheetId, visible });
 			onDismiss();
 		} catch (error) {
 			console.error("error" , error.response?.data);

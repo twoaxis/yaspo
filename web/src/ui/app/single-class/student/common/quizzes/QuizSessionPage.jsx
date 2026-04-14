@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock, faArrowLeft, faArrowRight, faSpinner, faThLarge } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../../services/quizzes.service";
+import { trackEvent } from "../../../../../../lib/analytics";
 import Button from "../../../../../common/input/Button";
 
 const Page = styled("div")`
@@ -301,6 +302,8 @@ export default function QuizSessionPage() {
 
 			localStorage.removeItem(`quiz_session_${quizId}`);
 			localStorage.removeItem(`quiz_answers_${quizId}`);
+
+			trackEvent("submit_quiz", { quiz_id: quizId, answers_count: formattedAnswers.length });
 
 			navigate(`/student/quizzes/${quizId}/result`, { state: { result } });
 		} catch (err) {
