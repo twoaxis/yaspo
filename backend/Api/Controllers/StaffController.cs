@@ -1,3 +1,4 @@
+using Application.DTOs.Class;
 ﻿using Application.DTOs.Staff;
 using Application.DTOs.Tenant;
 using Application.Services;
@@ -90,6 +91,39 @@ public class StaffController(StaffService staffService) : ControllerBase
 			return BadRequest();
 		}
     }
+
+	[HttpPost("{id}/classes")]
+	[Authorize(Policy = "RequireManageStaff")]
+	public async Task<IActionResult> AssignClasses([FromRoute] string id, [FromBody] AssignClassesDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _staffService.AssignClasses(tenant!.Id, id, request.ClassIds);
+			return Ok();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return Forbid();
+		}
+		catch (InvalidPermissionException)
+		{
+			return BadRequest();
+		}
+		catch (InvalidClassException)
+		{
+			return BadRequest();
+		}
+	}
 
     [HttpPatch("{id}")]
     [Authorize(Policy = "RequireManageStaff")]

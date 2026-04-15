@@ -1,4 +1,5 @@
 ﻿using Api.Filters;
+using Application.DTOs.Class;
 using Application.DTOs.Student;
 using Application.DTOs.Tenant;
 using Application.Services;
@@ -55,11 +56,11 @@ public class StudentController(StudentService studentService) : ControllerBase
 		}
 		catch (InvalidTenantException)
 		{
-			return NotFound();
+			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{
-			return NotFound();
+			return Forbid();
 		}
 	}
 	[HttpPut]
@@ -93,6 +94,35 @@ public class StudentController(StudentService studentService) : ControllerBase
 		}
 	}
 
+	[HttpPost("{id}/classes")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> AssignClasses([FromRoute] string id, [FromBody] AssignClassesDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _studentService.AssignClasses(tenant!.Id, id, request.ClassIds);
+			return Ok();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return Forbid();
+		}
+		catch (InvalidClassException)
+		{
+			return BadRequest();
+		}
+	}
+
 	[HttpPatch("{id}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireManageStudents")]
@@ -117,11 +147,11 @@ public class StudentController(StudentService studentService) : ControllerBase
 		}
 		catch (InvalidTenantException)
 		{
-			return NotFound();
+			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{
-			return NotFound();
+			return Forbid();
 		}
 		catch (UserExistsException)
 		{
@@ -152,11 +182,11 @@ public class StudentController(StudentService studentService) : ControllerBase
 		}
 		catch (InvalidTenantException)
 		{
-			return NotFound();
+			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{
-			return NotFound();
+			return Forbid();
 		}
 		catch (InvalidCredentialsException)
 		{
@@ -187,7 +217,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 		}
 		catch (InvalidTenantException)
 		{
-			return NotFound();
+			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{

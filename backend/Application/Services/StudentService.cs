@@ -94,6 +94,27 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		return uuid;
 	}
 
+	public async Task AssignClasses(string tenantId, string studentId, IEnumerable<string> classIds)
+	{
+		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
+
+		if (student.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if (student.Type != UserType.STUDENT)
+			throw new InvalidUserTypeException();
+
+		var tenantClasses = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var tenantClassIds = tenantClasses.Select(c => c.Id).ToList();
+
+		if (classIds.Any(id => !tenantClassIds.Contains(id)))
+		{
+			throw new InvalidClassException();
+		}
+
+		await _userRepository.SetUserClasses(studentId, classIds);
+	}
+
 	public async Task UpdateInfo(string tenantId, string studentId, string name, string email)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();

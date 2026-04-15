@@ -1,3 +1,4 @@
+using Api.Filters;
 using Application.DTOs.Quiz;
 using Application.DTOs.Tenant;
 using Application.Services;
@@ -12,6 +13,7 @@ namespace Api.Controllers;
 [Route("classes/{classId}/quizzes")]
 [ApiController]
 [ServiceFilter(typeof(Filters.TenantFilter))]
+[ServiceFilter(typeof(ClassMembershipFilter))]
 public class QuizController(QuizService quizService) : ControllerBase
 {
     private readonly QuizService _quizService = quizService;
