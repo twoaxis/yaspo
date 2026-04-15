@@ -123,7 +123,6 @@ export default function QuizResultPage() {
 		const fetchScore = async () => {
 			try {
 				const data = await quizService.getQuizScore(id);
-				console.log(data);
 				setResult(data);
 				trackEvent("view_quiz_result", { quiz_id: id });
 			} catch (err) {

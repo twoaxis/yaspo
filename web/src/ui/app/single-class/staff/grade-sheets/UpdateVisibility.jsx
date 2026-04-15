@@ -36,7 +36,7 @@ export default function UpdateVisibility({ onDismiss, sheetId }) {
 				const sheet = result.find(item => item.id === sheetId);
 				setvisible(sheet.visible);
 			} catch (err) {
-				console.log("error");
+				// No action needed if fetch fails
 			}
 		};
 		fetchVisibility();
