@@ -1,7 +1,9 @@
 using Application.DTOs.Class;
 ﻿using Application.DTOs.Staff;
 using Application.DTOs.Tenant;
+using Application.DTOs.User;
 using Application.Services;
+using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -216,4 +218,39 @@ public class StaffController(StaffService staffService) : ControllerBase
             return Forbid();
         }
     }
+
+	[HttpGet("{id}/classes")]
+	[Authorize(Policy = "RequireManageStaff")]
+	public async Task<IActionResult> GetStaffClasses([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			var classes = await _staffService.GetStaffClasses(tenant!.Id, id);
+
+			if (tenant.Type == TenantType.SINGLE_CLASS)
+			{
+				return Ok(classes.FirstOrDefault()?.Id ?? string.Empty);
+			}
+
+			return Ok(classes);
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return Forbid();
+		}
+		catch (InvalidPermissionException)
+		{
+			return BadRequest();
+		}
+	}
 }

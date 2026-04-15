@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Staff;
+using Application.DTOs.User;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -254,6 +255,28 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		await _userRepository.DeleteUser(staffId);
 
     }
+
+	public async Task<List<UserClassDTO>> GetStaffClasses(string tenantId, string staffId)
+	{
+		var staff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
+
+		if (staff.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if (staff.Type != UserType.STAFF)
+			throw new InvalidUserTypeException();
+
+		if (!staff.Permissions.Any(p => p.Type == PermissionType.EDUCATOR))
+		{
+			throw new InvalidPermissionException();
+		}
+
+		return staff.Classes.Select(c => new UserClassDTO
+		{
+			Id = c.Id,
+			Name = c.Name
+		}).ToList();
+	}
 
     private string GenerateRandomPassword()
     {

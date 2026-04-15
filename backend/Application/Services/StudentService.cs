@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Student;
+using Application.DTOs.User;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
@@ -185,6 +186,22 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		await _userRepository.DeleteUser(studentId);
 	}
 
+	public async Task<List<UserClassDTO>> GetStudentClasses(string tenantId, string studentId)
+	{
+		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
+
+		if (student.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if (student.Type != UserType.STUDENT)
+			throw new InvalidUserTypeException();
+
+		return student.Classes.Select(c => new UserClassDTO
+		{
+			Id = c.Id,
+			Name = c.Name
+		}).ToList();
+	}
 
 	public static string GenerateRandomPassword(int length = 12)
 	{

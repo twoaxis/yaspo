@@ -533,4 +533,20 @@ public class StudentServiceTests
         _mockEmailProvider.Verify(p => p.SendEmail(email, "Password Changed", It.IsAny<string>()), Times.Once);
         _mockUserRepository.Verify(r => r.UpdateUser(testUuid, user.Name, user.Email, It.IsAny<string>(), It.IsAny<ICollection<Permission>>()), Times.Once);
     }
+
+	[Fact]
+	public async Task GetStudentClasses_Success()
+	{
+		string testUuid = "user";
+		string testTenantId = "tenant";
+		var user = new User(testUuid, "name", "email", "pass", UserType.STUDENT, testTenantId, DateTime.UtcNow, []);
+		user.Classes.Add(new Class("class1", "Class 1", testTenantId));
+
+		_mockUserRepository.Setup(r => r.GetUserById(testUuid)).ReturnsAsync(user);
+
+		var result = await _studentService.GetStudentClasses(testTenantId, testUuid);
+
+		Assert.Single(result);
+		Assert.Equal("class1", result[0].Id);
+	}
 }

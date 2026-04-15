@@ -66,4 +66,34 @@ public class UserServiceTests
 
         _mockUserRepository.Verify(r => r.SetUserName(userId, name), Times.Once);
     }
+
+    [Fact]
+    public async Task GetUserClasses_ShouldReturnClasses()
+    {
+        string tenantId = "tenant";
+        string userId = "user";
+        var user = new User(userId, "Name", "email", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, []);
+        user.Classes.Add(new Class("class1", "Class 1", tenantId));
+        user.Classes.Add(new Class("class2", "Class 2", tenantId));
+
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(user);
+
+        var result = await _userService.GetUserClasses(userId, tenantId);
+
+        Assert.Equal(2, result.Count);
+        Assert.Contains(result, c => c.Id == "class1");
+        Assert.Contains(result, c => c.Id == "class2");
+    }
+
+    [Fact]
+    public async Task GetUserClasses_ShouldThrowIfTenantMismatch()
+    {
+        string tenantId = "tenant";
+        string userId = "user";
+        var user = new User(userId, "Name", "email", "pass", UserType.STAFF, "other", DateTime.UtcNow, []);
+
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(user);
+
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _userService.GetUserClasses(userId, tenantId));
+    }
 }

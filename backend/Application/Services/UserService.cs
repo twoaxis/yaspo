@@ -26,4 +26,17 @@ public class UserService (IUserRepository userRepository)
 	{
 		await _userRepository.SetUserName(userId, name);
 	}
+
+	public async Task<List<UserClassDTO>> GetUserClasses(string userId, string tenantId)
+	{
+		var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();
+
+		if (user.TenantId != tenantId) throw new InvalidTenantException();
+
+		return user.Classes.Select(c => new UserClassDTO
+		{
+			Id = c.Id,
+			Name = c.Name
+		}).ToList();
+	}
 }
