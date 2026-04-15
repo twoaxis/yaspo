@@ -21,9 +21,11 @@ public class NotificationProvider : INotificationProvider
 	public async Task SendNotifications(List<string> tokens, string title, string body)
 	{
 		const int batchSize = 500;
-		for (int i = 0; i < tokens.Count; i += batchSize)
+		var tasks = new List<Task<BatchResponse>>();
+
+		foreach (var chunk in tokens.Chunk(batchSize))
 		{
-			var batch = tokens.Skip(i).Take(batchSize).Select(token => new Message
+			var batch = chunk.Select(token => new Message
 			{
 				Token = token,
 				Notification = new Notification
@@ -41,11 +43,9 @@ public class NotificationProvider : INotificationProvider
 				},
 			}).ToList();
 
-			var response = await FirebaseMessaging.DefaultInstance.SendEachAsync(batch);
-
-			//Console.WriteLine($"Batch {i / batchSize + 1}: {response.SuccessCount} success, {response.FailureCount} failed");
-
-			// Optionally, handle failed tokens here and remove them from your table
+			tasks.Add(FirebaseMessaging.DefaultInstance.SendEachAsync(batch));
 		}
+
+		await Task.WhenAll(tasks);
 	}
 }
