@@ -68,7 +68,6 @@ void main() async {
   var userCubit = UserCubit();
 
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
-  GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
   GetIt.I.registerSingleton<ConnectivityBaseService>(RemoteConnectivityService());
   GetIt.I.registerSingleton<LocalCacheBaseService>(LocalCacheService());
   GetIt.I.registerSingleton<StudentService>(RemoteStudentService());

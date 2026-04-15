@@ -9,8 +9,7 @@ import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 import 'package:yaspo_mobile/abstract/local_cache_service.dart';
 
 class RemoteGradeSheetService extends GradeSheetService {
-  final ConnectivityBaseService _connectivity =
-      GetIt.I<ConnectivityBaseService>();
+  final ConnectivityBaseService _connectivity = GetIt.I<ConnectivityBaseService>();
   final LocalCacheBaseService _cache = GetIt.I<LocalCacheBaseService>();
   final String _cacheKey = 'grade_sheets';
 
