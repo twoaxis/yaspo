@@ -66,7 +66,6 @@ export default function AnnouncementCreateModal({ addAnnouncement }) {
 		try {
 			const created =
 				await announcementService.createAnnouncement(content);
-			console.log("created announcement:", created);
 
 			addAnnouncement({
 				id: created.id,
