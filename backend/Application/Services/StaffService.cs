@@ -118,6 +118,32 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
     }
 
+	public async Task AssignClasses(string tenantId, string staffId, IEnumerable<string> classIds)
+	{
+		var staff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
+
+		if (staff.TenantId != tenantId)
+			throw new InvalidTenantException();
+
+		if (staff.Type != UserType.STAFF)
+			throw new InvalidUserTypeException();
+
+		if (!staff.Permissions.Any(p => p.Type == PermissionType.EDUCATOR))
+		{
+			throw new InvalidPermissionException();
+		}
+
+		var tenantClasses = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var tenantClassIds = tenantClasses.Select(c => c.Id).ToList();
+
+		if (classIds.Any(id => !tenantClassIds.Contains(id)))
+		{
+			throw new InvalidClassException();
+		}
+
+		await _userRepository.SetUserClasses(staffId, classIds);
+	}
+
     public async Task UpdateStaffInfo(string staffId, string tenantId, string? name, string? email, ICollection<string>? permissions)
     {
         var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();

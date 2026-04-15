@@ -127,5 +127,33 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			await _context.SaveChangesAsync();
 		}
 	}
+
+	public async Task SetUserClasses(string userId, IEnumerable<string> classIds)
+	{
+		var user = await _context.Users
+			.Include(u => u.Classes)
+			.FirstOrDefaultAsync(u => u.Id == userId);
+
+		if (user == null) return;
+
+		user.Classes.Clear();
+
+		var classes = await _context.Classes
+			.Where(c => classIds.Contains(c.Id))
+			.ToListAsync();
+
+		foreach (var c in classes)
+		{
+			user.Classes.Add(c);
+		}
+
+		await _context.SaveChangesAsync();
+	}
+
+	public async Task<bool> IsUserInClass(string userId, string classId)
+	{
+		return await _context.Users
+			.AnyAsync(u => u.Id == userId && u.Classes.Any(c => c.Id == classId));
+	}
 }
  

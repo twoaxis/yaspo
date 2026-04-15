@@ -14,6 +14,7 @@ namespace Api.Controllers;
 [Route("classes/{classId}/announcements")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
+[ServiceFilter(typeof(ClassMembershipFilter))]
 public class AnnouncementController(AnnouncementService announcementService) : ControllerBase
 {
 	public readonly AnnouncementService _announcementService = announcementService;

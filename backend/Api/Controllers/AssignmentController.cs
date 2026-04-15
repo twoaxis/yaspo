@@ -13,6 +13,7 @@ namespace Api.Controllers;
 [Route("classes/{classId}/assignments")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
+[ServiceFilter(typeof(ClassMembershipFilter))]
 public class AssignmentController(AssignmentService assignmentService) : ControllerBase
 {
     public readonly AssignmentService _assignmentService = assignmentService;

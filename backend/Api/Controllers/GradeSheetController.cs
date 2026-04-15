@@ -13,6 +13,7 @@ namespace Api.Controllers;
 [Route("classes/{classId}/grade-sheets")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
+[ServiceFilter(typeof(ClassMembershipFilter))]
 public class GradeSheetController(GradeSheetService gradeSheetService) : ControllerBase
 {
 	public readonly GradeSheetService _gradeSheetService = gradeSheetService;

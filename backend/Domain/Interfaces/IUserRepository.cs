@@ -17,5 +17,7 @@ public interface IUserRepository
     Task DeleteUsersByTenantId(string tenantId);
     Task AddUserToClass(string userId, string classId);
     Task RemoveUserFromClass(string userId, string classId);
+    Task SetUserClasses(string userId, IEnumerable<string> classIds);
+    Task<bool> IsUserInClass(string userId, string classId);
 	Task DeleteUser(string id);
 }

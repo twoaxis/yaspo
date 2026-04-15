@@ -92,6 +92,7 @@ builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
 });
 
 builder.Services.AddScoped<TenantFilter>();
+builder.Services.AddScoped<ClassMembershipFilter>();
 
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
 builder.Services.AddSingleton<IAmazonS3>(sp => new AmazonS3Client(
