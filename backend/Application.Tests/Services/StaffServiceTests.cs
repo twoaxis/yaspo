@@ -519,4 +519,33 @@ public class StaffServiceTests
         _mockUserRepository.Verify(repo => repo.DeleteUser(staffId), Times.Once);
         _mockRefreshTokenRepository.Verify(repo => repo.DeleteTokensByUserId(staffId), Times.Once);
     }
+
+	[Fact]
+	public async Task GetStaffClasses_Success()
+	{
+		string testUuid = "user";
+		string testTenantId = "tenant";
+		var user = new User(testUuid, "name", "email", "pass", UserType.STAFF, testTenantId, DateTime.UtcNow, []);
+		user.Permissions.Add(new Permission { Type = PermissionType.EDUCATOR, UserId = testUuid });
+		user.Classes.Add(new Class("class1", "Class 1", testTenantId));
+
+		_mockUserRepository.Setup(r => r.GetUserById(testUuid)).ReturnsAsync(user);
+
+		var result = await _staffService.GetStaffClasses(testTenantId, testUuid);
+
+		Assert.Single(result);
+		Assert.Equal("class1", result[0].Id);
+	}
+
+	[Fact]
+	public async Task GetStaffClasses_ShouldThrowIfNoEducatorPermission()
+	{
+		string testUuid = "user";
+		string testTenantId = "tenant";
+		var user = new User(testUuid, "name", "email", "pass", UserType.STAFF, testTenantId, DateTime.UtcNow, []);
+
+		_mockUserRepository.Setup(r => r.GetUserById(testUuid)).ReturnsAsync(user);
+
+		await Assert.ThrowsAsync<InvalidPermissionException>(() => _staffService.GetStaffClasses(testTenantId, testUuid));
+	}
 }

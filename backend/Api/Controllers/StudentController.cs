@@ -2,7 +2,9 @@
 using Application.DTOs.Class;
 using Application.DTOs.Student;
 using Application.DTOs.Tenant;
+using Application.DTOs.User;
 using Application.Services;
+using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -225,4 +227,34 @@ public class StudentController(StudentService studentService) : ControllerBase
 		}
 	}
 
+	[HttpGet("{id}/classes")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> GetStudentClasses([FromRoute] string id)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			var classes = await _studentService.GetStudentClasses(tenant!.Id, id);
+
+			if (tenant.Type == TenantType.SINGLE_CLASS)
+			{
+				return Ok(classes.FirstOrDefault()?.Id ?? string.Empty);
+			}
+
+			return Ok(classes);
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidTenantException)
+		{
+			return Forbid();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return Forbid();
+		}
+	}
 }
