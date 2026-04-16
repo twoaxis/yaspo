@@ -84,6 +84,7 @@ class MoreScreen extends StatelessWidget {
                             ),
                             onDelete: () {},
                             onUpdate: () {},
+                            isFromMore: true,
                           ),
                         ),
                       );

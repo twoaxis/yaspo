@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/profile/edit_profile_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/edit_profile_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ProfileScreen extends StatelessWidget {
