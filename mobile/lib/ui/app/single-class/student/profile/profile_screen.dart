@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
-import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/profile/edit_profile_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -13,104 +11,127 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
-          child: BlocBuilder<UserCubit, User?>(
-            builder: (context, user) {
-              if (user == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+            child: BlocBuilder<UserCubit, User?>(
+              builder: (context, user) {
+                if (user == null) {
+                  return const SizedBox(
+                    height: 500,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
 
-              bool canEdit = user.permissions.contains(
-                Permission.MANAGE_SELF_PROFILE,
-              );
-
-              String role = user.type.name.toLowerCase();
-              role = role[0].toUpperCase() + role.substring(1);
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        icon: Icon(
-                          Icons.arrow_back,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          size: 25,
-                        ),
-                      ),
-                      if (canEdit)
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
                         IconButton(
+                          onPressed: () => Navigator.pop(context),
                           icon: Icon(
-                            Icons.edit_outlined,
+                            Icons.arrow_back,
                             size: 25,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => EditProfileScreen(user: user),
-                              ),
-                            );
-                          },
-                        )
-                      else
-                        const SizedBox(width: 48), // Placeholder to balance
-                    ],
-                  ),
-                  const SizedBox(height: 15),
-                  const CircleAvatar(
-                    radius: 100,
-                    backgroundColor: Colors.transparent,
-                    backgroundImage: AssetImage(
-                      "assets/images/profile_picture.png",
+                        ),
+                        const Spacer(),
+                        const SizedBox(width: 48),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 37),
-                  Text(
-                    user.name,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  Text(
-                    user.email,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      role,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                    const SizedBox(height: 30),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(50),
+                      child: Image.asset(
+                        "assets/images/profile_picture.png",
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.contain,
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                    const SizedBox(height: 12),
+                    Text(
+                      user.name,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      user.email,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    if (user.tenant != null) ...[
+                      const SizedBox(height: 32),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Organization",
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest
+                              .withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.tenant!.name,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              user.tenant!.type.name
+                                  .toLowerCase()
+                                  .split('_')
+                                  .map(
+                                    (e) => e[0].toUpperCase() + e.substring(1),
+                                  )
+                                  .join(' '),
+                              style: TextStyle(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

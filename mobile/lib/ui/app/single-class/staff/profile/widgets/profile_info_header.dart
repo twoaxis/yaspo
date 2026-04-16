@@ -51,86 +51,89 @@ class ProfileInfoHeader extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            IconButton(
-              icon: Icon(
-                (isMe && isFromMore)
-                    ? Icons.edit_outlined
-                    : Icons.delete_outline_outlined,
-                size: 25,
-                color: (isMe && isFromMore)
-                    ? Theme.of(context).colorScheme.onSurface
-                    : (!isMe)
-                    ? Theme.of(context).colorScheme.onSurface
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              onPressed: (isMe && isFromMore)
-                  ? () async {
-                      var me = context.read<UserCubit>().state;
-                      if (me == null) return;
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => EditProfileScreen(user: me),
-                        ),
-                      );
-                      if (!context.mounted) return;
-                      var updatedMe = context.read<UserCubit>().state;
-                      if (updatedMe != null && updatedMe.id == id) {
-                        onStateUpdate(
-                          Staff(
-                            id: updatedMe.id,
-                            name: updatedMe.name,
-                            email: updatedMe.email,
-                            permissions: updatedMe.permissions,
-                            createdAt: createdAt,
+            if (isMe && !isFromMore)
+              const SizedBox(width: 48)
+            else
+              IconButton(
+                icon: Icon(
+                  (isMe && isFromMore)
+                      ? Icons.edit_outlined
+                      : Icons.delete_outline_outlined,
+                  size: 25,
+                  color: (isMe && isFromMore)
+                      ? Theme.of(context).colorScheme.onSurface
+                      : (!isMe)
+                      ? Theme.of(context).colorScheme.onSurface
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                onPressed: (isMe && isFromMore)
+                    ? () async {
+                        var me = context.read<UserCubit>().state;
+                        if (me == null) return;
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EditProfileScreen(user: me),
                           ),
                         );
+                        if (!context.mounted) return;
+                        var updatedMe = context.read<UserCubit>().state;
+                        if (updatedMe != null && updatedMe.id == id) {
+                          onStateUpdate(
+                            Staff(
+                              id: updatedMe.id,
+                              name: updatedMe.name,
+                              email: updatedMe.email,
+                              permissions: updatedMe.permissions,
+                              createdAt: createdAt,
+                            ),
+                          );
+                        }
                       }
-                    }
-                  : (!isMe)
-                  ? () async {
-                      var confirm = await showCustomDialog(
-                        context: context,
-                        title:
-                            "Are you sure you want to delete this ${isStudent ? "student" : "staff"}?",
-                        message: "This action cannot be undone.",
-                        confirmText: "Delete",
-                      );
-                      if (confirm == null || !confirm.$1) return;
+                    : (!isMe)
+                    ? () async {
+                        var confirm = await showCustomDialog(
+                          context: context,
+                          title:
+                              "Are you sure you want to delete this ${isStudent ? "student" : "staff"}?",
+                          message: "This action cannot be undone.",
+                          confirmText: "Delete",
+                        );
+                        if (confirm == null || !confirm.$1) return;
 
-                      try {
-                        if (isStudent) {
-                          await GetIt.I<StudentService>().deleteStudent(id);
-                          await GetIt.I<AnalyticsService>().trackEvent(
-                            'remove_user',
-                            parameters: {
-                              'type': 'student',
-                              'status': 'success',
-                            },
-                          );
-                        } else {
-                          await GetIt.I<StaffService>().deleteStaff(id);
-                          await GetIt.I<AnalyticsService>().trackEvent(
-                            'remove_user',
-                            parameters: {'type': 'staff', 'status': 'success'},
-                          );
-                        }
-                        onDelete();
-                      } catch (_) {
-                        if (context.mounted) {
-                          showTimedModalNotice(
-                            context: context,
-                            duration: const Duration(seconds: 3),
-                            icon: Icons.error_outline_outlined,
-                            iconColor: Theme.of(context).colorScheme.primary,
-                            text: "An error has occurred",
-                            onComplete: (_) {},
-                          );
+                        try {
+                          if (isStudent) {
+                            await GetIt.I<StudentService>().deleteStudent(id);
+                            await GetIt.I<AnalyticsService>().trackEvent(
+                              'remove_user',
+                              parameters: {
+                                'type': 'student',
+                                'status': 'success',
+                              },
+                            );
+                          } else {
+                            await GetIt.I<StaffService>().deleteStaff(id);
+                            await GetIt.I<AnalyticsService>().trackEvent(
+                              'remove_user',
+                              parameters: {'type': 'staff', 'status': 'success'},
+                            );
+                          }
+                          onDelete();
+                        } catch (_) {
+                          if (context.mounted) {
+                            showTimedModalNotice(
+                              context: context,
+                              duration: const Duration(seconds: 3),
+                              icon: Icons.error_outline_outlined,
+                              iconColor: Theme.of(context).colorScheme.primary,
+                              text: "An error has occurred",
+                              onComplete: (_) {},
+                            );
+                          }
                         }
                       }
-                    }
-                  : null,
-            ),
+                    : null,
+              ),
           ],
         ),
         const SizedBox(height: 30),

@@ -66,37 +66,57 @@ class MoreScreen extends StatelessWidget {
                 },
               ),
               SizedBox(height: 24),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1,
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ProfileScreen(),
+                    ),
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outline,
+                      width: 1,
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        child: Image.asset(
-                          "assets/images/profile_picture.png",
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.contain,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          child: Image.asset(
+                            "assets/images/profile_picture.png",
+                            width: 50,
+                            height: 50,
+                            fit: BoxFit.contain,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 15),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            BlocBuilder<UserCubit, User?>(
-                              builder: (context, user) {
-                                if (user == null) {
+                        SizedBox(width: 15),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              BlocBuilder<UserCubit, User?>(
+                                builder: (context, user) {
+                                  if (user == null) {
+                                    return Text(
+                                      'You',
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                    );
+                                  }
                                   return Text(
-                                    'You',
+                                    user.name,
                                     style: TextStyle(
                                       fontSize: 17,
                                       fontWeight: FontWeight.bold,
@@ -105,48 +125,27 @@ class MoreScreen extends StatelessWidget {
                                       ).colorScheme.onSurface,
                                     ),
                                   );
-                                }
-                                return Text(
-                                  user.name,
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                  ),
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              'Account Settings',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w400,
-                                fontSize: 12,
-                                color: Theme.of(context).colorScheme.onSurface,
+                                },
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 1),
+                              Text(
+                                'Account Settings',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-
-                      IconButton(
-                        icon: Icon(
+                        Icon(
                           Icons.arrow_forward_ios_outlined,
                           size: 24,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ProfileScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
