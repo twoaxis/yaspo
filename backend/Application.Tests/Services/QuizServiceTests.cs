@@ -519,7 +519,6 @@ public class QuizServiceTests
     public async Task GetSubmissionDetails_ShouldThrowIfQuizIdMismatch()
     {
         string tenantId = "tenant";
-        string classId = "class";
         string quizId = "q1";
         string otherQuizId = "q2";
         string submissionId = "s1";
