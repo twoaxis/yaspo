@@ -100,11 +100,11 @@ public class AuthService(
 		await _refreshTokenRepository.DeleteToken(refreshToken);
 		await _refreshTokenRepository.AddToken(newRefreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
-		var acccessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions);
+		var accessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions);
 
 		return new AuthResponseDTO
 		{
-			AccessToken = acccessToken,
+			AccessToken = accessToken,
 			RefreshToken = newRefreshToken,
 		};
 	}
@@ -131,7 +131,7 @@ public class AuthService(
 		if (user == null)
 			return;
 
-		var otp = new Random().Next(100000, 999999).ToString();
+		var otp = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
 
 		await _passwordResetTokenRepository.DeleteByUserId(user.Id);
 
@@ -145,7 +145,7 @@ public class AuthService(
 		_emailProvider.SendEmail(user.Email, "Reset Password", $"Your OTP is {otp}");
 	}
 
-	public async Task VerifyPasswordReset(string email, string otp)
+	public async Task<User> VerifyPasswordReset(string email, string otp)
 	{
 		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
@@ -156,20 +156,21 @@ public class AuthService(
 
 		if (token.Code != otp)
 			throw new ResetPasswordVerifyException();
+
+		return user;
 	}
 
 	public async Task SubmitPasswordReset(string email, string otp, string newPassword)
 	{
+		User user;
 		try
 		{
-			await VerifyPasswordReset(email, otp);
+			user = await VerifyPasswordReset(email, otp);
 		}
 		catch (ResetPasswordVerifyException)
 		{
 			throw new SubmitNewPasswordException();
 		}
-
-		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
 		var hashed = BCrypt.Net.BCrypt.HashPassword(newPassword);
 		await _userRepository.SetUserPassword(user.Id, hashed);
