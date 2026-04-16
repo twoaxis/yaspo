@@ -210,6 +210,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             return null;
                           },
                         ),
+                        const SizedBox(height: 48),
                       ],
                     ),
                   ),

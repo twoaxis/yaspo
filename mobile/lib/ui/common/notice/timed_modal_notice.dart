@@ -81,38 +81,43 @@ class _TimedModalNoticeState extends State<_TimedModalNotice>
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 320,
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 120,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (_, _) {
-                return LinearProgressIndicator(
-                  value: _controller.value,
-                  minHeight: 8,
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(8),
-                );
-              },
-            ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 320),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 120,
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (_, _) {
+                    return LinearProgressIndicator(
+                      value: _controller.value,
+                      minHeight: 8,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 40),
+              Icon(widget.icon, size: 120, color: widget.iconColor),
+              const SizedBox(height: 20),
+              Text(
+                widget.text,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 20),
+              ),
+            ],
           ),
-          const SizedBox(height: 40),
-          Icon(widget.icon, size: 120, color: widget.iconColor),
-          const SizedBox(height: 20),
-          Text(
-            widget.text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20),
-          ),
-        ],
+        ),
       ),
     );
   }
