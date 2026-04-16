@@ -85,8 +85,8 @@ class OnboardingScreen extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(
-                  width: double.infinity,
                   height: 50,
+                  width: 385,
                   child: ElevatedButton(
                     onPressed: () {
                       Navigator.push(
