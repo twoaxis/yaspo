@@ -48,7 +48,7 @@ export default function UpdateVisibility({ onDismiss, sheetId }) {
 			trackEvent("update_grade_visibility", { sheet_id: sheetId, visible });
 			onDismiss();
 		} catch (error) {
-			console.error("error" , error.response?.data);
+			// No action needed if update fails
 		}
 	};
 	return (
