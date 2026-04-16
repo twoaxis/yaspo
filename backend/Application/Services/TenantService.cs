@@ -42,15 +42,20 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 
 
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		await _userRepository.RemoveUserFromClass(userId, classes[0].Id);
+		foreach (var c in classes)
+		{
+			await _userRepository.RemoveUserFromClass(userId, c.Id);
+		}
 
 
 		if (tenant.Type == TenantType.SINGLE_CLASS)
 		{
 			await DeleteSingleClass(tenant);
 		}
-
-		// TODO: Organization.
+		else if (tenant.Type == TenantType.ORGANIZATION)
+		{
+			await DeleteOrganization(tenant);
+		}
 	}
 	public async Task UpdateTenant(string tenantId, string name)
 	{
@@ -59,6 +64,15 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 	}
 
 	private async Task DeleteSingleClass(Tenant tenant)
+	{
+		await _classRepository.DeleteClassesByTenantId(tenant.Id);
+		await _userRepository.DeleteUsersByTenantId(tenant.Id);
+		await _tenantRepository.DeleteTenant(tenant.Id);
+
+		// TODO: Delete all resources for tenant.
+	}
+
+	private async Task DeleteOrganization(Tenant tenant)
 	{
 		await _classRepository.DeleteClassesByTenantId(tenant.Id);
 		await _userRepository.DeleteUsersByTenantId(tenant.Id);

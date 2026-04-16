@@ -142,4 +142,33 @@ public class TenantServiceTests
 		_mockUserRepository.Verify(r => r.DeleteUsersByTenantId(testTenantId), Times.Once);
 		_mockTenantRepository.Verify(r => r.DeleteTenant(testTenantId), Times.Once);
 	}
+
+	[Fact]
+	public async Task DeleteOrganizationTenant_Success()
+	{
+		string testEmail = "test@example.com";
+		string testUuid = "test-uuid";
+		string testTenantId = "test-tenant-org";
+		string hashedPassword = BCrypt.Net.BCrypt.HashPassword("test_password");
+
+		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
+			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
+
+		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
+			.ReturnsAsync(new Tenant(testTenantId, "OrgName", TenantType.ORGANIZATION));
+
+		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
+			new Class("class_id_1", "class name 1", testTenantId),
+			new Class("class_id_2", "class name 2", testTenantId)
+		]);
+
+		await _tenantService.DeleteTenant(testUuid, testTenantId, "test_password");
+
+		_mockUserRepository.Verify(r => r.RemoveUserFromClass(testUuid, "class_id_1"), Times.Once);
+		_mockUserRepository.Verify(r => r.RemoveUserFromClass(testUuid, "class_id_2"), Times.Once);
+
+		_mockClassRepository.Verify(r => r.DeleteClassesByTenantId(testTenantId), Times.Once);
+		_mockUserRepository.Verify(r => r.DeleteUsersByTenantId(testTenantId), Times.Once);
+		_mockTenantRepository.Verify(r => r.DeleteTenant(testTenantId), Times.Once);
+	}
 }
