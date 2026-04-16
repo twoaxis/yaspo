@@ -10,13 +10,6 @@ class TenantService {
 		});
 	}
 
-	async createOrganization(plan, name) {
-		await authenticatedAxios.put("/tenant/organization", {
-			name,
-			plan,
-		});
-	}
-
 	async updateClassName(newName) {
 		const response = await authenticatedAxios.post("/tenant", {
 			name: newName,

@@ -41,8 +41,6 @@ export default function OnboardingFlow() {
 		try {
 			if(type === "SINGLE_CLASS") {
 				await tenantService.createSingleClass(plan, name);
-			} else if (type === "ORGANIZATION") {
-				await tenantService.createOrganization(plan, name);
 			}
 
 			const token = await authService.forceRefresh();
@@ -61,7 +59,7 @@ export default function OnboardingFlow() {
 		<>
 			{ progression === 0 && <ChooseTenantType setTenantType={setTenantType} /> }
 			{ progression === 1 && <ChoosePlan setPlan={setPlanType} onBack={onBack}/> }
-			{ progression === 2 && <ChooseClassName submit={submit} onBack={onBack} type={type} /> }
+			{ progression === 2 && <ChooseClassName submit={submit} onBack={onBack} /> }
 		</>
 	)
 }
