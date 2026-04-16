@@ -14,6 +14,7 @@ import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/ui/onboarding/forget_password/forget_password_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
@@ -120,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen>
                   }
                 },
               ),
-                  (_) => false,
+              (_) => false,
             );
           } else {
             await GetIt.I<AnalyticsService>().trackEvent(
@@ -131,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen>
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => const NotificationScreen()),
-                    (_) => false,
+                (_) => false,
               );
             }
           }
@@ -203,7 +204,8 @@ class _LoginScreenState extends State<LoginScreen>
       return;
     }
 
-    var credentials = await GetIt.I<CredentialManagerService>().getCredentials();
+    var credentials = await GetIt.I<CredentialManagerService>()
+        .getCredentials();
     if (credentials != null && mounted) {
       setState(() {
         _lastFetchedEmail = credentials.username;
@@ -281,6 +283,27 @@ class _LoginScreenState extends State<LoginScreen>
                           ),
                         ),
                         const SizedBox(height: 20),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const ForgetPasswordScreen(),
+                                ),
+                              );
+                            },
+                            child: Text(
+                              "Forgot Password?",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
