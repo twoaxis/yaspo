@@ -6,6 +6,7 @@ import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/edit_profile_screen.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
@@ -37,6 +38,12 @@ class ProfileInfoHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var userState = context.watch<UserCubit>().state;
+    var canEditSelf = userState?.permissions.contains(
+          Permission.MANAGE_SELF_PROFILE,
+        ) ??
+        false;
+
     return Column(
       children: [
         Row(
@@ -51,29 +58,28 @@ class ProfileInfoHeader extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            if (isMe && !isFromMore)
+            if (isMe && (!isFromMore || !canEditSelf))
               const SizedBox(width: 48)
             else
               IconButton(
                 icon: Icon(
-                  (isMe && isFromMore)
+                  (isMe && isFromMore && canEditSelf)
                       ? Icons.edit_outlined
                       : Icons.delete_outline_outlined,
                   size: 25,
-                  color: (isMe && isFromMore)
+                  color: (isMe && isFromMore && canEditSelf)
                       ? Theme.of(context).colorScheme.onSurface
                       : (!isMe)
                       ? Theme.of(context).colorScheme.onSurface
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                onPressed: (isMe && isFromMore)
+                onPressed: (isMe && isFromMore && canEditSelf)
                     ? () async {
-                        var me = context.read<UserCubit>().state;
-                        if (me == null) return;
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => EditProfileScreen(user: me),
+                            builder: (context) =>
+                                EditProfileScreen(user: userState!),
                           ),
                         );
                         if (!context.mounted) return;
