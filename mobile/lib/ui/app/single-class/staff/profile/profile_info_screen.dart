@@ -301,7 +301,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                             width: 2,
                           ),
                         ),
-                        minimumSize: const Size(double.infinity, 50),
+                        minimumSize: const Size(385, 50),
                       ).copyWith(
                         overlayColor: WidgetStateProperty.resolveWith((states) {
                           if (states.contains(WidgetState.pressed)) {
