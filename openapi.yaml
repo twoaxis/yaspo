@@ -505,6 +505,169 @@ paths:
         "200":
           description: Updated tenant successfully.
 
+  /classes:
+    get:
+      tags:
+        - Classes
+      summary: Get all classes
+      description: Get all classes. Requires MANAGE_CLASSES policy.
+      security:
+        - bearerAuth: []
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "200":
+          description: Returns an array of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                example:
+                  - id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                    name: "Math 101"
+                  - id: 715a0fbe-3780-40e8-a1c9-8d35eea7d77c
+                    name: "Science 202"
+
+    post:
+      tags:
+        - Classes
+      summary: Create a new class
+      description: Create a new class. Requires MANAGE_CLASSES policy.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+              example:
+                name: "Math 101"
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "400":
+          description: Invalid or missing fields.
+        "403":
+          description: Invalid tenant.
+        "200":
+          description: Class created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                example:
+                  id: "4e7dd21d-ac70-4930-bd78-1a9f3486cdc4"
+
+  /classes/{id}:
+    get:
+      tags:
+        - Classes
+      summary: Get a class by ID
+      description: Get a single class by ID. Requires MANAGE_CLASSES policy.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "404":
+          description: Class not found.
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                example:
+                  id: 4e7dd21d-ac70-4930-bd78-1a9f3486cdc4
+                  name: "Math 101"
+
+    put:
+      tags:
+        - Classes
+      summary: Update a class
+      description: Update a class by ID. Requires MANAGE_CLASSES policy.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+              example:
+                name: "Advanced Math 101"
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "400":
+          description: Invalid or missing fields.
+        "403":
+          description: Invalid tenant.
+        "404":
+          description: Class not found.
+        "200":
+          description: Class updated successfully.
+
+    delete:
+      tags:
+        - Classes
+      summary: Delete a class
+      description: Delete a class by ID. Requires MANAGE_CLASSES policy.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The class ID
+          schema:
+            type: string
+      responses:
+        "401":
+          description: Invalid or missing authorization.
+        "403":
+          description: Invalid tenant.
+        "404":
+          description: Class not found.
+        "200":
+          description: Class deleted successfully.
+
   /classes/{classId}/announcements:
     get:
       parameters:
