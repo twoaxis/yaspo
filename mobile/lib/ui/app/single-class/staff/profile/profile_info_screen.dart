@@ -272,11 +272,19 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                             UpdateInfoScreen(student: student, staff: staff),
                       ),
                     );
-                    if (result != null && result is Staff) {
-                      setState(() {
-                        _staff = result;
-                      });
-                      widget.onUpdate!(result);
+                    if (result != null) {
+                      if (result is Staff) {
+                        setState(() {
+                          _staff = result;
+                        });
+                        if (widget.onUpdate != null) {
+                          widget.onUpdate!(result);
+                        }
+                      } else if (result is Student) {
+                        if (widget.onUpdate != null) {
+                          widget.onUpdate!(result);
+                        }
+                      }
                     }
                   },
                 ),
@@ -291,27 +299,26 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                       ),
                     );
                   },
-                  style:
-                      ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          side: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 2,
-                          ),
-                        ),
-                        minimumSize: const Size(385, 50),
-                      ).copyWith(
-                        overlayColor: WidgetStateProperty.resolveWith((states) {
-                          if (states.contains(WidgetState.pressed)) {
-                            return Theme.of(
-                              context,
-                            ).colorScheme.surface.withAlpha(0);
-                          }
-                          return null;
-                        }),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outline,
+                        width: 2,
                       ),
+                    ),
+                    minimumSize: const Size(double.infinity, 50),
+                  ).copyWith(
+                    overlayColor: WidgetStateProperty.resolveWith((states) {
+                      if (states.contains(WidgetState.pressed)) {
+                        return Theme.of(
+                          context,
+                        ).colorScheme.surface.withAlpha(0);
+                      }
+                      return null;
+                    }),
+                  ),
                   child: Text(
                     "Reset Password",
                     style: TextStyle(
