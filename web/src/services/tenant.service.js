@@ -10,9 +10,10 @@ class TenantService {
 		});
 	}
 
-	async createOrganization(name) {
+	async createOrganization(plan, name) {
 		await authenticatedAxios.put("/tenant/organization", {
 			name,
+			plan,
 		});
 	}
 

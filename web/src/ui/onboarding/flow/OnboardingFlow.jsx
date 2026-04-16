@@ -24,11 +24,7 @@ export default function OnboardingFlow() {
 
 	const setTenantType = (type) => {
 		setType(type);
-		if (type === "ORGANIZATION") {
-			setProgression(2); // Skip plan selection for organization
-		} else {
-			setProgression(1);
-		}
+		setProgression(1);
 	}
 
 	const setPlanType = (plan) => {
@@ -46,7 +42,7 @@ export default function OnboardingFlow() {
 			if(type === "SINGLE_CLASS") {
 				await tenantService.createSingleClass(plan, name);
 			} else if (type === "ORGANIZATION") {
-				await tenantService.createOrganization(name);
+				await tenantService.createOrganization(plan, name);
 			}
 
 			const token = await authService.forceRefresh();
