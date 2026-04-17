@@ -8,7 +8,7 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
-import 'package:yaspo_mobile/ui/app/profile/edit_profile_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/edit_profile_screen.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 
@@ -39,8 +39,9 @@ class ProfileInfoHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var userState = context.watch<UserCubit>().state;
-    var canEditSelf =
-        userState?.permissions.contains(Permission.MANAGE_SELF_PROFILE) ??
+    var canEditSelf = userState?.permissions.contains(
+          Permission.MANAGE_SELF_PROFILE,
+        ) ??
         false;
 
     return Column(
@@ -62,19 +63,18 @@ class ProfileInfoHeader extends StatelessWidget {
             else
               IconButton(
                 icon: Icon(
-                  (isMe && isFromMore)
+                  (isMe && isFromMore && canEditSelf)
                       ? Icons.edit_outlined
                       : Icons.delete_outline_outlined,
                   size: 25,
-                  color: (isMe && isFromMore)
+                  color: (isMe && isFromMore && canEditSelf)
                       ? Theme.of(context).colorScheme.onSurface
                       : (!isMe)
                       ? Theme.of(context).colorScheme.onSurface
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                onPressed: (isMe && isFromMore)
+                onPressed: (isMe && isFromMore && canEditSelf)
                     ? () async {
-                        if (!canEditSelf) return;
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -121,10 +121,7 @@ class ProfileInfoHeader extends StatelessWidget {
                             await GetIt.I<StaffService>().deleteStaff(id);
                             await GetIt.I<AnalyticsService>().trackEvent(
                               'remove_user',
-                              parameters: {
-                                'type': 'staff',
-                                'status': 'success',
-                              },
+                              parameters: {'type': 'staff', 'status': 'success'},
                             );
                           }
                           onDelete();
