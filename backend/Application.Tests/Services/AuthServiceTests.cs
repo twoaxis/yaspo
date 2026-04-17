@@ -45,6 +45,7 @@ public class AuthServiceTests
 			new() { Type = PermissionType.MANAGE_STAFF, UserId = testUuid },
 			new() { Type = PermissionType.MANAGE_BILLING, UserId = testUuid },
 			new() { Type = PermissionType.MANAGE_TENANT, UserId = testUuid },
+			new() { Type = PermissionType.MANAGE_CLASSES, UserId = testUuid },
 			new() { Type = PermissionType.EDUCATOR, UserId = testUuid },
 		];
 
