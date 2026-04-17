@@ -28,6 +28,14 @@ import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import OrgSettings from "./ui/app/organization/staff/class-ui/settings/SettingsPage";
 import NotFoundPage from "./ui/common/pages/notfound/NotFoundPage";
 import UserContext from "./context/UserContext";
+
+import OrganizationStaffLayout from "./ui/app/organization/staff/common/layout/OrganizationStaffLayout";
+import ClassStaffLayout from "./ui/app/organization/staff/common/layout/ClassStaffLayout";
+import OrganizationStudentLayout from "./ui/app/organization/student/common/layout/OrganizationStudentLayout";
+import ClassStudentLayout from "./ui/app/organization/student/common/layout/ClassStudentLayout";
+import ClassesPage from "./ui/app/organization/staff/class-ui/classes/ClassesPage";
+import StudentClassesPage from "./ui/app/organization/student/class-ui/classes/StudentClassesPage";
+
 import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
