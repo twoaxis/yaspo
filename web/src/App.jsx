@@ -70,12 +70,16 @@ import AssignmentSubmissions from "./ui/app/single-class/staff/assignments/Assig
 import OrgAssignmentSubmissions from "./ui/app/organization/staff/class-ui/assignments/AssignmentSubmissions";
 
 export default function App() {
+
 	const Redirect = () => {
 		if (!user) return "/auth/login";
 		if (Object.keys(user.tenant).length === 0) return "/onboarding/";
-		if (user.type === "STUDENT") return "/student/";
-		return "/staff";
+		if (user.type === "STUDENT") {
+			return user.tenant.type === "ORGANIZATION" ? "/student/classes" : "/student/";
+		}
+		return user.tenant.type === "ORGANIZATION" ? "/staff/classes" : "/staff";
 	};
+
 
 	const authService = new AuthService();
 
