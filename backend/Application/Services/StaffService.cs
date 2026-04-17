@@ -108,7 +108,11 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		}
 		
         await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow,Permissions);
-		await _userRepository.AddUserToClass(uuid, classes[0].Id);
+
+		if (tenantType == TenantType.SINGLE_CLASS)
+		{
+			await _userRepository.AddUserToClass(uuid, classes[0].Id);
+		}
 
 		if (autogeneratePassword || sendInstructions)
         {
