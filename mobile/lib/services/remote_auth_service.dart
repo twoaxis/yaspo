@@ -95,4 +95,57 @@ class RemoteAuthService extends AuthService {
     }
     return AuthResponse.empty();
   }
+
+  @override
+  Future<void> resetPassword(String email) async {
+    try {
+      Response response = await Dio().post(
+        '$baseUrl/auth/reset-password',
+        data: {"email": email},
+      );
+      if (response.statusCode == 200) {
+        return;
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> resetPasswordVerify(String email, String otp) async {
+    try {
+      Response response = await Dio().post(
+        '$baseUrl/auth/reset-password/verify',
+        data: {"email": email, "otp": otp},
+      );
+      if (response.statusCode == 200) {
+        return;
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> resetPasswordSubmit(
+    String email,
+    String otp,
+    String newPassword,
+  ) async {
+    try {
+      Response response = await Dio().post(
+        '$baseUrl/auth/reset-password/submit',
+        data: {
+          "email": email,
+          "otp": otp,
+          "new_password": newPassword,
+        },
+      );
+      if (response.statusCode == 200) {
+        return;
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

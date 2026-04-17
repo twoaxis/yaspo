@@ -10,4 +10,11 @@ abstract class AuthService {
   Future<AuthResponse> login(String email, String password, String fcmToken);
   Future<void> logout(String refreshToken, String fcmToken);
   Future<AuthResponse> refresh(String refreshToken);
+  Future<void> resetPassword(String email);
+  Future<void> resetPasswordVerify(String email, String otp);
+  Future<void> resetPasswordSubmit(
+    String email,
+    String otp,
+    String newPassword,
+  );
 }
