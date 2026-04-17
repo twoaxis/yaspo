@@ -81,17 +81,17 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
 		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
-		await _userRepository.AddUserToClass(uuid, classes[0].Id);
+
+		if(tenantType == TenantType.SINGLE_CLASS)
+		{
+			await _userRepository.AddUserToClass(uuid, classes[0].Id);
+		}
 
 		if (autogeneratePassword || sendInstructions)
 		{
 			_emailProvider.SendEmail(email, "Access", $"You've been added to {tenantName} as a student. Here's your password: {userPassword}");
 		}
 
-		if(tenantType == TenantType.SINGLE_CLASS)
-		{
-			await _userRepository.AddUserToClass(uuid, (await _classRepository.GetAllClassesByTenantId(tenantId))[0].Id);
-		}
 		return uuid;
 	}
 
