@@ -13,6 +13,7 @@ import { trackEvent } from "../../../../../lib/analytics";
 import StaffModal from "./StaffModal";
 import UpdateStaffModal from "./UpdateStaffModal";
 import ResetPasswordStaffModal from "./ResetPasswordStaffModal";
+import AssignClassesModal from "../common/AssignClassesModal";
 import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
@@ -35,6 +36,7 @@ export default function StaffPage() {
 	const [showModal, setShowModal] = useState(false);
 	const [showUpdateModal, setShowUpdateModal] = useState(false);
 	const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+	const [showAssignModal, setShowAssignModal] = useState(false);
 	const [error, setError] = useState(false);
 	const [pending, setPending] = useState(true);
 	const [showAlert, setShowAlert] = useState(false);
@@ -168,6 +170,14 @@ export default function StaffPage() {
 						</PermissionsSection>
 
 						<ActionButtonsGroup>
+							{user?.tenant?.type === "ORGANIZATION" && (
+								<AssignBtn
+									onClick={() => setShowAssignModal(true)}
+									disabled={isSelf || !hasPermission("MANAGE_STAFF") || !selectedStaff?.permissions?.includes("EDUCATOR")}
+								>
+									Assign Classes
+								</AssignBtn>
+							)}
 							<UpdateBtn
 								onClick={() => setShowUpdateModal(true)}
 								disabled={isSelf || !hasPermission("MANAGE_STAFF")}
@@ -222,6 +232,13 @@ export default function StaffPage() {
 						setShowResetPasswordModal(false);
 						loadStaff();
 					}}
+				/>
+			)}
+			{showAssignModal && (
+				<AssignClassesModal
+					onDismiss={() => setShowAssignModal(false)}
+					userTarget={selectedStaff}
+					userType="STAFF"
 				/>
 			)}{" "}
 			{showAlert && (
@@ -482,6 +499,22 @@ const ResetBtn = styled.button`
 	&:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;
+	}
+`;
+
+const AssignBtn = styled.button`
+	background-color: white;
+	border: 1px solid #838383;
+	padding: 10px 20px;
+	border-radius: 8px;
+	flex: 2;
+	cursor: pointer;
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+	&:hover:not(:disabled) {
+		background-color: #f5f5f5;
 	}
 `;
 

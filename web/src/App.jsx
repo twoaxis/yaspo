@@ -120,11 +120,13 @@ export default function App() {
 
 	const RootLayout = () => <><PageViewTracker /><Outlet /></>;
 
+	const [router, setRouter] = useState(null);
 
-	const router = useMemo(() => createBrowserRouter([
-		{
-			element: <RootLayout />,
-			children: [
+	useEffect(() => {
+		setRouter(createBrowserRouter([
+			{
+				element: <RootLayout />,
+				children: [
 		{
 			path: "/",
 			element: <Navigate to={Redirect()} />,
@@ -490,9 +492,10 @@ export default function App() {
 		},
 		],
 		},
-	]), [user]);
+	]));
+	}, [user]);
 
-	if (loading) {
+	if (loading || !router) {
 		return (
 			<h1>Loading.</h1>
 		)

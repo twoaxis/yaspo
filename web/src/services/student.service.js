@@ -40,5 +40,14 @@ class StudentService {
 	async resetPassword(id, body) {
 		await authenticatedAxios.post(`/students/${id}/password`, body);
 	}
+
+	async getClasses(id) {
+		const response = await authenticatedAxios.get(`/students/${id}/classes`);
+		return response.data;
+	}
+
+	async assignClasses(id, classIds) {
+		await authenticatedAxios.post(`/students/${id}/classes`, { classIds });
+	}
 }
 export default StudentService;

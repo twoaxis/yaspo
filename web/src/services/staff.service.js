@@ -31,5 +31,14 @@ class StaffService {
 	async resetStaffPassword(id, body) {
 		await authenticatedAxios.post(`/staff/${id}/password`, body);
 	}
+
+	async getClasses(id) {
+		const response = await authenticatedAxios.get(`/staff/${id}/classes`);
+		return response.data;
+	}
+
+	async assignClasses(id, classIds) {
+		await authenticatedAxios.post(`/staff/${id}/classes`, { classIds });
+	}
 }
 export default StaffService;

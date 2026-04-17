@@ -13,6 +13,7 @@ import StudentContext from "../../../../../context/StudentContext";
 import StudentModal from "./StudentModal";
 import UpdateStudentModal from "./UpdateStudentModal";
 import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
+import AssignClassesModal from "../common/AssignClassesModal";
 import ErrorNotice from "../../../../common/notice/Error";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
@@ -35,6 +36,7 @@ export default function StudentsPage() {
 	const [showModal, setShowModal] = useState(false);
 	const [showUpdateModal, setShowUpdateModal] = useState(false);
 	const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+	const [showAssignModal, setShowAssignModal] = useState(false);
 	const [error, setError] = useState(false);
 	const [pending, setPending] = useState(true);
 	const [showAlert, setShowAlert] = useState(false);
@@ -153,6 +155,11 @@ export default function StudentsPage() {
 
 						{hasPermission("MANAGE_STUDENTS") && (
 							<ActionButtonsGroup>
+								{user?.tenant?.type === "ORGANIZATION" && (
+									<AssignBtn onClick={() => setShowAssignModal(true)}>
+										Assign Classes
+									</AssignBtn>
+								)}
 								<UpdateBtn onClick={() => setShowUpdateModal(true)}>
 									Update Info
 								</UpdateBtn>
@@ -184,6 +191,13 @@ export default function StudentsPage() {
 					onDismiss={() => setShowResetPasswordModal(false)}
 					studentData={selectedStudent}
 					setSelectedStudent={setSelectedStudent}
+				/>
+			)}
+			{showAssignModal && (
+				<AssignClassesModal
+					onDismiss={() => setShowAssignModal(false)}
+					userTarget={selectedStudent}
+					userType="STUDENT"
 				/>
 			)}{" "}
 			{showAlert && (
@@ -401,6 +415,18 @@ const ResetBtn = styled.button`
 	border-radius: 8px;
 	flex: 2;
 	cursor: pointer;
+`;
+
+const AssignBtn = styled.button`
+	background-color: white;
+	border: 1px solid #838383;
+	padding: 10px 20px;
+	border-radius: 8px;
+	flex: 2;
+	cursor: pointer;
+	&:hover {
+		background-color: #f5f5f5;
+	}
 `;
 
 const DeleteBtn = styled.button`
