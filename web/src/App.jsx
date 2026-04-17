@@ -8,17 +8,34 @@ import {
 import PageViewTracker from "./lib/PageViewTracker";
 import { decodeToken } from "./util/token.util";
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
+import OrgAnnouncements from "./ui/app/organization/staff/class-ui/announcements/AnnouncementsPage";
 import Quizzes from "./ui/app/single-class/staff/quizzes/QuizzesPage";
+import OrgQuizzes from "./ui/app/organization/staff/class-ui/quizzes/QuizzesPage";
 import GradeSheets from "./ui/app/single-class/staff/grade-sheets/GradeSheetsPage";
+import OrgGradeSheets from "./ui/app/organization/staff/class-ui/grade-sheets/GradeSheetsPage";
 import AssignmentsLayout from "./ui/app/single-class/staff/assignments/AssignmentsLayout";
+import OrgAssignmentsLayout from "./ui/app/organization/staff/class-ui/assignments/AssignmentsLayout";
 import AssignmentsDisplay from "./ui/app/single-class/staff/assignments/AssignmentsDisplay";
+import OrgAssignmentsDisplay from "./ui/app/organization/staff/class-ui/assignments/AssignmentsDisplay";
 import CreateNewAssignment from "./ui/app/single-class/staff/assignments/CreateNewAssignment";
+import OrgCreateNewAssignment from "./ui/app/organization/staff/class-ui/assignments/CreateNewAssignment";
 import AssignmentDetails from "./ui/app/single-class/staff/assignments/AssignmentDetails";
+import OrgAssignmentDetails from "./ui/app/organization/staff/class-ui/assignments/AssignmentDetails";
 import FinishAssignment from "./ui/app/single-class/staff/assignments/FinishAssignment";
+import OrgFinishAssignment from "./ui/app/organization/staff/class-ui/assignments/FinishAssignment";
 import StudentsPage from "./ui/app/single-class/staff/students/StudentsPage";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
+import OrgSettings from "./ui/app/organization/staff/class-ui/settings/SettingsPage";
 import NotFoundPage from "./ui/common/pages/notfound/NotFoundPage";
 import UserContext from "./context/UserContext";
+
+import OrganizationStaffLayout from "./ui/app/organization/staff/common/layout/OrganizationStaffLayout";
+import ClassStaffLayout from "./ui/app/organization/staff/common/layout/ClassStaffLayout";
+import OrganizationStudentLayout from "./ui/app/organization/student/common/layout/OrganizationStudentLayout";
+import ClassStudentLayout from "./ui/app/organization/student/common/layout/ClassStudentLayout";
+import ClassesPage from "./ui/app/organization/staff/class-ui/classes/ClassesPage";
+import StudentClassesPage from "./ui/app/organization/student/class-ui/classes/StudentClassesPage";
+
 import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
@@ -27,32 +44,51 @@ import StudentContext from "./context/StudentContext";
 import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
 import AnnouncementStudent from "./ui/app/single-class/student/common/announcements/AnnouncementsPage";
+import OrgAnnouncementStudent from "./ui/app/organization/student/class-ui/common/announcements/AnnouncementsPage";
 import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
 import StaffPage from "./ui/app/single-class/staff/staff/StaffPage";
 import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
+import OrgStudentGradesPage from "./ui/app/organization/staff/class-ui/grade-sheets/StudentGradesPage";
 import ProfilePage from "./ui/common/pages/profile/ProfilePage";
 import GradesPage from "./ui/app/single-class/student/common/grades/GradesPage";
+import OrgGradesPage from "./ui/app/organization/student/class-ui/common/grades/GradesPage";
 import StudentQuizzesPage from "./ui/app/single-class/student/common/quizzes/StudentQuizzesPage";
+import OrgStudentQuizzesPage from "./ui/app/organization/student/class-ui/common/quizzes/StudentQuizzesPage";
 import QuizSessionPage from "./ui/app/single-class/student/common/quizzes/QuizSessionPage";
+import OrgQuizSessionPage from "./ui/app/organization/student/class-ui/common/quizzes/QuizSessionPage";
 import QuizResultPage from "./ui/app/single-class/student/common/quizzes/QuizResultPage";
+import OrgQuizResultPage from "./ui/app/organization/student/class-ui/common/quizzes/QuizResultPage";
 import CreateQuizPage from "./ui/app/single-class/staff/quizzes/CreateQuizPage";
+import OrgCreateQuizPage from "./ui/app/organization/staff/class-ui/quizzes/CreateQuizPage";
 import QuizDetailsPage from "./ui/app/single-class/staff/quizzes/QuizDetailsPage";
+import OrgQuizDetailsPage from "./ui/app/organization/staff/class-ui/quizzes/QuizDetailsPage";
 import EditQuizPage from "./ui/app/single-class/staff/quizzes/EditQuizPage";
+import OrgEditQuizPage from "./ui/app/organization/staff/class-ui/quizzes/EditQuizPage";
 import QuizSubmissionsPage from "./ui/app/single-class/staff/quizzes/QuizSubmissionsPage";
+import OrgQuizSubmissionsPage from "./ui/app/organization/staff/class-ui/quizzes/QuizSubmissionsPage";
 import QuizQuestionsViewPage from "./ui/app/single-class/staff/quizzes/QuizQuestionsViewPage";
+import OrgQuizQuestionsViewPage from "./ui/app/organization/staff/class-ui/quizzes/QuizQuestionsViewPage";
 import RequirePermission from "./ui/common/auth/RequirePermission";
 import StaffIndex from "./ui/app/single-class/staff/common/StaffIndex";
+import OrganizationStaffIndex from "./ui/app/organization/staff/common/OrganizationStaffIndex";
 import AssignmentsPage from "./ui/app/single-class/student/common/assignments/AssignmentsPage";
+import OrgAssignmentsPage from "./ui/app/organization/student/class-ui/common/assignments/AssignmentsPage";
 import AssignmentDetailsPage from "./ui/app/single-class/student/common/assignments/AssignmentDetailsPage";
+import OrgAssignmentDetailsPage from "./ui/app/organization/student/class-ui/common/assignments/AssignmentDetailsPage";
 import AssignmentSubmissions from "./ui/app/single-class/staff/assignments/AssignmentSubmissions";
+import OrgAssignmentSubmissions from "./ui/app/organization/staff/class-ui/assignments/AssignmentSubmissions";
 
 export default function App() {
+
 	const Redirect = () => {
 		if (!user) return "/auth/login";
 		if (Object.keys(user.tenant).length === 0) return "/onboarding/";
-		if (user.type === "STUDENT") return "/student/";
-		return "/staff";
+		if (user.type === "STUDENT") {
+			return user.tenant.type === "ORGANIZATION" ? "/student/classes" : "/student/";
+		}
+		return user.tenant.type === "ORGANIZATION" ? "/staff/classes" : "/staff";
 	};
+
 
 	const authService = new AuthService();
 
@@ -84,6 +120,7 @@ export default function App() {
 
 	const RootLayout = () => <><PageViewTracker /><Outlet /></>;
 
+
 	const router = createBrowserRouter([
 		{
 			element: <RootLayout />,
@@ -96,11 +133,127 @@ export default function App() {
 			path: "/staff",
 			element:
 				user && user.type === "STAFF" ? (
-					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <StaffLayout />
+					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (
+						user.tenant.type === "ORGANIZATION" ? <Outlet /> : <StaffLayout />
+					)
 				) : (
 					<Navigate to="/auth/login" />
 				),
-			children: [
+			children: user?.tenant?.type === "ORGANIZATION" ? [
+				{
+					element: <OrganizationStaffLayout />,
+					children: [
+						{
+							index: true,
+							element: <OrganizationStaffIndex />,
+						},
+						{
+							path: "classes",
+							element: <ClassesPage />
+						},
+						{
+							path: "students",
+							element: <StudentsPage />,
+						},
+						{
+							path: "staff",
+							element: <StaffPage />,
+						},
+						{
+							path: "settings",
+							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
+						},
+						{
+							path: "profile",
+							element: <ProfilePage />,
+						},
+					]
+				},
+				{
+					path: "classes/:classId",
+					element: <ClassStaffLayout />,
+					children: [
+						{
+							index: true,
+							element: <Navigate to="announcements" replace />
+						},
+						{
+							path: "announcements",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgAnnouncements /></RequirePermission>,
+						},
+						{
+							path: "quizzes",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizzes /></RequirePermission>,
+						},
+						{
+							path: "quizzes/create",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgCreateQuizPage /></RequirePermission>,
+						},
+						{
+							path: "quizzes/:id",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizDetailsPage /></RequirePermission>,
+						},
+						{
+							path: "quizzes/:id/edit",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgEditQuizPage /></RequirePermission>,
+						},
+						{
+							path: "quizzes/:id/submissions",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizSubmissionsPage /></RequirePermission>,
+						},
+						{
+							path: "quizzes/:id/questions",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizQuestionsViewPage /></RequirePermission>,
+						},
+						{
+							path: "gradesheets",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgGradeSheets /></RequirePermission>,
+						},
+						{
+							path: "gradesheets/:studentId",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgStudentGradesPage /></RequirePermission>,
+						},
+						{
+							path: "assignments",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgAssignmentsLayout /></RequirePermission>,
+							children: [
+								{
+									index: true,
+									element: <OrgAssignmentsDisplay />,
+								},
+								{
+									path: "new",
+									element: <OrgCreateNewAssignment />,
+								},
+								{
+									path: ":id",
+									element: <OrgAssignmentDetails />,
+								},
+								{
+									path: ":id/edit",
+									element: <OrgCreateNewAssignment mode="update" />,
+								},
+								{
+									path: ":id/finish",
+									element: <OrgFinishAssignment />,
+								},
+								{
+									path: ":id/submissions",
+									element: <OrgAssignmentSubmissions />,
+								},
+							],
+						},
+						{
+							path: "settings",
+							element: <RequirePermission permissions={["MANAGE_CLASSES"]}><OrgSettings /></RequirePermission>,
+						},
+					]
+				},
+				{
+					path: "*",
+					element: <NotFoundPage />,
+				},
+			] : [
 				{
 					index: true,
 					element: <StaffIndex />,
@@ -199,11 +352,69 @@ export default function App() {
 			path: "/student",
 			element:
 				user && user.type === "STUDENT" ? (
-					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <StudentLayout />
+					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (
+						user.tenant.type === "ORGANIZATION" ? <Outlet /> : <StudentLayout />
+					)
 				) : (
-					<Navigate to="/staff/announcements" />
+					user?.tenant?.type === "ORGANIZATION" ? <Navigate to="/staff/classes" /> : <Navigate to="/staff/announcements" />
 				),
-			children: [
+			children: user?.tenant?.type === "ORGANIZATION" ? [
+				{
+					element: <OrganizationStudentLayout />,
+					children: [
+						{
+							index: true,
+							element: <Navigate to="/student/classes" />,
+						},
+						{
+							path: "classes",
+							element: <StudentClassesPage />
+						},
+						{
+							path: "profile",
+							element: <ProfilePage />,
+						},
+					]
+				},
+				{
+					path: "classes/:classId",
+					element: <ClassStudentLayout />,
+					children: [
+						{
+							index: true,
+							element: <Navigate to="announcements" replace />
+						},
+						{
+							path: "announcements",
+							element: <OrgAnnouncementStudent />,
+						},
+						{
+							path: "grades",
+							element: <OrgGradesPage />,
+						},
+						{
+							path: "quizzes",
+							element: <OrgStudentQuizzesPage />,
+						},
+						{
+							path: "quizzes/:id/result",
+							element: <OrgQuizResultPage />,
+						},
+						{
+							path: "assignments",
+							element: <OrgAssignmentsPage />,
+						},
+						{
+							path: "assignments/:id",
+							element: <OrgAssignmentDetailsPage />,
+						},
+					]
+				},
+				{
+					path: "*",
+					element: <NotFoundPage />,
+				},
+			] : [
 				{
 					index: true,
 					element: <Navigate to="/student/announcements" />,
@@ -240,10 +451,10 @@ export default function App() {
 			],
 		},
 		{
-			path: "/student/quizzes/:id/take",
+			path: user?.tenant?.type === "ORGANIZATION" ? "/student/classes/:classId/quizzes/:id/take" : "/student/quizzes/:id/take",
 			element:
 				user && user.type === "STUDENT" ? (
-					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : <QuizSessionPage />
+					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (user.tenant.type === "ORGANIZATION" ? <OrgQuizSessionPage /> : <QuizSessionPage />)
 				) : (
 					<Navigate to="/auth/login" />
 				),

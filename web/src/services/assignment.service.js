@@ -3,7 +3,7 @@ import { UpdateAssignmentNotFoundError } from "../errors/assignment.errors";
 import axios, { AxiosError } from "axios";
 
 class AssignmentService {
-	async getAssignments(classId = 'single') {
+	async getAssignments(classId = localStorage.getItem('selectedClass') || 'single') {
 		const response = await authenticatedAxios.get(`/classes/${classId}/assignments`);
 		return response.data;
 	}
@@ -14,7 +14,7 @@ class AssignmentService {
 		max_grade,
 		due_date,
 		visible,
-	}, classId = 'single') {
+	}, classId = localStorage.getItem('selectedClass') || 'single') {
 		const response = await authenticatedAxios.put(`/classes/${classId}/assignments`, {
 			title,
 			description,
@@ -28,7 +28,7 @@ class AssignmentService {
 	async updateAssignment(
 		id,
 		{ title, description, max_grade, due_date, visible },
-	classId = 'single'
+	classId = localStorage.getItem('selectedClass') || 'single'
 	) {
 		try {
 			const response = await authenticatedAxios.post(
@@ -50,11 +50,11 @@ class AssignmentService {
 		}
 	}
 
-	async deleteAssignment(id, classId = 'single') {
+	async deleteAssignment(id, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.delete(`/classes/${classId}/assignments/${id}`);
 	}
 
-	async submitAssignment(id, file, onProgress, classId = 'single') {
+	async submitAssignment(id, file, onProgress, classId = localStorage.getItem('selectedClass') || 'single') {
 		// Step 1: Get upload URL
 		const response = await authenticatedAxios.put(`/classes/${classId}/assignments/${id}/submissions`, {
 			size: file.size,
@@ -81,12 +81,12 @@ class AssignmentService {
 		await authenticatedAxios.post(`/classes/${classId}/assignments/${id}/submissions/confirm`);
 	}
 
-	async getAssignmentSubmissions(id, classId = 'single') {
+	async getAssignmentSubmissions(id, classId = localStorage.getItem('selectedClass') || 'single') {
 		const response = await authenticatedAxios.get(`/classes/${classId}/assignments/${id}/submissions`);
 		return response.data;
 	}
 
-	async getSubmissionFile(id, submissionId, classId = 'single') {
+	async getSubmissionFile(id, submissionId, classId = localStorage.getItem('selectedClass') || 'single') {
 		const response = await authenticatedAxios.get(`/classes/${classId}/assignments/${id}/submissions/${submissionId}/file`);
 		return response.data.url;
 	}
