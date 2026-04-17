@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import {
 	createBrowserRouter,
 	Navigate,
@@ -121,7 +121,7 @@ export default function App() {
 	const RootLayout = () => <><PageViewTracker /><Outlet /></>;
 
 
-	const router = createBrowserRouter([
+	const router = useMemo(() => createBrowserRouter([
 		{
 			element: <RootLayout />,
 			children: [
@@ -490,7 +490,7 @@ export default function App() {
 		},
 		],
 		},
-	]);
+	]), [user]);
 
 	if (loading) {
 		return (
