@@ -2,17 +2,17 @@
 import authenticatedAxios from "../lib/authenticated-client";
 
 class GradesService {
-	async GetGradeSheets(classId = 'single') {
+	async GetGradeSheets(classId = localStorage.getItem('selectedClass') || 'single') {
 		const response = await authenticatedAxios.get(`/classes/${classId}/grade-sheets`);
 		return response.data;
 	}
-	async addGrade(data, classId = 'single') {
+	async addGrade(data, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.put(`/classes/${classId}/grade-sheets`, data);
 	}
-	async deleteGrade(sheetId, classId = 'single') {
+	async deleteGrade(sheetId, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.delete(`/classes/${classId}/grade-sheets/${sheetId}`);
 	}
-	async getGradeRecord(sheetId, classId = 'single') {
+	async getGradeRecord(sheetId, classId = localStorage.getItem('selectedClass') || 'single') {
 		try {
 			const response = await authenticatedAxios.get(`/classes/${classId}/grade-sheets/${sheetId}`);
 			return response.data;
@@ -24,13 +24,13 @@ class GradesService {
 		}
 	}
 
-	async addGradeRecord(sheetId, student_id, grade, classId = 'single') {
+	async addGradeRecord(sheetId, student_id, grade, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.put(`/classes/${classId}/grade-sheets/${sheetId}/records`, { student_id, grade });
 	}
-	async deleteGradeRecord(sheetId, recordId, classId = 'single') {
+	async deleteGradeRecord(sheetId, recordId, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.delete(`/classes/${classId}/grade-sheets/${sheetId}/records/${recordId}`);
 	}
-	async updateGradeVisibility(sheetId, visible, classId = 'single') {
+	async updateGradeVisibility(sheetId, visible, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.post(`/classes/${classId}/grade-sheets/${sheetId}/visible`, { visible });
 
 	}
