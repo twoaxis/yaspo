@@ -41,6 +41,7 @@ public class AuthService(
 			new() { Type = PermissionType.MANAGE_STAFF, UserId = uuid },
 			new() { Type = PermissionType.MANAGE_BILLING, UserId = uuid },
 			new() { Type = PermissionType.MANAGE_TENANT, UserId = uuid },
+			new() { Type = PermissionType.MANAGE_CLASSES, UserId = uuid },
 			new() { Type = PermissionType.EDUCATOR, UserId = uuid },
 		];
 
