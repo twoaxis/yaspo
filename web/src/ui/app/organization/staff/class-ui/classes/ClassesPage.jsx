@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useContext, useEffect, useState } from "react";
 import ClassService from "../../../../../../services/class.service";
 import usePermission from "../../../../../../hooks/usePermission";
+import UserContext from "../../../../../../context/UserContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faSpinner, faTimes, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
@@ -142,6 +143,7 @@ const CenteredButton = styled.div`
 
 export default function ClassesPage() {
 	const classService = new ClassService();
+	const { user } = useContext(UserContext);
 	const { hasPermission } = usePermission();
 	const navigate = useNavigate();
 
