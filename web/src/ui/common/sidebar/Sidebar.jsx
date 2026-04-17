@@ -1,4 +1,4 @@
-import { faCircleUser, faGear } from '@fortawesome/free-solid-svg-icons';
+import { faCircleUser, faGear, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { Link, NavLink } from "react-router-dom";
 import styled from "styled-components";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -22,11 +22,24 @@ const SidebarTitle = styled("div")`
 	width: 100%;
 	height: 80px;
 	padding: 0 15px;
-	align-content: center;
+	display: flex;
+	align-items: center;
 `;
 const Title = styled("h1")`
 	color: var(--color-primary);
 	font-size: 30px;
+	margin: 0;
+`;
+const BackButton = styled(Link)`
+	color: var(--color-primary);
+	font-size: 20px;
+	margin-right: 15px;
+	text-decoration: none;
+	display: flex;
+	align-items: center;
+	&:hover {
+		color: #a31d1d;
+	}
 `;
 const SidebarList = styled("div")`
 	width: 100%;
@@ -97,12 +110,17 @@ const SettingsIcon = styled(FontAwesomeIcon)`
 	height: auto;
 `;
 
-export default function Sidebar({ tenant, type, name, routes }) {
+export default function Sidebar({ tenant, type, name, routes, showBackButton, backRoute }) {
 
 	return (
 		<>
 			<SidebarContainer>
 				<SidebarTitle>
+					{showBackButton && backRoute && (
+						<BackButton to={backRoute}>
+							<FontAwesomeIcon icon={faArrowLeft} />
+						</BackButton>
+					)}
 					<Title>{tenant}</Title>
 				</SidebarTitle>
 				<SidebarList>
