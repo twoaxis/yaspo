@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
+import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
@@ -32,17 +34,25 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
   late final TextEditingController nameController;
   late final TextEditingController emailController;
   late Set<Permission> selectedPermissions;
+  final Set<String> selectedClassIds = {};
+  List<ClassModel> availableClasses = [];
 
   late final bool isStudent;
 
   bool isSubmitting = false;
   bool emailSubmitted = false;
   bool nameSubmitted = false;
+  bool loadingClasses = true;
 
   bool get isFormValid {
     if (nameController.text.trim().isEmpty) return false;
     if (emailController.text.trim().isEmpty) return false;
     if (!isStudent && selectedPermissions.isEmpty) return false;
+    if (!isStudent &&
+        selectedPermissions.contains(Permission.EDUCATOR) &&
+        selectedClassIds.isEmpty) {
+      return false;
+    }
     return true;
   }
 
@@ -51,9 +61,11 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
       return nameController.text.trim() != widget.student!.name ||
           emailController.text.trim() != widget.student!.email;
     } else {
-      return nameController.text.trim() != widget.staff!.name ||
-          emailController.text.trim() != widget.staff!.email ||
-          !setEquals(selectedPermissions, widget.staff!.permissions.toSet());
+      var staff = widget.staff!;
+      return nameController.text.trim() != staff.name ||
+          emailController.text.trim() != staff.email ||
+          !setEquals(selectedPermissions, staff.permissions.toSet()) ||
+          !setEquals(selectedClassIds, staff.assignedClassIds.toSet());
     }
   }
 
@@ -72,6 +84,8 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
 
     if (!isStudent) {
       selectedPermissions = widget.staff!.permissions.toSet();
+      selectedClassIds.addAll(widget.staff!.assignedClassIds);
+      fetchClasses();
     }
 
     nameController.addListener(() => setState(() {}));
@@ -82,6 +96,22 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
       }
       setState(() {});
     });
+  }
+
+  Future<void> fetchClasses() async {
+    try {
+      var classes = await GetIt.I<ClassService>().getClasses();
+      if (mounted) {
+        setState(() {
+          availableClasses = classes;
+          loadingClasses = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => loadingClasses = false);
+      }
+    }
   }
 
   Future<void> updateInfo() async {
@@ -99,6 +129,20 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         icon: Icons.error_outline_outlined,
         iconColor: Theme.of(context).colorScheme.primary,
         text: "Staff must have at least one permission",
+        onComplete: (_) {},
+      );
+      return;
+    }
+
+    if (!isStudent &&
+        selectedPermissions.contains(Permission.EDUCATOR) &&
+        selectedClassIds.isEmpty) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: "Educator must be assigned to at least one class",
         onComplete: (_) {},
       );
       return;
@@ -131,29 +175,39 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         context.read<StudentCubit>().updateStudent(updatedStudent);
         result = updatedStudent;
       } else {
+        var staff = widget.staff!;
         await GetIt.I<StaffService>().updateStaff(
-          widget.staff!.id,
-          name: nameController.text.trim() != widget.staff!.name
+          staff.id,
+          name: nameController.text.trim() != staff.name
               ? nameController.text.trim()
               : null,
-          email: emailController.text.trim() != widget.staff!.email
+          email: emailController.text.trim() != staff.email
               ? emailController.text.trim()
               : null,
           permissions:
-              !setEquals(selectedPermissions, widget.staff!.permissions.toSet())
+              !setEquals(selectedPermissions, staff.permissions.toSet())
               ? selectedPermissions.toList()
+              : null,
+          assignedClassIds:
+              !setEquals(selectedClassIds, staff.assignedClassIds.toSet())
+              ? selectedClassIds.toList()
               : null,
         );
         await GetIt.I<AnalyticsService>().trackEvent(
           'update_staff_info',
-          parameters: {'status': 'success'},
+          parameters: {
+            'status': 'success',
+            'is_educator': selectedPermissions.contains(Permission.EDUCATOR).toString(),
+            'class_count': selectedClassIds.length,
+          },
         );
         result = Staff(
-          id: widget.staff!.id,
+          id: staff.id,
           name: nameController.text.trim(),
           email: emailController.text.trim(),
           permissions: selectedPermissions.toList(),
-          createdAt: widget.staff!.createdAt,
+          createdAt: staff.createdAt,
+          assignedClassIds: selectedClassIds.toList(),
         );
       }
 
@@ -167,25 +221,14 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         onComplete: (_) => Navigator.pop(context, result),
       );
     } on EmailAlreadyExist {
-      if (isStudent) {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'student',
-            'status': 'failed',
-            'error': 'student_exists',
-          },
-        );
-      } else {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'staff',
-            'status': 'failed',
-            'error': 'staff_exists',
-          },
-        );
-      }
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_info',
+        parameters: {
+          'type': isStudent ? 'student' : 'staff',
+          'status': 'failed',
+          'error': 'already_exists',
+        },
+      );
       if (!mounted) return;
       showTimedModalNotice(
         context: context,
@@ -196,25 +239,14 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         onComplete: (_) {},
       );
     } catch (_) {
-      if (isStudent) {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'student',
-            'status': 'failed',
-            'error': 'unknown_error',
-          },
-        );
-      } else {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'staff',
-            'status': 'failed',
-            'error': 'unknown_error',
-          },
-        );
-      }
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_info',
+        parameters: {
+          'type': isStudent ? 'student' : 'staff',
+          'status': 'failed',
+          'error': 'unknown_error',
+        },
+      );
       if (!mounted) return;
       showTimedModalNotice(
         context: context,
@@ -335,11 +367,73 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
                                     selectedPermissions.add(permission);
                                   } else {
                                     selectedPermissions.remove(permission);
+                                    if (permission == Permission.EDUCATOR) {
+                                      selectedClassIds.clear();
+                                    }
                                   }
                                 });
                               },
                             );
                           }),
+                          if (selectedPermissions.contains(Permission.EDUCATOR)) ...[
+                            const SizedBox(height: 20),
+                            Divider(
+                              color: Theme.of(context).colorScheme.outline,
+                              height: 3,
+                              thickness: 2.5,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Assign Classes',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                            if (loadingClasses)
+                              const Center(child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: CircularProgressIndicator(),
+                              ))
+                            else if (availableClasses.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                                child: Text(
+                                  "No classes available to assign.",
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              )
+                            else
+                              Column(
+                                children: availableClasses.map((cls) {
+                                  return CheckboxListTile(
+                                    controlAffinity: ListTileControlAffinity.leading,
+                                    checkColor: Theme.of(context).colorScheme.surface,
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(
+                                      cls.name,
+                                      style: TextStyle(
+                                        color: Theme.of(context).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    value: selectedClassIds.contains(cls.id),
+                                    onChanged: (v) {
+                                      setState(() {
+                                        if (v!) {
+                                          selectedClassIds.add(cls.id);
+                                        } else {
+                                          selectedClassIds.remove(cls.id);
+                                        }
+                                      });
+                                    },
+                                  );
+                                }).toList(),
+                              ),
+                          ],
                         ],
                       ],
                     ),
