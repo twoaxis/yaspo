@@ -501,7 +501,7 @@ paths:
   /tenant/organization:
     put:
       tags:
-      - Tenant
+      - Tenant Management
       summary: Create an organization tenant
       description: Create an organization tenant
       security:
