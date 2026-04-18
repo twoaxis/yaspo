@@ -1,12 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
+import 'package:yaspo_mobile/enums/user_type.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff_classes_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/student_classes_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
+import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});
+
+  void _navigateHome(BuildContext context) {
+    var user = context.read<UserCubit>().state;
+    if (user == null) return;
+
+    var tenantType = user.tenant?.type ?? TenantType.ORGANIZATION;
+    var userType = user.type;
+
+    Widget target;
+
+    if (tenantType == TenantType.ORGANIZATION) {
+      target = userType == UserType.STAFF
+          ? const StaffClassesScreen()
+          : const StudentClassesScreen();
+    } else {
+      target = userType == UserType.STAFF
+          ? const StaffAppHost()
+          : const StudentAppHost();
+    }
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => target),
+      (_) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,30 +81,13 @@ class NotificationScreen extends StatelessWidget {
                 text: "Turn On Notifications",
                 onPressed: () async {
                   await notificationService.requestPermission();
-
-                  var granted = await notificationService.hasPermission();
-
                   if (!context.mounted) return;
-
-                  if (granted) {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => const StaffAppHost()),
-                      (_) => false,
-                    );
-                  }
+                  _navigateHome(context);
                 },
               ),
-
               const SizedBox(height: 20),
-
               GestureDetector(
-                onTap: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const StaffAppHost()),
-                  );
-                },
+                onTap: () => _navigateHome(context),
                 child: Text(
                   "Maybe Later",
                   textAlign: TextAlign.center,

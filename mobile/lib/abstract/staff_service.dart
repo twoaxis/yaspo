@@ -12,6 +12,7 @@ abstract class StaffService {
     bool? sendInstructions, {
     String classId = 'single',
     List<Permission>? permissions,
+    List<String>? assignedClassIds,
   });
 
   Future<void> deleteStaff(String id, [String classId = 'single']);
@@ -21,6 +22,7 @@ abstract class StaffService {
     String? name,
     String? email,
     List<Permission>? permissions,
+    List<String>? assignedClassIds,
     String classId = 'single',
   });
 

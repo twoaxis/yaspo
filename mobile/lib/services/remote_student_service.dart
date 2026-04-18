@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/exceptions/staff_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 
@@ -36,7 +37,10 @@ class RemoteStudentService extends StudentService {
       data["send_instructions"] = sendInstructions;
     }
     try {
-      var response = await authenticatedDio.put('/classes/$classId/students', data: data);
+      var response = await authenticatedDio.put(
+        '/classes/$classId/students',
+        data: data,
+      );
       if (response.statusCode == 200) {
         return Student(
           id: response.data["student_id"],
@@ -57,7 +61,9 @@ class RemoteStudentService extends StudentService {
 
   @override
   Future<void> deleteStudent(String id, [String classId = 'single']) async {
-    var response = await authenticatedDio.delete('/classes/$classId/students/$id');
+    var response = await authenticatedDio.delete(
+      '/classes/$classId/students/$id',
+    );
 
     if (response.statusCode == 200) {
     } else {
@@ -66,10 +72,18 @@ class RemoteStudentService extends StudentService {
   }
 
   @override
-  Future<void> updateStudentInfo(String id, String name, String email, [String classId = 'single']) async {
+  Future<void> updateStudentInfo(
+    String id,
+    String name,
+    String email, [
+    String classId = 'single',
+  ]) async {
     Map<String, dynamic> data = {'name': name, 'email': email};
     try {
-      var response = await authenticatedDio.patch('/classes/$classId/students/$id', data: data);
+      var response = await authenticatedDio.patch(
+        '/classes/$classId/students/$id',
+        data: data,
+      );
       if (response.statusCode == 200) {
         return;
       }
@@ -111,10 +125,13 @@ class RemoteStudentService extends StudentService {
       rethrow;
     }
   }
+
   @override
   Future<Student> getStudentById(String id, [String classId = 'single']) async {
     try {
-      var response = await authenticatedDio.get('/classes/$classId/students/$id');
+      var response = await authenticatedDio.get(
+        '/classes/$classId/students/$id',
+      );
       if (response.statusCode == 200) {
         return Student.fromJson(response.data);
       }

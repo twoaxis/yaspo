@@ -41,4 +41,15 @@ class RemoteClassService extends ClassService {
       throw Exception('Failed to delete class');
     }
   }
+
+  @override
+  Future<void> updateClass(String id, String name) async {
+    var response = await authenticatedDio.put(
+      '/classes/$id',
+      data: {'name': name},
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update class');
+    }
+  }
 }

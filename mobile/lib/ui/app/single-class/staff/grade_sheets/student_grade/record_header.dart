@@ -79,6 +79,7 @@ class RecordHeader extends StatelessWidget {
                   message: "This action cannot be undone.",
                   confirmText: "Delete",
                 );
+                if (!context.mounted) return;
                 if (result == null || !result.$1) return;
 
                 await GetIt.I<GradeSheetService>().deleteGradeSheet(
@@ -110,7 +111,10 @@ class RecordHeader extends StatelessWidget {
                 var liveSheet = context
                     .read<GradeSheetCubit>()
                     .state
-                    .firstWhere((s) => s.id == gradeSheet.id);
+                    .where((s) => s.id == gradeSheet.id)
+                    .firstOrNull;
+
+                if (liveSheet == null) return;
 
                 var result = await showCustomDialog(
                   context: context,
@@ -134,7 +138,7 @@ class RecordHeader extends StatelessWidget {
                 if (!context.mounted) return;
                 showTimedModalNotice(
                   context: context,
-                  duration: Duration(seconds: 3),
+                  duration: const Duration(seconds: 3),
                   icon: Icons.check_circle_outline,
                   iconColor: Theme.of(context).colorScheme.tertiary,
                   text: "Update grade sheet visibility successfully",
@@ -171,6 +175,7 @@ class RecordHeader extends StatelessWidget {
                     hintText: "Enter file name",
                   );
 
+                  if (!context.mounted) return;
                   if (result == null) return;
                   var (confirmed, _) = result;
                   if (!confirmed) return;
@@ -183,13 +188,10 @@ class RecordHeader extends StatelessWidget {
                   ];
 
                   for (var r in records) {
+                    var student = context.read<StudentCubit>().getStudentById(r.studentId);
                     rows.add([
                       if (context.mounted)
-                        context
-                            .read<StudentCubit>()
-                            .getStudentById(r.studentId)!
-                            .name
-                            .toLowerCase(),
+                        (student?.name ?? "Unknown").toLowerCase(),
                       r.grade,
                     ]);
                   }

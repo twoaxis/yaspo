@@ -52,10 +52,10 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                   ),
                 ),
                 hasCheckbox
-                    ? SizedBox(height: 5)
+                    ? const SizedBox(height: 5)
                     : hasInput
-                    ? SizedBox(height: 20)
-                    : SizedBox(height: 40),
+                    ? const SizedBox(height: 20)
+                    : const SizedBox(height: 40),
                 if (hasInput) ...[
                   TextFormField(
                     controller: controller,
@@ -68,7 +68,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                       ),
                     ),
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                 ],
                 if (hasCheckbox) ...[
                   Row(
@@ -80,7 +80,7 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                           setState(() => checkboxValue = value ?? false);
                         },
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
                         "Visibility",
                         style: TextStyle(
@@ -90,11 +90,11 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                       ),
                     ],
                   ),
-                  SizedBox(height: 25),
+                  const SizedBox(height: 25),
                 ],
               ],
             ),
-            actionsPadding: EdgeInsets.fromLTRB(12, 0, 12, 12),
+            actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             actions: [
               Row(
                 children: [
@@ -110,7 +110,6 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                       ),
                       onPressed: () {
                         Navigator.pop(context, (false, checkboxValue));
-                        Navigator.pop(context);
                       },
                       child: Text(
                         'Cancel',
@@ -121,12 +120,11 @@ Future<(bool confirmed, bool visibility)?> showCustomDialog({
                       ),
                     ),
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(context, (true, checkboxValue));
-                        Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(context).colorScheme.primary,

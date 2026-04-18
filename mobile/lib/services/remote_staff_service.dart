@@ -26,6 +26,7 @@ class RemoteStaffService extends StaffService {
     bool? sendInstructions, {
     String classId = 'single',
     List<Permission>? permissions,
+    List<String>? assignedClassIds,
   }) async {
     Map<String, dynamic> data = {
       'name': name,
@@ -35,6 +36,9 @@ class RemoteStaffService extends StaffService {
 
     if (permissions != null) {
       data['permissions'] = permissions.map((e) => e.name).toList();
+    }
+    if (assignedClassIds != null) {
+      data['assigned_classes'] = assignedClassIds;
     }
 
     if (!autoGenerate) {
@@ -50,6 +54,7 @@ class RemoteStaffService extends StaffService {
           email: email,
           permissions: permissions ?? [],
           createdAt: DateTime.now().toString(),
+          assignedClassIds: assignedClassIds ?? [],
         );
       }
     } on DioException catch (e) {
@@ -77,6 +82,7 @@ class RemoteStaffService extends StaffService {
     String? name,
     String? email,
     List<Permission>? permissions,
+    List<String>? assignedClassIds,
     String classId = 'single',
   }) async {
     Map<String, dynamic> data = {};
@@ -84,6 +90,9 @@ class RemoteStaffService extends StaffService {
     if (email != null) data['email'] = email;
     if (permissions != null) {
       data['permissions'] = permissions.map((e) => e.name).toList();
+    }
+    if (assignedClassIds != null) {
+      data['assigned_classes'] = assignedClassIds;
     }
 
     try {

@@ -28,19 +28,14 @@ class User {
       email: json['email'] ?? '',
       id: json['sub'] ?? '',
       type: UserType.values.firstWhere(
-        (e) =>
-            e.name.toUpperCase() ==
-            (json['type'] ?? 'STAFF').toString().toUpperCase(),
-        orElse: () => UserType.STAFF,
+        (e) => e.name.toUpperCase() == json['type'].toString().toUpperCase(),
+        orElse: () => UserType.STUDENT,
       ),
       permissions:
           (json['permissions'] as List<dynamic>?)?.map((p) {
             var pStr = p.toString().toUpperCase();
-            return Permission.values.firstWhere(
-              (e) => e.name.toUpperCase() == pStr,
-              orElse: () => Permission.MANAGE_SELF_PROFILE,
-            );
-          }).toList() ??
+            return Permission.values.where((e) => e.name.toUpperCase() == pStr).firstOrNull;
+          }).whereType<Permission>().toList() ??
           [],
     );
   }

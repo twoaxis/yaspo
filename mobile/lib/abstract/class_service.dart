@@ -5,4 +5,5 @@ abstract class ClassService {
   Future<List<ClassModel>> getMyClasses();
   Future<void> createClass(String name);
   Future<void> deleteClass(String id);
+  Future<void> updateClass(String id, String name);
 }

@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
+import 'package:yaspo_mobile/abstract/class_service.dart';
+import 'package:yaspo_mobile/cubit/class/class_cubit.dart';
+import 'package:yaspo_mobile/model/class/class_model.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/widgets/student_class_widget.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/widgets/student_classes_header.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+
+class StudentClassesScreen extends StatelessWidget {
+  const StudentClassesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => ClassCubit(),
+      child: const _StudentClassesView(),
+    );
+  }
+}
+
+class _StudentClassesView extends StatefulWidget {
+  const _StudentClassesView();
+
+  @override
+  State<_StudentClassesView> createState() => _StudentClassesViewState();
+}
+
+class _StudentClassesViewState extends State<_StudentClassesView> {
+  bool loading = true;
+  bool error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchClasses();
+  }
+
+  Future<void> fetchClasses() async {
+    if (!mounted) return;
+    setState(() {
+      loading = true;
+      error = false;
+    });
+
+    try {
+      var data = await GetIt.I<ClassService>().getMyClasses();
+      
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_student_classes',
+        parameters: {'status': 'success', 'count': data.length},
+      );
+
+      if (mounted) {
+        context.read<ClassCubit>().setClasses(data);
+        setState(() {
+          loading = false;
+        });
+      }
+    } catch (_) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'fetch_student_classes',
+        parameters: {'status': 'failed'},
+      );
+      if (mounted) {
+        setState(() {
+          error = true;
+          loading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+          child: Column(
+            children: [
+              const StudentClassesHeader(),
+              const SizedBox(height: 16),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: fetchClasses,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  child: _buildContent(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    if (loading && context.read<ClassCubit>().state.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (error && context.read<ClassCubit>().state.isEmpty) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Text(
+                  'Failed to load classes.\nPlease try again later.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return BlocBuilder<ClassCubit, List<ClassModel>>(
+      builder: (context, classes) {
+        if (classes.isEmpty) {
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Center(
+                    child: Text(
+                      'No classes available.',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.only(bottom: 16),
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: classes.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 16),
+          itemBuilder: (context, index) {
+            var cls = classes[index];
+            return StudentClassWidget(cls: cls);
+          },
+        );
+      },
+    );
+  }
+}

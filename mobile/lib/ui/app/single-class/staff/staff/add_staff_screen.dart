@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
+import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/model/class/class_model.dart';
+import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -27,8 +30,11 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   bool sendInstructions = false;
   bool isSubmitting = false;
   bool emailSubmitted = false;
+  bool loadingClasses = true;
 
   final Set<Permission> selectedPermissions = {};
+  final Set<String> selectedClassIds = {};
+  List<ClassModel> availableClasses = [];
 
   bool get isFormValid {
     if (nameController.text.trim().isEmpty) return false;
@@ -37,6 +43,10 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
       return false;
     }
     if (selectedPermissions.isEmpty) return false;
+    if (selectedPermissions.contains(Permission.EDUCATOR) &&
+        selectedClassIds.isEmpty) {
+      return false;
+    }
     return true;
   }
 
@@ -51,6 +61,23 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     });
     nameController.addListener(() => setState(() {}));
     passwordController.addListener(() => setState(() {}));
+    fetchClasses();
+  }
+
+  Future<void> fetchClasses() async {
+    try {
+      var classes = await GetIt.I<ClassService>().getClasses();
+      if (mounted) {
+        setState(() {
+          availableClasses = classes;
+          loadingClasses = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => loadingClasses = false);
+      }
+    }
   }
 
   Future<void> submitStaff() async {
@@ -69,6 +96,19 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
       return;
     }
 
+    if (selectedPermissions.contains(Permission.EDUCATOR) &&
+        selectedClassIds.isEmpty) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: "Educator must be assigned to at least one class",
+        onComplete: (_) {},
+      );
+      return;
+    }
+
     setState(() => isSubmitting = true);
     try {
       var newStaff = await GetIt.I<StaffService>().addStaff(
@@ -78,6 +118,9 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         autoGeneratePassword ? null : passwordController.text.trim(),
         sendInstructions,
         permissions: selectedPermissions.toList(),
+        assignedClassIds: selectedPermissions.contains(Permission.EDUCATOR)
+            ? selectedClassIds.toList()
+            : [],
       );
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_staff',
@@ -86,6 +129,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           'is_educator': selectedPermissions
               .contains(Permission.EDUCATOR)
               .toString(),
+          'class_count': selectedClassIds.length,
         },
       );
       if (!mounted) return;
@@ -291,13 +335,75 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                                     selectedPermissions.add(permission);
                                   } else {
                                     selectedPermissions.remove(permission);
+                                    if (permission == Permission.EDUCATOR) {
+                                        selectedClassIds.clear();
+                                    }
                                   }
                                 });
                               },
                             );
                           }).toList(),
                         ),
-                        SizedBox(height: 20),
+                        if (selectedPermissions.contains(Permission.EDUCATOR)) ...[
+                          const SizedBox(height: 20),
+                          Divider(
+                            color: Theme.of(context).colorScheme.outline,
+                            height: 3,
+                            thickness: 2.5,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Assign Classes',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                          if (loadingClasses)
+                             const Center(child: Padding(
+                               padding: EdgeInsets.all(16.0),
+                               child: CircularProgressIndicator(),
+                             ))
+                          else if (availableClasses.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16.0),
+                              child: Text(
+                                "No classes available to assign.",
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            )
+                          else
+                            Column(
+                              children: availableClasses.map((cls) {
+                                return CheckboxListTile(
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  checkColor: Theme.of(context).colorScheme.surface,
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    cls.name,
+                                    style: TextStyle(
+                                      color: Theme.of(context).colorScheme.onSurface,
+                                    ),
+                                  ),
+                                  value: selectedClassIds.contains(cls.id),
+                                  onChanged: (v) {
+                                    setState(() {
+                                      if (v!) {
+                                        selectedClassIds.add(cls.id);
+                                      } else {
+                                        selectedClassIds.remove(cls.id);
+                                      }
+                                    });
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                        ],
+                        const SizedBox(height: 20),
                       ],
                     ),
                   ),
@@ -307,7 +413,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onPressed: submitStaff,
                   enabled: !isSubmitting && isFormValid,
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
               ],
             ),
           ),
