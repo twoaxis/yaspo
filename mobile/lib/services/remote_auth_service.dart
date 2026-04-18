@@ -19,7 +19,7 @@ class RemoteAuthService extends AuthService {
           "name": name,
           "email": email,
           "password": password,
-          "fcmToken": fcmToken,
+          "fcm_token": fcmToken,
         },
       );
 
@@ -135,11 +135,7 @@ class RemoteAuthService extends AuthService {
     try {
       Response response = await Dio().post(
         '$baseUrl/auth/reset-password/submit',
-        data: {
-          "email": email,
-          "otp": otp,
-          "new_password": newPassword,
-        },
+        data: {"email": email, "otp": otp, "new_password": newPassword},
       );
       if (response.statusCode == 200) {
         return;

@@ -21,20 +21,24 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      tenant: json['tenant'].toString() == "{}"
+      tenant: (json['tenant'] == null || json['tenant'].toString() == "{}")
           ? null
           : Tenant.fromJson(json['tenant']),
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       id: json['sub'] ?? '',
       type: UserType.values.firstWhere(
-        (e) => e.name.toUpperCase() == json['type'].toString().toUpperCase(),
+        (e) =>
+            e.name.toUpperCase() ==
+            (json['type'] ?? 'STAFF').toString().toUpperCase(),
+        orElse: () => UserType.STAFF,
       ),
       permissions:
           (json['permissions'] as List<dynamic>?)?.map((p) {
             var pStr = p.toString().toUpperCase();
             return Permission.values.firstWhere(
               (e) => e.name.toUpperCase() == pStr,
+              orElse: () => Permission.MANAGE_SELF_PROFILE,
             );
           }).toList() ??
           [],
