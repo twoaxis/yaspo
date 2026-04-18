@@ -33,6 +33,7 @@ class _LoginScreenState extends State<LoginScreen>
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  final FocusNode emailFocusNode = FocusNode();
 
   bool emailSubmitted = false;
   bool passwordSubmitted = false;
@@ -178,6 +179,12 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   @override
+  void dispose() {
+    emailFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
 
@@ -194,18 +201,35 @@ class _LoginScreenState extends State<LoginScreen>
       }
     });
 
+    emailFocusNode.addListener(() {
+      if (!emailFocusNode.hasFocus) {
+        _onEmailBlur();
+      }
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchCredentials();
     });
   }
 
-  Future<void> _fetchCredentials() async {
-    if (emailController.text.isNotEmpty || passwordController.text.isNotEmpty) {
+  void _onEmailBlur() {
+    final email = emailController.text.trim();
+    if (validateEmail(email, isSubmitted: true) == null) {
+      if (email != _lastFetchedEmail) {
+        _fetchCredentials(isAuto: false);
+      }
+    }
+  }
+
+  Future<void> _fetchCredentials({bool isAuto = true}) async {
+    if (isAuto &&
+        (emailController.text.isNotEmpty ||
+            passwordController.text.isNotEmpty)) {
       return;
     }
 
-    var credentials = await GetIt.I<CredentialManagerService>()
-        .getCredentials();
+    var credentials =
+        await GetIt.I<CredentialManagerService>().getCredentials();
     if (credentials != null && mounted) {
       setState(() {
         _lastFetchedEmail = credentials.username;
@@ -259,6 +283,8 @@ class _LoginScreenState extends State<LoginScreen>
                         const SizedBox(height: 48),
                         ThemedInputField(
                           controller: emailController,
+                          focusNode: emailFocusNode,
+                          onFieldSubmitted: (_) => _onEmailBlur(),
                           labelText: 'E-mail',
                           hintText: 'somename@example.edu.eg',
                           primaryColored: true,

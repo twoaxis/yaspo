@@ -16,6 +16,8 @@ class ThemedInputField extends StatefulWidget {
     this.readonly,
     this.ontap,
     this.suffixIcon,
+    this.focusNode,
+    this.onFieldSubmitted,
   });
 
   final String labelText;
@@ -31,6 +33,8 @@ class ThemedInputField extends StatefulWidget {
   final bool? readonly;
   final VoidCallback? ontap;
   final IconData? suffixIcon;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   State<ThemedInputField> createState() => _ThemedInputFieldState();
@@ -61,6 +65,8 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: TextFormField(
+              focusNode: widget.focusNode,
+              onFieldSubmitted: widget.onFieldSubmitted,
               readOnly: widget.readonly ?? false,
               onTap: widget.ontap,
               onTapUpOutside: (event) => FocusScope.of(context).unfocus(),
