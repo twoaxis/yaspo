@@ -1,0 +1,78 @@
+--- web/src/ui/app/organization/staff/class-ui/classes/ClassesPage.jsx
++++ web/src/ui/app/organization/staff/class-ui/classes/ClassesPage.jsx
+@@ -49,15 +49,14 @@
+	padding: 15px 20px;
+	border-radius: 8px;
+	width: 250px;
+-	cursor: pointer;
++	cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+	transition: background-color 0.2s ease;
++    opacity: ${props => props.disabled ? 0.7 : 1};
+
+-	&:hover {
+-		background-color: #e9e9e9;
+-	}
++    &:hover {
++        background-color: ${props => props.disabled ? '#f4f4f4' : '#e9e9e9'};
++    }
+
+	span {
+		font-size: 14px;
+@@ -128,6 +127,7 @@
+	const navigate = useNavigate();
+
+	const [classes, setClasses] = useState([]);
++    const [myClassIds, setMyClassIds] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(false);
+
+@@ -143,12 +143,12 @@
+		setError(false);
+		try {
+			let data;
++            let myClassesData = await classService.getMyClasses();
++            setMyClassIds(myClassesData.map(c => c.id));
+			if (canManageClasses) {
+				data = await classService.getClasses();
+			} else {
+-				data = await classService.getMyClasses();
++                data = myClassesData;
+			}
+			setClasses(data);
+		} catch (err) {
+@@ -190,6 +190,9 @@
+	};
+
+	const openClass = (id) => {
++        if (canManageClasses && !myClassIds.includes(id)) {
++            return;
++        }
+		navigate(`/staff/classes/${id}/announcements`);
+	};
+
+@@ -226,16 +229,14 @@
+
+			<ClassesGrid>
+				{classes.map((c) => (
+-					<ClassCard key={c.id} onClick={() => openClass(c.id)}>
++					<ClassCard key={c.id} disabled={canManageClasses && !myClassIds.includes(c.id)} onClick={() => openClass(c.id)}>
+						<span>{c.name}</span>
+-						{canManageClasses ? (
++                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
++                            {(!canManageClasses || myClassIds.includes(c.id)) && <ArrowIcon icon={faChevronRight} />}
++						    {canManageClasses && (
+							<DeleteIcon
+								icon={faTimes}
+								onClick={(e) => {
+									e.stopPropagation();
+									setClassToDelete(c);
+								}}
+							/>
+-						) : (
+-							<ArrowIcon icon={faChevronRight} />
+-						)}
++						    )}
++                        </div>
+					</ClassCard>
+				))}
+				{canManageClasses && (
