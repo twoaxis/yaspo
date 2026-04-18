@@ -16,7 +16,8 @@ import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/values/version.dart';
 
 class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key});
+  const MoreScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +168,7 @@ class MoreScreen extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const StudentQuizScreen(),
+                            builder: (_) => StudentQuizScreen(classId: classId),
                           ),
                         );
                       },
@@ -183,7 +184,7 @@ class MoreScreen extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const StudentGradeSheetsScreen(),
+                            builder: (_) => StudentGradeSheetsScreen(classId: classId),
                           ),
                         );
                       },

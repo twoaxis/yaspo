@@ -18,6 +18,7 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/abstract/user_service.dart';
+import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
@@ -39,11 +40,15 @@ import 'package:yaspo_mobile/services/remote_quiz_service.dart';
 import 'package:yaspo_mobile/services/remote_staff_service.dart';
 import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
+import 'package:yaspo_mobile/services/remote_class_service.dart';
 import 'package:yaspo_mobile/services/local_credential_manager_service.dart';
 import 'package:yaspo_mobile/services/remote_user_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff_classes_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/student_classes_screen.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 
@@ -68,6 +73,7 @@ void main() async {
   GetIt.I.registerSingleton<QuizService>(RemoteQuizService());
   GetIt.I.registerSingleton<AnalyticsService>(RemoteAnalyticsService());
   GetIt.I.registerSingleton<CredentialManagerService>(LocalCredentialManagerService());
+  GetIt.I.registerSingleton<ClassService>(RemoteClassService());
 
   await GetIt.I<CredentialManagerService>().init();
 
@@ -159,10 +165,20 @@ class _MyAppState extends State<MyApp> {
       home: isLoading
           ? Scaffold(body: Center(child: CircularProgressIndicator()))
           : BlocBuilder<UserCubit, User?>(
-        builder: (context, user) => switch (user?.type) {
-          null => const OnboardingScreen(),
-          UserType.STAFF => const StaffAppHost(),
-          UserType.STUDENT => const StudentAppHost(),
+        builder: (context, user) {
+          if (user == null) return const OnboardingScreen();
+
+          if (user.tenant?.type == TenantType.ORGANIZATION) {
+            return switch (user.type) {
+              UserType.STAFF => const StaffClassesScreen(),
+              UserType.STUDENT => const StudentClassesScreen(),
+            };
+          }
+
+          return switch (user.type) {
+            UserType.STAFF => const StaffAppHost(),
+            UserType.STUDENT => const StudentAppHost(),
+          };
         },
       ),
     );

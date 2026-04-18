@@ -10,7 +10,8 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentsScreen extends StatefulWidget {
-  const StudentsScreen({super.key});
+  const StudentsScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<StudentsScreen> createState() => _StudentsScreenState();

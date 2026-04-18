@@ -4,7 +4,10 @@ import 'package:yaspo_mobile/ui/app/single-class/student/assignment/assignment_s
 import 'package:yaspo_mobile/ui/app/single-class/student/more/more_screen.dart';
 
 class StudentAppHost extends StatefulWidget {
-  const StudentAppHost({super.key});
+  const StudentAppHost({super.key, this.classId = 'single', this.className});
+
+  final String classId;
+  final String? className;
 
   @override
   State<StudentAppHost> createState() => _App();
@@ -13,11 +16,17 @@ class StudentAppHost extends StatefulWidget {
 class _App extends State<StudentAppHost> {
   int selectedIndex = 0;
 
-  final List<Widget> pages = [
-    const AnnouncementScreen(),
-    const AssignmentScreen(),
-    const MoreScreen(),
-  ];
+  late final List<Widget> pages;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    pages = [
+      AnnouncementScreen(classId: widget.classId),
+      AssignmentScreen(classId: widget.classId),
+      MoreScreen(classId: widget.classId),
+    ];
+  }
 
   void _onItemTapped(int index) {
     if (index == selectedIndex) return;
@@ -29,6 +38,15 @@ class _App extends State<StudentAppHost> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: widget.className != null
+          ? AppBar(
+              title: Text(widget.className!),
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
+                onPressed: () => Navigator.pop(context),
+              ),
+            )
+          : null,
       body: IndexedStack(index: selectedIndex, children: pages),
       bottomNavigationBar: Container(
         height: 120,

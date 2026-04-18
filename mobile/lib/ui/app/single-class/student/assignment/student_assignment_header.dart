@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class StudentAssignmentHeader extends StatelessWidget {
-  const StudentAssignmentHeader({super.key});
+  const StudentAssignmentHeader({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {

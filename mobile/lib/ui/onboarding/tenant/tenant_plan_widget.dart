@@ -9,11 +9,13 @@ class TenantPlanWidget extends StatelessWidget {
     super.key,
     required this.tenantText,
     required this.tenantPrice,
+    required this.isOrganization,
     required this.children,
   });
 
   final String tenantText;
   final String tenantPrice;
+  final bool isOrganization;
   final List<Widget> children;
 
   @override
@@ -83,7 +85,10 @@ class TenantPlanWidget extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) =>
-                        TenantClassNameScreen(tenantPlan: tenantText),
+                        TenantClassNameScreen(
+                          tenantPlan: tenantText,
+                          isOrganization: isOrganization,
+                        ),
                   ),
                 );
               }

@@ -11,7 +11,8 @@ import 'package:yaspo_mobile/ui/app/single-class/student/assignment/student_assi
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AssignmentScreen extends StatefulWidget {
-  const AssignmentScreen({super.key});
+  const AssignmentScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<AssignmentScreen> createState() => _AssignmentScreenState();
@@ -44,7 +45,7 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
     });
 
     try {
-      var data = await GetIt.I<AssignmentService>().getAssignment();
+      var data = await GetIt.I<AssignmentService>().getAssignment(widget.classId);
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_assignments',
         parameters: {'type': 'student', 'status': 'success'},
@@ -76,7 +77,7 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              StudentAssignmentHeader(),
+              StudentAssignmentHeader(classId: widget.classId),
               const SizedBox(height: 16),
               Expanded(
                 child: RefreshIndicator(
@@ -156,7 +157,7 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
           itemCount: assignments.length,
           separatorBuilder: (context, index) => const SizedBox(height: 16),
           itemBuilder: (context, index) {
-            return AssignmentCard(assignment: assignments[index]);
+            return AssignmentCard(assignment: assignments[index], classId: widget.classId);
           },
         );
       },

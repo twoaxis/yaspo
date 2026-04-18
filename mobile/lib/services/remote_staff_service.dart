@@ -8,8 +8,8 @@ import 'package:yaspo_mobile/model/staff/staff.dart';
 
 class RemoteStaffService extends StaffService {
   @override
-  Future<List<Staff>> getStaff() async {
-    var response = await authenticatedDio.get("/staff");
+  Future<List<Staff>> getStaff([String classId = 'single']) async {
+    var response = await authenticatedDio.get("/classes/$classId/staff");
     if (response.statusCode == 200) {
       List<dynamic> data = response.data;
       return data.map((e) => Staff.fromJson(e)).toList();
@@ -24,6 +24,7 @@ class RemoteStaffService extends StaffService {
     bool autoGenerate,
     String? password,
     bool? sendInstructions, {
+    String classId = 'single',
     List<Permission>? permissions,
   }) async {
     Map<String, dynamic> data = {
@@ -41,7 +42,7 @@ class RemoteStaffService extends StaffService {
       data['send_instructions'] = sendInstructions;
     }
     try {
-      var response = await authenticatedDio.put('/staff', data: data);
+      var response = await authenticatedDio.put('/classes/$classId/staff', data: data);
       if (response.statusCode == 200) {
         return Staff(
           id: response.data['id'],
@@ -62,8 +63,8 @@ class RemoteStaffService extends StaffService {
   }
 
   @override
-  Future<void> deleteStaff(String id) async {
-    var response = await authenticatedDio.delete('/staff/$id');
+  Future<void> deleteStaff(String id, [String classId = 'single']) async {
+    var response = await authenticatedDio.delete('/classes/$classId/staff/$id');
     if (response.statusCode == 200) {
     } else {
       throw Exception('Failed to delete staff');
@@ -76,6 +77,7 @@ class RemoteStaffService extends StaffService {
     String? name,
     String? email,
     List<Permission>? permissions,
+    String classId = 'single',
   }) async {
     Map<String, dynamic> data = {};
     if (name != null) data['name'] = name;
@@ -85,7 +87,7 @@ class RemoteStaffService extends StaffService {
     }
 
     try {
-      var response = await authenticatedDio.patch('/staff/$id', data: data);
+      var response = await authenticatedDio.patch('/classes/$classId/staff/$id', data: data);
 
       if (response.statusCode == 200) {
         return;
@@ -104,15 +106,16 @@ class RemoteStaffService extends StaffService {
     String id,
     bool autoGenerate,
     String? password,
-    bool? sendInstructions,
-  ) async {
+    bool? sendInstructions, [
+    String classId = 'single',
+  ]) async {
     Map<String, dynamic> data = {'autogenerate_password': autoGenerate};
     if (!autoGenerate) {
       data['password'] = password;
       data['send_instructions'] = sendInstructions;
     }
     var response = await authenticatedDio.post(
-      '/staff/$id/password',
+      '/classes/$classId/staff/$id/password',
       data: data,
     );
     if (response.statusCode == 200) {
@@ -123,9 +126,9 @@ class RemoteStaffService extends StaffService {
   }
 
   @override
-  Future<Staff> getStaffById(String id) async {
+  Future<Staff> getStaffById(String id, [String classId = 'single']) async {
     try {
-      var response = await authenticatedDio.get("/staff/$id");
+      var response = await authenticatedDio.get("/classes/$classId/staff/$id");
       if (response.statusCode == 200) {
         return Staff.fromJson(response.data);
       }

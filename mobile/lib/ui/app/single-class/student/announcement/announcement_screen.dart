@@ -7,7 +7,8 @@ import 'package:yaspo_mobile/ui/app/single-class/student/announcement/announceme
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {
-  const AnnouncementScreen({super.key});
+  const AnnouncementScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<AnnouncementScreen> createState() => _AnnouncementScreenState();

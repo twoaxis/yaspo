@@ -9,7 +9,8 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/assignment_wi
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AssignmentsScreen extends StatefulWidget {
-  const AssignmentsScreen({super.key});
+  const AssignmentsScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<AssignmentsScreen> createState() => _AssignmentsScreenState();
@@ -35,7 +36,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
     });
 
     try {
-      var data = await GetIt.I<AssignmentService>().getAssignment();
+      var data = await GetIt.I<AssignmentService>().getAssignment(widget.classId);
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_assignment',
         parameters: {'type': 'staff', 'status': 'success'},
@@ -92,7 +93,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
         child: Column(
           children: [
-            AssignmentHeader(createAssignment: _createAssignment),
+            AssignmentHeader(createAssignment: _createAssignment, classId: widget.classId),
             const SizedBox(height: 16),
             Expanded(
               child: RefreshIndicator(
@@ -174,6 +175,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
         var assignment = assignments[index];
         return AssignmentWidget(
           assignment: assignment,
+          classId: widget.classId,
           onDelete: () {
             setState(() {
               assignments.removeWhere((a) => a.id == assignment.id);

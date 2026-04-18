@@ -6,8 +6,8 @@ import 'package:yaspo_mobile/model/student/student.dart';
 
 class RemoteStudentService extends StudentService {
   @override
-  Future<List<Student>> getStudents() async {
-    var response = await authenticatedDio.get("/students");
+  Future<List<Student>> getStudents([String classId = 'single']) async {
+    var response = await authenticatedDio.get("/classes/$classId/students");
     if (response.statusCode == 200) {
       List<Student> students = (response.data as List)
           .map((e) => Student.fromJson(e))
@@ -23,8 +23,9 @@ class RemoteStudentService extends StudentService {
     String email,
     bool autoGenerate,
     String? password,
-    bool? sendInstructions,
-  ) async {
+    bool? sendInstructions, [
+    String classId = 'single',
+  ]) async {
     Map<String, dynamic> data = {
       'name': name,
       'email': email,
@@ -35,7 +36,7 @@ class RemoteStudentService extends StudentService {
       data["send_instructions"] = sendInstructions;
     }
     try {
-      var response = await authenticatedDio.put('/students', data: data);
+      var response = await authenticatedDio.put('/classes/$classId/students', data: data);
       if (response.statusCode == 200) {
         return Student(
           id: response.data["student_id"],
@@ -55,8 +56,8 @@ class RemoteStudentService extends StudentService {
   }
 
   @override
-  Future<void> deleteStudent(String id) async {
-    var response = await authenticatedDio.delete('/students/$id');
+  Future<void> deleteStudent(String id, [String classId = 'single']) async {
+    var response = await authenticatedDio.delete('/classes/$classId/students/$id');
 
     if (response.statusCode == 200) {
     } else {
@@ -65,10 +66,10 @@ class RemoteStudentService extends StudentService {
   }
 
   @override
-  Future<void> updateStudentInfo(String id, String name, String email) async {
+  Future<void> updateStudentInfo(String id, String name, String email, [String classId = 'single']) async {
     Map<String, dynamic> data = {'name': name, 'email': email};
     try {
-      var response = await authenticatedDio.patch('/students/$id', data: data);
+      var response = await authenticatedDio.patch('/classes/$classId/students/$id', data: data);
       if (response.statusCode == 200) {
         return;
       }
@@ -86,8 +87,9 @@ class RemoteStudentService extends StudentService {
     String id,
     bool autoGenerate,
     String? password,
-    bool? sendInstructions,
-  ) async {
+    bool? sendInstructions, [
+    String classId = 'single',
+  ]) async {
     Map<String, dynamic> data = {'autogenerate_password': autoGenerate};
     if (!autoGenerate) {
       data['password'] = password;
@@ -95,7 +97,7 @@ class RemoteStudentService extends StudentService {
     }
     try {
       var response = await authenticatedDio.post(
-        '/students/$id/password',
+        '/classes/$classId/students/$id/password',
         data: data,
       );
       if (response.statusCode == 200) {
@@ -108,5 +110,21 @@ class RemoteStudentService extends StudentService {
     } catch (e) {
       rethrow;
     }
+  }
+  @override
+  Future<Student> getStudentById(String id, [String classId = 'single']) async {
+    try {
+      var response = await authenticatedDio.get('/classes/$classId/students/$id');
+      if (response.statusCode == 200) {
+        return Student.fromJson(response.data);
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw UserNotFoundException();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return Student.empty();
   }
 }

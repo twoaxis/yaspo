@@ -12,7 +12,8 @@ import 'package:yaspo_mobile/ui/app/single-class/student/quiz/quiz_result_screen
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentQuizScreen extends StatefulWidget {
-  const StudentQuizScreen({super.key});
+  const StudentQuizScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<StudentQuizScreen> createState() => _StudentQuizScreenState();
@@ -45,7 +46,7 @@ class _StudentQuizScreenState extends State<StudentQuizScreen> {
     });
 
     try {
-      var data = await GetIt.I<QuizService>().getQuizzes();
+      var data = await GetIt.I<QuizService>().getQuizzes(widget.classId);
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_quizzes',
         parameters: {'type': 'student', 'status': 'success'},

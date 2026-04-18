@@ -11,9 +11,10 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class UpdateAssignmentScreen extends StatefulWidget {
-  const UpdateAssignmentScreen({super.key, required this.assignments});
+  const UpdateAssignmentScreen({super.key, required this.assignments, this.classId = 'single'});
 
   final Assignment assignments;
+  final String classId;
 
   @override
   State<UpdateAssignmentScreen> createState() => _UpdateAssignmentScreenState();
@@ -115,6 +116,7 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
         descriptionController.text.trim(),
         int.parse(totalMarksController.text.trim()),
         _selectedDueDate!.toIso8601String(),
+        widget.classId,
       );
       await GetIt.I<AnalyticsService>().trackEvent(
         'update_assignment',

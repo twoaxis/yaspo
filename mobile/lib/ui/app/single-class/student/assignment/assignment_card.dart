@@ -7,8 +7,9 @@ import 'package:yaspo_mobile/ui/app/single-class/student/assignment/assignment_d
 
 class AssignmentCard extends StatelessWidget {
   final Assignment assignment;
+  final String classId;
 
-  const AssignmentCard({super.key, required this.assignment});
+  const AssignmentCard({super.key, required this.assignment, this.classId = 'single'});
 
   DateTime _parseDueDate() {
     try {
@@ -79,7 +80,7 @@ class AssignmentCard extends StatelessWidget {
           MaterialPageRoute(
             builder: (context) => BlocProvider.value(
               value: cubit,
-              child: AssignmentDetailsScreen(assignment: assignment),
+              child: AssignmentDetailsScreen(assignment: assignment, classId: classId),
             ),
           ),
         );

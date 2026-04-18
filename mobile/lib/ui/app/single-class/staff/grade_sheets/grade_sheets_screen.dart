@@ -10,7 +10,8 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/sheet_item_w
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class GradeSheets extends StatefulWidget {
-  const GradeSheets({super.key});
+  const GradeSheets({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<GradeSheets> createState() => _GradeSheetsState();
@@ -34,7 +35,7 @@ class _GradeSheetsState extends State<GradeSheets> {
     });
 
     try {
-      var sheets = await GetIt.I<GradeSheetService>().getGradeSheets();
+      var sheets = await GetIt.I<GradeSheetService>().getGradeSheets(widget.classId);
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_grade_sheets',
         parameters: {'type': 'staff', 'status': 'success'},

@@ -6,6 +6,7 @@ import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/app_info_section.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/more_options_list.dart';
@@ -15,7 +16,8 @@ import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key});
+  const MoreScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,39 @@ class MoreScreen extends StatelessWidget {
         );
       }
     }
+
+    List<Map<String, dynamic>> optionsData = [
+      {
+        "icon": Icons.groups,
+        "title": 'Students',
+        "permission": Permission.MANAGE_STUDENTS,
+        "page": StudentsScreen(classId: classId),
+      },
+      {
+        "icon": Icons.list,
+        "title": 'Quizzes',
+        "permission": Permission.EDUCATOR,
+        "page": QuizzesScreen(classId: classId),
+      },
+      {
+        "icon": Icons.file_copy_outlined,
+        "title": 'Grade Sheets',
+        "permission": Permission.EDUCATOR,
+        "page": GradeSheets(classId: classId),
+      },
+      {
+        "icon": Icons.shield,
+        "title": 'Staff',
+        "permission": Permission.MANAGE_STAFF,
+        "page": StaffScreen(classId: classId),
+      },
+      {
+        "icon": Icons.settings,
+        "title": "Class Settings",
+        "permission": null,
+        "page": ClassSettingsScreen(classId: classId),
+      },
+    ];
 
     return SafeArea(
       child: Padding(
