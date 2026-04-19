@@ -4,10 +4,10 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
+import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/cubit/class/class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
-import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_class_widget.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_classes_header.dart';
@@ -193,7 +193,9 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
                   return SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
                       child: Center(
                         child: Text(
                           'No classes available.',
