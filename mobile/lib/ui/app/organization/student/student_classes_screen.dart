@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
+import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';

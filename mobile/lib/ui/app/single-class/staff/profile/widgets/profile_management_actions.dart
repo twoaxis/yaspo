@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
+import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';

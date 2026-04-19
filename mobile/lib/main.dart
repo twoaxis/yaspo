@@ -50,7 +50,7 @@ import 'package:yaspo_mobile/ui/app/organization/staff/staff_classes_screen.dart
 import 'package:yaspo_mobile/ui/app/organization/student/student_classes_screen.dart';
 import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
-import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
+import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 
 final RouteObserver<ModalRoute<void>> routeObserver =
