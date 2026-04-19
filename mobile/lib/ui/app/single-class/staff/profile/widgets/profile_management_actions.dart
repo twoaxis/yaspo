@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
-import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/reset_password_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/update_info_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
@@ -37,26 +39,14 @@ class ProfileManagementActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isMe && !isFromMore) {
-      return Column(
-        children: [
-          const SizedBox(height: 35),
-          Text(
-            "You cannot manage your own profile from here.",
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      );
+    if (isFromMore) {
+      return const SizedBox.shrink();
     }
 
-    if (!isMe) {
-      return Column(
-        children: [
-          const SizedBox(height: 35),
+    return Column(
+      children: [
+        const SizedBox(height: 35),
+        if (!isMe) ...[
           PrimaryButton(
             text: "Update Info",
             onPressed: () async {
@@ -92,25 +82,24 @@ class ProfileManagementActions extends StatelessWidget {
                 ),
               );
             },
-            style:
-                ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: BorderSide(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    ),
-                  ),
-                  minimumSize: const Size(385, 50),
-                ).copyWith(
-                  overlayColor: WidgetStateProperty.resolveWith((states) {
-                    if (states.contains(WidgetState.pressed)) {
-                      return Theme.of(context).colorScheme.surface.withAlpha(0);
-                    }
-                    return null;
-                  }),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outline,
+                  width: 2,
                 ),
+              ),
+              minimumSize: const Size(385, 50),
+            ).copyWith(
+              overlayColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.pressed)) {
+                  return Theme.of(context).colorScheme.surface.withAlpha(0);
+                }
+                return null;
+              }),
+            ),
             child: Text(
               "Reset Password",
               style: TextStyle(
@@ -120,45 +109,50 @@ class ProfileManagementActions extends StatelessWidget {
               ),
             ),
           ),
-          if (!isStudent && staff != null) ...[
-            const SizedBox(height: 15),
-            ElevatedButton(
-              onPressed: () => _showAssignClassesDialog(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
-                minimumSize: const Size(385, 50),
-              ),
-              child: Text(
-                "Assign Classes",
-                style: TextStyle(
+          const SizedBox(height: 15),
+        ],
+        if (context.read<UserCubit>().state?.tenant?.type ==
+            TenantType.ORGANIZATION) ...[
+          ElevatedButton(
+            onPressed: () => _showAssignClassesDialog(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  width: 2,
                 ),
+              ),
+              minimumSize: const Size(385, 50),
+            ),
+            child: Text(
+              "Assign Classes",
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ],
+          ),
         ],
-      );
-    }
-
-    return const SizedBox.shrink();
+      ],
+    );
   }
 
   Future<void> _showAssignClassesDialog(BuildContext context) async {
     try {
       var classService = GetIt.I<ClassService>();
-      var staffService = GetIt.I<StaffService>();
-
       var allClasses = await classService.getClasses();
-      var currentAssignedIds = staff!.assignedClassIds;
+
+      List<String> currentAssignedIds;
+      if (isStudent) {
+        var studentClasses = await GetIt.I<StudentService>().getStudentClasses(student!.id);
+        currentAssignedIds = studentClasses.map((c) => c.id).toList();
+      } else {
+        var staffClasses = await GetIt.I<StaffService>().getStaffClasses(staff!.id);
+        currentAssignedIds = staffClasses.map((c) => c.id).toList();
+      }
 
       if (!context.mounted) return;
 
@@ -171,7 +165,11 @@ class ProfileManagementActions extends StatelessWidget {
       );
 
       if (selectedIds != null) {
-        await staffService.assignClasses(staff!.id, selectedIds);
+        if (isStudent) {
+          await GetIt.I<StudentService>().assignClassesToStudent(student!.id, selectedIds);
+        } else {
+          await GetIt.I<StaffService>().assignClasses(staff!.id, selectedIds);
+        }
 
         if (!context.mounted) return;
 
@@ -184,34 +182,30 @@ class ProfileManagementActions extends StatelessWidget {
           onComplete: (bool dismissedManually) {},
         );
 
-        if (isMe) {
-          var userCubit = context.read<UserCubit>();
-          var currentUser = userCubit.state;
-          if (currentUser != null) {
-            userCubit.setUserModel(
-              User(
-                tenant: currentUser.tenant,
-                name: currentUser.name,
-                email: currentUser.email,
-                type: currentUser.type,
-                id: currentUser.id,
-                permissions: currentUser.permissions,
-                assignedClassIds: selectedIds,
-              ),
-            );
-          }
+        if (context.mounted) {
+          context.read<AssignedClassCubit>().setAssignedClasses(selectedIds);
         }
 
-        onStateUpdate(
-          Staff(
-            id: staff!.id,
-            name: staff!.name,
-            email: staff!.email,
-            permissions: staff!.permissions,
-            createdAt: staff!.createdAt,
-            assignedClassIds: selectedIds,
-          ),
-        );
+        if (isStudent) {
+          onStateUpdate(
+            Student(
+              id: student!.id,
+              name: student!.name,
+              email: student!.email,
+              createdAt: student!.createdAt,
+            ),
+          );
+        } else {
+          onStateUpdate(
+            Staff(
+              id: staff!.id,
+              name: staff!.name,
+              email: staff!.email,
+              permissions: staff!.permissions,
+              createdAt: staff!.createdAt,
+            ),
+          );
+        }
       }
     } catch (e) {
       if (!context.mounted) return;
@@ -251,42 +245,167 @@ class _ClassSelectionDialogState extends State<_ClassSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Assign Classes'),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: widget.allClasses.length,
-          itemBuilder: (context, index) {
-            var cls = widget.allClasses[index];
-            var isSelected = _selectedIds.contains(cls.id);
-            return CheckboxListTile(
-              title: Text(cls.name),
-              value: isSelected,
-              onChanged: (value) {
-                setState(() {
-                  if (value == true) {
-                    _selectedIds.add(cls.id);
-                  } else {
-                    _selectedIds.remove(cls.id);
-                  }
-                });
-              },
-            );
-          },
+    return Dialog(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary.withAlpha(25),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.assignment_turned_in_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                const Text(
+                  'Assign Classes',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1A1C1E),
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 400),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: widget.allClasses.length,
+                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    var cls = widget.allClasses[index];
+                    var isSelected = _selectedIds.contains(cls.id);
+                    return InkWell(
+                      onTap: () {
+                        setState(() {
+                          if (isSelected) {
+                            _selectedIds.remove(cls.id);
+                          } else {
+                            _selectedIds.add(cls.id);
+                          }
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary.withAlpha(12)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isSelected
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(context).colorScheme.outline.withAlpha(51),
+                            width: isSelected ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                cls.name,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Colors.transparent,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context).colorScheme.outline.withAlpha(76),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.check,
+                                color: isSelected ? Colors.white : Colors.transparent,
+                                size: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.outline,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context, _selectedIds),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                    ),
+                    child: const Text(
+                      'Apply',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(context, _selectedIds),
-          child: const Text('Confirm'),
-        ),
-      ],
     );
   }
 }

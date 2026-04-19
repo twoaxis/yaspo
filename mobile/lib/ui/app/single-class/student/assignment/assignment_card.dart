@@ -12,11 +12,10 @@ class AssignmentCard extends StatelessWidget {
   const AssignmentCard({super.key, required this.assignment, this.classId = 'single'});
 
   DateTime _parseDueDate() {
+// ... existing logic ...
     try {
       return DateTime.parse(assignment.dueDate);
     } catch (_) {
-      // Fallback for different formats if necessary, or just return now
-      // Assuming ISO 8601 from backend but sometimes it might be 'dd/MM/yyyy' based on other code
       try {
         return DateFormat('dd/MM/yyyy').parse(assignment.dueDate.trim());
       } catch (e) {
@@ -26,6 +25,7 @@ class AssignmentCard extends StatelessWidget {
   }
 
   String _calculateStatus() {
+// ... existing logic ...
     if (assignment.submitted) {
       return 'Turned In';
     }
@@ -50,8 +50,9 @@ class AssignmentCard extends StatelessWidget {
   }
 
   Color _getStatusColor(BuildContext context) {
+// ... existing logic ...
     if (assignment.submitted) {
-      return Theme.of(context).colorScheme.tertiary; // Green-ish usually
+      return Theme.of(context).colorScheme.tertiary;
     }
 
     var due = _parseDueDate();
@@ -62,7 +63,7 @@ class AssignmentCard extends StatelessWidget {
     }
 
     var diff = due.difference(now).inDays;
-    if (diff < 3) return Theme.of(context).colorScheme.error; // Urgency
+    if (diff < 3) return Theme.of(context).colorScheme.error;
     if (diff < 7) return Theme.of(context).colorScheme.primary;
     return Theme.of(context).colorScheme.onSurface;
   }

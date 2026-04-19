@@ -158,53 +158,50 @@ class StaffClassWidget extends StatelessWidget {
         ),
         trailing: BlocBuilder<UserCubit, User?>(
           builder: (context, user) {
-            bool isSuperAdmin =
-                user?.permissions.contains(Permission.MANAGE_STAFF) ?? false;
             bool isManager =
                 user?.permissions.contains(Permission.MANAGE_CLASSES) ?? false;
             bool isEducator =
                 user?.permissions.contains(Permission.EDUCATOR) ?? false;
 
-            // Show options (Edit/Delete) if Super Admin, Manager, or assigned Educator
-            if (isSuperAdmin || isManager || (isEducator && isAssigned)) {
-              return OptionsItem(
-                iconKey: Key("${cls.id}-options"),
-                options: [
-                  OptionTile(
-                    optionKey: Key("${cls.id}-update"),
-                    label: 'Update Class',
-                    icon: Icons.edit_outlined,
-                    onTap: () => _updateClass(context),
-                  ),
-                  OptionTile(
-                    optionKey: Key("${cls.id}-delete"),
-                    label: 'Delete Class',
-                    icon: Icons.delete,
-                    onTap: () => _deleteClass(context),
-                  ),
-                ],
-              );
-            }
+            bool canManage = isManager || (isEducator && isAssigned);
+            bool isLocked = !isAssigned;
 
-            // Show lock icon if not assigned and not a super admin
-            if (!isAssigned && !isSuperAdmin) {
-              return Icon(
-                Icons.lock_outline,
-                color: Theme.of(context).colorScheme.outline,
-                size: 20,
-              );
-            }
-
-            return const Icon(Icons.chevron_right);
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isLocked)
+                  Icon(
+                    Icons.lock_outline,
+                    color: Theme.of(context).colorScheme.outline,
+                    size: 20,
+                  ),
+                if (canManage) ...[
+                  if (isLocked) const SizedBox(width: 8),
+                  OptionsItem(
+                    iconKey: Key("${cls.id}-options"),
+                    options: [
+                      OptionTile(
+                        optionKey: Key("${cls.id}-update"),
+                        label: 'Update Class',
+                        icon: Icons.edit_outlined,
+                        onTap: () => _updateClass(context),
+                      ),
+                      OptionTile(
+                        optionKey: Key("${cls.id}-delete"),
+                        label: 'Delete Class',
+                        icon: Icons.delete,
+                        onTap: () => _deleteClass(context),
+                      ),
+                    ],
+                  ),
+                ] else if (!isLocked)
+                  const Icon(Icons.chevron_right),
+              ],
+            );
           },
         ),
         onTap: () {
-          var user = context.read<UserCubit>().state;
-          bool isSuperAdmin =
-              user?.permissions.contains(Permission.MANAGE_STAFF) ?? false;
-
-          // Block entry if not assigned and not a super admin
-          if (!isAssigned && !isSuperAdmin) {
+          if (!isAssigned) {
             showTimedModalNotice(
               context: context,
               text: 'You are not assigned to this class.',

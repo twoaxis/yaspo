@@ -54,7 +54,6 @@ class RemoteStaffService extends StaffService {
           email: email,
           permissions: permissions ?? [],
           createdAt: DateTime.now().toString(),
-          assignedClassIds: assignedClassIds ?? [],
         );
       }
     } on DioException catch (e) {
@@ -82,7 +81,7 @@ class RemoteStaffService extends StaffService {
     String? name,
     String? email,
     List<Permission>? permissions,
-    List<String>? assignedClassIds
+    List<String>? assignedClassIds,
   }) async {
     Map<String, dynamic> data = {};
     if (name != null) data['name'] = name;
@@ -114,7 +113,8 @@ class RemoteStaffService extends StaffService {
     String id,
     bool autoGenerate,
     String? password,
-    bool? sendInstructions) async {
+    bool? sendInstructions,
+  ) async {
     Map<String, dynamic> data = {'autogenerate_password': autoGenerate};
     if (!autoGenerate) {
       data['password'] = password;

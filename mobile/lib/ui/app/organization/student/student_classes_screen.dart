@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
-import 'package:yaspo_mobile/abstract/class_service.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/class/class_cubit.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/ui/app/organization/student/widgets/student_class_widget.dart';
 import 'package:yaspo_mobile/ui/app/organization/student/widgets/student_classes_header.dart';
@@ -46,8 +48,11 @@ class _StudentClassesViewState extends State<_StudentClassesView> {
     });
 
     try {
-      var data = await GetIt.I<ClassService>().getMyClasses();
-      
+      var user = context.read<UserCubit>().state;
+      if (user == null) throw Exception("User session not found");
+
+      var data = await GetIt.I<StudentService>().getStudentClasses(user.id);
+
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_student_classes',
         parameters: {'status': 'success', 'count': data.length},
@@ -75,23 +80,28 @@ class _StudentClassesViewState extends State<_StudentClassesView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
-          child: Column(
-            children: [
-              const StudentClassesHeader(),
-              const SizedBox(height: 16),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: fetchClasses,
-                  color: Theme.of(context).colorScheme.primary,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  child: _buildContent(),
+    return BlocListener<AssignedClassCubit, Set<String>>(
+      listener: (context, assignedIds) {
+        if (mounted) fetchClasses();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+            child: Column(
+              children: [
+                const StudentClassesHeader(),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: fetchClasses,
+                    color: Theme.of(context).colorScheme.primary,
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    child: _buildContent(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -115,7 +125,9 @@ class _StudentClassesViewState extends State<_StudentClassesView> {
                   'Failed to load classes.\nPlease try again later.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -140,7 +152,9 @@ class _StudentClassesViewState extends State<_StudentClassesView> {
                     child: Text(
                       'No classes available.',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),

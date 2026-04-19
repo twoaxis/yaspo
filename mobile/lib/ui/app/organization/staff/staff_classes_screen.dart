@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/cubit/class/class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_class_widget.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_classes_header.dart';
@@ -34,7 +35,6 @@ class _StaffClassesView extends StatefulWidget {
 class _StaffClassesViewState extends State<_StaffClassesView> {
   bool loading = true;
   bool error = false;
-  final Set<String> assignedClassIds = {};
 
   @override
   void initState() {
@@ -53,6 +53,7 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
       var classService = GetIt.I<ClassService>();
       var staffService = GetIt.I<StaffService>();
       var userCubit = context.read<UserCubit>();
+      var assignmentCubit = context.read<AssignedClassCubit>();
       var user = userCubit.state;
 
       if (user == null) {
@@ -80,10 +81,7 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
       }
 
       if (mounted) {
-        setState(() {
-          assignedClassIds.clear();
-          assignedClassIds.addAll(assignedClasses.map((c) => c.id));
-        });
+        assignmentCubit.setAssignedClasses(assignedClasses.map((c) => c.id));
       }
 
       List<ClassModel> data = [];
@@ -125,23 +123,29 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
-          child: Column(
-            children: [
-              StaffClassesHeader(onClassCreated: fetchClasses),
-              const SizedBox(height: 16),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: fetchClasses,
-                  color: Theme.of(context).colorScheme.primary,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  child: _buildContent(),
+    return BlocListener<AssignedClassCubit, Set<String>>(
+      listener: (context, assignedIds) {
+        // Automatically refresh when assignments change globally
+        if (mounted) fetchClasses();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+            child: Column(
+              children: [
+                StaffClassesHeader(onClassCreated: fetchClasses),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: fetchClasses,
+                    color: Theme.of(context).colorScheme.primary,
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    child: _buildContent(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -179,48 +183,52 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
       );
     }
 
-    return BlocBuilder<ClassCubit, List<ClassModel>>(
-      builder: (context, classes) {
-        if (classes.isEmpty) {
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(
-                    child: Text(
-                      'No classes available.',
-                      style: TextStyle(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.5),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
+    return BlocBuilder<AssignedClassCubit, Set<String>>(
+      builder: (context, assignedIds) {
+        return BlocBuilder<ClassCubit, List<ClassModel>>(
+          builder: (context, classes) {
+            if (classes.isEmpty) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Center(
+                        child: Text(
+                          'No classes available.',
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.5),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               );
-            },
-          );
-        }
+            }
 
-        return ListView.separated(
-          padding: const EdgeInsets.only(bottom: 16),
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: classes.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 16),
-          itemBuilder: (context, index) {
-            var cls = classes[index];
-            return StaffClassWidget(
-              cls: cls,
-              isAssigned: assignedClassIds.contains(cls.id),
-              onDeleted: () {
-                context.read<ClassCubit>().deleteClass(cls.id);
-              },
-              onUpdated: (updatedCls) {
-                context.read<ClassCubit>().updateClass(updatedCls);
+            return ListView.separated(
+              padding: const EdgeInsets.only(bottom: 16),
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: classes.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 16),
+              itemBuilder: (context, index) {
+                var cls = classes[index];
+                return StaffClassWidget(
+                  cls: cls,
+                  isAssigned: assignedIds.contains(cls.id),
+                  onDeleted: () {
+                    context.read<ClassCubit>().deleteClass(cls.id);
+                  },
+                  onUpdated: (updatedCls) {
+                    context.read<ClassCubit>().updateClass(updatedCls);
+                  },
+                );
               },
             );
           },

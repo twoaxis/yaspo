@@ -50,7 +50,11 @@ import 'package:yaspo_mobile/ui/app/organization/staff/staff_classes_screen.dart
 import 'package:yaspo_mobile/ui/app/organization/student/student_classes_screen.dart';
 import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
+import 'package:yaspo_mobile/cubit/assignment/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
+
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -72,7 +76,9 @@ void main() async {
   GetIt.I.registerSingleton<UserService>(RemoteUserService());
   GetIt.I.registerSingleton<QuizService>(RemoteQuizService());
   GetIt.I.registerSingleton<AnalyticsService>(RemoteAnalyticsService());
-  GetIt.I.registerSingleton<CredentialManagerService>(LocalCredentialManagerService());
+  GetIt.I.registerSingleton<CredentialManagerService>(
+    LocalCredentialManagerService(),
+  );
   GetIt.I.registerSingleton<ClassService>(RemoteClassService());
 
   await GetIt.I<CredentialManagerService>().init();
@@ -92,6 +98,7 @@ void main() async {
         BlocProvider(create: (context) => StudentCubit()),
         BlocProvider(create: (context) => GradeSheetCubit()),
         BlocProvider(create: (context) => GradeSheetRecordCubit()),
+        BlocProvider(create: (context) => AssignedClassCubit()),
       ],
       child: const MyApp(),
     ),
@@ -153,6 +160,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [routeObserver],
       title: 'YASPO',
       theme: ThemeData(
         colorScheme: colorScheme,
@@ -165,22 +173,22 @@ class _MyAppState extends State<MyApp> {
       home: isLoading
           ? Scaffold(body: Center(child: CircularProgressIndicator()))
           : BlocBuilder<UserCubit, User?>(
-        builder: (context, user) {
-          if (user == null) return const OnboardingScreen();
+              builder: (context, user) {
+                if (user == null) return const OnboardingScreen();
 
-          if (user.tenant?.type == TenantType.ORGANIZATION) {
-            return switch (user.type) {
-              UserType.STAFF => const StaffClassesScreen(),
-              UserType.STUDENT => const StudentClassesScreen(),
-            };
-          }
+                if (user.tenant?.type == TenantType.ORGANIZATION) {
+                  return switch (user.type) {
+                    UserType.STAFF => const StaffClassesScreen(),
+                    UserType.STUDENT => const StudentClassesScreen(),
+                  };
+                }
 
-          return switch (user.type) {
-            UserType.STAFF => const StaffAppHost(),
-            UserType.STUDENT => const StudentAppHost(),
-          };
-        },
-      ),
+                return switch (user.type) {
+                  UserType.STAFF => const StaffAppHost(),
+                  UserType.STUDENT => const StudentAppHost(),
+                };
+              },
+            ),
     );
   }
 }

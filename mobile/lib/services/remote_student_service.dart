@@ -37,11 +37,8 @@ class RemoteStudentService extends StudentService {
       data["send_instructions"] = sendInstructions;
     }
     try {
-      var response = await authenticatedDio.put(
-        '/students',
-        data: data,
-      );
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      var response = await authenticatedDio.put('/students', data: data);
+      if (response.statusCode == 200) {
         return Student(
           id: response.data["student_id"],
           name: name,
@@ -63,7 +60,7 @@ class RemoteStudentService extends StudentService {
   Future<void> deleteStudent(String id) async {
     var response = await authenticatedDio.delete('/students/$id');
 
-    if (response.statusCode == 200 || response.statusCode == 204) {
+    if (response.statusCode == 200) {
     } else {
       throw Exception('Failed to delete student');
     }

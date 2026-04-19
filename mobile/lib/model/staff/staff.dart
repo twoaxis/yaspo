@@ -6,7 +6,6 @@ class Staff {
   final String email;
   final List<Permission> permissions;
   final String createdAt;
-  final List<String> assignedClassIds;
 
   Staff({
     required this.id,
@@ -14,7 +13,6 @@ class Staff {
     required this.email,
     required this.permissions,
     required this.createdAt,
-    this.assignedClassIds = const [],
   });
 
   factory Staff.fromJson(Map<String, dynamic> json) {
@@ -26,21 +24,10 @@ class Staff {
           .map((p) => Permission.values.firstWhere((e) => e.name == p))
           .toList(),
       createdAt: json['created_at'],
-      assignedClassIds: (json['assigned_classes'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
     );
   }
 
   factory Staff.empty() {
-    return Staff(
-      id: "",
-      name: "",
-      email: "",
-      permissions: [],
-      createdAt: "",
-      assignedClassIds: [],
-    );
+    return Staff(id: "", name: "", email: "", permissions: [], createdAt: "");
   }
 }

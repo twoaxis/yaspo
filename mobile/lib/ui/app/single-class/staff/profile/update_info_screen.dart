@@ -3,16 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
-import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
-import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/educator_class_section.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/staff_permissions_section.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_form.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_header.dart';
@@ -42,24 +39,17 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
   late final TextEditingController emailController;
   late Set<Permission> selectedPermissions;
   final Set<String> selectedClassIds = {};
-  List<ClassModel> availableClasses = [];
 
   late final bool isStudent;
 
   bool isSubmitting = false;
   bool emailSubmitted = false;
   bool nameSubmitted = false;
-  bool loadingClasses = true;
 
   bool get isFormValid {
     if (nameController.text.trim().isEmpty) return false;
     if (emailController.text.trim().isEmpty) return false;
     if (!isStudent && selectedPermissions.isEmpty) return false;
-    if (!isStudent &&
-        selectedPermissions.contains(Permission.EDUCATOR) &&
-        selectedClassIds.isEmpty) {
-      return false;
-    }
     return true;
   }
 
@@ -90,7 +80,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
 
     if (!isStudent) {
       selectedPermissions = widget.staff!.permissions.toSet();
-      fetchClasses();
     }
 
     nameController.addListener(() => setState(() {}));
@@ -103,21 +92,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
     });
   }
 
-  Future<void> fetchClasses() async {
-    try {
-      var classes = await GetIt.I<ClassService>().getClasses();
-      if (mounted) {
-        setState(() {
-          availableClasses = classes;
-          loadingClasses = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => loadingClasses = false);
-      }
-    }
-  }
+
 
   Future<void> updateInfo() async {
     setState(() {
@@ -134,20 +109,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         icon: Icons.error_outline_outlined,
         iconColor: Theme.of(context).colorScheme.primary,
         text: "Staff must have at least one permission",
-        onComplete: (_) {},
-      );
-      return;
-    }
-
-    if (!isStudent &&
-        selectedPermissions.contains(Permission.EDUCATOR) &&
-        selectedClassIds.isEmpty) {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "Educator must be assigned to at least one class",
         onComplete: (_) {},
       );
       return;
@@ -193,10 +154,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
               !setEquals(selectedPermissions, staff.permissions.toSet())
               ? selectedPermissions.toList()
               : null,
-          assignedClassIds:
-              selectedClassIds.isNotEmpty
-              ? selectedClassIds.toList()
-              : null,
+          assignedClassIds: null,
         );
         await GetIt.I<AnalyticsService>().trackEvent(
           'update_staff_info',
@@ -313,22 +271,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
                               });
                             },
                           ),
-                        if (!isStudent &&
-                            selectedPermissions.contains(Permission.EDUCATOR))
-                          EducatorClassSection(
-                            loadingClasses: loadingClasses,
-                            availableClasses: availableClasses,
-                            selectedClassIds: selectedClassIds,
-                            onClassChanged: (classId, isSelected) {
-                              setState(() {
-                                if (isSelected) {
-                                  selectedClassIds.add(classId);
-                                } else {
-                                  selectedClassIds.remove(classId);
-                                }
-                              });
-                            },
-                          ),
+
                       ],
                     ),
                   ),
