@@ -62,7 +62,7 @@ class _GradeSheetsState extends State<GradeSheets> {
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              GradeSheetsHeader(),
+              GradeSheetsHeader(classId: widget.classId),
               const SizedBox(height: 16),
               Expanded(
                 child: RefreshIndicator(
@@ -126,6 +126,7 @@ class _GradeSheetsState extends State<GradeSheets> {
               MaterialPageRoute(
                 builder: (_) => GradeSheetRecordScreen(
                   gradeSheet: sheet,
+                  classId: widget.classId,
                   onUpdatedVisibility: (newVisibility) {
                     context.read<GradeSheetCubit>().updateGradeSheetVisibility(
                       sheet.id,

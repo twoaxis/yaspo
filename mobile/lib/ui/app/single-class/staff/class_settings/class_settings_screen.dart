@@ -37,7 +37,7 @@ class ClassSettingsScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return ClassInfoScreen();
+                              return ClassInfoScreen(classId: classId);
                             },
                           ),
                         );

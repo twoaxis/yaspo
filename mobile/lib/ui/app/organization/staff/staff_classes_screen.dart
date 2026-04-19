@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
+import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/cubit/class/class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
@@ -33,6 +34,7 @@ class _StaffClassesView extends StatefulWidget {
 class _StaffClassesViewState extends State<_StaffClassesView> {
   bool loading = true;
   bool error = false;
+  final Set<String> assignedClassIds = {};
 
   @override
   void initState() {
@@ -49,13 +51,51 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
 
     try {
       var classService = GetIt.I<ClassService>();
+      var staffService = GetIt.I<StaffService>();
       var userCubit = context.read<UserCubit>();
-      
-      List<ClassModel> data;
-      if (userCubit.state?.permissions.contains(Permission.MANAGE_STAFF) ?? false) {
+      var user = userCubit.state;
+
+      if (user == null) {
+        if (mounted) {
+          setState(() {
+            error = true;
+            loading = false;
+          });
+        }
+        return;
+      }
+
+      var userId = user.id;
+      var permissions = user.permissions;
+
+      List<ClassModel> assignedClasses = [];
+      try {
+        assignedClasses = await staffService.getStaffClasses(userId);
+      } catch (_) {
+        try {
+          assignedClasses = await classService.getMyClasses();
+        } catch (_) {
+          assignedClasses = [];
+        }
+      }
+
+      if (mounted) {
+        setState(() {
+          assignedClassIds.clear();
+          assignedClassIds.addAll(assignedClasses.map((c) => c.id));
+        });
+      }
+
+      List<ClassModel> data = [];
+      bool isManager = permissions.contains(Permission.MANAGE_CLASSES);
+      bool isEducator = permissions.contains(Permission.EDUCATOR);
+
+      if (isManager) {
         data = await classService.getClasses();
+      } else if (isEducator) {
+        data = assignedClasses;
       } else {
-        data = await classService.getMyClasses();
+        data = [];
       }
 
       await GetIt.I<AnalyticsService>().trackEvent(
@@ -125,7 +165,9 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
                   'Failed to load classes.\nPlease try again later.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -150,7 +192,9 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
                     child: Text(
                       'No classes available.',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),
@@ -171,6 +215,7 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
             var cls = classes[index];
             return StaffClassWidget(
               cls: cls,
+              isAssigned: assignedClassIds.contains(cls.id),
               onDeleted: () {
                 context.read<ClassCubit>().deleteClass(cls.id);
               },

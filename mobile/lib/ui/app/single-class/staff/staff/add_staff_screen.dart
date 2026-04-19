@@ -6,7 +6,6 @@ import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
-import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -141,7 +140,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         iconColor: Theme.of(context).colorScheme.tertiary,
         text: "Staff added successfully",
         onComplete: (_) {
-          Navigator.pop(context, newStaff);
+          if (mounted) Navigator.pop(context, newStaff);
         },
       );
     } on EmailAlreadyExist {
@@ -336,7 +335,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                                   } else {
                                     selectedPermissions.remove(permission);
                                     if (permission == Permission.EDUCATOR) {
-                                        selectedClassIds.clear();
+                                      selectedClassIds.clear();
                                     }
                                   }
                                 });
@@ -344,7 +343,9 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             );
                           }).toList(),
                         ),
-                        if (selectedPermissions.contains(Permission.EDUCATOR)) ...[
+                        if (selectedPermissions.contains(
+                          Permission.EDUCATOR,
+                        )) ...[
                           const SizedBox(height: 20),
                           Divider(
                             color: Theme.of(context).colorScheme.outline,
@@ -361,17 +362,23 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             ),
                           ),
                           if (loadingClasses)
-                             const Center(child: Padding(
-                               padding: EdgeInsets.all(16.0),
-                               child: CircularProgressIndicator(),
-                             ))
+                            const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: CircularProgressIndicator(),
+                              ),
+                            )
                           else if (availableClasses.isEmpty)
                             Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 16.0),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 16.0,
+                              ),
                               child: Text(
                                 "No classes available to assign.",
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                   fontSize: 14,
                                 ),
                               ),
@@ -380,13 +387,18 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                             Column(
                               children: availableClasses.map((cls) {
                                 return CheckboxListTile(
-                                  controlAffinity: ListTileControlAffinity.leading,
-                                  checkColor: Theme.of(context).colorScheme.surface,
+                                  controlAffinity:
+                                      ListTileControlAffinity.leading,
+                                  checkColor: Theme.of(
+                                    context,
+                                  ).colorScheme.surface,
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(
                                     cls.name,
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
                                     ),
                                   ),
                                   value: selectedClassIds.contains(cls.id),

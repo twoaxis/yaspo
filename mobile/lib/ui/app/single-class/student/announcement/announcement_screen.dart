@@ -34,7 +34,9 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     });
 
     try {
-      var data = await GetIt.I<AnnouncementService>().getAnnouncements();
+      var data = await GetIt.I<AnnouncementService>().getAnnouncements(
+        widget.classId,
+      );
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_announcements',
         parameters: {'type': 'student', 'status': 'success'},

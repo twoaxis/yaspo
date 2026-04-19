@@ -7,9 +7,14 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grad
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ChooseStudentScreen extends StatefulWidget {
-  const ChooseStudentScreen({super.key, required this.gradeSheetId});
+  const ChooseStudentScreen({
+    super.key,
+    required this.gradeSheetId,
+    this.classId = 'single',
+  });
 
   final String gradeSheetId;
+  final String classId;
 
   @override
   State<ChooseStudentScreen> createState() => _ChooseStudentScreenState();
@@ -124,6 +129,7 @@ class _ChooseStudentScreenState extends State<ChooseStudentScreen> {
                     gradeSheetId: widget.gradeSheetId,
                     studentId: student.id,
                     studentName: student.name,
+                    classId: widget.classId,
                   ),
                 ),
               );

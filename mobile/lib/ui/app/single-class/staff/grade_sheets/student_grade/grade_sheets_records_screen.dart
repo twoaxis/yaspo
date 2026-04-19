@@ -14,11 +14,13 @@ import 'package:yaspo_mobile/values/spaces.dart';
 class GradeSheetRecordScreen extends StatefulWidget {
   final GradeSheet gradeSheet;
   final Function(bool newVisibility) onUpdatedVisibility;
+  final String classId;
 
   const GradeSheetRecordScreen({
     super.key,
     required this.gradeSheet,
     required this.onUpdatedVisibility,
+    this.classId = 'single',
   });
 
   @override
@@ -50,6 +52,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
     try {
       var records = await GetIt.I<GradeSheetService>().getRecords(
         widget.gradeSheet.id,
+        widget.classId,
       );
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_records',
@@ -94,6 +97,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
               RecordHeader(
                 gradeSheet: widget.gradeSheet,
                 onUpdatedVisibility: widget.onUpdatedVisibility,
+                classId: widget.classId,
               ),
               const SizedBox(height: 10),
               SizedBox(
@@ -196,6 +200,7 @@ class _GradeSheetRecordScreenState extends State<GradeSheetRecordScreen> {
           return RecordWidget(
             sheetId: widget.gradeSheet.id,
             record: record,
+            classId: widget.classId,
             students: context.read<StudentCubit>().state,
             onDelete: () {
               context.read<GradeSheetRecordCubit>().deleteStudentRecord(

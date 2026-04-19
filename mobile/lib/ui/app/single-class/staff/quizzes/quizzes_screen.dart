@@ -123,7 +123,9 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                 onPressed: () async {
                   var result = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => CreateEditQuizScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => CreateEditQuizScreen(classId: widget.classId),
+                    ),
                   );
 
                   if (result == true && context.mounted) {
@@ -203,7 +205,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         var quiz = quizzes[index];
-        return QuizWidget(quiz: quiz, onRefresh: fetchQuizzes);
+        return QuizWidget(
+          quiz: quiz,
+          onRefresh: fetchQuizzes,
+          classId: widget.classId,
+        );
       },
     );
   }

@@ -156,7 +156,7 @@ class MoreScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 25),
-              const MoreOptionsList(),
+              MoreOptionsList(classId: classId),
               SizedBox(height: 15),
               InkWell(
                 onTap: logout,

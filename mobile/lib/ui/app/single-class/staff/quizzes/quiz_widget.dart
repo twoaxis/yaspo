@@ -3,10 +3,16 @@ import 'package:yaspo_mobile/model/quiz/quiz.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/quiz_details_screen.dart';
 
 class QuizWidget extends StatelessWidget {
-  const QuizWidget({super.key, required this.quiz, required this.onRefresh});
+  const QuizWidget({
+    super.key,
+    required this.quiz,
+    required this.onRefresh,
+    this.classId = 'single',
+  });
 
   final Quiz quiz;
   final VoidCallback onRefresh;
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +20,9 @@ class QuizWidget extends StatelessWidget {
       onTap: () async {
         var result = await Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => QuizDetailsScreen(quiz: quiz)),
+          MaterialPageRoute(
+            builder: (_) => QuizDetailsScreen(quiz: quiz, classId: classId),
+          ),
         );
         if (result == true) {
           onRefresh();

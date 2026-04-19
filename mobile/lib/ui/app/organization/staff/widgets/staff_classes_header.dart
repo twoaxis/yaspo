@@ -88,7 +88,8 @@ class StaffClassesHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (user?.permissions.contains(Permission.MANAGE_STAFF) ?? false)
+            if ((user?.permissions.contains(Permission.MANAGE_STAFF) ?? false) ||
+                (user?.permissions.contains(Permission.MANAGE_CLASSES) ?? false))
               IconButton(
                 onPressed: () => openAddClassModal(context),
                 icon: const Icon(Icons.add, size: 32),

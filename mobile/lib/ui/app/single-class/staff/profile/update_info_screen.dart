@@ -12,18 +12,25 @@ import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/educator_class_section.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/staff_permissions_section.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_form.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_header.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
-import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
-import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class UpdateInfoScreen extends StatefulWidget {
   final Student? student;
   final Staff? staff;
+  final String classId;
 
-  const UpdateInfoScreen({super.key, this.student, this.staff})
-    : assert(student != null || staff != null);
+  const UpdateInfoScreen({
+    super.key,
+    this.student,
+    this.staff,
+    this.classId = 'single',
+  }) : assert(student != null || staff != null);
 
   @override
   State<UpdateInfoScreen> createState() => _UpdateInfoScreenState();
@@ -64,8 +71,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
       var staff = widget.staff!;
       return nameController.text.trim() != staff.name ||
           emailController.text.trim() != staff.email ||
-          !setEquals(selectedPermissions, staff.permissions.toSet()) ||
-          !setEquals(selectedClassIds, staff.assignedClassIds.toSet());
+          !setEquals(selectedPermissions, staff.permissions.toSet());
     }
   }
 
@@ -84,7 +90,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
 
     if (!isStudent) {
       selectedPermissions = widget.staff!.permissions.toSet();
-      selectedClassIds.addAll(widget.staff!.assignedClassIds);
       fetchClasses();
     }
 
@@ -189,7 +194,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
               ? selectedPermissions.toList()
               : null,
           assignedClassIds:
-              !setEquals(selectedClassIds, staff.assignedClassIds.toSet())
+              selectedClassIds.isNotEmpty
               ? selectedClassIds.toList()
               : null,
         );
@@ -207,7 +212,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
           email: emailController.text.trim(),
           permissions: selectedPermissions.toList(),
           createdAt: staff.createdAt,
-          assignedClassIds: selectedClassIds.toList(),
         );
       }
 
@@ -270,33 +274,15 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    String headerName = isStudent ? widget.student!.name : widget.staff!.name;
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back,
-                      size: 25,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    isStudent ? widget.student!.name : widget.staff!.name,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
+              UpdateInfoHeader(name: headerName),
               const SizedBox(height: 30),
               Expanded(
                 child: Form(
@@ -305,136 +291,44 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ThemedInputField(
-                          controller: nameController,
-                          labelText: "Name",
-                          hintText: "Ahmed Helmy",
-                          textInputAction: TextInputAction.next,
-                          validator: (input) =>
-                              validateName(input, isSubmitted: nameSubmitted),
+                        UpdateInfoForm(
+                          nameController: nameController,
+                          emailController: emailController,
+                          nameSubmitted: nameSubmitted,
+                          emailSubmitted: emailSubmitted,
                         ),
-                        const SizedBox(height: 31),
-                        ThemedInputField(
-                          controller: emailController,
-                          labelText: "Email",
-                          hintText: "ahmedhelmy@twoaxis.org",
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.done,
-                          validator: (input) =>
-                              validateEmail(input, isSubmitted: emailSubmitted),
-                        ),
-                        if (!isStudent) ...[
-                          const SizedBox(height: 20),
-                          Divider(
-                            color: Theme.of(context).colorScheme.outline,
-                            height: 3,
-                            thickness: 2.5,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Staff Permissions',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          ...Permission.values.map((permission) {
-                            return CheckboxListTile(
-                              controlAffinity: ListTileControlAffinity.leading,
-                              checkColor: Theme.of(context).colorScheme.surface,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                permission.name
-                                    .replaceAll('_', ' ')
-                                    .toLowerCase()
-                                    .split(' ')
-                                    .map(
-                                      (e) =>
-                                          e[0].toUpperCase() + e.substring(1),
-                                    )
-                                    .join(' '),
-                                style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                ),
-                              ),
-                              value: selectedPermissions.contains(permission),
-                              onChanged: (v) {
-                                setState(() {
-                                  if (v!) {
-                                    selectedPermissions.add(permission);
-                                  } else {
-                                    selectedPermissions.remove(permission);
-                                    if (permission == Permission.EDUCATOR) {
-                                      selectedClassIds.clear();
-                                    }
+                        if (!isStudent)
+                          StaffPermissionsSection(
+                            selectedPermissions: selectedPermissions,
+                            onPermissionChanged: (permission, isSelected) {
+                              setState(() {
+                                if (isSelected) {
+                                  selectedPermissions.add(permission);
+                                } else {
+                                  selectedPermissions.remove(permission);
+                                  if (permission == Permission.EDUCATOR) {
+                                    selectedClassIds.clear();
                                   }
-                                });
-                              },
-                            );
-                          }),
-                          if (selectedPermissions.contains(Permission.EDUCATOR)) ...[
-                            const SizedBox(height: 20),
-                            Divider(
-                              color: Theme.of(context).colorScheme.outline,
-                              height: 3,
-                              thickness: 2.5,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              'Assign Classes',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                            ),
-                            if (loadingClasses)
-                              const Center(child: Padding(
-                                padding: EdgeInsets.all(16.0),
-                                child: CircularProgressIndicator(),
-                              ))
-                            else if (availableClasses.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16.0),
-                                child: Text(
-                                  "No classes available to assign.",
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              )
-                            else
-                              Column(
-                                children: availableClasses.map((cls) {
-                                  return CheckboxListTile(
-                                    controlAffinity: ListTileControlAffinity.leading,
-                                    checkColor: Theme.of(context).colorScheme.surface,
-                                    contentPadding: EdgeInsets.zero,
-                                    title: Text(
-                                      cls.name,
-                                      style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurface,
-                                      ),
-                                    ),
-                                    value: selectedClassIds.contains(cls.id),
-                                    onChanged: (v) {
-                                      setState(() {
-                                        if (v!) {
-                                          selectedClassIds.add(cls.id);
-                                        } else {
-                                          selectedClassIds.remove(cls.id);
-                                        }
-                                      });
-                                    },
-                                  );
-                                }).toList(),
-                              ),
-                          ],
-                        ],
+                                }
+                              });
+                            },
+                          ),
+                        if (!isStudent &&
+                            selectedPermissions.contains(Permission.EDUCATOR))
+                          EducatorClassSection(
+                            loadingClasses: loadingClasses,
+                            availableClasses: availableClasses,
+                            selectedClassIds: selectedClassIds,
+                            onClassChanged: (classId, isSelected) {
+                              setState(() {
+                                if (isSelected) {
+                                  selectedClassIds.add(classId);
+                                } else {
+                                  selectedClassIds.remove(classId);
+                                }
+                              });
+                            },
+                          ),
                       ],
                     ),
                   ),

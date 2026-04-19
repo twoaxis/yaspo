@@ -56,20 +56,20 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     if (!formKey.currentState!.validate()) return;
     setState(() => isSubmitting = true);
     try {
-      await GetIt.I<AnalyticsService>().trackEvent(
-        'add_student',
-        parameters: {
-          'status': 'success',
-          'auto_generated_password': autoGeneratePassword,
-          'sent_instructions': sendInstructions,
-        },
-      );
       var newStudent = await GetIt.I<StudentService>().addStudent(
         nameController.text.trim(),
         emailController.text.trim(),
         autoGeneratePassword,
         autoGeneratePassword ? null : passwordController.text.trim(),
         sendInstructions,
+      );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'add_student',
+        parameters: {
+          'status': 'success',
+          'auto_generated_password': autoGeneratePassword.toString(),
+          'sent_instructions': sendInstructions.toString(),
+        },
       );
 
       if (!mounted) return;
@@ -80,14 +80,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         duration: const Duration(seconds: 3),
         icon: Icons.check_circle_outline,
         iconColor: Theme.of(context).colorScheme.tertiary,
-        text: "Students added successfully",
+        text: "Student added successfully",
         onComplete: (_) {
-          Navigator.pop(context);
+          if (mounted) Navigator.pop(context);
         },
       );
     } on EmailAlreadyExist {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'add_students',
+        'add_student',
         parameters: {'status': 'failed', 'error': 'student_exists'},
       );
       if (mounted) {
@@ -100,10 +100,10 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           onComplete: (_) {},
         );
       }
-    } catch (_) {
+    } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'add_students',
-        parameters: {'status': 'failed', 'error': 'unknown_error'},
+        'add_student',
+        parameters: {'status': 'failed', 'error': "unknown_error"},
       );
       if (mounted) {
         showTimedModalNotice(
@@ -240,6 +240,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   onPressed: submitStudent,
                   enabled: !isSubmitting && isFormValid,
                 ),
+                SizedBox(height: 30),
               ],
             ),
           ),

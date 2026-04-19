@@ -20,6 +20,7 @@ class RecordWidget extends StatelessWidget {
     required this.onDelete,
     required this.students,
     required this.onUpdate,
+    this.classId = 'single',
   });
 
   final String sheetId;
@@ -27,6 +28,7 @@ class RecordWidget extends StatelessWidget {
   final VoidCallback onDelete;
   final void Function(GradeSheetRecord updatedRecord) onUpdate;
   final List<Student> students;
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +84,7 @@ class RecordWidget extends StatelessWidget {
                           record.id,
                           sheetId,
                           newGrade,
+                          classId,
                         );
                         await GetIt.I<AnalyticsService>().trackEvent(
                           'update_student_grade',
@@ -143,6 +146,7 @@ class RecordWidget extends StatelessWidget {
                         await GetIt.I<GradeSheetService>().deleteStudentRecord(
                           sheetId,
                           record.id,
+                          classId,
                         );
                         await GetIt.I<AnalyticsService>().trackEvent(
                           'delete_student_grade',

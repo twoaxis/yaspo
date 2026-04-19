@@ -15,14 +15,16 @@ import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 
 class RecordHeader extends StatelessWidget {
+  final GradeSheet gradeSheet;
+  final Function(bool newVisibility) onUpdatedVisibility;
+  final String classId;
+
   const RecordHeader({
     super.key,
     required this.gradeSheet,
     required this.onUpdatedVisibility,
+    this.classId = 'single',
   });
-
-  final GradeSheet gradeSheet;
-  final Function(bool newVisibility) onUpdatedVisibility;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,10 @@ class RecordHeader extends StatelessWidget {
               context,
               MaterialPageRoute(
                 builder: (_) =>
-                    ChooseStudentScreen(gradeSheetId: gradeSheet.id),
+                    ChooseStudentScreen(
+                      gradeSheetId: gradeSheet.id,
+                      classId: classId,
+                    ),
               ),
             );
           },
@@ -84,6 +89,7 @@ class RecordHeader extends StatelessWidget {
 
                 await GetIt.I<GradeSheetService>().deleteGradeSheet(
                   gradeSheet.id,
+                  classId,
                 );
                 await GetIt.I<AnalyticsService>().trackEvent(
                   'delete_grade_sheet',
@@ -133,6 +139,7 @@ class RecordHeader extends StatelessWidget {
                 await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
                   gradeSheet.id,
                   newVisibility,
+                  classId,
                 );
                 onUpdatedVisibility(newVisibility);
                 if (!context.mounted) return;

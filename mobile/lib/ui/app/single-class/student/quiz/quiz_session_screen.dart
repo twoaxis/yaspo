@@ -11,8 +11,13 @@ import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 
 class QuizSessionScreen extends StatefulWidget {
   final Quiz quiz;
+  final String classId;
 
-  const QuizSessionScreen({super.key, required this.quiz});
+  const QuizSessionScreen({
+    super.key,
+    required this.quiz,
+    this.classId = 'single',
+  });
 
   @override
   State<QuizSessionScreen> createState() => _QuizSessionScreenState();
@@ -34,7 +39,10 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
 
   Future<void> _startQuizSession() async {
     try {
-      var quizData = await GetIt.I<QuizService>().startQuiz(widget.quiz.id);
+      var quizData = await GetIt.I<QuizService>().startQuiz(
+        widget.quiz.id,
+        widget.classId,
+      );
       if (mounted) {
         setState(() {
           _sessionCubit = QuizSessionCubit(quizData);
@@ -88,6 +96,7 @@ $e''');
       var result = await GetIt.I<QuizService>().submitQuiz(
         widget.quiz.id,
         answers,
+        widget.classId,
       );
 
       await GetIt.I<AnalyticsService>().trackEvent(
@@ -103,6 +112,7 @@ $e''');
               quizId: widget.quiz.id,
               quizTitle: widget.quiz.title,
               initialResult: result,
+              classId: widget.classId,
             ),
           ),
         );

@@ -171,14 +171,22 @@ Please try again later.''');
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) =>
-              QuizResultScreen(quizId: quiz.id, quizTitle: quiz.title),
+          builder: (context) => QuizResultScreen(
+            quizId: quiz.id,
+            quizTitle: quiz.title,
+            classId: widget.classId,
+          ),
         ),
       );
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => QuizSessionScreen(quiz: quiz)),
+        MaterialPageRoute(
+          builder: (context) => QuizSessionScreen(
+            quiz: quiz,
+            classId: widget.classId,
+          ),
+        ),
       ).then((_) => fetchQuizzes());
     }
   }

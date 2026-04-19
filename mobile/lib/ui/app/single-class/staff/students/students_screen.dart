@@ -10,8 +10,7 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentsScreen extends StatefulWidget {
-  const StudentsScreen({super.key, this.classId = 'single'});
-  final String classId;
+  const StudentsScreen({super.key});
 
   @override
   State<StudentsScreen> createState() => _StudentsScreenState();
@@ -63,7 +62,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              const StudentsHeader(),
+              StudentsHeader(),
               const SizedBox(height: 16),
               Expanded(
                 child: RefreshIndicator(

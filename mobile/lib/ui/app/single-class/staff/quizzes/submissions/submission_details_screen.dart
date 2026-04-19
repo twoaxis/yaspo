@@ -12,10 +12,12 @@ class SubmissionDetailsScreen extends StatefulWidget {
     super.key,
     required this.quizId,
     required this.submissionId,
+    this.classId = 'single',
   });
 
   final String quizId;
   final String submissionId;
+  final String classId;
 
   @override
   State<SubmissionDetailsScreen> createState() =>
@@ -41,10 +43,14 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
     });
 
     try {
-      var quizData = await GetIt.I<QuizService>().getQuiz(widget.quizId);
+      var quizData = await GetIt.I<QuizService>().getQuiz(
+        widget.quizId,
+        widget.classId,
+      );
       var subData = await GetIt.I<QuizService>().getSubmission(
         widget.quizId,
         widget.submissionId,
+        widget.classId,
       );
       await GetIt.I<AnalyticsService>().trackEvent(
         'load_quiz_data',

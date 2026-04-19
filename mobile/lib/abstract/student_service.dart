@@ -1,28 +1,31 @@
+import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 
 abstract class StudentService {
-  Future<List<Student>> getStudents([String classId = 'single']);
+  Future<List<Student>> getStudents();
 
   Future<Student> addStudent(
     String name,
     String email,
     bool autoGenerate,
     String? password,
-    bool? sendInstructions, [
-    String classId = 'single',
-  ]);
+    bool? sendInstructions,
+  );
 
-  Future<void> deleteStudent(String id, [String classId = 'single']);
+  Future<void> deleteStudent(String id);
 
-  Future<void> updateStudentInfo(String id, String name, String email, [String classId = 'single']);
+  Future<void> updateStudentInfo(String id, String name, String email);
 
   Future<void> resetStudentPassword(
     String id,
     bool autoGenerate,
     String? password,
-    bool? sendInstructions, [
-    String classId = 'single',
-  ]);
+    bool? sendInstructions,
+  );
 
-  Future<Student> getStudentById(String id, [String classId = 'single']);
+  Future<Student> getStudentById(String id);
+
+  Future<List<ClassModel>> getStudentClasses(String studentId);
+
+  Future<void> assignClassesToStudent(String studentId, List<String> classIds);
 }

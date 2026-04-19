@@ -11,7 +11,8 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_screen.dart';
 
 class MoreOptionsList extends StatelessWidget {
-  const MoreOptionsList({super.key});
+  const MoreOptionsList({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -26,13 +27,13 @@ class MoreOptionsList extends StatelessWidget {
         "icon": Icons.list,
         "title": 'Quizzes',
         "permission": Permission.EDUCATOR,
-        "page": const QuizzesScreen(),
+        "page": QuizzesScreen(classId: classId),
       },
       {
         "icon": Icons.file_copy_outlined,
         "title": 'Grade Sheets',
         "permission": Permission.EDUCATOR,
-        "page": GradeSheets(),
+        "page": GradeSheets(classId: classId),
       },
       {
         "icon": Icons.shield,
@@ -44,7 +45,7 @@ class MoreOptionsList extends StatelessWidget {
         "icon": Icons.settings,
         "title": "Class Settings",
         "permission": null,
-        "page": ClassSettingsScreen(),
+        "page": ClassSettingsScreen(classId: classId),
       },
     ];
 
@@ -60,22 +61,20 @@ class MoreOptionsList extends StatelessWidget {
         builder: (context, user) {
           if (user == null) return const SizedBox.shrink();
 
-          var filteredOptions =
-              optionsData.where((option) {
-                Permission? permission = option['permission'];
-                if (permission == null) return true;
-                return user.permissions.contains(permission);
-              }).toList();
+          var filteredOptions = optionsData.where((option) {
+            Permission? permission = option['permission'];
+            if (permission == null) return true;
+            return user.permissions.contains(permission);
+          }).toList();
 
           return ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: filteredOptions.length,
-            separatorBuilder:
-                (context, index) => Divider(
-                  color: Theme.of(context).colorScheme.outline,
-                  height: 2,
-                ),
+            separatorBuilder: (context, index) => Divider(
+              color: Theme.of(context).colorScheme.outline,
+              height: 2,
+            ),
             itemBuilder: (context, index) {
               var option = filteredOptions[index];
 

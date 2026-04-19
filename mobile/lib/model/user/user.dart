@@ -9,6 +9,7 @@ class User {
   final UserType type;
   final String id;
   final List<Permission> permissions;
+  final List<String> assignedClassIds;
 
   User({
     required this.tenant,
@@ -17,6 +18,7 @@ class User {
     required this.type,
     required this.id,
     required this.permissions,
+    this.assignedClassIds = const [],
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -37,6 +39,10 @@ class User {
             return Permission.values.where((e) => e.name.toUpperCase() == pStr).firstOrNull;
           }).whereType<Permission>().toList() ??
           [],
+      assignedClassIds: (json['assigned_classes'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
     );
   }
 
@@ -48,6 +54,7 @@ class User {
       'sub': id,
       'type': type.name,
       'permissions': permissions.map((p) => p.name).toList(),
+      'assigned_classes': assignedClassIds,
     };
   }
 }

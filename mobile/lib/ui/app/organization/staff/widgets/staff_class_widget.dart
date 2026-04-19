@@ -19,11 +19,13 @@ class StaffClassWidget extends StatelessWidget {
     required this.cls,
     required this.onDeleted,
     required this.onUpdated,
+    this.isAssigned = false,
   });
 
   final ClassModel cls;
   final VoidCallback onDeleted;
   final Function(ClassModel updatedCls) onUpdated;
+  final bool isAssigned;
 
   Future<void> _updateClass(BuildContext context) async {
     var controller = TextEditingController(text: cls.name);
@@ -156,7 +158,15 @@ class StaffClassWidget extends StatelessWidget {
         ),
         trailing: BlocBuilder<UserCubit, User?>(
           builder: (context, user) {
-            if (user?.permissions.contains(Permission.MANAGE_STAFF) ?? false) {
+            bool isSuperAdmin =
+                user?.permissions.contains(Permission.MANAGE_STAFF) ?? false;
+            bool isManager =
+                user?.permissions.contains(Permission.MANAGE_CLASSES) ?? false;
+            bool isEducator =
+                user?.permissions.contains(Permission.EDUCATOR) ?? false;
+
+            // Show options (Edit/Delete) if Super Admin, Manager, or assigned Educator
+            if (isSuperAdmin || isManager || (isEducator && isAssigned)) {
               return OptionsItem(
                 iconKey: Key("${cls.id}-options"),
                 options: [
@@ -175,17 +185,42 @@ class StaffClassWidget extends StatelessWidget {
                 ],
               );
             }
+
+            // Show lock icon if not assigned and not a super admin
+            if (!isAssigned && !isSuperAdmin) {
+              return Icon(
+                Icons.lock_outline,
+                color: Theme.of(context).colorScheme.outline,
+                size: 20,
+              );
+            }
+
             return const Icon(Icons.chevron_right);
           },
         ),
         onTap: () {
+          var user = context.read<UserCubit>().state;
+          bool isSuperAdmin =
+              user?.permissions.contains(Permission.MANAGE_STAFF) ?? false;
+
+          // Block entry if not assigned and not a super admin
+          if (!isAssigned && !isSuperAdmin) {
+            showTimedModalNotice(
+              context: context,
+              text: 'You are not assigned to this class.',
+              icon: Icons.lock_outline,
+              iconColor: Theme.of(context).colorScheme.error,
+              duration: const Duration(seconds: 2),
+              onComplete: (_) {},
+            );
+            return;
+          }
+
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => StaffAppHost(
-                classId: cls.id,
-                className: cls.name,
-              ),
+              builder: (_) =>
+                  StaffAppHost(classId: cls.id, className: cls.name),
             ),
           );
         },

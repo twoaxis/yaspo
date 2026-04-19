@@ -46,7 +46,7 @@ class RemoteGradeSheetService extends GradeSheetService {
   ]) async {
     try {
       var response = await authenticatedDio.delete(
-        "/grade-sheets/$gradeSheetId",
+        "/classes/$classId/grade-sheets/$gradeSheetId",
       );
       if (response.statusCode == 204) {
         return;
@@ -90,7 +90,7 @@ class RemoteGradeSheetService extends GradeSheetService {
     String classId = 'single',
   ]) async {
     try {
-      var response = await authenticatedDio.get('/grade-sheets/$gradeSheetId');
+      var response = await authenticatedDio.get('/classes/$classId/grade-sheets/$gradeSheetId');
       if (response.statusCode == 200) {
         return (response.data as List)
             .map((e) => GradeSheetRecord.fromJson(e))
@@ -145,7 +145,7 @@ class RemoteGradeSheetService extends GradeSheetService {
   ]) async {
     try {
       var response = await authenticatedDio.delete(
-        '/grade-sheets/$gradeSheetId/records/$studentRecordId',
+        '/classes/$classId/grade-sheets/$gradeSheetId/records/$studentRecordId',
       );
       if (response.statusCode == 204) {
         return;
@@ -168,7 +168,7 @@ class RemoteGradeSheetService extends GradeSheetService {
   ]) async {
     try {
       var response = await authenticatedDio.patch(
-        '/grade-sheets/$gradeSheetId/records/$studentRecordId',
+        '/classes/$classId/grade-sheets/$gradeSheetId/records/$studentRecordId',
         data: {"grade": grade},
       );
       if (response.statusCode == 200) {
