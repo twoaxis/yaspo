@@ -90,7 +90,7 @@ export default function StudentsPage() {
 					<TitleContainer>
 						<h2>Students ({students?.length || 0})</h2>
 						{hasPermission("MANAGE_STUDENTS") && (
-							<AddButton onClick={() => setShowModal(true)}>
+							<AddButton aria-label="Add Student" onClick={() => setShowModal(true)}>
 								<FontAwesomeIcon icon={faAdd} />
 							</AddButton>
 						)}
@@ -168,7 +168,7 @@ export default function StudentsPage() {
 								>
 									Reset Password
 								</ResetBtn>
-								<DeleteBtn onClick={() => setShowAlert(true)}>
+								<DeleteBtn aria-label="Delete Student" onClick={() => setShowAlert(true)}>
 									<FontAwesomeIcon icon={faTrashAlt} />
 								</DeleteBtn>
 							</ActionButtonsGroup>

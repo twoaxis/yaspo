@@ -96,7 +96,7 @@ export default function StaffPage() {
 					<TitleContainer>
 						<h2>Staff ({staff?.length || 0})</h2>
 						{hasPermission("MANAGE_STAFF") && (
-							<AddButton onClick={() => setShowModal(true)}>
+							<AddButton aria-label="Add Staff" onClick={() => setShowModal(true)}>
 								<FontAwesomeIcon icon={faAdd} />
 							</AddButton>
 						)}
@@ -191,6 +191,7 @@ export default function StaffPage() {
 								Reset Password
 							</ResetBtn>
 							<DeleteBtn
+								aria-label="Delete Staff"
 								onClick={() => setShowAlert(true)}
 								disabled={isSelf || !hasPermission("MANAGE_STAFF")}
 							>
