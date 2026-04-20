@@ -5,6 +5,7 @@ import {
 	Outlet,
 	RouterProvider,
 } from "react-router-dom";
+import { setSentryUser } from "./lib/sentry";
 import PageViewTracker from "./lib/PageViewTracker";
 import { decodeToken } from "./util/token.util";
 import Announcements from "./ui/app/single-class/staff/announcements/AnnouncementsPage";
@@ -117,6 +118,10 @@ export default function App() {
 			setLoading(false);
 		}
 	}, []);
+
+	useEffect(() => {
+		setSentryUser(user);
+	}, [user]);
 
 	const RootLayout = () => <><PageViewTracker /><Outlet /></>;
 

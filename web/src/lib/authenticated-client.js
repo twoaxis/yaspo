@@ -1,5 +1,6 @@
 import axios from "axios";
 import { logOut } from "../util/auth.util";
+import { captureException } from "./sentry";
 
 const authenticatedAxios = axios.create({
 	baseURL: import.meta.env.VITE_API,
@@ -83,7 +84,15 @@ authenticatedAxios.interceptors.response.use(response => response, async (error)
 		}
 	}
 
+	if (error.response?.status !== 401) {
+		captureException(error, {
+			url: error.config?.url,
+			method: error.config?.method,
+			status: error.response?.status,
+			data: error.response?.data,
+		});
+	}
+
 	return Promise.reject(error);
 });
-
 export default authenticatedAxios;
