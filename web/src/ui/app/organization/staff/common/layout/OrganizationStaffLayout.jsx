@@ -38,6 +38,7 @@ const navItems = [
 ];
 
 function filterNav(items, permissions) {
+	permissions = permissions || [];
 	return items.filter(item => {
 		if (!item.permissions) return true;
 		return item.permissions.some(p =>
