@@ -12,7 +12,6 @@ abstract class StaffService {
     String? password,
     bool? sendInstructions, {
     List<Permission>? permissions,
-    List<String>? assignedClassIds,
   });
 
   Future<void> deleteStaff(String id);
@@ -22,7 +21,6 @@ abstract class StaffService {
     String? name,
     String? email,
     List<Permission>? permissions,
-    List<String>? assignedClassIds,
   });
 
   Future<void> resetStaffPassword(

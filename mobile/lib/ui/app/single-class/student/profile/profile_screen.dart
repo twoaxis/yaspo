@@ -1,11 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
+import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  List<ClassModel> _classes = [];
+  bool _loadingClasses = false;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _fetchClassesInfo();
+      _initialized = true;
+    }
+  }
+
+  Future<void> _fetchClassesInfo() async {
+    var user = context.read<UserCubit>().state;
+    if (user?.tenant?.type != TenantType.ORGANIZATION) return;
+
+    setState(() => _loadingClasses = true);
+    try {
+      var classes = await GetIt.I<UserService>().getMyClasses();
+      if (mounted) {
+        setState(() {
+          _classes = classes;
+          _loadingClasses = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingClasses = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +62,9 @@ class ProfileScreen extends StatelessWidget {
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
+
+                bool isOrganization =
+                    user.tenant?.type == TenantType.ORGANIZATION;
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -69,7 +112,7 @@ class ProfileScreen extends StatelessWidget {
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-                    if (user.tenant != null) ...[
+                    if (isOrganization) ...[
                       const SizedBox(height: 32),
                       Align(
                         alignment: Alignment.centerLeft,
@@ -126,6 +169,102 @@ class ProfileScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ],
+                    if (isOrganization) ...[
+                      const SizedBox(height: 24),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "My Classes (${_classes.length})",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (_loadingClasses && _classes.isEmpty)
+                        const SizedBox(
+                          height: 100,
+                          child: Center(
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          ),
+                        )
+                      else if (_classes.isEmpty)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "You are not enrolled in any classes yet.",
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                              fontSize: 14,
+                            ),
+                          ),
+                        )
+                      else
+                        ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: _classes.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            var cls = _classes[index];
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outline
+                                      .withValues(alpha: 0.1),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary
+                                          .withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Icon(
+                                      Icons.school_outlined,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Text(
+                                      cls.name,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                     ],
                     const SizedBox(height: 24),
                   ],

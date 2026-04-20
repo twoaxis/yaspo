@@ -53,8 +53,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     passwordController.addListener(() => setState(() {}));
   }
 
-
-
   Future<void> submitStaff() async {
     setState(() => emailSubmitted = true);
     if (!formKey.currentState!.validate()) return;
@@ -71,8 +69,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
       return;
     }
 
-
-
     setState(() => isSubmitting = true);
     try {
       var newStaff = await GetIt.I<StaffService>().addStaff(
@@ -82,7 +78,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         autoGeneratePassword ? null : passwordController.text.trim(),
         sendInstructions,
         permissions: selectedPermissions.toList(),
-        assignedClassIds: [],
       );
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_staff',
