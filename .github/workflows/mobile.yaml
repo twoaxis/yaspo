@@ -59,52 +59,35 @@ jobs:
         working-directory: ./mobile/
 
 
-  # build-apk:
-  #   name: Build APK
-  #   runs-on: ubuntu-latest
+  build-apk:
+    name: Build APK
+    runs-on: ubuntu-latest
 
-  #   steps:
-  #     - name: Checkout Repository
-  #       uses: actions/checkout@v4
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-  #     - name: Setup Flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
-  #     - name: Accept Licenses
-  #       run: |
-  #         yes | sdkmanager --licenses
+      - name: Accept Licenses
+        run: |
+          yes | sdkmanager --licenses
 
-  #     - name: Install Dependencies
-  #       run: flutter pub get
-  #       working-directory: ./mobile/educators
+      - name: Install Dependencies
+        run: flutter pub get
+        working-directory: ./mobile/
 
-  #     - name: Build APK
-  #       run: flutter build apk --release
-  #       working-directory: ./mobile/educators
+      - name: Build APK
+        run: flutter build apk --release
+        working-directory: ./mobile/
 
-  # build-aab:
-  #   name: Build App Bundle
-  #   runs-on: ubuntu-latest
-
-  #   steps:
-  #     - name: Checkout Repository
-  #       uses: actions/checkout@v4
-
-  #     - name: Setup Flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
-  #     - name: Accept Licenses
-  #       run: |
-  #         yes | sdkmanager --licenses
-
-
-  #     - name: Install Dependencies
-  #       run: flutter pub get
-  #       working-directory: ./mobile/educators
-        
-  #     - name: Build App Bundle
-  #       run: flutter build appbundle
-  #       working-directory: ./mobile/educators
+      - name: Deploy to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{secrets.ANDROID_FIREBASE_APP_ID}}
+          serviceCredentialsFileContent: ${{secrets.SERVICE_ACCOUNT_KEY}}
+          groups: testers
+          file: build/app/outputs/flutter-apk/app-release.apk
