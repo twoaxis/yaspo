@@ -6,10 +6,13 @@ import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/staff_permissions_section.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_form.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_header.dart';
@@ -92,8 +95,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
     });
   }
 
-
-
   Future<void> updateInfo() async {
     setState(() {
       emailSubmitted = true;
@@ -160,7 +161,9 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
           'update_staff_info',
           parameters: {
             'status': 'success',
-            'is_educator': selectedPermissions.contains(Permission.EDUCATOR).toString(),
+            'is_educator': selectedPermissions
+                .contains(Permission.EDUCATOR)
+                .toString(),
             'class_count': selectedClassIds.length,
           },
         );
@@ -171,6 +174,19 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
           permissions: selectedPermissions.toList(),
           createdAt: staff.createdAt,
         );
+
+        if (mounted && staff.id == context.read<UserCubit>().state?.id) {
+          context.read<UserCubit>().setUserModel(
+            User(
+              tenant: context.read<UserCubit>().state?.tenant,
+              name: nameController.text.trim(),
+              email: emailController.text.trim(),
+              type: UserType.STAFF,
+              id: staff.id,
+              permissions: selectedPermissions.toList(),
+            ),
+          );
+        }
       }
 
       if (!mounted) return;
@@ -271,7 +287,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
                               });
                             },
                           ),
-
                       ],
                     ),
                   ),

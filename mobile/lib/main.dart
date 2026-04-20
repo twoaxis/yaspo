@@ -122,37 +122,20 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-    if (refreshToken == null) {
-      setState(() {
-        isLoading = false;
-      });
-
-      return;
-    }
-
     try {
-      var response = await GetIt.I<AuthService>().refresh(refreshToken);
-
-      await GetIt.I<TokenStorageService>().setTokens(
-        response.accessToken,
-        response.refreshToken,
-      );
-
       if (mounted) {
-        context.read<UserCubit>().setUserModel(
-          TokenUtil.decodeToken(response.accessToken),
-        );
+        await context.read<UserCubit>().refreshSession();
       }
     } on InvalidCredentialException {
       await GetIt.I<TokenStorageService>().clearTokens();
-
       if (mounted) context.read<UserCubit>().setUserModel(null);
     } catch (_) {
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 

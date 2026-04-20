@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
@@ -82,24 +83,25 @@ class ProfileManagementActions extends StatelessWidget {
                 ),
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
+            style:
+                ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outline,
+                      width: 2,
+                    ),
+                  ),
+                  minimumSize: const Size(385, 50),
+                ).copyWith(
+                  overlayColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.pressed)) {
+                      return Theme.of(context).colorScheme.surface.withAlpha(0);
+                    }
+                    return null;
+                  }),
                 ),
-              ),
-              minimumSize: const Size(385, 50),
-            ).copyWith(
-              overlayColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.pressed)) {
-                  return Theme.of(context).colorScheme.surface.withAlpha(0);
-                }
-                return null;
-              }),
-            ),
             child: Text(
               "Reset Password",
               style: TextStyle(
@@ -112,7 +114,10 @@ class ProfileManagementActions extends StatelessWidget {
           const SizedBox(height: 15),
         ],
         if (context.read<UserCubit>().state?.tenant?.type ==
-            TenantType.ORGANIZATION) ...[
+                TenantType.ORGANIZATION &&
+            (isStudent ||
+                (staff?.permissions.contains(Permission.EDUCATOR) ??
+                    false))) ...[
           ElevatedButton(
             onPressed: () => _showAssignClassesDialog(context),
             style: ElevatedButton.styleFrom(
@@ -147,10 +152,14 @@ class ProfileManagementActions extends StatelessWidget {
 
       List<String> currentAssignedIds;
       if (isStudent) {
-        var studentClasses = await GetIt.I<StudentService>().getStudentClasses(student!.id);
+        var studentClasses = await GetIt.I<StudentService>().getStudentClasses(
+          student!.id,
+        );
         currentAssignedIds = studentClasses.map((c) => c.id).toList();
       } else {
-        var staffClasses = await GetIt.I<StaffService>().getStaffClasses(staff!.id);
+        var staffClasses = await GetIt.I<StaffService>().getStaffClasses(
+          staff!.id,
+        );
         currentAssignedIds = staffClasses.map((c) => c.id).toList();
       }
 
@@ -166,7 +175,10 @@ class ProfileManagementActions extends StatelessWidget {
 
       if (selectedIds != null) {
         if (isStudent) {
-          await GetIt.I<StudentService>().assignClassesToStudent(student!.id, selectedIds);
+          await GetIt.I<StudentService>().assignClassesToStudent(
+            student!.id,
+            selectedIds,
+          );
         } else {
           await GetIt.I<StaffService>().assignClasses(staff!.id, selectedIds);
         }
@@ -288,7 +300,8 @@ class _ClassSelectionDialogState extends State<_ClassSelectionDialog> {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: widget.allClasses.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     var cls = widget.allClasses[index];
                     var isSelected = _selectedIds.contains(cls.id);
@@ -305,16 +318,23 @@ class _ClassSelectionDialogState extends State<_ClassSelectionDialog> {
                       borderRadius: BorderRadius.circular(16),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? Theme.of(context).colorScheme.primary.withAlpha(12)
+                              ? Theme.of(
+                                  context,
+                                ).colorScheme.primary.withAlpha(12)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: isSelected
                                 ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.outline.withAlpha(51),
+                                : Theme.of(
+                                    context,
+                                  ).colorScheme.outline.withAlpha(51),
                             width: isSelected ? 1.5 : 1,
                           ),
                         ),
@@ -325,7 +345,9 @@ class _ClassSelectionDialogState extends State<_ClassSelectionDialog> {
                                 cls.name,
                                 style: TextStyle(
                                   fontSize: 16,
-                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
                                   color: isSelected
                                       ? Theme.of(context).colorScheme.primary
                                       : Theme.of(context).colorScheme.onSurface,
@@ -343,13 +365,17 @@ class _ClassSelectionDialogState extends State<_ClassSelectionDialog> {
                                 border: Border.all(
                                   color: isSelected
                                       ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context).colorScheme.outline.withAlpha(76),
+                                      : Theme.of(
+                                          context,
+                                        ).colorScheme.outline.withAlpha(76),
                                   width: 1.5,
                                 ),
                               ),
                               child: Icon(
                                 Icons.check,
-                                color: isSelected ? Colors.white : Colors.transparent,
+                                color: isSelected
+                                    ? Colors.white
+                                    : Colors.transparent,
                                 size: 14,
                               ),
                             ),
@@ -369,7 +395,9 @@ class _ClassSelectionDialogState extends State<_ClassSelectionDialog> {
                     onPressed: () => Navigator.pop(context),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(100),
+                      ),
                     ),
                     child: Text(
                       'Cancel',
@@ -390,7 +418,9 @@ class _ClassSelectionDialogState extends State<_ClassSelectionDialog> {
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(100),
+                      ),
                     ),
                     child: const Text(
                       'Apply',

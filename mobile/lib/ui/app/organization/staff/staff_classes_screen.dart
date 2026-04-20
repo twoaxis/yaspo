@@ -1,14 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
+import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/cubit/class/class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_class_widget.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_classes_header.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -35,6 +38,7 @@ class _StaffClassesView extends StatefulWidget {
 class _StaffClassesViewState extends State<_StaffClassesView> {
   bool loading = true;
   bool error = false;
+  bool _isFetching = false;
 
   @override
   void initState() {
@@ -43,7 +47,9 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
   }
 
   Future<void> fetchClasses() async {
-    if (!mounted) return;
+    if (!mounted || _isFetching) return;
+    
+    _isFetching = true;
     setState(() {
       loading = true;
       error = false;
@@ -53,7 +59,7 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
       var classService = GetIt.I<ClassService>();
       var staffService = GetIt.I<StaffService>();
       var userCubit = context.read<UserCubit>();
-      var assignmentCubit = context.read<AssignedClassCubit>();
+      var assignedCubit = context.read<AssignedClassCubit>();
       var user = userCubit.state;
 
       if (user == null) {
@@ -66,7 +72,12 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
         return;
       }
 
-      var userId = user.id;
+      try {
+        await userCubit.refreshSession();
+        user = userCubit.state;
+      } catch (_) {}
+
+      var userId = user!.id;
       var permissions = user.permissions;
 
       List<ClassModel> assignedClasses = [];
@@ -74,14 +85,14 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
         assignedClasses = await staffService.getStaffClasses(userId);
       } catch (_) {
         try {
-          assignedClasses = await classService.getMyClasses();
+          assignedClasses = await GetIt.I<UserService>().getMyClasses();
         } catch (_) {
           assignedClasses = [];
         }
       }
 
       if (mounted) {
-        assignmentCubit.setAssignedClasses(assignedClasses.map((c) => c.id));
+        assignedCubit.setAssignedClasses(assignedClasses.map((c) => c.id));
       }
 
       List<ClassModel> data = [];
@@ -118,34 +129,55 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
           loading = false;
         });
       }
+    } finally {
+      _isFetching = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AssignedClassCubit, Set<String>>(
-      listener: (context, assignedIds) {
-        // Automatically refresh when assignments change globally
-        if (mounted) fetchClasses();
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AssignedClassCubit, Set<String>>(
+          listenWhen: (previous, current) => !setEquals(previous, current),
+          listener: (context, assignedIds) {
+            if (mounted) fetchClasses();
+          },
+        ),
+        BlocListener<UserCubit, User?>(
+          listenWhen: (previous, current) =>
+              !listEquals(previous?.permissions, current?.permissions),
+          listener: (context, user) {
+            if (mounted) fetchClasses();
+          },
+        ),
+      ],
       child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
-            child: Column(
-              children: [
-                StaffClassesHeader(onClassCreated: fetchClasses),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: fetchClasses,
-                    color: Theme.of(context).colorScheme.primary,
-                    backgroundColor: Theme.of(context).colorScheme.surface,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: fullscreenSpacing,
+                ),
+                child: StaffClassesHeader(onClassCreated: fetchClasses),
+              ),
+              const SizedBox(height: 24),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: fetchClasses,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: fullscreenSpacing,
+                    ),
                     child: _buildContent(),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

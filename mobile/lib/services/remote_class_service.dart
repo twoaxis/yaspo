@@ -14,16 +14,6 @@ class RemoteClassService extends ClassService {
   }
 
   @override
-  Future<List<ClassModel>> getMyClasses() async {
-    var response = await authenticatedDio.get('/users/me/classes');
-    if (response.statusCode == 200) {
-      List<dynamic> data = response.data;
-      return data.map((e) => ClassModel.fromJson(e)).toList();
-    }
-    throw Exception('Failed to fetch my classes');
-  }
-
-  @override
   Future<void> createClass(String name) async {
     var response = await authenticatedDio.post(
       '/classes',

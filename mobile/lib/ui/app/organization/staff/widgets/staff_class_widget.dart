@@ -140,87 +140,128 @@ class StaffClassWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        title: Text(
-          cls.name,
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        trailing: BlocBuilder<UserCubit, User?>(
-          builder: (context, user) {
-            bool isManager =
-                user?.permissions.contains(Permission.MANAGE_CLASSES) ?? false;
-            bool isEducator =
-                user?.permissions.contains(Permission.EDUCATOR) ?? false;
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            var user = context.read<UserCubit>().state;
+            var isEducator = user?.permissions.contains(Permission.EDUCATOR) ?? false;
 
-            bool canManage = isManager || (isEducator && isAssigned);
-            bool isLocked = !isAssigned;
+            if (!isEducator || !isAssigned) {
+              showTimedModalNotice(
+                context: context,
+                text: !isEducator
+                    ? 'Educator permission required.'
+                    : 'You are not assigned to this class.',
+                icon: Icons.lock_outline,
+                iconColor: Theme.of(context).colorScheme.error,
+                duration: const Duration(seconds: 2),
+                onComplete: (_) {},
+              );
+              return;
+            }
 
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isLocked)
-                  Icon(
-                    Icons.lock_outline,
-                    color: Theme.of(context).colorScheme.outline,
-                    size: 20,
-                  ),
-                if (canManage) ...[
-                  if (isLocked) const SizedBox(width: 8),
-                  OptionsItem(
-                    iconKey: Key("${cls.id}-options"),
-                    options: [
-                      OptionTile(
-                        optionKey: Key("${cls.id}-update"),
-                        label: 'Update Class',
-                        icon: Icons.edit_outlined,
-                        onTap: () => _updateClass(context),
-                      ),
-                      OptionTile(
-                        optionKey: Key("${cls.id}-delete"),
-                        label: 'Delete Class',
-                        icon: Icons.delete,
-                        onTap: () => _deleteClass(context),
-                      ),
-                    ],
-                  ),
-                ] else if (!isLocked)
-                  const Icon(Icons.chevron_right),
-              ],
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    StaffAppHost(classId: cls.id, className: cls.name),
+              ),
             );
           },
-        ),
-        onTap: () {
-          if (!isAssigned) {
-            showTimedModalNotice(
-              context: context,
-              text: 'You are not assigned to this class.',
-              icon: Icons.lock_outline,
-              iconColor: Theme.of(context).colorScheme.error,
-              duration: const Duration(seconds: 2),
-              onComplete: (_) {},
-            );
-            return;
-          }
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.school_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    cls.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ),
+                BlocBuilder<UserCubit, User?>(
+                  builder: (context, user) {
+                    bool isManager =
+                        user?.permissions.contains(Permission.MANAGE_CLASSES) ??
+                        false;
+                    bool isEducator =
+                        user?.permissions.contains(Permission.EDUCATOR) ??
+                        false;
 
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) =>
-                  StaffAppHost(classId: cls.id, className: cls.name),
+                    bool isLocked = !isAssigned || !isEducator;
+
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isLocked)
+                          Icon(
+                            Icons.lock_outline,
+                            color: Theme.of(context).colorScheme.outline,
+                            size: 20,
+                          ),
+                        if (isManager) ...[
+                          if (isLocked) const SizedBox(width: 8),
+                          OptionsItem(
+                            iconKey: Key("${cls.id}-options"),
+                            options: [
+                              OptionTile(
+                                optionKey: Key("${cls.id}-update"),
+                                label: 'Update Class',
+                                icon: Icons.edit_outlined,
+                                onTap: () => _updateClass(context),
+                              ),
+                              OptionTile(
+                                optionKey: Key("${cls.id}-delete"),
+                                label: 'Delete Class',
+                                icon: Icons.delete,
+                                onTap: () => _deleteClass(context),
+                              ),
+                            ],
+                          ),
+                        ] else if (!isLocked)
+                          Icon(
+                            Icons.chevron_right,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.3),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
