@@ -44,10 +44,10 @@ import 'package:yaspo_mobile/services/remote_class_service.dart';
 import 'package:yaspo_mobile/services/local_credential_manager_service.dart';
 import 'package:yaspo_mobile/services/remote_user_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/student_organization_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/staff_classes_screen.dart';
-import 'package:yaspo_mobile/ui/app/organization/student/student_classes_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
 import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
@@ -161,8 +161,8 @@ class _MyAppState extends State<MyApp> {
 
                 if (user.tenant?.type == TenantType.ORGANIZATION) {
                   return switch (user.type) {
-                    UserType.STAFF => const StaffClassesScreen(),
-                    UserType.STUDENT => const StudentClassesScreen(),
+                    UserType.STAFF => const StaffOrganizationHost(),
+                    UserType.STUDENT => const StudentOrganizationHost(),
                   };
                 }
 

@@ -12,30 +12,18 @@ import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_class_widget.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/widgets/staff_classes_header.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/classes/staff_class_widget.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/classes/staff_classes_header.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class StaffClassesScreen extends StatelessWidget {
-  const StaffClassesScreen({super.key});
+class StaffClassesView extends StatefulWidget {
+  const StaffClassesView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ClassCubit(),
-      child: const _StaffClassesView(),
-    );
-  }
+  State<StaffClassesView> createState() => _StaffClassesViewState();
 }
 
-class _StaffClassesView extends StatefulWidget {
-  const _StaffClassesView();
-
-  @override
-  State<_StaffClassesView> createState() => _StaffClassesViewState();
-}
-
-class _StaffClassesViewState extends State<_StaffClassesView> {
+class _StaffClassesViewState extends State<StaffClassesView> {
   bool loading = true;
   bool error = false;
   bool _isFetching = false;
@@ -152,33 +140,30 @@ class _StaffClassesViewState extends State<_StaffClassesView> {
           },
         ),
       ],
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: fullscreenSpacing,
-                ),
-                child: StaffClassesHeader(onClassCreated: fetchClasses),
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: fullscreenSpacing,
               ),
-              const SizedBox(height: 24),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: fetchClasses,
-                  color: Theme.of(context).colorScheme.primary,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: fullscreenSpacing,
-                    ),
-                    child: _buildContent(),
+              child: StaffClassesHeader(onClassCreated: fetchClasses),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: fetchClasses,
+                color: Theme.of(context).colorScheme.primary,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: fullscreenSpacing,
                   ),
+                  child: _buildContent(),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

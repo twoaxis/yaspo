@@ -1,37 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/cubit/class/class_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/organization/student/widgets/student_class_widget.dart';
-import 'package:yaspo_mobile/ui/app/organization/student/widgets/student_classes_header.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/classes/student_class_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class StudentClassesScreen extends StatelessWidget {
-  const StudentClassesScreen({super.key});
+class StudentClassesView extends StatefulWidget {
+  const StudentClassesView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ClassCubit(),
-      child: const _StudentClassesView(),
-    );
-  }
+  State<StudentClassesView> createState() => _StudentClassesViewState();
 }
 
-class _StudentClassesView extends StatefulWidget {
-  const _StudentClassesView();
-
-  @override
-  State<_StudentClassesView> createState() => _StudentClassesViewState();
-}
-
-class _StudentClassesViewState extends State<_StudentClassesView> {
+class _StudentClassesViewState extends State<StudentClassesView> {
   bool loading = true;
   bool error = false;
 
@@ -81,6 +68,7 @@ class _StudentClassesViewState extends State<_StudentClassesView> {
 
   @override
   Widget build(BuildContext context) {
+    var user = context.watch<UserCubit>().state;
     return MultiBlocListener(
       listeners: [
         BlocListener<AssignedClassCubit, Set<String>>(
@@ -94,27 +82,34 @@ class _StudentClassesViewState extends State<_StudentClassesView> {
           },
         ),
       ],
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-        body: SafeArea(
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: fullscreenSpacing),
-                child: StudentClassesHeader(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      user?.tenant?.name ?? 'Classes',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: fetchClasses,
                   color: Theme.of(context).colorScheme.primary,
                   backgroundColor: Theme.of(context).colorScheme.surface,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: fullscreenSpacing,
-                    ),
-                    child: _buildContent(),
-                  ),
+                  child: _buildContent(),
                 ),
               ),
             ],

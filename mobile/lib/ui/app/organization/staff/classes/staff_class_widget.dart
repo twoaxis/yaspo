@@ -141,9 +141,10 @@ class StaffClassWidget extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+          color: Theme.of(context).colorScheme.outline,
+          width: 1,
         ),
       ),
       child: Material(
@@ -151,7 +152,8 @@ class StaffClassWidget extends StatelessWidget {
         child: InkWell(
           onTap: () {
             var user = context.read<UserCubit>().state;
-            var isEducator = user?.permissions.contains(Permission.EDUCATOR) ?? false;
+            var isEducator =
+                user?.permissions.contains(Permission.EDUCATOR) ?? false;
 
             if (!isEducator || !isAssigned) {
               showTimedModalNotice(
@@ -175,36 +177,19 @@ class StaffClassWidget extends StatelessWidget {
               ),
             );
           },
-          borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.school_outlined,
-                    color: Theme.of(context).colorScheme.primary,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 16),
                 Expanded(
                   child: Text(
                     cls.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 17,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
-                      letterSpacing: -0.3,
                     ),
                   ),
                 ),
@@ -237,13 +222,19 @@ class StaffClassWidget extends StatelessWidget {
                                 optionKey: Key("${cls.id}-update"),
                                 label: 'Update Class',
                                 icon: Icons.edit_outlined,
-                                onTap: () => _updateClass(context),
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                  _updateClass(context);
+                                },
                               ),
                               OptionTile(
                                 optionKey: Key("${cls.id}-delete"),
                                 label: 'Delete Class',
                                 icon: Icons.delete,
-                                onTap: () => _deleteClass(context),
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                  _deleteClass(context);
+                                },
                               ),
                             ],
                           ),

@@ -91,6 +91,7 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
           parameters: {'type': 'staff', 'status': 'failed'},
         );
       }
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),

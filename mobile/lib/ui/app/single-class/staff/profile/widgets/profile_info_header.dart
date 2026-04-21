@@ -117,7 +117,9 @@ class ProfileInfoHeader extends StatelessWidget {
                         parameters: {'type': 'staff', 'status': 'success'},
                       );
                     }
-                    onDelete();
+                    if (context.mounted) {
+                      onDelete();
+                    }
                   } catch (_) {
                     if (context.mounted) {
                       showTimedModalNotice(
@@ -133,7 +135,14 @@ class ProfileInfoHeader extends StatelessWidget {
                 },
               )
             else
-              const SizedBox(width: 48),
+              IconButton(
+                onPressed: null,
+                icon: Icon(
+                  Icons.delete_outline_outlined,
+                  size: 25,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 30),

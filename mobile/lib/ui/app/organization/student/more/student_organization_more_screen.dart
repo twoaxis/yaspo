@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
+import 'package:yaspo_mobile/abstract/auth_service.dart';
+import 'package:yaspo_mobile/abstract/notification_service.dart';
+import 'package:yaspo_mobile/abstract/token_storage_service.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/profile/profile_info_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/more/app_info_section.dart';
+import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
+import 'package:yaspo_mobile/values/spaces.dart';
+
+class StudentOrganizationMoreScreen extends StatelessWidget {
+  const StudentOrganizationMoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Future<void> logout() async {
+      String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
+      String? refreshToken = await GetIt.I<TokenStorageService>()
+          .getRefreshToken();
+
+      await GetIt.I<AuthService>().logout(refreshToken!, fcmToken!);
+      await GetIt.I<TokenStorageService>().clearTokens();
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'user_logout',
+        parameters: {'type': 'student', 'status': 'success'},
+      );
+      await GetIt.I<AnalyticsService>().clearUser();
+
+      if (context.mounted) {
+        context.read<UserCubit>().setUserModel(null);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const OnboardingScreen()),
+          (route) => false,
+        );
+      }
+    }
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BlocBuilder<UserCubit, User?>(
+                builder: (context, user) {
+                  if (user == null || user.tenant == null) {
+                    return const SizedBox.shrink();
+                  }
+                  return Text(
+                    user.tenant!.name,
+                    style: TextStyle(
+                      fontSize: 24,
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              BlocBuilder<UserCubit, User?>(
+                builder: (context, user) {
+                  return InkWell(
+                    onTap: () {
+                      if (user == null) return;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ProfileInfoScreen(
+                            student: Student(
+                              id: user.id,
+                              name: user.name,
+                              email: user.email,
+                              createdAt: DateTime.now().toIso8601String(),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outline,
+                          width: 1,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 16,
+                          horizontal: 20,
+                        ),
+                        child: Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(25),
+                              child: Image.asset(
+                                "assets/images/profile_picture.png",
+                                width: 50,
+                                height: 50,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                            const SizedBox(width: 15),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    user?.name ?? 'You',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    'Account Settings',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 12,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_outlined,
+                              size: 24,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 25),
+              InkWell(
+                onTap: logout,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outline,
+                      width: 1,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 20,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.logout,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Sign out',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const AppInfoSection(),
+              const SizedBox(height: 30),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

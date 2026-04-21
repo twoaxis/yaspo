@@ -8,6 +8,7 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -15,7 +16,6 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/staff_classes_screen.dart';
 
 class TenantClassNameScreen extends StatefulWidget {
   const TenantClassNameScreen({
@@ -99,12 +99,14 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
               if (mounted) {
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (context) {
-                    if (widget.isOrganization) {
-                      return const StaffClassesScreen();
-                    }
-                    return const StaffAppHost();
-                  }),
+                  MaterialPageRoute(
+                    builder: (context) {
+                      if (widget.isOrganization) {
+                        return const StaffOrganizationHost();
+                      }
+                      return const StaffAppHost();
+                    },
+                  ),
                   (route) => false,
                 );
               }
@@ -128,7 +130,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
         );
       }
     } finally {
-      setState(() => isSubmitting = false);
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 
@@ -188,8 +190,12 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
               const SizedBox(height: 32),
               ThemedInputField(
                 controller: classNameController,
-                labelText: widget.isOrganization ? "Organization Name" : "Class Name",
-                hintText: widget.isOrganization ? "My Organization" : "Math 2025",
+                labelText: widget.isOrganization
+                    ? "Organization Name"
+                    : "Class Name",
+                hintText: widget.isOrganization
+                    ? "My Organization"
+                    : "Math 2025",
                 textInputAction: TextInputAction.done,
               ),
 

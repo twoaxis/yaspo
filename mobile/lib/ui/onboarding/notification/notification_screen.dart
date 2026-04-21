@@ -5,8 +5,8 @@ import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/staff_classes_screen.dart';
-import 'package:yaspo_mobile/ui/app/organization/student/student_classes_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/student_organization_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
@@ -26,8 +26,8 @@ class NotificationScreen extends StatelessWidget {
 
     if (tenantType == TenantType.ORGANIZATION) {
       target = userType == UserType.STAFF
-          ? const StaffClassesScreen()
-          : const StudentClassesScreen();
+          ? const StaffOrganizationHost()
+          : const StudentOrganizationHost();
     } else {
       target = userType == UserType.STAFF
           ? const StaffAppHost()
