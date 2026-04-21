@@ -5,7 +5,6 @@ import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/staff/staff_header.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/staff/staff_widget.dart';
-import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StaffScreen extends StatefulWidget {
@@ -150,16 +149,6 @@ class _StaffScreenState extends State<StaffScreen> {
               setState(() {
                 staffs.removeWhere((s) => s.id == staff.id);
               });
-              showTimedModalNotice(
-                context: context,
-                duration: const Duration(seconds: 3),
-                icon: Icons.check_circle_outline,
-                iconColor: Theme.of(context).colorScheme.tertiary,
-                text: "Staff deleted successfully",
-                onComplete: (_) {
-                  Navigator.pop(context);
-                },
-              );
             },
             onUpdate: _updateStaff,
           );

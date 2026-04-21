@@ -325,7 +325,9 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                       ),
                     ),
                   const SizedBox(height: 40),
-                  if (widget.staff?.permissions.contains(Permission.EDUCATOR) ?? isStudent)
+                  if ((widget.staff?.permissions.contains(Permission.EDUCATOR) ??
+                          isStudent) &&
+                      !widget.isFromMore)
                     ElevatedButton(
                       onPressed: () => _showAssignClassesDialog(context),
                       style: ElevatedButton.styleFrom(
