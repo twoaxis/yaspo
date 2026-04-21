@@ -9,14 +9,14 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class DeleteClassScreen extends StatefulWidget {
-  const DeleteClassScreen({super.key});
+class DeleteOrganizationScreen extends StatefulWidget {
+  const DeleteOrganizationScreen({super.key});
 
   @override
-  State<DeleteClassScreen> createState() => _DeleteClassScreenState();
+  State<DeleteOrganizationScreen> createState() => _DeleteOrganizationScreenState();
 }
 
-class _DeleteClassScreenState extends State<DeleteClassScreen> {
+class _DeleteOrganizationScreenState extends State<DeleteOrganizationScreen> {
   TextEditingController textFieldController = TextEditingController();
 
   GlobalKey<FormState> formKey = GlobalKey();
@@ -52,7 +52,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
       );
 
       await GetIt.I<AnalyticsService>().trackEvent(
-        'delete_class',
+        'delete_organization',
         parameters: {'status': 'success'},
       );
 
@@ -79,7 +79,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
       }
     } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'delete_class',
+        'delete_organization',
         parameters: {'status': 'failed'},
       );
       if (mounted) {

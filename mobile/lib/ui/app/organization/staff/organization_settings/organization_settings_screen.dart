@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/class_settings/class_info_screen.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/class_settings/class_settings_header.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/class_settings/settings_tile.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/organization_settings/organization_info_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/organization_settings/organization_settings_header.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/organization_settings/settings_tile.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class ClassSettingsScreen extends StatelessWidget {
-  const ClassSettingsScreen({super.key});
+class OrganizationSettingsScreen extends StatelessWidget {
+  const OrganizationSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +16,7 @@ class ClassSettingsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClassSettingsHeader(),
+              OrganizationSettingsHeader(),
               SizedBox(height: 15),
               Container(
                 decoration: BoxDecoration(
@@ -36,7 +36,7 @@ class ClassSettingsScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return const ClassInfoScreen();
+                              return const OrganizationInfoScreen();
                             },
                           ),
                         );

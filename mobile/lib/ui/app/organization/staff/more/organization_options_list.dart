@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/class_settings/class_settings_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/organization_settings/organization_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/row_item.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/staff/staff_screen.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/students/students_screen.dart';
@@ -28,9 +28,9 @@ class OrganizationOptionsList extends StatelessWidget {
       },
       {
         "icon": Icons.settings,
-        "title": "Class Settings",
+        "title": "Organization Settings",
         "permission": null,
-        "page": const ClassSettingsScreen(),
+        "page": const OrganizationSettingsScreen(),
       },
     ];
 

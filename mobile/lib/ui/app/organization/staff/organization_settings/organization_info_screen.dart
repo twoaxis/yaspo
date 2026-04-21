@@ -6,20 +6,20 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/class_settings/delete_class_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/organization_settings/delete_organization_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class ClassInfoScreen extends StatefulWidget {
-  const ClassInfoScreen({super.key});
+class OrganizationInfoScreen extends StatefulWidget {
+  const OrganizationInfoScreen({super.key});
 
   @override
-  State<ClassInfoScreen> createState() => _ClassInfoScreenState();
+  State<OrganizationInfoScreen> createState() => _OrganizationInfoScreenState();
 }
 
-class _ClassInfoScreenState extends State<ClassInfoScreen> {
+class _OrganizationInfoScreenState extends State<OrganizationInfoScreen> {
   GlobalKey<FormState> formKey = GlobalKey();
   TextEditingController textFieldController = TextEditingController();
 
@@ -43,7 +43,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
       );
 
       await GetIt.I<AnalyticsService>().trackEvent(
-        'update_class',
+        'update_organization',
         parameters: {'status': 'success'},
       );
 
@@ -77,7 +77,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
       }
     } catch (e) {
       await GetIt.I<AnalyticsService>().trackEvent(
-        'update_class',
+        'update_organization',
         parameters: {'status': 'failed'},
       );
       if (mounted) {
@@ -156,7 +156,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
                             hintText: 'Organization Name',
                             validator: (input) {
                               if (input == null || input.isEmpty) {
-                                return 'Organization name is required.';
+                                  return 'Organization name is required.';
                               }
                               return null;
                             },
@@ -170,7 +170,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => DeleteClassScreen(),
+                                builder: (context) => DeleteOrganizationScreen(),
                               ),
                             );
                           },
@@ -199,3 +199,4 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
     );
   }
 }
+

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ClassSettingsHeader extends StatelessWidget {
-  const ClassSettingsHeader({super.key});
+class OrganizationSettingsHeader extends StatelessWidget {
+  const OrganizationSettingsHeader({super.key});
 
   @override
   Widget build(BuildContext context) {

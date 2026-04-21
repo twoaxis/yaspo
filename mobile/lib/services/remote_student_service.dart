@@ -93,7 +93,7 @@ class RemoteStudentService extends StudentService {
     Map<String, dynamic> data = {'autogenerate_password': autoGenerate};
     if (!autoGenerate) {
       data['password'] = password;
-      data['send_instructions'] = sendInstructions;
+      data['sendInstructions'] = sendInstructions;
     }
     try {
       var response = await authenticatedDio.post(

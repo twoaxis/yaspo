@@ -26,7 +26,6 @@ class RemoteStaffService extends StaffService {
     String? password,
     bool? sendInstructions, {
     List<Permission>? permissions,
-    List<String>? assignedClassIds,
   }) async {
     Map<String, dynamic> data = {
       'name': name,
@@ -36,9 +35,6 @@ class RemoteStaffService extends StaffService {
 
     if (permissions != null) {
       data['permissions'] = permissions.map((e) => e.name).toList();
-    }
-    if (assignedClassIds != null) {
-      data['assigned_classes'] = assignedClassIds;
     }
 
     if (!autoGenerate) {
@@ -81,16 +77,12 @@ class RemoteStaffService extends StaffService {
     String? name,
     String? email,
     List<Permission>? permissions,
-    List<String>? assignedClassIds,
   }) async {
     Map<String, dynamic> data = {};
     if (name != null) data['name'] = name;
     if (email != null) data['email'] = email;
     if (permissions != null) {
       data['permissions'] = permissions.map((e) => e.name).toList();
-    }
-    if (assignedClassIds != null) {
-      data['assigned_classes'] = assignedClassIds;
     }
 
     try {
