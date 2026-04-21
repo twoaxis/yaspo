@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Student;
+using Application.DTOs.Student;
 using Application.DTOs.User;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -82,7 +82,7 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 
 		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
 
-		if(tenantType == TenantType.SINGLE_CLASS)
+		if(tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
 		{
 			await _userRepository.AddUserToClass(uuid, classes[0].Id);
 		}
@@ -182,7 +182,19 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		}
 
 		await _refreshTokenRepository.DeleteTokensByUserId(studentId);
-		await _userRepository.RemoveUserFromClass(studentId, classes[0].Id);
+		
+		if (student.Tenant!.Type == TenantType.SINGLE_CLASS)
+		{
+			if (classes.Count > 0)
+			{
+				await _userRepository.RemoveUserFromClass(studentId, classes[0].Id);
+			}
+		}
+		else if (student.Tenant!.Type == TenantType.ORGANIZATION)
+		{
+			await _userRepository.SetUserClasses(studentId, []);
+		}
+
 		await _userRepository.DeleteUser(studentId);
 	}
 

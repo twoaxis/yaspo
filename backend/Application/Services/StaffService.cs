@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Staff;
+using Application.DTOs.Staff;
 using Application.DTOs.User;
 using Domain.Entities;
 using Domain.Enums;
@@ -109,7 +109,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		
         await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow,Permissions);
 
-		if (tenantType == TenantType.SINGLE_CLASS)
+		if (tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
 		{
 			await _userRepository.AddUserToClass(uuid, classes[0].Id);
 		}
@@ -255,7 +255,19 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         }
 
         await _refreshTokenRepository.DeleteTokensByUserId(staffId);
-		await _userRepository.RemoveUserFromClass(staffId, classes[0].Id);
+		
+		if (existingStaff.Tenant!.Type == TenantType.SINGLE_CLASS)
+		{
+			if (classes.Count > 0)
+			{
+				await _userRepository.RemoveUserFromClass(staffId, classes[0].Id);
+			}
+		}
+		else if (existingStaff.Tenant!.Type == TenantType.ORGANIZATION)
+		{
+			await _userRepository.SetUserClasses(staffId, []);
+		}
+
 		await _userRepository.DeleteUser(staffId);
 
     }

@@ -15,7 +15,7 @@ public abstract class BaseClassService(IClassRepository classRepository)
 
         if (classId == "single")
         {
-            if (tenant.Type == TenantType.SINGLE_CLASS)
+            if (tenant.Type == TenantType.SINGLE_CLASS && classes.Count > 0)
             {
                 return classes[0].Id;
             }
