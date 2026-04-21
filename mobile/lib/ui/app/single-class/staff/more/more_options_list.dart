@@ -44,7 +44,7 @@ class MoreOptionsList extends StatelessWidget {
       {
         "icon": Icons.settings,
         "title": "Class Settings",
-        "permission": null,
+        "permission": Permission.MANAGE_TENANT,
         "page": ClassSettingsScreen(classId: classId),
       },
     ];

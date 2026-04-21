@@ -3,20 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
-import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
-import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
-import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/profile_class_section.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/staff_permissions_section.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_form.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_header.dart';
@@ -45,11 +41,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
   late final TextEditingController nameController;
   late final TextEditingController emailController;
   late Set<Permission> selectedPermissions;
-  final Set<String> selectedClassIds = {};
-  late final bool _isOrganization;
-  List<ClassModel> availableClasses = [];
-  bool loadingClasses = false;
-  Set<String> initialClassIds = {};
 
   late final bool isStudent;
 
@@ -78,7 +69,7 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
           !setEquals(selectedPermissions, staff.permissions.toSet());
     }
 
-    return basicInfoChanged || !setEquals(selectedClassIds, initialClassIds);
+    return basicInfoChanged;
   }
 
   @override
@@ -98,14 +89,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
       selectedPermissions = widget.staff!.permissions.toSet();
     }
 
-    _isOrganization =
-        context.read<UserCubit>().state?.tenant?.type ==
-        TenantType.ORGANIZATION;
-
-    if (_isOrganization) {
-      _fetchClassesInfo();
-    }
-
     nameController.addListener(() => setState(() {}));
     emailController.addListener(() {
       if (emailSubmitted) {
@@ -114,36 +97,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
       }
       setState(() {});
     });
-  }
-
-  Future<void> _fetchClassesInfo() async {
-    setState(() => loadingClasses = true);
-    try {
-      var classService = GetIt.I<ClassService>();
-      availableClasses = await classService.getClasses();
-
-      List<ClassModel> assignedClasses = [];
-      if (isStudent) {
-        assignedClasses = await GetIt.I<StudentService>().getStudentClasses(
-          widget.student!.id,
-        );
-      } else {
-        assignedClasses = await GetIt.I<StaffService>().getStaffClasses(
-          widget.staff!.id,
-        );
-      }
-
-      if (mounted) {
-        setState(() {
-          selectedClassIds.clear();
-          selectedClassIds.addAll(assignedClasses.map((c) => c.id));
-          initialClassIds = Set.from(selectedClassIds);
-          loadingClasses = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => loadingClasses = false);
-    }
   }
 
   Future<void> updateInfo() async {
@@ -192,13 +145,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
 
         context.read<StudentCubit>().updateStudent(updatedStudent);
 
-        if (_isOrganization && !setEquals(selectedClassIds, initialClassIds)) {
-          await GetIt.I<StudentService>().assignClassesToStudent(
-            widget.student!.id,
-            selectedClassIds.toList(),
-          );
-        }
-
         result = updatedStudent;
       } else {
         var staff = widget.staff!;
@@ -222,7 +168,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
             'is_educator': selectedPermissions
                 .contains(Permission.EDUCATOR)
                 .toString(),
-            'class_count': selectedClassIds.length,
           },
         );
         result = Staff(
@@ -338,28 +283,6 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
                                   selectedPermissions.add(permission);
                                 } else {
                                   selectedPermissions.remove(permission);
-                                  if (permission == Permission.EDUCATOR) {
-                                    selectedClassIds.clear();
-                                  }
-                                }
-                              });
-                            },
-                          ),
-                        if (_isOrganization &&
-                            (isStudent ||
-                                selectedPermissions.contains(
-                                  Permission.EDUCATOR,
-                                )))
-                          ProfileClassSection(
-                            loadingClasses: loadingClasses,
-                            availableClasses: availableClasses,
-                            selectedClassIds: selectedClassIds,
-                            onClassChanged: (id, isSelected) {
-                              setState(() {
-                                if (isSelected) {
-                                  selectedClassIds.add(id);
-                                } else {
-                                  selectedClassIds.remove(id);
                                 }
                               });
                             },

@@ -139,6 +139,7 @@ class StaffClassWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(minHeight: 64),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
@@ -150,6 +151,7 @@ class StaffClassWidget extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          borderRadius: BorderRadius.circular(10),
           onTap: () {
             var user = context.read<UserCubit>().state;
             var isEducator =
@@ -195,12 +197,8 @@ class StaffClassWidget extends StatelessWidget {
                 ),
                 BlocBuilder<UserCubit, User?>(
                   builder: (context, user) {
-                    bool isManager =
-                        user?.permissions.contains(Permission.MANAGE_CLASSES) ??
-                        false;
-                    bool isEducator =
-                        user?.permissions.contains(Permission.EDUCATOR) ??
-                        false;
+                    bool isManager = user?.permissions.contains(Permission.MANAGE_CLASSES) ?? false;
+                    bool isEducator = user?.permissions.contains(Permission.EDUCATOR) ?? false;
 
                     bool isLocked = !isAssigned || !isEducator;
 

@@ -83,11 +83,12 @@ class _StudentClassesViewState extends State<StudentClassesView> {
         ),
       ],
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
-          child: Column(
-            children: [
-              Row(
+        child: Column(
+          children: [
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+              child: Row(
                 children: [
                   Expanded(
                     child: Text(
@@ -103,17 +104,21 @@ class _StudentClassesViewState extends State<StudentClassesView> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: fetchClasses,
-                  color: Theme.of(context).colorScheme.primary,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: fetchClasses,
+                color: Theme.of(context).colorScheme.primary,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
                   child: _buildContent(),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

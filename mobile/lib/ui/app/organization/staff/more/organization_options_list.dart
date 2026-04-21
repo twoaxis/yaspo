@@ -29,7 +29,7 @@ class OrganizationOptionsList extends StatelessWidget {
       {
         "icon": Icons.settings,
         "title": "Organization Settings",
-        "permission": null,
+        "permission": Permission.MANAGE_TENANT,
         "page": const OrganizationSettingsScreen(),
       },
     ];

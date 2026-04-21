@@ -35,7 +35,7 @@ class ProfileManagementActions extends StatelessWidget {
 
     return Column(
       children: [
-        const SizedBox(height: 35),
+        const SizedBox(height: 12),
         if (!isMe) ...[
           PrimaryButton(
             text: "Update Info",

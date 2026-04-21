@@ -12,7 +12,6 @@ import 'package:yaspo_mobile/ui/app/organization/staff/profile/widgets/profile_i
 import 'package:yaspo_mobile/ui/app/organization/staff/profile/widgets/profile_management_actions.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
-import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/profile/widgets/assign_classes_dialog.dart';
 import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
@@ -51,7 +50,10 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   @override
   void initState() {
     super.initState();
-    isStudent = widget.studentId != null || widget.student != null || widget.staff == null;
+    isStudent =
+        widget.studentId != null ||
+        widget.student != null ||
+        widget.staff == null;
     if (widget.staff != null) {
       _staff = widget.staff;
       loading = false;
@@ -100,7 +102,9 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
     try {
       List<ClassModel> classes = [];
       if (isStudent) {
-        classes = await GetIt.I<StudentService>().getStudentClasses(_student!.id);
+        classes = await GetIt.I<StudentService>().getStudentClasses(
+          _student!.id,
+        );
       } else {
         classes = await GetIt.I<StaffService>().getStaffClasses(_staff!.id);
       }
@@ -118,9 +122,22 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   Future<void> _showAssignClassesDialog(BuildContext context) async {
     try {
       var classService = GetIt.I<ClassService>();
-      var allClasses = await classService.getClasses();
+      var staffService = GetIt.I<StaffService>();
+      var user = context.read<UserCubit>().state;
+      if (user == null) return;
 
-      List<String> currentAssignedIds = _assignedClasses.map((c) => c.id).toList();
+      bool isManager = user.permissions.contains(Permission.MANAGE_CLASSES);
+      List<ClassModel> allClasses = [];
+
+      if (isManager) {
+        allClasses = await classService.getClasses();
+      } else {
+        allClasses = await staffService.getStaffClasses(user.id);
+      }
+
+      List<String> currentAssignedIds = _assignedClasses
+          .map((c) => c.id)
+          .toList();
 
       if (!context.mounted) return;
 
@@ -193,7 +210,6 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
     Staff? staff = !isStudent ? _staff : null;
 
     bool isMe = !isStudent && context.read<UserCubit>().state?.id == id;
-    bool isOrganization = context.read<UserCubit>().state?.tenant?.type == TenantType.ORGANIZATION;
 
     return Scaffold(
       body: SafeArea(
@@ -223,7 +239,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     _fetchAssignedClasses();
                   },
                 ),
-                if (!isStudent && staff != null) ...[
+                if (!isStudent && staff != null && !widget.isFromMore) ...[
                   const SizedBox(height: 24),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -267,90 +283,98 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     ),
                   ),
                 ],
-                if (isOrganization) ...[
-                  const SizedBox(height: 24),
+                const SizedBox(height: 24),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Classes (${_assignedClasses.length})",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (loadingClasses)
+                  const SizedBox(
+                    height: 50,
+                    child: Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                else if (_assignedClasses.isEmpty)
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "Classes (${_assignedClasses.length})",
+                      "No classes assigned.",
                       style: TextStyle(
-                        fontSize: 18,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 14,
+                      ),
+                    ),
+                  )
+                else
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Wrap(
+                      spacing: 8.0,
+                      runSpacing: 4.0,
+                      children: _assignedClasses.map((c) {
+                        return Chip(
+                          label: Text(
+                            c.name,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
+                          ),
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.outlineVariant,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          side: BorderSide.none,
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                const SizedBox(height: 40),
+                if (!widget.isFromMore &&
+                    ((isStudent &&
+                            (context
+                                    .read<UserCubit>()
+                                    .state
+                                    ?.permissions
+                                    .contains(Permission.EDUCATOR) ??
+                                false)) ||
+                        (!isStudent &&
+                            (staff?.permissions.contains(Permission.EDUCATOR) ??
+                                false))))
+                  ElevatedButton(
+                    onPressed: () => _showAssignClassesDialog(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
+                          width: 2,
+                        ),
+                      ),
+                      minimumSize: const Size(385, 50),
+                    ),
+                    child: Text(
+                      "Assign Classes",
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  if (loadingClasses)
-                    const SizedBox(
-                      height: 50,
-                      child: Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  else if (_assignedClasses.isEmpty)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "No classes assigned.",
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontSize: 14,
-                        ),
-                      ),
-                    )
-                  else
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Wrap(
-                        spacing: 8.0,
-                        runSpacing: 4.0,
-                        children: _assignedClasses.map((c) {
-                          return Chip(
-                            label: Text(
-                              c.name,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                              ),
-                            ),
-                            backgroundColor: Theme.of(context).colorScheme.outlineVariant,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            side: BorderSide.none,
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  const SizedBox(height: 40),
-                  if ((widget.staff?.permissions.contains(Permission.EDUCATOR) ??
-                          isStudent) &&
-                      !widget.isFromMore)
-                    ElevatedButton(
-                      onPressed: () => _showAssignClassesDialog(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          side: BorderSide(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 2,
-                          ),
-                        ),
-                        minimumSize: const Size(385, 50),
-                      ),
-                      child: Text(
-                        "Assign Classes",
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                ],
                 ProfileManagementActions(
                   isMe: isMe,
                   isFromMore: widget.isFromMore,

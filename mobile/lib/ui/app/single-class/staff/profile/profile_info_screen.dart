@@ -11,6 +11,7 @@ import 'package:yaspo_mobile/values/spaces.dart';
 
 class ProfileInfoScreen extends StatefulWidget {
   final String? studentId;
+  final Student? student;
   final Staff? staff;
   final VoidCallback onDelete;
   final Function? onUpdate;
@@ -20,12 +21,13 @@ class ProfileInfoScreen extends StatefulWidget {
   const ProfileInfoScreen({
     super.key,
     this.studentId,
+    this.student,
     this.staff,
     required this.onDelete,
     this.onUpdate,
     this.isFromMore = false,
     this.classId = 'single',
-  }) : assert(studentId != null || staff != null);
+  }) : assert(studentId != null || student != null || staff != null);
 
   @override
   State<ProfileInfoScreen> createState() => _ProfileInfoScreenState();
@@ -40,9 +42,15 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   @override
   void initState() {
     super.initState();
-    isStudent = widget.studentId != null || widget.staff == null;
+    isStudent =
+        widget.studentId != null ||
+        widget.student != null ||
+        widget.staff == null;
     if (widget.staff != null) {
       _staff = widget.staff;
+      loading = false;
+    } else if (widget.student != null) {
+      _student = widget.student;
       loading = false;
     } else {
       fetchStudent();
@@ -130,7 +138,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     });
                   },
                 ),
-                if (!isStudent && staff != null) ...[
+                if (!isStudent && staff != null && !widget.isFromMore) ...[
                   const SizedBox(height: 24),
                   Align(
                     alignment: Alignment.centerLeft,
