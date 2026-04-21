@@ -6,14 +6,12 @@ class StudentWidget extends StatelessWidget {
   final Student student;
   final VoidCallback onDelete;
   final Function? onUpdate;
-  final String classId;
 
   const StudentWidget({
     super.key,
     required this.student,
     required this.onDelete,
     this.onUpdate,
-    this.classId = 'single',
   });
 
   @override
@@ -27,7 +25,6 @@ class StudentWidget extends StatelessWidget {
               studentId: student.id,
               onDelete: onDelete,
               onUpdate: onUpdate,
-              classId: classId,
             ),
           ),
         );
@@ -54,14 +51,6 @@ class StudentWidget extends StatelessWidget {
                   fontSize: 20,
                   fontWeight: FontWeight.w400,
                 ),
-              ),
-            ),
-            IconButton(
-              onPressed: onDelete,
-              icon: Icon(
-                Icons.delete_outline,
-                color: Theme.of(context).colorScheme.primary,
-                size: 24,
               ),
             ),
           ],

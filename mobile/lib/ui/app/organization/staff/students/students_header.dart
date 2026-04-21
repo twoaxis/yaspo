@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/students/add_student_screen.dart';
 
 class StudentsHeader extends StatelessWidget {
-  const StudentsHeader({super.key, this.classId = 'single'});
-  final String classId;
+  const StudentsHeader({super.key});
 
   @override
   Widget build(BuildContext context) {

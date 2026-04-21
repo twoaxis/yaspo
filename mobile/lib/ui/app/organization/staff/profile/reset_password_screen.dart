@@ -13,13 +13,11 @@ import 'package:yaspo_mobile/values/spaces.dart';
 class ResetPasswordScreen extends StatefulWidget {
   final Student? student;
   final Staff? staff;
-  final String classId;
 
   const ResetPasswordScreen({
     super.key,
     this.student,
     this.staff,
-    this.classId = 'single',
   }) : assert(student != null || staff != null);
 
   @override

@@ -240,7 +240,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   onPressed: submitStudent,
                   enabled: !isSubmitting && isFormValid,
                 ),
-                SizedBox(height: 30),
+                SizedBox(height: 24),
               ],
             ),
           ),

@@ -13,7 +13,6 @@ class ProfileManagementActions extends StatelessWidget {
   final Staff? staff;
   final Function? onUpdate;
   final Function(dynamic) onStateUpdate;
-  final String classId;
 
   const ProfileManagementActions({
     super.key,
@@ -24,7 +23,6 @@ class ProfileManagementActions extends StatelessWidget {
     this.staff,
     this.onUpdate,
     required this.onStateUpdate,
-    this.classId = 'single',
   });
 
   @override
@@ -46,7 +44,6 @@ class ProfileManagementActions extends StatelessWidget {
                   builder: (context) => UpdateInfoScreen(
                     student: student,
                     staff: staff,
-                    classId: classId,
                   ),
                 ),
               );
@@ -67,7 +64,6 @@ class ProfileManagementActions extends StatelessWidget {
                   builder: (context) => ResetPasswordScreen(
                     student: student,
                     staff: staff,
-                    classId: classId,
                   ),
                 ),
               );

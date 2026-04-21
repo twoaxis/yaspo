@@ -191,6 +191,7 @@ class _OrganizationInfoScreenState extends State<OrganizationInfoScreen> {
                   onPressed: updateTenant,
                   enabled: isButtonEnabled && !isSubmitting,
                 ),
+                SizedBox(height: 24),
               ],
             ),
           ),

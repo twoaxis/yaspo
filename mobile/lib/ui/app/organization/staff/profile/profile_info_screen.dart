@@ -25,7 +25,6 @@ class ProfileInfoScreen extends StatefulWidget {
   final VoidCallback onDelete;
   final Function? onUpdate;
   final bool isFromMore;
-  final String classId;
 
   const ProfileInfoScreen({
     super.key,
@@ -35,7 +34,6 @@ class ProfileInfoScreen extends StatefulWidget {
     required this.onDelete,
     this.onUpdate,
     this.isFromMore = false,
-    this.classId = 'single',
   }) : assert(studentId != null || student != null || staff != null);
 
   @override
@@ -357,7 +355,6 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                   isStudent: isStudent,
                   student: student,
                   staff: staff,
-                  classId: widget.classId,
                   onUpdate: widget.onUpdate,
                   onStateUpdate: (updated) {
                     setState(() {
