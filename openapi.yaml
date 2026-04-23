@@ -235,6 +235,55 @@ paths:
           description: Invalid OTP or Email
         '200':
           description: Password reset successful.
+  /students/bulk:
+    post:
+      tags:
+      - Students Management
+      description: Add multiple new students at once
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    example: John Smith
+                  email:
+                    type: string
+                    example: johnsmith@example.edu.eg
+                  autogenerate_password:
+                    type: boolean
+                    example: true
+                  password:
+                    type: string
+                    example: 123456789
+                  send_instructions:
+                    type: boolean
+                    example: true
+      responses:
+        '400':
+          description: Invalid or missing fields
+        '401':
+          description: Invalid or missing authorization
+        '409':
+          description: E-mail already exists
+        '200':
+          description: Added users successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  student_ids:
+                    type: array
+                    items:
+                      type: string
   /students:
     get:
       tags:
@@ -1135,6 +1184,56 @@ paths:
           description: Grade sheet not found
         '200':
           description: Successfully updated visibility
+  /classes/{classId}/grade-sheets/{id}/records/bulk:
+    post:
+      tags:
+      - Grade Sheets
+      parameters:
+      - name: classId
+        in: path
+        required: true
+        schema:
+          type: string
+          example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  student_id:
+                    type: string
+                    example: 815a0fbe-3780-40e8-a1c9-8d35eea7d77
+                  grade:
+                    type: string
+                    example: A
+      responses:
+        '400':
+          description: Invalid or missing fields
+        '404':
+          description: Class not found
+        '201':
+          description: Created Records.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ids:
+                    type: array
+                    items:
+                      type: string
   /classes/{classId}/grade-sheets/{id}/records:
     put:
       tags:

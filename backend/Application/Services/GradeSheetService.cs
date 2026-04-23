@@ -171,6 +171,40 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 
 		return uuid;
 	}
+
+	public async Task<List<string>> AddSingleClassStudentGrades(TokenTenantDTO tenant, string classId, string gradeSheetId, List<CreateGradeRecordDTO> records)
+	{
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+
+		var sheet = await _gradeSheetRepository.GetGradeSheet(gradeSheetId) ?? throw new GradeSheetNotFoundException();
+
+		if (sheet.ClassId != resolvedClassId) throw new InvalidTenantException();
+
+		var studentIdsToNotify = new List<string>();
+		var uuids = new List<string>();
+
+		foreach (var record in records)
+		{
+			var student = await _userRepository.GetUserById(record.StudentId) ?? throw new UserNotFoundException();
+
+			if (student.TenantId != tenant.Id) throw new InvalidTenantException();
+			else if (student.Type != UserType.STUDENT) throw new InvalidUserTypeException();
+
+			var uuid = Guid.NewGuid().ToString();
+			await _gradeSheetRepository.AddStudentRecord(uuid, gradeSheetId, record.StudentId, record.Grade);
+			uuids.Add(uuid);
+			studentIdsToNotify.Add(record.StudentId);
+		}
+
+		if (sheet.IsVisible && studentIdsToNotify.Count > 0)
+		{
+			var tokens = await _fcmTokenRepository.GetStudentsTokensWithIdByClassId(resolvedClassId, studentIdsToNotify);
+			await _notificationProvider.SendNotifications(tokens, "New Grade Added", $"A new grade has been added to {sheet.Name}");
+		}
+
+		return uuids;
+	}
+
 	public async Task DeleteStudentRecord(TokenTenantDTO tenant, string classId, string gradeSheetId, string recordId)
 	{
 		var resolvedClassId = await ResolveClassId(tenant, classId);

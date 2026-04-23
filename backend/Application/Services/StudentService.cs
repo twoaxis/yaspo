@@ -95,6 +95,60 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		return uuid;
 	}
 
+	public async Task<List<string>> AddStudents(string tenantName, string tenantId, TenantType tenantType, List<AddStudentRequestDTO> students)
+	{
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		foreach (var student in students)
+		{
+			var existingStudent = await _userRepository.GetUserByEmail(student.Email);
+			if (existingStudent != null)
+			{
+				throw new UserExistsException();
+			}
+
+			if (!student.AutogeneratePassword && string.IsNullOrEmpty(student.Password))
+			{
+				throw new InvalidCredentialsException();
+			}
+		}
+
+		var uuids = new List<string>();
+
+		foreach (var student in students)
+		{
+			string userPassword;
+
+			if (student.AutogeneratePassword)
+			{
+				userPassword = GenerateRandomPassword();
+			}
+			else
+			{
+				userPassword = student.Password;
+			}
+
+			var uuid = Guid.NewGuid().ToString();
+			var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
+
+			await _userRepository.CreateUser(uuid, student.Name, student.Email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
+
+			if(tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
+			{
+				await _userRepository.AddUserToClass(uuid, classes[0].Id);
+			}
+
+			if (student.AutogeneratePassword || student.SendInstructions)
+			{
+				_emailProvider.SendEmail(student.Email, "Access", $"You've been added to {tenantName} as a student. Here's your password: {userPassword}");
+			}
+
+			uuids.Add(uuid);
+		}
+
+		return uuids;
+	}
+
 	public async Task AssignClasses(string tenantId, string studentId, IEnumerable<string> classIds)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
