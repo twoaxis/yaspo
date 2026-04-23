@@ -507,7 +507,8 @@ public class StaffServiceTests
         {
             Id = staffId,
             TenantId = testTenantId,
-            Type = UserType.STAFF
+            Type = UserType.STAFF,
+            Tenant = new Domain.Entities.Tenant("tenant-123", "test", Domain.Enums.TenantType.SINGLE_CLASS)
         });
 		_mockClassRepository.Setup(repo => repo.GetAllClassesByTenantId("tenant-123")).ReturnsAsync([
 			new Class("class_id", "class name", "tenant-123")

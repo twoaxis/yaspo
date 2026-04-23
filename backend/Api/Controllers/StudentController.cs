@@ -96,6 +96,37 @@ public class StudentController(StudentService studentService) : ControllerBase
 		}
 	}
 
+	[HttpPost("bulk")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageStudents")]
+	public async Task<IActionResult> AddStudents([FromBody] List<AddStudentRequestDTO> request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			var studentIds = await _studentService.AddStudents(tenant!.Name, tenant!.Id, tenant!.Type, request);
+
+			return Ok(new
+			{
+				student_ids = studentIds,
+			});
+		}
+		catch (UserExistsException)
+		{
+			return Conflict();
+		}
+		catch (InvalidCredentialsException)
+		{
+			return BadRequest();
+		}
+	}
+
 	[HttpPost("{id}/classes")]
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> AssignClasses([FromRoute] string id, [FromBody] AssignClassesDTO request)

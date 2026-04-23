@@ -165,6 +165,50 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 	}
 
+	[HttpPost("{id}/records/bulk")]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> AddStudentRecords([FromRoute] string classId, [FromRoute] string id, [FromBody] List<CreateGradeRecordDTO> request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			var recordIds = await _gradeSheetService.AddSingleClassStudentGrades(tenant!, classId, id, request);
+
+			return StatusCode(StatusCodes.Status201Created, new
+			{
+				ids = recordIds
+			});
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (GradeSheetNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidUserTypeException)
+		{
+			return NotFound();
+		}
+		catch (UserNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
+
+	}
+
 	[HttpDelete("{sheetId}/records/{recordId}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
