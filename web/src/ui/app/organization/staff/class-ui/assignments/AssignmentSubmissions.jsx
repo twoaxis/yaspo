@@ -5,6 +5,8 @@ import AssignmentService from "../../../../../../services/assignment.service";
 import Button from "../../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const assignmentService = new AssignmentService();
 
@@ -108,6 +110,30 @@ export default function AssignmentSubmissions() {
 		}
 	};
 
+	const handleDownloadPDF = () => {
+		const doc = new jsPDF();
+		const tableColumn = ["Student Name", "Submitted At"];
+		const tableRows = [];
+
+		submissions.forEach(submission => {
+			const submissionData = [
+				submission.studentName,
+				new Date(submission.submittedAt).toLocaleString()
+			];
+			tableRows.push(submissionData);
+		});
+
+		autoTable(doc, {
+			head: [tableColumn],
+			body: tableRows,
+			startY: 20,
+			theme: "striped",
+		});
+
+		doc.text(`Assignment Submissions`, 14, 15);
+		doc.save(`Assignment_${id}_Submissions.pdf`);
+	};
+
 	if (loading) return <Wrapper>Loading...</Wrapper>;
 	if (error) return <Wrapper>{error}</Wrapper>;
 
@@ -118,6 +144,10 @@ export default function AssignmentSubmissions() {
 					&larr; Back to Assignment
 				</BackButton>
 				<Title>Submissions</Title>
+				<Button size="small" onClick={handleDownloadPDF} style={{ width: "auto", padding: "0 15px", backgroundColor: "white", color: "#666", border: "1px solid #838383" }}>
+					<FontAwesomeIcon icon={faDownload} style={{ marginRight: "8px" }} />
+					Download PDF
+				</Button>
 			</Header>
 
 			{submissions.length === 0 ? (

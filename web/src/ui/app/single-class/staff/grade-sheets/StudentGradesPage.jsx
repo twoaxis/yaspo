@@ -19,6 +19,9 @@ import StudentService from "../../../../../services/student.service";
 import { GradeSheetNotFoundError } from "../../../../../errors/grade.errors";
 import UpdateVisibility from "./UpdateVisibility";
 import Alert from "../../../../common/prompts/Alert";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { faDownload } from "@fortawesome/free-solid-svg-icons";
 
 export const Container = styled.div`
 	height: 100vh;
@@ -255,6 +258,31 @@ export default function StudentGradesPage() {
 		}
 	};
 
+	const handleDownloadPDF = () => {
+		const doc = new jsPDF();
+		const tableColumn = ["Student Name", "Grade"];
+		const tableRows = [];
+
+		records.forEach(record => {
+			const studentName = students?.find(s => s.id === record.student_id)?.name || "Unknown";
+			const recordData = [
+				studentName,
+				record.grade
+			];
+			tableRows.push(recordData);
+		});
+
+		autoTable(doc, {
+			head: [tableColumn],
+			body: tableRows,
+			startY: 20,
+			theme: "striped",
+		});
+
+		doc.text(`${sheetTitle} Grades`, 14, 15);
+		doc.save(`${sheetTitle}_Grades.pdf`);
+	};
+
 	return (
 		<Container onClick={closeMenu}>
 			<Content>
@@ -267,6 +295,11 @@ export default function StudentGradesPage() {
 					>
 						<FontAwesomeIcon icon={faTrashAlt} />
 					</DeleteButton>
+
+					<VisableButton onClick={handleDownloadPDF} style={{ width: "auto", padding: "0 15px", backgroundColor: "white", color: "#666", border: "1px solid #838383" }}>
+						<FontAwesomeIcon icon={faDownload} />
+						Download PDF
+					</VisableButton>
 
 					<VisableButton onClick={() => setShowVisibilityModal(true)}>
 						Update Visibility
