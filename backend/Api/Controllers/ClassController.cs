@@ -15,7 +15,7 @@ public class ClassController(ClassService classService) : ControllerBase
 	private readonly ClassService _classService = classService;
 
 	[HttpGet]
-	[Authorize(Policy = "RequireManageClasses")]
+	[Authorize(Policy = "RequireViewAllClasses")]
 	public async Task<IActionResult> GetClasses()
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
@@ -25,7 +25,7 @@ public class ClassController(ClassService classService) : ControllerBase
 	}
 
 	[HttpGet("{id}")]
-	[Authorize(Policy = "RequireManageClasses")]
+	[Authorize(Policy = "RequireViewAllClasses")]
 	public async Task<IActionResult> GetClassById([FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;

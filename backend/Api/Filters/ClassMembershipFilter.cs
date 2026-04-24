@@ -44,12 +44,20 @@ public class ClassMembershipFilter(IUserRepository userRepository, IClassReposit
 			}
 		}
 
-		var isInClass = await _userRepository.IsUserInClass(userId, resolvedClassId);
+		var permissions = context.HttpContext.User.FindAll("permissions").Select(p => p.Value).ToList();
+		var hasManagerPermission = permissions.Contains(PermissionType.MANAGE_CLASSES.ToString()) ||
+		                           permissions.Contains(PermissionType.MANAGE_STUDENTS.ToString()) ||
+		                           permissions.Contains(PermissionType.MANAGE_STAFF.ToString());
 
-		if (!isInClass)
+		if (!hasManagerPermission)
 		{
-			context.Result = new ForbidResult();
-			return;
+			var isInClass = await _userRepository.IsUserInClass(userId, resolvedClassId);
+
+			if (!isInClass)
+			{
+				context.Result = new ForbidResult();
+				return;
+			}
 		}
 
 		await next();
