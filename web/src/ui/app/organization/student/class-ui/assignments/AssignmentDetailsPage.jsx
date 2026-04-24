@@ -199,8 +199,10 @@ export default function AssignmentDetailsPage() {
     if (!assignment) return <p>Assignment not found</p>;
 
     const due = new Date(assignment.due_date);
+
     const isMissed = !assignment.submitted && due < new Date();
     const isTurnedIn = assignment.submitted;
+    const isGraded = assignment.grade !== null && assignment.grade !== undefined;
     const canTurnIn = !assignment.submitted && !isMissed;
 
     return (
@@ -208,7 +210,8 @@ export default function AssignmentDetailsPage() {
             <Header>
                 <Title>{assignment.title}</Title>
                 <div>
-                    {isTurnedIn && <StatusText color="#107c10">Turned In</StatusText>}
+                    {isGraded && <StatusText color="#107c10">Graded: {assignment.grade} / {assignment.max_grade}</StatusText>}
+                    {isTurnedIn && !isGraded && <StatusText color="#107c10">Turned In</StatusText>}
                     {isMissed && <StatusText color="#d92b2b">Missed</StatusText>}
                     {canTurnIn && (
                         <TurnInButton onClick={() => setShowModal(true)}>
@@ -217,6 +220,7 @@ export default function AssignmentDetailsPage() {
                     )}
                 </div>
             </Header>
+
 
             <MetaInfo>
                 {assignment.max_grade} Points

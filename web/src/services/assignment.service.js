@@ -90,6 +90,12 @@ class AssignmentService {
 		const response = await authenticatedAxios.get(`/classes/${classId}/assignments/${id}/submissions/${submissionId}/file`);
 		return response.data.url;
 	}
+	async gradeAssignment(id, submissionId, grade, classId = localStorage.getItem('selectedClass') || 'single') {
+		const response = await authenticatedAxios.post(`/classes/${classId}/assignments/${id}/submissions/${submissionId}/grade`, {
+			grade: parseInt(grade, 10)
+		});
+		return response.data;
+	}
 }
 
 export default AssignmentService;
