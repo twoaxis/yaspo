@@ -17,6 +17,7 @@ import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
 import BulkImportStudentsModal from "../../../../common/bulk-import/BulkImportStudentsModal";
 import ErrorNotice from "../../../../../common/notice/Error";
 import Alert from "../../../../../common/prompts/Alert";
+import AssignClassesModal from "../../common/AssignClassesModal";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import usePermission from "../../../../../../hooks/usePermission";
 import UserContext from "../../../../../../context/UserContext";
@@ -34,6 +35,7 @@ export default function StudentsPage() {
 
 	const [selectedStudent, setSelectedStudent] = useState(null);
 	const [searchTerm, setSearchTerm] = useState("");
+	const [showAssignModal, setShowAssignModal] = useState(false);
 	const [showModal, setShowModal] = useState(false);
 	const [showBulkModal, setShowBulkModal] = useState(false);
 	const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -161,6 +163,14 @@ export default function StudentsPage() {
 
 						{hasPermission("MANAGE_STUDENTS") && (
 							<ActionButtonsGroup>
+								{user?.tenant?.type === "ORGANIZATION" && (
+								<AssignBtn
+									onClick={() => setShowAssignModal(true)}
+									disabled={!hasPermission("MANAGE_STUDENTS")}
+								>
+									Assign Classes
+								</AssignBtn>
+							)}
 								<UpdateBtn onClick={() => setShowUpdateModal(true)}>
 									Update Info
 								</UpdateBtn>
@@ -197,6 +207,13 @@ export default function StudentsPage() {
 					setSelectedStudent={setSelectedStudent}
 				/>
 			)}{" "}
+			{showAssignModal && (
+				<AssignClassesModal
+					onDismiss={() => setShowAssignModal(false)}
+					userTarget={selectedStudent}
+					userType="STUDENT"
+				/>
+			)}
 			{showAlert && (
 				<Alert
 					title="Delete student"
@@ -417,6 +434,22 @@ const ResetBtn = styled.button`
 	border-radius: 8px;
 	flex: 2;
 	cursor: pointer;
+`;
+
+const AssignBtn = styled.button`
+	background-color: white;
+	border: 1px solid #838383;
+	padding: 10px 20px;
+	border-radius: 8px;
+	flex: 2;
+	cursor: pointer;
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+	&:hover:not(:disabled) {
+		background-color: #f5f5f5;
+	}
 `;
 
 const DeleteBtn = styled.button`
