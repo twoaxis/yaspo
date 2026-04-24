@@ -5,6 +5,7 @@ import {
 	faSearch,
 	faTrashAlt,
 	faSpinner,
+	faFileImport,
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StudentService from "../../../../../../services/student.service";
@@ -13,6 +14,7 @@ import StudentContext from "../../../../../../context/StudentContext";
 import StudentModal from "./StudentModal";
 import UpdateStudentModal from "./UpdateStudentModal";
 import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
+import BulkImportStudentsModal from "../../../../common/bulk-import/BulkImportStudentsModal";
 import ErrorNotice from "../../../../../common/notice/Error";
 import Alert from "../../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
@@ -33,6 +35,7 @@ export default function StudentsPage() {
 	const [selectedStudent, setSelectedStudent] = useState(null);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [showModal, setShowModal] = useState(false);
+	const [showBulkModal, setShowBulkModal] = useState(false);
 	const [showUpdateModal, setShowUpdateModal] = useState(false);
 	const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
 	const [error, setError] = useState(false);
@@ -88,9 +91,14 @@ export default function StudentsPage() {
 					<TitleContainer>
 						<h2>Students ({students?.length || 0})</h2>
 						{hasPermission("MANAGE_STUDENTS") && (
-							<AddButton onClick={() => setShowModal(true)}>
-								<FontAwesomeIcon icon={faAdd} />
-							</AddButton>
+							<ButtonsContainer>
+								<AddButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel">
+									<FontAwesomeIcon icon={faFileImport} />
+								</AddButton>
+								<AddButton onClick={() => setShowModal(true)} title="Add Student">
+									<FontAwesomeIcon icon={faAdd} />
+								</AddButton>
+							</ButtonsContainer>
 						)}
 					</TitleContainer>
 
@@ -172,6 +180,9 @@ export default function StudentsPage() {
 			{showModal && (
 				<StudentModal onDismiss={() => setShowModal(false)} />
 			)}
+			{showBulkModal && (
+				<BulkImportStudentsModal onDismiss={() => setShowBulkModal(false)} />
+			)}
 			{showUpdateModal && (
 				<UpdateStudentModal
 					onDismiss={() => setShowUpdateModal(false)}
@@ -228,6 +239,11 @@ const TitleContainer = styled.div`
 		font-weight: 600;
 		margin: 0;
 	}
+`;
+
+const ButtonsContainer = styled.div`
+	display: flex;
+	gap: 10px;
 `;
 
 const AddButton = styled.button`
