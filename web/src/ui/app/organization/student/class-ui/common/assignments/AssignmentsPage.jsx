@@ -71,8 +71,11 @@ export default function AssignmentsPage() {
         })();
     }, []);
 
-    const getStatus = (assignment) => {
+        const getStatus = (assignment) => {
         if (assignment.submitted) {
+            if (assignment.grade !== null && assignment.grade !== undefined) {
+                return { text: `Graded: ${assignment.grade} / ${assignment.max_grade}`, color: "#107c10" };
+            }
             return { text: "Turned In", color: "#107c10" }; // Green
         }
         const due = new Date(assignment.due_date);

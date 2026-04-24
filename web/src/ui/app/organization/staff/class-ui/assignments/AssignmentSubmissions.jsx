@@ -72,18 +72,27 @@ const EmptyState = styled.div`
 	border-radius: 8px;
 `;
 
+
 export default function AssignmentSubmissions() {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const [submissions, setSubmissions] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
+	const [assignmentMaxGrade, setAssignmentMaxGrade] = useState(null);
 
 	useEffect(() => {
 		const fetchSubmissions = async () => {
 			try {
 				const data = await assignmentService.getAssignmentSubmissions(id);
 				setSubmissions(data);
+
+				// Fetch assignment details to get max_grade
+				const assignmentsData = await assignmentService.getAssignments();
+				const assignment = assignmentsData.find(a => a.id === id);
+				if (assignment) {
+					setAssignmentMaxGrade(assignment.max_grade);
+				}
 			} catch (err) {
 				console.error(err);
 				setError("Failed to load submissions.");
@@ -94,6 +103,21 @@ export default function AssignmentSubmissions() {
 
 		fetchSubmissions();
 	}, [id]);
+
+	const handleGradeUpdate = async (submissionId, grade) => {
+		try {
+			if (assignmentMaxGrade !== null && grade > assignmentMaxGrade) {
+				alert(`Grade cannot be greater than ${assignmentMaxGrade}`);
+				return;
+			}
+			await assignmentService.gradeAssignment(id, submissionId, grade);
+			setSubmissions(submissions.map(s => s.id === submissionId ? { ...s, grade } : s));
+		} catch (err) {
+			console.error(err);
+			alert("Failed to update grade.");
+		}
+	};
+
 
 	const handleViewFile = async (submissionId) => {
 		try {
@@ -156,19 +180,45 @@ export default function AssignmentSubmissions() {
 				<Table>
 					<thead>
 						<tr>
+
 							<Th>Student Name</Th>
 							<Th>Submitted At</Th>
+							<Th>Grade</Th>
 							<Th>Actions</Th>
+
 						</tr>
 					</thead>
 					<tbody>
 						{submissions.map((submission) => (
 							<tr key={submission.id}>
+
 								<Td>{submission.studentName}</Td>
 								<Td>
 									{new Date(submission.submittedAt).toLocaleString()}
 								</Td>
 								<Td>
+									<input
+										type="number"
+										min="0"
+										max={assignmentMaxGrade || undefined}
+										defaultValue={submission.grade ?? ""}
+										onBlur={(e) => {
+											if (e.target.value !== "") {
+                                                const newGrade = parseInt(e.target.value, 10);
+                                                if (assignmentMaxGrade !== null && newGrade > assignmentMaxGrade) {
+                                                    alert(`Grade cannot be greater than ${assignmentMaxGrade}`);
+                                                    e.target.value = submission.grade ?? "";
+                                                    return;
+                                                }
+												handleGradeUpdate(submission.id, newGrade);
+											}
+										}}
+										style={{ width: "60px", padding: "5px", border: "1px solid #ccc", borderRadius: "4px" }}
+									/>
+									{assignmentMaxGrade !== null && <span style={{ marginLeft: "5px" }}>/ {assignmentMaxGrade}</span>}
+								</Td>
+								<Td>
+
 									<Button
 										size="small"
 										onClick={() => handleViewFile(submission.id)}
