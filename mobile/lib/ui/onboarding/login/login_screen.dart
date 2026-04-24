@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen>
                   }
                 },
               ),
-              (_) => false,
+                  (_) => false,
             );
           } else {
             await GetIt.I<AnalyticsService>().trackEvent(
@@ -133,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen>
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => const NotificationScreen()),
-                (_) => false,
+                    (_) => false,
               );
             }
           }
@@ -207,29 +207,22 @@ class _LoginScreenState extends State<LoginScreen>
       }
     });
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _fetchCredentials();
-    });
+    _checkSavedCredentials();
   }
 
   void _onEmailBlur() {
-    final email = emailController.text.trim();
+    var email = emailController.text.trim();
     if (validateEmail(email, isSubmitted: true) == null) {
       if (email != _lastFetchedEmail) {
-        _fetchCredentials(isAuto: false);
+        _checkSavedCredentials();
       }
     }
   }
 
-  Future<void> _fetchCredentials({bool isAuto = true}) async {
-    if (isAuto &&
-        (emailController.text.isNotEmpty ||
-            passwordController.text.isNotEmpty)) {
-      return;
-    }
-
+  Future<void> _checkSavedCredentials() async {
     var credentials =
-        await GetIt.I<CredentialManagerService>().getCredentials();
+    await GetIt.I<CredentialManagerService>().getCredentials();
+
     if (credentials != null && mounted) {
       setState(() {
         _lastFetchedEmail = credentials.username;
@@ -290,6 +283,7 @@ class _LoginScreenState extends State<LoginScreen>
                           primaryColored: true,
                           testKey: "email",
                           textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
                           validator: (input) =>
                               validateEmail(input, isSubmitted: emailSubmitted),
                         ),
@@ -303,6 +297,7 @@ class _LoginScreenState extends State<LoginScreen>
                           primaryColored: true,
                           textInputAction: TextInputAction.done,
                           hintText: '•••••••••••',
+                          autofillHints: const [AutofillHints.password],
                           validator: (input) => validatePassword(
                             input,
                             isSubmitted: passwordSubmitted,
@@ -316,7 +311,8 @@ class _LoginScreenState extends State<LoginScreen>
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const ForgetPasswordScreen(),
+                                  builder: (context) =>
+                                  const ForgetPasswordScreen(),
                                 ),
                               );
                             },
@@ -348,3 +344,4 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 }
+
