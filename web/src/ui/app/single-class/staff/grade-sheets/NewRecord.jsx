@@ -23,12 +23,14 @@ const List = styled.ul`
 	border-radius: 10px;
 	list-style: none;
 	margin-top: 10px;
+	max-height: 300px;
+	overflow-y: auto;
 `;
 const ListItem = styled.li`
 	display: flex;
 	align-items: center;
-	font-size: 18px;
-	padding: 15px 20px;
+	font-size: 14px;
+	padding: 10px 15px;
 	border-bottom: solid 1px black;
 	cursor: pointer;
 	text-decoration: none;
@@ -51,8 +53,8 @@ const SmallAvatarContainer = styled.div`
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 40px;
-	height: 40px;
+	width: 30px;
+	height: 30px;
 	background-color: #eaddff;
 	border-radius: 50%;
 	margin-right: 15px;
@@ -60,10 +62,10 @@ const SmallAvatarContainer = styled.div`
 	position: relative;
 	overflow: hidden;
 	svg {
-		font-size: 1.7rem;
+		font-size: 1.2rem;
 		color: #4f378a;
 		position: absolute;
-		top: 10px;
+		top: 6px;
 	}
 `;
 const ButtonContainer = styled(Button)`
