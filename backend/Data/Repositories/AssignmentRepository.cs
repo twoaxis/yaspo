@@ -74,4 +74,9 @@ public class AssignmentRepository(AppDbContext context) : IAssignmentRepository
 	{
 		await _context.AssignmentSubmissions.Where(s => s.Id == submissionId).ExecuteUpdateAsync(s => s.SetProperty(a => a.FileStatus, fileStatus));
 	}
+
+	public async Task GradeSubmission(string submissionId, int grade)
+	{
+		await _context.AssignmentSubmissions.Where(s => s.Id == submissionId).ExecuteUpdateAsync(s => s.SetProperty(a => a.Grade, grade));
+	}
 }
