@@ -221,7 +221,7 @@ export default function ClassesPage() {
 	};
 
 	const openClass = (id) => {
-		if (!canSeeAllClasses && !myClassIds.includes(id)) return;
+		if (!myClassIds.includes(id)) return;
 		navigate(`/staff/classes/${id}/announcements`);
 	};
 
@@ -261,12 +261,12 @@ export default function ClassesPage() {
 				{classes.map((c) => (
 					<ClassCard
 						key={c.id}
-						disabled={!canSeeAllClasses && !myClassIds.includes(c.id)}
+						disabled={!myClassIds.includes(c.id)}
 						onClick={() => openClass(c.id)}
 					>
 						<span>{c.name}</span>
 						<div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-							{(canSeeAllClasses || myClassIds.includes(c.id)) && <ArrowIcon icon={faChevronRight} />}
+							{myClassIds.includes(c.id) && <ArrowIcon icon={faChevronRight} />}
 							{canManageClasses && (
 								<DeleteIcon
 									icon={faTimes}
