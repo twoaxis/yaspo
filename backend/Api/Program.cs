@@ -139,6 +139,16 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)))
 	.AddPolicy("RequireManageSelfProfile", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_SELF_PROFILE)))
 	.AddPolicy("RequireManageClasses", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_CLASSES)))
+	.AddPolicy("RequireViewAllClasses", policy => policy.RequireAssertion(context =>
+	{
+		var permissions = context.User
+			.FindAll("permissions")
+			.Select(p => p.Value);
+
+		return permissions.Contains(PermissionType.MANAGE_CLASSES.ToString()) ||
+			   permissions.Contains(PermissionType.MANAGE_STUDENTS.ToString()) ||
+			   permissions.Contains(PermissionType.MANAGE_STAFF.ToString());
+	}))
 	.AddPolicy("RequireStudentOrEducator", policy =>
 		policy.RequireAssertion(context =>
 		{

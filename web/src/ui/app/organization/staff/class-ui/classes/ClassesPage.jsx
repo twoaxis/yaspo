@@ -161,6 +161,7 @@ export default function ClassesPage() {
 	const [classToDelete, setClassToDelete] = useState(null);
 
 	const canManageClasses = hasPermission("MANAGE_CLASSES");
+	const canSeeAllClasses = canManageClasses || hasPermission("MANAGE_STUDENTS") || hasPermission("MANAGE_STAFF");
 
 	const loadClasses = async () => {
 		setLoading(true);
@@ -170,7 +171,7 @@ export default function ClassesPage() {
 			let myClassesData = await classService.getMyClasses();
 			setMyClassIds(myClassesData.map(c => c.id));
 
-			if (canManageClasses) {
+			if (canSeeAllClasses) {
 				data = await classService.getClasses();
 			} else {
 				data = myClassesData;
@@ -186,7 +187,7 @@ export default function ClassesPage() {
 
 	useEffect(() => {
 		loadClasses();
-	}, [canManageClasses]);
+	}, [canSeeAllClasses]);
 
 	const handleAddClass = async () => {
 		setAddError("");
@@ -220,7 +221,7 @@ export default function ClassesPage() {
 	};
 
 	const openClass = (id) => {
-		if (canManageClasses && !myClassIds.includes(id)) return;
+		if (!canSeeAllClasses && !myClassIds.includes(id)) return;
 		navigate(`/staff/classes/${id}/announcements`);
 	};
 
@@ -260,12 +261,12 @@ export default function ClassesPage() {
 				{classes.map((c) => (
 					<ClassCard
 						key={c.id}
-						disabled={canManageClasses && !myClassIds.includes(c.id)}
+						disabled={!canSeeAllClasses && !myClassIds.includes(c.id)}
 						onClick={() => openClass(c.id)}
 					>
 						<span>{c.name}</span>
 						<div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-							{(!canManageClasses || myClassIds.includes(c.id)) && <ArrowIcon icon={faChevronRight} />}
+							{(canSeeAllClasses || myClassIds.includes(c.id)) && <ArrowIcon icon={faChevronRight} />}
 							{canManageClasses && (
 								<DeleteIcon
 									icon={faTimes}
