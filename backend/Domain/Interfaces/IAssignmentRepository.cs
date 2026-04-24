@@ -17,6 +17,7 @@ namespace Domain.Interfaces
 		Task<AssignmentSubmission?> GetSubmissionById(string assignmentId, string submissionId);
         Task<List<AssignmentSubmission>> GetSubmissionsByAssignmentId(string assignmentId);
 		Task UpdateSubmissionFileStatus(string submissionId, AssignmentSubmissionFileStatus fileStatus);
+		Task GradeSubmission(string submissionId, int grade);
 
 	}
 }

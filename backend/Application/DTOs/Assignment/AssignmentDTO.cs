@@ -28,4 +28,7 @@ public class AssignmentDTO
 	[JsonPropertyName("submitted")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? Submitted { get; set; } = null;
+	[JsonPropertyName("grade")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public int? Grade { get; set; } = null;
 }

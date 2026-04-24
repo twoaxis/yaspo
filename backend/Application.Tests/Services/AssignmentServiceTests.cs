@@ -84,7 +84,7 @@ public class AssignmentServiceTests
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        var result = await _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF);
+        var result = await _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, "user");
 
         Assert.NotNull(result);
         Assert.Equal("Title", result.Title);
@@ -99,7 +99,7 @@ public class AssignmentServiceTests
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class("class", "Class Name", tenantId)]);
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync((Assignment?)null);
 
-        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF));
+        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, "user"));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class AssignmentServiceTests
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF));
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, "user"));
     }
 
     [Fact]

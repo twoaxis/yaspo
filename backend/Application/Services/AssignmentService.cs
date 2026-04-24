@@ -28,8 +28,9 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 		foreach (var assignment in assignments)
 		{
-
-			
+			var submission = type == UserType.STUDENT
+				? await _assignmentRepository.GetSubmissionByUserId(assignment.Id, userId)
+				: null;
 
 			list.Add(new AssignmentDTO()
 			{
@@ -41,14 +42,17 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 				DueDate = assignment.DueDate.ToUniversalTime(),
 				IsVisible = type == UserType.STAFF ? assignment.IsVisible : null,
 				Submitted = type == UserType.STUDENT
-					? (await _assignmentRepository.GetSubmissionByUserId(assignment.Id, userId)) != null
+					? submission != null
+					: null,
+				Grade = type == UserType.STUDENT
+					? submission?.Grade
 					: null
 			});
 		}
 
 		return list;
 	}
-	public async Task<AssignmentDTO> GetSingleClassAssignment(TokenTenantDTO tenant, string classId, string assignmentId, UserType type)
+	public async Task<AssignmentDTO> GetSingleClassAssignment(TokenTenantDTO tenant, string classId, string assignmentId, UserType type, string userId)
 	{
 		var resolvedClassId = await ResolveClassId(tenant, classId);
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
@@ -59,6 +63,10 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		if(type == UserType.STUDENT && !assignment.IsVisible)
 			throw new AssignmentNotFoundException();
 
+		var submission = type == UserType.STUDENT
+			? await _assignmentRepository.GetSubmissionByUserId(assignment.Id, userId)
+			: null;
+
 		return new AssignmentDTO()
 		{
 			Id = assignment.Id,
@@ -66,7 +74,10 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 			Description = assignment.Description,
 			AuthorName = assignment.Author.Name,
 			MaxGrade = assignment.MaxGrade,
-			DueDate = assignment.DueDate.ToUniversalTime()
+			DueDate = assignment.DueDate.ToUniversalTime(),
+			IsVisible = type == UserType.STAFF ? assignment.IsVisible : null,
+			Submitted = type == UserType.STUDENT ? submission != null : null,
+			Grade = type == UserType.STUDENT ? submission?.Grade : null
 		};
 	}
 
@@ -190,6 +201,25 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 		}
 	}
 
+	public async Task GradeSubmission(TokenTenantDTO tenant, string classId, string assignmentId, string submissionId, int grade)
+	{
+		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+
+		if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
+
+		if (grade < 0 || grade > assignment.MaxGrade) throw new InvalidGradeException();
+
+		var submission = await _assignmentRepository.GetSubmissionById(assignmentId, submissionId) ?? throw new AssignmentSubmissionNotFoundException();
+
+		if (submission.FileStatus != AssignmentSubmissionFileStatus.SUBMITTED)
+		{
+			throw new AssignmentSubmissionNotFoundException();
+		}
+
+		await _assignmentRepository.GradeSubmission(submissionId, grade);
+	}
+
 	public async Task<List<AssignmentSubmissionDTO>> GetAssignmentSubmissions(TokenTenantDTO tenant, string classId, string assignmentId)
 	{
 		var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
@@ -205,7 +235,8 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 				Id = s.Id,
 				StudentId = s.UserId,
 				StudentName = s.User.Name,
-				SubmittedAt = s.SubmittedAt
+				SubmittedAt = s.SubmittedAt,
+				Grade = s.Grade
 			})
 			.ToList();
 	}

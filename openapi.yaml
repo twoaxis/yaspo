@@ -2408,6 +2408,8 @@ paths:
                       type: string
                     visible:
                       type: boolean
+                    grade:
+                      type: integer
               examples:
                 staff-response:
                   summary: Staff response
@@ -2428,6 +2430,7 @@ paths:
                     author: John Smith
                     max_grade: 100
                     due_date: '2026-01-17T18:50:40.412Z'
+                    grade: 95
       summary: GET /classes/{classId}/assignments
   /classes/{classId}/assignments/{id}:
     get:
@@ -2460,6 +2463,27 @@ paths:
           description: Assignment not found
         '200':
           description: Returned assignment successsfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
+                  description:
+                    type: string
+                  author:
+                    type: string
+                  max_grade:
+                    type: integer
+                  due_date:
+                    type: string
+                  visible:
+                    type: boolean
+                  grade:
+                    type: integer
     post:
       tags:
       - Assignments
@@ -2589,6 +2613,9 @@ paths:
                     submittedAt:
                       type: string
                       format: date-time
+                    grade:
+                      type: integer
+                      example: 95
     put:
       tags:
       - Assignments
@@ -2677,6 +2704,56 @@ paths:
                 properties:
                   url:
                     type: string
+  /classes/{classId}/assignments/{id}/submissions/{submissionId}/grade:
+    post:
+      tags:
+      - Assignments
+      summary: Grade an assignment submission
+      description: Grade a student's assignment submission (educator only).
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: classId
+        in: path
+        required: true
+        description: The class ID
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        description: The assignment id
+        schema:
+          type: string
+          example: a4f8db15-5889-40f3-894d-9408195ed3ad
+      - name: submissionId
+        in: path
+        required: true
+        description: The submission id
+        schema:
+          type: string
+          example: a4f8db15-5889-40f3-894d-9408195ed3ad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                grade:
+                  type: integer
+                  example: 95
+      responses:
+        '400':
+          description: Invalid grade
+        '401':
+          description: Invalid or missing authorization.
+        '403':
+          description: Missing educator permission.
+        '404':
+          description: Assignment or submission not found.
+        '200':
+          description: Grade submitted successfully.
   /classes/{classId}/assignments/{id}/submissions/confirm:
     post:
       tags:

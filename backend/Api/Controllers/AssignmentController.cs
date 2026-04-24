@@ -41,10 +41,11 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 	public async Task<IActionResult> GetAssignment([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 		
 		try
 		{
-			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!, classId, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!));
+			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!, classId, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), userId);
 
 			return Ok(assignment);
 		}
@@ -224,6 +225,39 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 			return NotFound();
 		}
 	}
+	[HttpPost("{id}/submissions/{submissionId}/grade")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GradeSubmission([FromRoute] string classId, [FromRoute] string id, [FromRoute] string submissionId, [FromBody] GradeSubmissionRequestDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		try
+		{
+			await _assignmentService.GradeSubmission(tenant!, classId, id, submissionId, request.Grade);
+			return Ok();
+		}
+		catch (AssignmentNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (AssignmentSubmissionNotFoundException)
+		{
+			return NotFound();
+		}
+		catch (InvalidGradeException)
+		{
+			return BadRequest(new { message = "Invalid grade." });
+		}
+		catch (InvalidTenantException)
+		{
+			return NotFound();
+		}
+		catch (InvalidClassException)
+		{
+			return NotFound();
+		}
+	}
+
 	[HttpPost("{id}/submissions/confirm")]
 	[Authorize(Policy = "RequireStudent")]
 	public async Task<IActionResult> ConfirmAssignment([FromRoute] string classId, [FromRoute] string id)
