@@ -138,7 +138,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     });
                   },
                 ),
-                if (!isStudent && staff != null && !widget.isFromMore) ...[
+                if (!isStudent && staff != null) ...[
                   const SizedBox(height: 24),
                   Align(
                     alignment: Alignment.centerLeft,

@@ -43,7 +43,7 @@ class RemoteStaffService extends StaffService {
     }
     try {
       var response = await authenticatedDio.put('/staff', data: data);
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.statusCode == 200) {
         return Staff(
           id: response.data['id'],
           name: name,
@@ -152,9 +152,17 @@ class RemoteStaffService extends StaffService {
 
   @override
   Future<void> assignClasses(String id, List<String> classIds) async {
-    await authenticatedDio.post(
-      '/staff/$id/classes',
-      data: {'classIds': classIds},
-    );
+    try {
+      var response = await authenticatedDio.post(
+        '/staff/$id/classes',
+        data: {'classIds': classIds},
+      );
+      if (response.statusCode == 200) {
+        return;
+      }
+    } catch (e) {
+      rethrow;
+    }
+    throw Exception('Failed to assign classes to staff');
   }
 }

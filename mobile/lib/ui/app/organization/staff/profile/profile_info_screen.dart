@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
@@ -101,7 +102,12 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
     setState(() => loadingClasses = true);
     try {
       List<ClassModel> classes = [];
-      if (isStudent) {
+      String id = isStudent ? _student!.id : _staff!.id;
+      bool isMe = context.read<UserCubit>().state?.id == id;
+
+      if (isMe) {
+        classes = await GetIt.I<UserService>().getMyClasses();
+      } else if (isStudent) {
         classes = await GetIt.I<StudentService>().getStudentClasses(
           _student!.id,
         );
@@ -122,18 +128,10 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   Future<void> _showAssignClassesDialog(BuildContext context) async {
     try {
       var classService = GetIt.I<ClassService>();
-      var staffService = GetIt.I<StaffService>();
       var user = context.read<UserCubit>().state;
       if (user == null) return;
 
-      bool isManager = user.permissions.contains(Permission.MANAGE_CLASSES);
-      List<ClassModel> allClasses = [];
-
-      if (isManager) {
-        allClasses = await classService.getClasses();
-      } else {
-        allClasses = await staffService.getStaffClasses(user.id);
-      }
+      List<ClassModel> allClasses = await classService.getClasses();
 
       List<String> currentAssignedIds = _assignedClasses
           .map((c) => c.id)
@@ -210,6 +208,14 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
     Staff? staff = !isStudent ? _staff : null;
 
     bool isMe = !isStudent && context.read<UserCubit>().state?.id == id;
+    bool canAssignClasses = false;
+    if (!widget.isFromMore) {
+      if (isStudent) {
+        canAssignClasses = true;
+      } else if (staff != null) {
+        canAssignClasses = staff.permissions.contains(Permission.EDUCATOR);
+      }
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -239,7 +245,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     _fetchAssignedClasses();
                   },
                 ),
-                if (!isStudent && staff != null && !widget.isFromMore) ...[
+                if (!isStudent && staff != null) ...[
                   const SizedBox(height: 24),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -342,17 +348,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     ),
                   ),
                 const SizedBox(height: 40),
-                if (!widget.isFromMore &&
-                    ((isStudent &&
-                            (context
-                                    .read<UserCubit>()
-                                    .state
-                                    ?.permissions
-                                    .contains(Permission.EDUCATOR) ??
-                                false)) ||
-                        (!isStudent &&
-                            (staff?.permissions.contains(Permission.EDUCATOR) ??
-                                false))))
+                if (canAssignClasses)
                   ElevatedButton(
                     onPressed: () => _showAssignClassesDialog(context),
                     style: ElevatedButton.styleFrom(
