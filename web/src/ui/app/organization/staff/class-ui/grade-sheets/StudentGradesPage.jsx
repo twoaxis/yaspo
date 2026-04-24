@@ -6,6 +6,7 @@ import {
 	faPlus,
 	faTrashAlt,
 	faSpinner,
+	faFileImport,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import NewRecord from "./NewRecord";
@@ -22,6 +23,7 @@ import Alert from "../../../../../common/prompts/Alert";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import BulkImportGradesModal from "../../../../common/bulk-import/BulkImportGradesModal";
 
 export const Container = styled.div`
 	height: 100vh;
@@ -160,6 +162,7 @@ export default function StudentGradesPage() {
 	const [records, setRecords] = useState([]);
 	const { students, setStudents } = useContext(StudentContext);
 	const [showNewRecordModal, setShowNewRecordModal] = useState(false);
+	const [showBulkModal, setShowBulkModal] = useState(false);
 	const [showCreateRecordModal, setShowCreateRecordModal] = useState(false);
 	const [showVisibilityModal, setShowVisibilityModal] = useState(false);
 	const [selectedStudent, setSelectedStudent] = useState(null);
@@ -310,14 +313,25 @@ export default function StudentGradesPage() {
 							sheetId={sheetId}
 						/>
 					)}
+					<SpecifiedButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel">
+						<FontAwesomeIcon icon={faFileImport} size={18} />
+					</SpecifiedButton>
 					<SpecifiedButton
 						onClick={() => setShowNewRecordModal(true)}
+						title="Add Grade Record"
 					>
 						<FontAwesomeIcon icon={faPlus} size={18} />
 					</SpecifiedButton>
 				</Content>
 			</Content>
 			{loading && <FaSpinner icon={faSpinner} />}
+			{showBulkModal && (
+				<BulkImportGradesModal
+					onDismiss={() => setShowBulkModal(false)}
+					sheetId={sheetId}
+					onAddRecords={(data) => setRecords(data)}
+				/>
+			)}
 			{showNewRecordModal && (
 				<NewRecord
 					onDismiss={() => setShowNewRecordModal(false)}

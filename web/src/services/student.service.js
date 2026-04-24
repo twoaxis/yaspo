@@ -20,6 +20,19 @@ class StudentService {
 		}
 	}
 
+	async bulkAddStudents(data) {
+		try {
+			await authenticatedAxios.post("/students/bulk", data);
+		} catch (err) {
+			if (err.response) {
+				if (err.response.status === 409) {
+					throw new EmailAlreadyExistsError();
+				}
+			}
+			throw err;
+		}
+	}
+
 	async deleteStudent(id) {
 		await authenticatedAxios.delete(`/students/${id}`);
 	}

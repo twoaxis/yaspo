@@ -27,6 +27,10 @@ class GradesService {
 	async addGradeRecord(sheetId, student_id, grade, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.put(`/classes/${classId}/grade-sheets/${sheetId}/records`, { student_id, grade });
 	}
+
+	async bulkAddGradeRecords(sheetId, data, classId = localStorage.getItem('selectedClass') || 'single') {
+		await authenticatedAxios.post(`/classes/${classId}/grade-sheets/${sheetId}/records/bulk`, data);
+	}
 	async deleteGradeRecord(sheetId, recordId, classId = localStorage.getItem('selectedClass') || 'single') {
 		await authenticatedAxios.delete(`/classes/${classId}/grade-sheets/${sheetId}/records/${recordId}`);
 	}
