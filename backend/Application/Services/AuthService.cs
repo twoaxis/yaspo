@@ -100,11 +100,11 @@ public class AuthService(
 		await _refreshTokenRepository.DeleteToken(refreshToken);
 		await _refreshTokenRepository.AddToken(newRefreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
-		var accessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions);
+		var acccessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions);
 
 		return new AuthResponseDTO
 		{
-			AccessToken = accessToken,
+			AccessToken = acccessToken,
 			RefreshToken = newRefreshToken,
 		};
 	}
@@ -131,7 +131,7 @@ public class AuthService(
 		if (user == null)
 			return;
 
-		var otp = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+		var otp = new Random().Next(100000, 999999).ToString();
 
 		await _passwordResetTokenRepository.DeleteByUserId(user.Id);
 
@@ -145,32 +145,24 @@ public class AuthService(
 		_emailProvider.SendEmail(user.Email, "Reset Password", $"Your OTP is {otp}");
 	}
 
-	public async Task<User> VerifyPasswordReset(string email, string otp)
+	public async Task VerifyPasswordReset(string email, string otp)
 	{
 		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
-		var token = await _passwordResetTokenRepository.GetLatestByUserId(user.Id) ?? throw new ResetPasswordVerifyException();
+		var token = await _passwordResetTokenRepository.GetLatestByUserId(user.Id) ?? throw new InvalidTokenException();
 
 		if (token.ExpiredAt <= DateTime.UtcNow)
-			throw new ResetPasswordVerifyException();
+			throw new InvalidCredentialsException();
 
 		if (token.Code != otp)
-			throw new ResetPasswordVerifyException();
-
-		return user;
+			throw new InvalidTokenException();
 	}
 
 	public async Task SubmitPasswordReset(string email, string otp, string newPassword)
 	{
-		User user;
-		try
-		{
-			user = await VerifyPasswordReset(email, otp);
-		}
-		catch (ResetPasswordVerifyException)
-		{
-			throw new SubmitNewPasswordException();
-		}
+		await VerifyPasswordReset(email, otp);
+
+		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
 		var hashed = BCrypt.Net.BCrypt.HashPassword(newPassword);
 		await _userRepository.SetUserPassword(user.Id, hashed);

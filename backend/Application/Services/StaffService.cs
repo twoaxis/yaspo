@@ -3,7 +3,6 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
-using System.Security.Cryptography;
 
 namespace Application.Services;
 
@@ -230,11 +229,13 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
     }
 
-	private string GenerateRandomPassword(int length = 12)
-	{
-		const string chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*";
-		var bytes = new byte[length];
-		RandomNumberGenerator.Fill(bytes);
-		return new string([.. bytes.Select(b => chars[b % chars.Length])]);
-	}
+    private string GenerateRandomPassword()
+    {
+
+        var random = new Random();
+        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
+        return new string(Enumerable.Repeat(chars, 12)
+          .Select(s => s[random.Next(s.Length)]).ToArray());
+
+    }
 }

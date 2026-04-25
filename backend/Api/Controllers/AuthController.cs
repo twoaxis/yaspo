@@ -11,7 +11,7 @@ namespace Api.Controllers;
 [ApiController]
 public class AuthController(AuthService authService) : ControllerBase
 {
-    private readonly AuthService _authService = authService;
+    public readonly AuthService _authService = authService;
 
     [HttpPost("signup")]
     public async Task<IActionResult> Signup([FromBody] SignupRequestDTO request)
@@ -118,10 +118,6 @@ public class AuthController(AuthService authService) : ControllerBase
 		{
 			return Unauthorized();
 		}
-		catch (UserNotFoundException)
-		{
-			return NotFound();
-		}
 	}
 
 	[HttpPost("reset-password/submit")]
@@ -140,10 +136,6 @@ public class AuthController(AuthService authService) : ControllerBase
 		catch (SubmitNewPasswordException)
 		{
 			return Unauthorized();
-		}
-		catch (UserNotFoundException)
-		{
-			return NotFound();
 		}
 	}
 
