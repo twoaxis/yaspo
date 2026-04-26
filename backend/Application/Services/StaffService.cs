@@ -87,11 +87,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
 		List<Permission> Permissions = [];
 
-		if (permissions == null || permissions.Count == 0)
-		{
-			Permissions = [.. existingStaff!.Permissions];
-		}
-		else
+		if (permissions != null)
 		{
 			foreach (var p in permissions)
 			{
@@ -104,7 +100,6 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 					UserId = uuid
 				});
 			}
-
 		}
 		
         await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow,Permissions);
@@ -231,7 +226,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
             _emailProvider.SendEmail(existingStaff.Email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
         }
 
-        await _userRepository.UpdateUser(staffId, existingStaff.Name, existingStaff.Email, hashedPassword, existingStaff.Permissions.ToList());
+        await _userRepository.SetUserPassword(staffId, hashedPassword);
     }
 
 
@@ -296,11 +291,6 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
     private string GenerateRandomPassword()
     {
-
-        var random = new Random();
-        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
-        return new string(Enumerable.Repeat(chars, 12)
-          .Select(s => s[random.Next(s.Length)]).ToArray());
-
+		return StudentService.GenerateRandomPassword();
     }
 }

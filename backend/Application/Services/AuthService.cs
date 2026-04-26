@@ -132,7 +132,7 @@ public class AuthService(
 		if (user == null)
 			return;
 
-		var otp = new Random().Next(100000, 999999).ToString();
+		var otp = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
 
 		await _passwordResetTokenRepository.DeleteByUserId(user.Id);
 

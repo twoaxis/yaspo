@@ -534,7 +534,7 @@ public class StudentServiceTests
         await _studentService.ResetPassword(testTenantId, testUuid, true, "", true);
 
         _mockEmailProvider.Verify(p => p.SendEmail(email, "Password Changed", It.IsAny<string>()), Times.Once);
-        _mockUserRepository.Verify(r => r.UpdateUser(testUuid, user.Name, user.Email, It.IsAny<string>(), It.IsAny<ICollection<Permission>>()), Times.Once);
+        _mockUserRepository.Verify(r => r.SetUserPassword(testUuid, It.IsAny<string>()), Times.Once);
     }
 
 	[Fact]

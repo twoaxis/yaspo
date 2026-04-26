@@ -286,14 +286,11 @@ public class StaffServiceTests
 
         _mockUserRepository.Setup(repo => repo.GetUserById(existingStaff.Id)).ReturnsAsync(existingStaff);
 
-        _mockUserRepository.Setup(r => r.UpdateUser(
+        _mockUserRepository.Setup(r => r.SetUserPassword(
            existingStaff.Id,
-           existingStaff.Name,
-           existingStaff.Email,
-           It.Is<string>(p => p != existingStaff.Password),
-           It.IsAny<ICollection<Permission>>()
-        )).Callback<string, string, string, string, ICollection<Permission>>(
-        (id, name, email, password, perms) =>
+           It.Is<string>(p => p != existingStaff.Password)
+        )).Callback<string, string>(
+        (id, password) =>
         {
             capturedNewPassword = password;
         }
@@ -313,6 +310,7 @@ public class StaffServiceTests
 
         await _staffService.ResetStaffPassword(existingStaff.Id, existingStaff.TenantId!, tenantName, regeneratePassword, password, false);
         _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
+        _mockUserRepository.Verify(repo => repo.SetUserPassword(existingStaff.Id, It.IsAny<string>()), Times.Once);
 
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
             It.Is<string>(e => e == existingStaff.Email),
@@ -348,14 +346,11 @@ public class StaffServiceTests
 
         _mockUserRepository.Setup(repo => repo.GetUserById(existingStaff.Id)).ReturnsAsync(existingStaff);
 
-        _mockUserRepository.Setup(r => r.UpdateUser(
+        _mockUserRepository.Setup(r => r.SetUserPassword(
            existingStaff.Id,
-           existingStaff.Name,
-           existingStaff.Email,
-           It.Is<string>(p => p != existingStaff.Password),
-           It.IsAny<ICollection<Permission>>()
-        )).Callback<string, string, string, string, ICollection<Permission>>(
-            (id, name, email, password, perms) =>
+           It.Is<string>(p => p != existingStaff.Password)
+        )).Callback<string, string>(
+            (id, password) =>
         {
             hashedPassword = password;
         }
@@ -370,6 +365,7 @@ public class StaffServiceTests
         await _staffService.ResetStaffPassword(existingStaff.Id, existingStaff.TenantId!, tenantName, regeneratePassword, password, sendInstructions);
 
         _mockUserRepository.Verify(repo => repo.GetUserById(existingStaff.Id), Times.Once);
+        _mockUserRepository.Verify(repo => repo.SetUserPassword(existingStaff.Id, It.IsAny<string>()), Times.Once);
         _mockEmailProvider.Verify(emailProvider => emailProvider.SendEmail(
             It.Is<string>(e => e == existingStaff.Email),
             "Password Changed",
