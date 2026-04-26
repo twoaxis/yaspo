@@ -13,6 +13,7 @@ import 'package:yaspo_mobile/ui/app/single-class/student/quiz/student_quiz_scree
 import 'package:yaspo_mobile/ui/app/single-class/student/more/row_item.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/values/version.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -53,7 +54,9 @@ class MoreScreen extends StatelessWidget {
             children: [
               BlocBuilder<UserCubit, User?>(
                 builder: (context, user) {
-                  if (user == null || user.tenant == null) {
+                  if (user == null ||
+                      user.tenant == null ||
+                      user.tenant!.type == TenantType.ORGANIZATION) {
                     return const SizedBox.shrink();
                   }
                   return Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_screen.dart';
@@ -62,6 +63,11 @@ class MoreOptionsList extends StatelessWidget {
           if (user == null) return const SizedBox.shrink();
 
           var filteredOptions = optionsData.where((option) {
+            if (user.tenant?.type == TenantType.ORGANIZATION) {
+              if (option['title'] == 'Students' || option['title'] == 'Staff') {
+                return false;
+              }
+            }
             Permission? permission = option['permission'];
             if (permission == null) return true;
             return user.permissions.contains(permission);
