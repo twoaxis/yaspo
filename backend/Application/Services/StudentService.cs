@@ -218,7 +218,7 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 			_emailProvider.SendEmail(student.Email, "Password Changed", $"Your password for has changed. Here's your new password: {userPassword}");
 		}
 
-		await _userRepository.UpdateUser(studentId, student.Name, student.Email, hashedPassword, []);
+		await _userRepository.SetUserPassword(studentId, hashedPassword);
 
 	}
 

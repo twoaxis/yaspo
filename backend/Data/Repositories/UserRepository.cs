@@ -26,8 +26,10 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 
         _context.Permissions.RemoveRange(
 		_context.Permissions.Where(p => p.UserId == id));
-       
-        await _context.Permissions.AddRangeAsync(permissions);
+
+		var newPermissions = permissions.Select(p => new Permission(id, p.Type)).ToList();
+
+        await _context.Permissions.AddRangeAsync(newPermissions);
         await _context.SaveChangesAsync();
 
     }
