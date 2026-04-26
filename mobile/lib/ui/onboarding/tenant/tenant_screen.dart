@@ -93,7 +93,7 @@ class TenantScreen extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => TenantPlanScreen(),
+                                builder: (context) => TenantPlanScreen(isOrganization: false),
                               ),
                             );
                           }
@@ -170,7 +170,7 @@ class TenantScreen extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => TenantPlanScreen(),
+                                builder: (context) => TenantPlanScreen(isOrganization: true),
                               ),
                             );
                           }

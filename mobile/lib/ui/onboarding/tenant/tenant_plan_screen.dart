@@ -4,7 +4,9 @@ import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_plan_widget.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class TenantPlanScreen extends StatelessWidget {
-  const TenantPlanScreen({super.key});
+  const TenantPlanScreen({super.key, required this.isOrganization});
+
+  final bool isOrganization;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +41,7 @@ class TenantPlanScreen extends StatelessWidget {
                 TenantPlanWidget(
                   tenantText: 'Basic',
                   tenantPrice: '9.99',
+                  isOrganization: isOrganization,
                   children: [
                     TenantDetailsWidget(text: "3 staff members (educators)"),
                     const SizedBox(height: 8),
@@ -49,6 +52,7 @@ class TenantPlanScreen extends StatelessWidget {
                 TenantPlanWidget(
                   tenantText: 'Pro',
                   tenantPrice: '19.99',
+                  isOrganization: isOrganization,
                   children: [
                     TenantDetailsWidget(
                       text: "10 staff members. (admin & educators)",
@@ -61,6 +65,7 @@ class TenantPlanScreen extends StatelessWidget {
                 TenantPlanWidget(
                   tenantText: 'Premium',
                   tenantPrice: '49.99',
+                  isOrganization: isOrganization,
                   children: [
                     TenantDetailsWidget(
                       text: "20 staff members. (admin & educators)",

@@ -12,10 +12,12 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/more/more_options_list.da
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/profile_info_screen.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key});
+  const MoreScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,9 @@ class MoreScreen extends StatelessWidget {
             children: [
               BlocBuilder<UserCubit, User?>(
                 builder: (context, user) {
-                  if (user == null || user.tenant == null) {
+                  if (user == null ||
+                      user.tenant == null ||
+                      user.tenant!.type == TenantType.ORGANIZATION) {
                     return const SizedBox.shrink();
                   }
                   return Text(
@@ -155,7 +159,7 @@ class MoreScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 25),
-              const MoreOptionsList(),
+              MoreOptionsList(classId: classId),
               SizedBox(height: 15),
               InkWell(
                 onTap: logout,
@@ -192,6 +196,7 @@ class MoreScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const AppInfoSection(),
+              const SizedBox(height: 30),
             ],
           ),
         ),

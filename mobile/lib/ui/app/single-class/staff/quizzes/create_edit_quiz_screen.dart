@@ -13,9 +13,10 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class CreateEditQuizScreen extends StatefulWidget {
-  const CreateEditQuizScreen({super.key, this.quiz});
+  const CreateEditQuizScreen({super.key, this.quiz, this.classId = 'single'});
 
   final Quiz? quiz;
+  final String classId;
 
   @override
   State<CreateEditQuizScreen> createState() => _CreateEditQuizScreenState();
@@ -181,7 +182,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
     }
     if (questions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('At least one question is required')),
+        const SnackBar(content: Text('Please add at least one question')),
       );
       return;
     }
@@ -197,6 +198,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
           questions,
+          widget.classId,
         );
       } else {
         await GetIt.I<QuizService>().updateQuiz(
@@ -207,6 +209,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
           questions,
+          widget.classId,
         );
       }
       await GetIt.I<AnalyticsService>().trackEvent(

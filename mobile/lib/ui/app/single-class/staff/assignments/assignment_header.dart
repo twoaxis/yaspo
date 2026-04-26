@@ -6,8 +6,9 @@ import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/create_assignment_screen.dart';
 
 class AssignmentHeader extends StatelessWidget {
-  const AssignmentHeader({super.key, required this.createAssignment});
+  const AssignmentHeader({super.key, required this.createAssignment, this.classId = 'single'});
   final Function createAssignment;
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +35,7 @@ class AssignmentHeader extends StatelessWidget {
                 onPressed: () async {
                   var newAssignment = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => CreateAssignmentScreen()),
+                    MaterialPageRoute(builder: (_) => CreateAssignmentScreen(classId: classId)),
                   );
 
                   if (newAssignment != null) {

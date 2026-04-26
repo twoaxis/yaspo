@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/add_student_screen.dart';
 
 class StudentsHeader extends StatelessWidget {
-  const StudentsHeader({super.key});
+  const StudentsHeader({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +37,7 @@ class StudentsHeader extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const AddStudentScreen()),
+              MaterialPageRoute(builder: (_) => AddStudentScreen()),
             );
           },
         ),

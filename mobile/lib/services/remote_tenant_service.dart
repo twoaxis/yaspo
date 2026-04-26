@@ -14,6 +14,17 @@ class RemoteTenantService extends TenantService {
   }
 
   @override
+  Future<void> createOrganization(String name, String plan) async {
+    var response = await authenticatedDio.put(
+      '/tenant/organization',
+      data: {"name": name, "plan": plan},
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to create organization.');
+    }
+  }
+
+  @override
   Future<void> updateTenant(String className) async {
     var response = await authenticatedDio.post(
       '/tenant',

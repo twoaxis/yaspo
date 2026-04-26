@@ -27,8 +27,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   bool sendInstructions = false;
   bool isSubmitting = false;
   bool emailSubmitted = false;
-
   final Set<Permission> selectedPermissions = {};
+  final Set<String> selectedClassIds = {};
 
   bool get isFormValid {
     if (nameController.text.trim().isEmpty) return false;
@@ -86,6 +86,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           'is_educator': selectedPermissions
               .contains(Permission.EDUCATOR)
               .toString(),
+          'class_count': selectedClassIds.length,
         },
       );
       if (!mounted) return;
@@ -97,7 +98,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         iconColor: Theme.of(context).colorScheme.tertiary,
         text: "Staff added successfully",
         onComplete: (_) {
-          Navigator.pop(context, newStaff);
+          if (mounted) Navigator.pop(context, newStaff);
         },
       );
     } on EmailAlreadyExist {
@@ -291,13 +292,17 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                                     selectedPermissions.add(permission);
                                   } else {
                                     selectedPermissions.remove(permission);
+                                    if (permission == Permission.EDUCATOR) {
+                                      selectedClassIds.clear();
+                                    }
                                   }
                                 });
                               },
                             );
                           }).toList(),
                         ),
-                        SizedBox(height: 20),
+
+                        const SizedBox(height: 20),
                       ],
                     ),
                   ),
@@ -307,7 +312,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   onPressed: submitStaff,
                   enabled: !isSubmitting && isFormValid,
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
               ],
             ),
           ),

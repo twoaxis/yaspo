@@ -62,7 +62,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              const StudentsHeader(),
+              StudentsHeader(),
               const SizedBox(height: 16),
               Expanded(
                 child: RefreshIndicator(
@@ -138,7 +138,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
                 icon: Icons.check_circle_outline,
                 iconColor: Theme.of(context).colorScheme.tertiary,
                 text: "Student deleted successfully",
-                onComplete: (_) {},
+                onComplete: (_) {
+                  Navigator.of(context).pop();
+                },
               );
             },
           );

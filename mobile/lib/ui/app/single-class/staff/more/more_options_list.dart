@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_screen.dart';
@@ -11,7 +12,8 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/students_screen.dart';
 
 class MoreOptionsList extends StatelessWidget {
-  const MoreOptionsList({super.key});
+  const MoreOptionsList({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -26,13 +28,13 @@ class MoreOptionsList extends StatelessWidget {
         "icon": Icons.list,
         "title": 'Quizzes',
         "permission": Permission.EDUCATOR,
-        "page": const QuizzesScreen(),
+        "page": QuizzesScreen(classId: classId),
       },
       {
         "icon": Icons.file_copy_outlined,
         "title": 'Grade Sheets',
         "permission": Permission.EDUCATOR,
-        "page": GradeSheets(),
+        "page": GradeSheets(classId: classId),
       },
       {
         "icon": Icons.shield,
@@ -43,8 +45,8 @@ class MoreOptionsList extends StatelessWidget {
       {
         "icon": Icons.settings,
         "title": "Class Settings",
-        "permission": null,
-        "page": ClassSettingsScreen(),
+        "permission": Permission.MANAGE_TENANT,
+        "page": ClassSettingsScreen(classId: classId),
       },
     ];
 
@@ -60,22 +62,25 @@ class MoreOptionsList extends StatelessWidget {
         builder: (context, user) {
           if (user == null) return const SizedBox.shrink();
 
-          var filteredOptions =
-              optionsData.where((option) {
-                Permission? permission = option['permission'];
-                if (permission == null) return true;
-                return user.permissions.contains(permission);
-              }).toList();
+          var filteredOptions = optionsData.where((option) {
+            if (user.tenant?.type == TenantType.ORGANIZATION) {
+              if (option['title'] == 'Students' || option['title'] == 'Staff') {
+                return false;
+              }
+            }
+            Permission? permission = option['permission'];
+            if (permission == null) return true;
+            return user.permissions.contains(permission);
+          }).toList();
 
           return ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: filteredOptions.length,
-            separatorBuilder:
-                (context, index) => Divider(
-                  color: Theme.of(context).colorScheme.outline,
-                  height: 2,
-                ),
+            separatorBuilder: (context, index) => Divider(
+              color: Theme.of(context).colorScheme.outline,
+              height: 2,
+            ),
             itemBuilder: (context, index) {
               var option = filteredOptions[index];
 

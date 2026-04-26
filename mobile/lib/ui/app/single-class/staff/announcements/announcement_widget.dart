@@ -18,10 +18,12 @@ class AnnouncementWidget extends StatelessWidget {
     super.key,
     required this.announcement,
     required this.onDelete,
+    this.classId = 'single',
   });
 
   final Announcement announcement;
   final VoidCallback onDelete;
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +98,10 @@ class AnnouncementWidget extends StatelessWidget {
                               if (confirm == null || !confirm.$1) return;
                               try {
                                 await GetIt.I<AnnouncementService>()
-                                    .deleteAnnouncement(announcement.id);
+                                    .deleteAnnouncement(
+                                  announcement.id,
+                                  classId,
+                                );
                                 await GetIt.I<AnalyticsService>().trackEvent(
                                   'delete_announcements',
                                   parameters: {'status': 'success'},

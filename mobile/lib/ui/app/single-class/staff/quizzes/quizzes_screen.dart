@@ -13,7 +13,8 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/quiz_widget.dart'
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class QuizzesScreen extends StatefulWidget {
-  const QuizzesScreen({super.key});
+  const QuizzesScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<QuizzesScreen> createState() => _QuizzesScreenState();
@@ -39,7 +40,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
     });
 
     try {
-      var data = await GetIt.I<QuizService>().getQuizzes();
+      var data = await GetIt.I<QuizService>().getQuizzes(widget.classId);
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_quizzes',
         parameters: {'type': 'staff', 'status': 'success'},
@@ -122,7 +123,9 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                 onPressed: () async {
                   var result = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => CreateEditQuizScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => CreateEditQuizScreen(classId: widget.classId),
+                    ),
                   );
 
                   if (result == true && context.mounted) {
@@ -202,7 +205,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         var quiz = quizzes[index];
-        return QuizWidget(quiz: quiz, onRefresh: fetchQuizzes);
+        return QuizWidget(
+          quiz: quiz,
+          onRefresh: fetchQuizzes,
+          classId: widget.classId,
+        );
       },
     );
   }

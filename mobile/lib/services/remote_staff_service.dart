@@ -4,6 +4,7 @@ import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/exceptions/staff_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 
 class RemoteStaffService extends StaffService {
@@ -137,5 +138,31 @@ class RemoteStaffService extends StaffService {
       rethrow;
     }
     return Staff.empty();
+  }
+
+  @override
+  Future<List<ClassModel>> getStaffClasses(String staffId) async {
+    var response = await authenticatedDio.get('/staff/$staffId/classes');
+    if (response.statusCode == 200) {
+      List<dynamic> data = response.data;
+      return data.map((e) => ClassModel.fromJson(e)).toList();
+    }
+    return [];
+  }
+
+  @override
+  Future<void> assignClasses(String id, List<String> classIds) async {
+    try {
+      var response = await authenticatedDio.post(
+        '/staff/$id/classes',
+        data: {'classIds': classIds},
+      );
+      if (response.statusCode == 200) {
+        return;
+      }
+    } catch (e) {
+      rethrow;
+    }
+    throw Exception('Failed to assign classes to staff');
   }
 }

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/add_grade_sheet_screen.dart';
 
 class GradeSheetsHeader extends StatelessWidget {
-  const GradeSheetsHeader({super.key});
+  const GradeSheetsHeader({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +37,9 @@ class GradeSheetsHeader extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const AddGradeSheetScreen()),
+              MaterialPageRoute(
+                builder: (_) => AddGradeSheetScreen(classId: classId),
+              ),
             );
           },
         ),

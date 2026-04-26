@@ -7,7 +7,8 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentGradeSheetsScreen extends StatefulWidget {
-  const StudentGradeSheetsScreen({super.key});
+  const StudentGradeSheetsScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<StudentGradeSheetsScreen> createState() =>
@@ -36,7 +37,7 @@ class _StudentGradeSheetsScreenState extends State<StudentGradeSheetsScreen> {
         'fetch_grade_sheets',
         parameters: {'type': 'student', 'status': 'success'},
       );
-      var sheets = await GetIt.I<GradeSheetService>().getGradeSheets();
+      var sheets = await GetIt.I<GradeSheetService>().getGradeSheets(widget.classId);
       if (mounted) {
         context.read<GradeSheetCubit>().setGradeSheets(sheets);
       }

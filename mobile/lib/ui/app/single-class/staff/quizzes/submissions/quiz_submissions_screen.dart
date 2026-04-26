@@ -8,9 +8,14 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/submissions/submi
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class QuizSubmissionsScreen extends StatefulWidget {
-  const QuizSubmissionsScreen({super.key, required this.quizId});
+  const QuizSubmissionsScreen({
+    super.key,
+    required this.quizId,
+    this.classId = 'single',
+  });
 
   final String quizId;
+  final String classId;
 
   @override
   State<QuizSubmissionsScreen> createState() => _QuizSubmissionsScreenState();
@@ -36,7 +41,10 @@ class _QuizSubmissionsScreenState extends State<QuizSubmissionsScreen> {
     });
 
     try {
-      var data = await GetIt.I<QuizService>().getSubmissions(widget.quizId);
+      var data = await GetIt.I<QuizService>().getSubmissions(
+        widget.quizId,
+        widget.classId,
+      );
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_submissions',
         parameters: {'status': 'success'},
@@ -149,6 +157,7 @@ class _QuizSubmissionsScreenState extends State<QuizSubmissionsScreen> {
                                     builder: (_) => SubmissionDetailsScreen(
                                       quizId: widget.quizId,
                                       submissionId: sub.id,
+                                      classId: widget.classId,
                                     ),
                                   ),
                                 );

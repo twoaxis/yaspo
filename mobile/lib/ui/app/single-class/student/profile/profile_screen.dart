@@ -1,22 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Student? _student;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchStudentInfo();
+  }
+
+  Future<void> _fetchStudentInfo() async {
+    var user = context.read<UserCubit>().state;
+    if (user == null) return;
+
+    try {
+      var student = await GetIt.I<StudentService>().getStudentById(user.id);
+      if (mounted) {
+        setState(() {
+          _student = student;
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
             child: BlocBuilder<UserCubit, User?>(
               builder: (context, user) {
-                if (user == null) {
+                if (user == null || _loading) {
                   return const SizedBox(
                     height: 500,
                     child: Center(child: CircularProgressIndicator()),
@@ -26,6 +62,7 @@ class ProfileScreen extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -38,10 +75,9 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        const SizedBox(width: 48),
                       ],
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(50),
                       child: Image.asset(
@@ -69,64 +105,15 @@ class ProfileScreen extends StatelessWidget {
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-                    if (user.tenant != null) ...[
-                      const SizedBox(height: 32),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Organization",
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                    const SizedBox(height: 6),
+                    Text(
+                      "Added ${DateFormat('dd/MM/yyyy').format(_student?.createdAt != null && _student!.createdAt.isNotEmpty ? DateTime.parse(_student!.createdAt) : DateTime.now())}",
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
                       ),
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest
-                              .withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outlineVariant,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              user.tenant!.name,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              user.tenant!.type.name
-                                  .toLowerCase()
-                                  .split('_')
-                                  .map(
-                                    (e) => e[0].toUpperCase() + e.substring(1),
-                                  )
-                                  .join(' '),
-                              style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                     const SizedBox(height: 24),
                   ],
                 );

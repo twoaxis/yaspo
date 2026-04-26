@@ -10,7 +10,8 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddGradeSheetScreen extends StatefulWidget {
-  const AddGradeSheetScreen({super.key});
+  const AddGradeSheetScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<AddGradeSheetScreen> createState() => _AddGradeSheetScreenState();
@@ -40,6 +41,7 @@ class _AddGradeSheetScreenState extends State<AddGradeSheetScreen> {
       var newGradeSheet = await GetIt.I<GradeSheetService>().addGradeSheet(
         gradeNameController.text.trim(),
         isVisible,
+        widget.classId,
       );
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_grade_sheet',

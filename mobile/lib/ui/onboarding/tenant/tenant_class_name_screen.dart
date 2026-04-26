@@ -8,6 +8,7 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -17,9 +18,14 @@ import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class TenantClassNameScreen extends StatefulWidget {
-  const TenantClassNameScreen({super.key, required this.tenantPlan});
+  const TenantClassNameScreen({
+    super.key,
+    required this.tenantPlan,
+    this.isOrganization = false,
+  });
 
   final String tenantPlan;
+  final bool isOrganization;
 
   @override
   State<TenantClassNameScreen> createState() => _TenantClassNameScreenState();
@@ -59,10 +65,17 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
           'class_name': classNameController.text.trim(),
         },
       );
-      await GetIt.I<TenantService>().createTenant(
-        classNameController.text.trim(),
-        widget.tenantPlan,
-      );
+      if (widget.isOrganization) {
+        await GetIt.I<TenantService>().createOrganization(
+          classNameController.text.trim(),
+          widget.tenantPlan,
+        );
+      } else {
+        await GetIt.I<TenantService>().createTenant(
+          classNameController.text.trim(),
+          widget.tenantPlan,
+        );
+      }
 
       refreshUserToken();
 
@@ -86,7 +99,14 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
               if (mounted) {
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (context) => StaffAppHost()),
+                  MaterialPageRoute(
+                    builder: (context) {
+                      if (widget.isOrganization) {
+                        return const StaffOrganizationHost();
+                      }
+                      return const StaffAppHost();
+                    },
+                  ),
                   (route) => false,
                 );
               }
@@ -110,7 +130,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
         );
       }
     } finally {
-      setState(() => isSubmitting = false);
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 
@@ -157,7 +177,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
                     ),
                   ),
                   Text(
-                    "Class name",
+                    widget.isOrganization ? "Organization name" : "Class name",
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w400,
@@ -170,8 +190,12 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
               const SizedBox(height: 32),
               ThemedInputField(
                 controller: classNameController,
-                labelText: "Class Name",
-                hintText: "Math 2025",
+                labelText: widget.isOrganization
+                    ? "Organization Name"
+                    : "Class Name",
+                hintText: widget.isOrganization
+                    ? "My Organization"
+                    : "Math 2025",
                 textInputAction: TextInputAction.done,
               ),
 

@@ -13,6 +13,7 @@ class ProfileManagementActions extends StatelessWidget {
   final Staff? staff;
   final Function? onUpdate;
   final Function(dynamic) onStateUpdate;
+  final String classId;
 
   const ProfileManagementActions({
     super.key,
@@ -23,39 +24,30 @@ class ProfileManagementActions extends StatelessWidget {
     this.staff,
     this.onUpdate,
     required this.onStateUpdate,
+    this.classId = 'single',
   });
 
   @override
   Widget build(BuildContext context) {
-    if (isMe && !isFromMore) {
-      return Column(
-        children: [
-          const SizedBox(height: 35),
-          Text(
-            "You cannot manage your own profile from here.",
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      );
+    if (isFromMore) {
+      return const SizedBox.shrink();
     }
 
-    if (!isMe) {
-      return Column(
-        children: [
-          const SizedBox(height: 35),
+    return Column(
+      children: [
+        const SizedBox(height: 12),
+        if (!isMe) ...[
           PrimaryButton(
             text: "Update Info",
             onPressed: () async {
               var result = await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder:
-                      (context) =>
-                          UpdateInfoScreen(student: student, staff: staff),
+                  builder: (context) => UpdateInfoScreen(
+                    student: student,
+                    staff: staff,
+                    classId: classId,
+                  ),
                 ),
               );
               if (result != null) {
@@ -72,30 +64,33 @@ class ProfileManagementActions extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder:
-                      (context) =>
-                          ResetPasswordScreen(student: student, staff: staff),
+                  builder: (context) => ResetPasswordScreen(
+                    student: student,
+                    staff: staff,
+                    classId: classId,
+                  ),
                 ),
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
+            style:
+                ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outline,
+                      width: 2,
+                    ),
+                  ),
+                  minimumSize: const Size(385, 50),
+                ).copyWith(
+                  overlayColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.pressed)) {
+                      return Theme.of(context).colorScheme.surface.withAlpha(0);
+                    }
+                    return null;
+                  }),
                 ),
-              ),
-              minimumSize: const Size(385, 50),
-            ).copyWith(
-              overlayColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.pressed)) {
-                  return Theme.of(context).colorScheme.surface.withAlpha(0);
-                }
-                return null;
-              }),
-            ),
             child: Text(
               "Reset Password",
               style: TextStyle(
@@ -105,10 +100,9 @@ class ProfileManagementActions extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 15),
         ],
-      );
-    }
-
-    return const SizedBox.shrink();
+      ],
+    );
   }
 }

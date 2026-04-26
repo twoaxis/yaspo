@@ -6,22 +6,31 @@ import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/staff_permissions_section.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_form.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/update_info_header.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
-import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
-import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class UpdateInfoScreen extends StatefulWidget {
   final Student? student;
   final Staff? staff;
+  final String classId;
 
-  const UpdateInfoScreen({super.key, this.student, this.staff})
-    : assert(student != null || staff != null);
+  const UpdateInfoScreen({
+    super.key,
+    this.student,
+    this.staff,
+    this.classId = 'single',
+  }) : assert(student != null || staff != null);
 
   @override
   State<UpdateInfoScreen> createState() => _UpdateInfoScreenState();
@@ -47,14 +56,20 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
   }
 
   bool get hasDataChanged {
+    bool basicInfoChanged;
     if (isStudent) {
-      return nameController.text.trim() != widget.student!.name ||
+      basicInfoChanged =
+          nameController.text.trim() != widget.student!.name ||
           emailController.text.trim() != widget.student!.email;
     } else {
-      return nameController.text.trim() != widget.staff!.name ||
-          emailController.text.trim() != widget.staff!.email ||
-          !setEquals(selectedPermissions, widget.staff!.permissions.toSet());
+      var staff = widget.staff!;
+      basicInfoChanged =
+          nameController.text.trim() != staff.name ||
+          emailController.text.trim() != staff.email ||
+          !setEquals(selectedPermissions, staff.permissions.toSet());
     }
+
+    return basicInfoChanged;
   }
 
   @override
@@ -129,32 +144,52 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         );
 
         context.read<StudentCubit>().updateStudent(updatedStudent);
+
         result = updatedStudent;
       } else {
+        var staff = widget.staff!;
         await GetIt.I<StaffService>().updateStaff(
-          widget.staff!.id,
-          name: nameController.text.trim() != widget.staff!.name
+          staff.id,
+          name: nameController.text.trim() != staff.name
               ? nameController.text.trim()
               : null,
-          email: emailController.text.trim() != widget.staff!.email
+          email: emailController.text.trim() != staff.email
               ? emailController.text.trim()
               : null,
           permissions:
-              !setEquals(selectedPermissions, widget.staff!.permissions.toSet())
+              !setEquals(selectedPermissions, staff.permissions.toSet())
               ? selectedPermissions.toList()
               : null,
         );
         await GetIt.I<AnalyticsService>().trackEvent(
           'update_staff_info',
-          parameters: {'status': 'success'},
+          parameters: {
+            'status': 'success',
+            'is_educator': selectedPermissions
+                .contains(Permission.EDUCATOR)
+                .toString(),
+          },
         );
         result = Staff(
-          id: widget.staff!.id,
+          id: staff.id,
           name: nameController.text.trim(),
           email: emailController.text.trim(),
           permissions: selectedPermissions.toList(),
-          createdAt: widget.staff!.createdAt,
+          createdAt: staff.createdAt,
         );
+
+        if (mounted && staff.id == context.read<UserCubit>().state?.id) {
+          context.read<UserCubit>().setUserModel(
+            User(
+              tenant: context.read<UserCubit>().state?.tenant,
+              name: nameController.text.trim(),
+              email: emailController.text.trim(),
+              type: UserType.STAFF,
+              id: staff.id,
+              permissions: selectedPermissions.toList(),
+            ),
+          );
+        }
       }
 
       if (!mounted) return;
@@ -167,25 +202,14 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         onComplete: (_) => Navigator.pop(context, result),
       );
     } on EmailAlreadyExist {
-      if (isStudent) {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'student',
-            'status': 'failed',
-            'error': 'student_exists',
-          },
-        );
-      } else {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'staff',
-            'status': 'failed',
-            'error': 'staff_exists',
-          },
-        );
-      }
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_info',
+        parameters: {
+          'type': isStudent ? 'student' : 'staff',
+          'status': 'failed',
+          'error': 'already_exists',
+        },
+      );
       if (!mounted) return;
       showTimedModalNotice(
         context: context,
@@ -196,25 +220,14 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
         onComplete: (_) {},
       );
     } catch (_) {
-      if (isStudent) {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'student',
-            'status': 'failed',
-            'error': 'unknown_error',
-          },
-        );
-      } else {
-        await GetIt.I<AnalyticsService>().trackEvent(
-          'update_info',
-          parameters: {
-            'type': 'staff',
-            'status': 'failed',
-            'error': 'unknown_error',
-          },
-        );
-      }
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'update_info',
+        parameters: {
+          'type': isStudent ? 'student' : 'staff',
+          'status': 'failed',
+          'error': 'unknown_error',
+        },
+      );
       if (!mounted) return;
       showTimedModalNotice(
         context: context,
@@ -238,33 +251,15 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    String headerName = isStudent ? widget.student!.name : widget.staff!.name;
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back,
-                      size: 25,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    isStudent ? widget.student!.name : widget.staff!.name,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
+              UpdateInfoHeader(name: headerName),
               const SizedBox(height: 30),
               Expanded(
                 child: Form(
@@ -273,74 +268,25 @@ class _UpdateInfoScreenState extends State<UpdateInfoScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ThemedInputField(
-                          controller: nameController,
-                          labelText: "Name",
-                          hintText: "Ahmed Helmy",
-                          textInputAction: TextInputAction.next,
-                          validator: (input) =>
-                              validateName(input, isSubmitted: nameSubmitted),
+                        UpdateInfoForm(
+                          nameController: nameController,
+                          emailController: emailController,
+                          nameSubmitted: nameSubmitted,
+                          emailSubmitted: emailSubmitted,
                         ),
-                        const SizedBox(height: 31),
-                        ThemedInputField(
-                          controller: emailController,
-                          labelText: "Email",
-                          hintText: "ahmedhelmy@twoaxis.org",
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.done,
-                          validator: (input) =>
-                              validateEmail(input, isSubmitted: emailSubmitted),
-                        ),
-                        if (!isStudent) ...[
-                          const SizedBox(height: 20),
-                          Divider(
-                            color: Theme.of(context).colorScheme.outline,
-                            height: 3,
-                            thickness: 2.5,
+                        if (!isStudent)
+                          StaffPermissionsSection(
+                            selectedPermissions: selectedPermissions,
+                            onPermissionChanged: (permission, isSelected) {
+                              setState(() {
+                                if (isSelected) {
+                                  selectedPermissions.add(permission);
+                                } else {
+                                  selectedPermissions.remove(permission);
+                                }
+                              });
+                            },
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Staff Permissions',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          ...Permission.values.map((permission) {
-                            return CheckboxListTile(
-                              controlAffinity: ListTileControlAffinity.leading,
-                              checkColor: Theme.of(context).colorScheme.surface,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                permission.name
-                                    .replaceAll('_', ' ')
-                                    .toLowerCase()
-                                    .split(' ')
-                                    .map(
-                                      (e) =>
-                                          e[0].toUpperCase() + e.substring(1),
-                                    )
-                                    .join(' '),
-                                style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                ),
-                              ),
-                              value: selectedPermissions.contains(permission),
-                              onChanged: (v) {
-                                setState(() {
-                                  if (v!) {
-                                    selectedPermissions.add(permission);
-                                  } else {
-                                    selectedPermissions.remove(permission);
-                                  }
-                                });
-                              },
-                            );
-                          }),
-                        ],
                       ],
                     ),
                   ),

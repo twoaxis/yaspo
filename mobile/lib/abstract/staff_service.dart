@@ -1,4 +1,5 @@
 import 'package:yaspo_mobile/enums/permission.dart';
+import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 
 abstract class StaffService {
@@ -30,4 +31,8 @@ abstract class StaffService {
   );
 
   Future<Staff> getStaffById(String id);
+
+  Future<List<ClassModel>> getStaffClasses(String staffId);
+
+  Future<void> assignClasses(String id, List<String> classIds);
 }

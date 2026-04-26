@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
+import 'package:yaspo_mobile/exceptions/staff_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 
 class RemoteStudentService extends StudentService {
@@ -108,5 +110,56 @@ class RemoteStudentService extends StudentService {
     } catch (e) {
       rethrow;
     }
+  }
+
+  @override
+  Future<Student> getStudentById(String id) async {
+    try {
+      var response = await authenticatedDio.get('/students/$id');
+      if (response.statusCode == 200) {
+        return Student.fromJson(response.data);
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw UserNotFoundException();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return Student.empty();
+  }
+
+  @override
+  Future<List<ClassModel>> getStudentClasses(String studentId) async {
+    try {
+      var response = await authenticatedDio.get('/students/$studentId/classes');
+      if (response.statusCode == 200) {
+        return (response.data as List)
+            .map((e) => ClassModel.fromJson(e))
+            .toList();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return [];
+  }
+
+  @override
+  Future<void> assignClassesToStudent(
+    String studentId,
+    List<String> classIds,
+  ) async {
+    try {
+      var response = await authenticatedDio.post(
+        '/students/$studentId/classes',
+        data: {'classIds': classIds},
+      );
+      if (response.statusCode == 200) {
+        return;
+      }
+    } catch (e) {
+      rethrow;
+    }
+    throw Exception('Failed to assign classes to student');
   }
 }

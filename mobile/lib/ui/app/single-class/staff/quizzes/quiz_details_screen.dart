@@ -16,9 +16,10 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class QuizDetailsScreen extends StatefulWidget {
-  const QuizDetailsScreen({super.key, required this.quiz});
+  const QuizDetailsScreen({super.key, required this.quiz, this.classId = 'single'});
 
   final Quiz quiz;
+  final String classId;
 
   @override
   State<QuizDetailsScreen> createState() => _QuizDetailsScreenState();
@@ -38,7 +39,10 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
   Future<void> _refresh() async {
     setState(() => loading = true);
     try {
-      var updatedQuiz = await GetIt.I<QuizService>().getQuiz(quiz.id);
+      var updatedQuiz = await GetIt.I<QuizService>().getQuiz(
+        quiz.id,
+        widget.classId,
+      );
       if (mounted) {
         setState(() {
           quiz = updatedQuiz;
@@ -61,7 +65,7 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
     if (confirm == null || !confirm.$1) return;
 
     try {
-      await GetIt.I<QuizService>().deleteQuiz(quiz.id);
+      await GetIt.I<QuizService>().deleteQuiz(quiz.id, widget.classId);
       await GetIt.I<AnalyticsService>().trackEvent(
         'delete_quiz',
         parameters: {'status': 'success'},
@@ -185,7 +189,10 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) =>
-                                    QuizSubmissionsScreen(quizId: quiz.id),
+                                    QuizSubmissionsScreen(
+                                      quizId: quiz.id,
+                                      classId: widget.classId,
+                                    ),
                               ),
                             );
                           },
@@ -207,7 +214,10 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (_) =>
-                                              CreateEditQuizScreen(quiz: quiz),
+                                              CreateEditQuizScreen(
+                                                quiz: quiz,
+                                                classId: widget.classId,
+                                              ),
                                         ),
                                       );
                                       if (result == true) {

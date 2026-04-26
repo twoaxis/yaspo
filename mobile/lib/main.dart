@@ -18,6 +18,7 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/abstract/user_service.dart';
+import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
@@ -39,13 +40,21 @@ import 'package:yaspo_mobile/services/remote_quiz_service.dart';
 import 'package:yaspo_mobile/services/remote_staff_service.dart';
 import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
+import 'package:yaspo_mobile/services/remote_class_service.dart';
 import 'package:yaspo_mobile/services/local_credential_manager_service.dart';
 import 'package:yaspo_mobile/services/remote_user_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
+import 'package:yaspo_mobile/ui/app/organization/student/student_organization_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
+import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
+import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
+
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -67,7 +76,10 @@ void main() async {
   GetIt.I.registerSingleton<UserService>(RemoteUserService());
   GetIt.I.registerSingleton<QuizService>(RemoteQuizService());
   GetIt.I.registerSingleton<AnalyticsService>(RemoteAnalyticsService());
-  GetIt.I.registerSingleton<CredentialManagerService>(LocalCredentialManagerService());
+  GetIt.I.registerSingleton<CredentialManagerService>(
+    LocalCredentialManagerService(),
+  );
+  GetIt.I.registerSingleton<ClassService>(RemoteClassService());
 
   await GetIt.I<CredentialManagerService>().init();
 
@@ -86,6 +98,7 @@ void main() async {
         BlocProvider(create: (context) => StudentCubit()),
         BlocProvider(create: (context) => GradeSheetCubit()),
         BlocProvider(create: (context) => GradeSheetRecordCubit()),
+        BlocProvider(create: (context) => AssignedClassCubit()),
       ],
       child: const MyApp(),
     ),
@@ -109,37 +122,20 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-    if (refreshToken == null) {
-      setState(() {
-        isLoading = false;
-      });
-
-      return;
-    }
-
     try {
-      var response = await GetIt.I<AuthService>().refresh(refreshToken);
-
-      await GetIt.I<TokenStorageService>().setTokens(
-        response.accessToken,
-        response.refreshToken,
-      );
-
       if (mounted) {
-        context.read<UserCubit>().setUserModel(
-          TokenUtil.decodeToken(response.accessToken),
-        );
+        await context.read<UserCubit>().refreshSession();
       }
     } on InvalidCredentialException {
       await GetIt.I<TokenStorageService>().clearTokens();
-
       if (mounted) context.read<UserCubit>().setUserModel(null);
     } catch (_) {
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
@@ -147,6 +143,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [routeObserver],
       title: 'YASPO',
       theme: ThemeData(
         colorScheme: colorScheme,
@@ -159,12 +156,22 @@ class _MyAppState extends State<MyApp> {
       home: isLoading
           ? Scaffold(body: Center(child: CircularProgressIndicator()))
           : BlocBuilder<UserCubit, User?>(
-        builder: (context, user) => switch (user?.type) {
-          null => const OnboardingScreen(),
-          UserType.STAFF => const StaffAppHost(),
-          UserType.STUDENT => const StudentAppHost(),
-        },
-      ),
+              builder: (context, user) {
+                if (user == null) return const OnboardingScreen();
+
+                if (user.tenant?.type == TenantType.ORGANIZATION) {
+                  return switch (user.type) {
+                    UserType.STAFF => const StaffOrganizationHost(),
+                    UserType.STUDENT => const StudentOrganizationHost(),
+                  };
+                }
+
+                return switch (user.type) {
+                  UserType.STAFF => const StaffAppHost(),
+                  UserType.STUDENT => const StudentAppHost(),
+                };
+              },
+            ),
     );
   }
 }

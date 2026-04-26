@@ -7,12 +7,14 @@ class QuizResultScreen extends StatefulWidget {
   final String quizId;
   final String quizTitle;
   final QuizResult? initialResult;
+  final String classId;
 
   const QuizResultScreen({
     super.key,
     required this.quizId,
     required this.quizTitle,
     this.initialResult,
+    this.classId = 'single',
   });
 
   @override
@@ -28,7 +30,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
     if (widget.initialResult != null) {
       _resultFuture = Future.value(widget.initialResult);
     } else {
-      _resultFuture = GetIt.I<QuizService>().getScore(widget.quizId);
+      _resultFuture = GetIt.I<QuizService>().getScore(widget.quizId, widget.classId);
     }
   }
 

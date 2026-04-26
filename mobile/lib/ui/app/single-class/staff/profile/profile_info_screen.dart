@@ -11,19 +11,23 @@ import 'package:yaspo_mobile/values/spaces.dart';
 
 class ProfileInfoScreen extends StatefulWidget {
   final String? studentId;
+  final Student? student;
   final Staff? staff;
   final VoidCallback onDelete;
   final Function? onUpdate;
   final bool isFromMore;
+  final String classId;
 
   const ProfileInfoScreen({
     super.key,
     this.studentId,
+    this.student,
     this.staff,
     required this.onDelete,
     this.onUpdate,
     this.isFromMore = false,
-  }) : assert(studentId != null || staff != null);
+    this.classId = 'single',
+  }) : assert(studentId != null || student != null || staff != null);
 
   @override
   State<ProfileInfoScreen> createState() => _ProfileInfoScreenState();
@@ -38,9 +42,15 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   @override
   void initState() {
     super.initState();
-    isStudent = widget.studentId != null || widget.staff == null;
+    isStudent =
+        widget.studentId != null ||
+        widget.student != null ||
+        widget.staff == null;
     if (widget.staff != null) {
       _staff = widget.staff;
+      loading = false;
+    } else if (widget.student != null) {
+      _student = widget.student;
       loading = false;
     } else {
       fetchStudent();
@@ -62,14 +72,17 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "An error has occurred",
-        onComplete: (_) => Navigator.pop(context),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: "An error has occurred",
+          onComplete: (_) => Navigator.pop(context),
+        );
+      });
     }
   }
 
@@ -169,12 +182,25 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     ),
                   ),
                 ],
+                if (isMe && !widget.isFromMore) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    "You cannot manage your own profile from here.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
                 ProfileManagementActions(
                   isMe: isMe,
                   isFromMore: widget.isFromMore,
                   isStudent: isStudent,
                   student: student,
                   staff: staff,
+                  classId: widget.classId,
                   onUpdate: widget.onUpdate,
                   onStateUpdate: (updated) {
                     setState(() {

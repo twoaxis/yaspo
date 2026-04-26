@@ -8,7 +8,8 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/announcemen
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AnnouncementScreen extends StatefulWidget {
-  const AnnouncementScreen({super.key});
+  const AnnouncementScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<AnnouncementScreen> createState() => _AnnouncementScreenState();
@@ -34,7 +35,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     });
 
     try {
-      var data = await GetIt.I<AnnouncementService>().getAnnouncements();
+      var data = await GetIt.I<AnnouncementService>().getAnnouncements(widget.classId);
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_announcements',
         parameters: {'type': 'staff', 'status': 'success'},
@@ -72,7 +73,10 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
         padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
         child: Column(
           children: [
-            AnnouncementsHeader(addAnnouncement: _addAnnouncement),
+            AnnouncementsHeader(
+              addAnnouncement: _addAnnouncement,
+              classId: widget.classId,
+            ),
             const SizedBox(height: 16),
             Expanded(
               child: RefreshIndicator(
@@ -154,6 +158,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
         var announcement = announcements[index];
         return AnnouncementWidget(
           announcement: announcement,
+          classId: widget.classId,
           onDelete: () {
             setState(() {
               announcements.removeWhere((a) => a.id == announcement.id);

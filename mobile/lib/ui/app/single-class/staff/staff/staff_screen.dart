@@ -156,7 +156,9 @@ class _StaffScreenState extends State<StaffScreen> {
                 icon: Icons.check_circle_outline,
                 iconColor: Theme.of(context).colorScheme.tertiary,
                 text: "Staff deleted successfully",
-                onComplete: (_) {},
+                onComplete: (_) {
+                  Navigator.pop(context);
+                },
               );
             },
             onUpdate: _updateStaff,

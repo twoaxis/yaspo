@@ -7,8 +7,13 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/add_announc
 
 class AnnouncementsHeader extends StatelessWidget {
   final Function addAnnouncement;
+  final String classId;
 
-  const AnnouncementsHeader({super.key, required this.addAnnouncement});
+  const AnnouncementsHeader({
+    super.key,
+    required this.addAnnouncement,
+    this.classId = 'single',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +40,9 @@ class AnnouncementsHeader extends StatelessWidget {
                 onPressed: () async {
                   var newAnnouncement = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => AddAnnouncementScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => AddAnnouncementScreen(classId: classId),
+                    ),
                   );
 
                   if (newAnnouncement != null) {

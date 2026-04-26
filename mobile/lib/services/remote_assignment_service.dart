@@ -56,7 +56,7 @@ class RemoteAssignmentService extends AssignmentService {
     String assignmentId, [
     String classId = 'single',
   ]) async {
-    var response = await authenticatedDio.delete("/assignments/$assignmentId");
+    var response = await authenticatedDio.delete("/classes/$classId/assignments/$assignmentId");
 
     if (response.statusCode != 204) {
       throw Exception('Failed to delete assignment');
@@ -81,7 +81,7 @@ class RemoteAssignmentService extends AssignmentService {
 
     try {
       var response = await authenticatedDio.post(
-        "/assignments/$assignmentId",
+        "/classes/$classId/assignments/$assignmentId",
         data: data,
       );
       if (response.statusCode == 200) return;

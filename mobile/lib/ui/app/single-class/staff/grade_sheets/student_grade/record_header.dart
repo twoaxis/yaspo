@@ -15,14 +15,16 @@ import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
 
 class RecordHeader extends StatelessWidget {
+  final GradeSheet gradeSheet;
+  final Function(bool newVisibility) onUpdatedVisibility;
+  final String classId;
+
   const RecordHeader({
     super.key,
     required this.gradeSheet,
     required this.onUpdatedVisibility,
+    this.classId = 'single',
   });
-
-  final GradeSheet gradeSheet;
-  final Function(bool newVisibility) onUpdatedVisibility;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,10 @@ class RecordHeader extends StatelessWidget {
               context,
               MaterialPageRoute(
                 builder: (_) =>
-                    ChooseStudentScreen(gradeSheetId: gradeSheet.id),
+                    ChooseStudentScreen(
+                      gradeSheetId: gradeSheet.id,
+                      classId: classId,
+                    ),
               ),
             );
           },
@@ -79,10 +84,12 @@ class RecordHeader extends StatelessWidget {
                   message: "This action cannot be undone.",
                   confirmText: "Delete",
                 );
+                if (!context.mounted) return;
                 if (result == null || !result.$1) return;
 
                 await GetIt.I<GradeSheetService>().deleteGradeSheet(
                   gradeSheet.id,
+                  classId,
                 );
                 await GetIt.I<AnalyticsService>().trackEvent(
                   'delete_grade_sheet',
@@ -110,7 +117,10 @@ class RecordHeader extends StatelessWidget {
                 var liveSheet = context
                     .read<GradeSheetCubit>()
                     .state
-                    .firstWhere((s) => s.id == gradeSheet.id);
+                    .where((s) => s.id == gradeSheet.id)
+                    .firstOrNull;
+
+                if (liveSheet == null) return;
 
                 var result = await showCustomDialog(
                   context: context,
@@ -129,12 +139,13 @@ class RecordHeader extends StatelessWidget {
                 await GetIt.I<GradeSheetService>().updateGradeSheetVisibility(
                   gradeSheet.id,
                   newVisibility,
+                  classId,
                 );
                 onUpdatedVisibility(newVisibility);
                 if (!context.mounted) return;
                 showTimedModalNotice(
                   context: context,
-                  duration: Duration(seconds: 3),
+                  duration: const Duration(seconds: 3),
                   icon: Icons.check_circle_outline,
                   iconColor: Theme.of(context).colorScheme.tertiary,
                   text: "Update grade sheet visibility successfully",
@@ -171,6 +182,7 @@ class RecordHeader extends StatelessWidget {
                     hintText: "Enter file name",
                   );
 
+                  if (!context.mounted) return;
                   if (result == null) return;
                   var (confirmed, _) = result;
                   if (!confirmed) return;
@@ -183,13 +195,10 @@ class RecordHeader extends StatelessWidget {
                   ];
 
                   for (var r in records) {
+                    var student = context.read<StudentCubit>().getStudentById(r.studentId);
                     rows.add([
                       if (context.mounted)
-                        context
-                            .read<StudentCubit>()
-                            .getStudentById(r.studentId)!
-                            .name
-                            .toLowerCase(),
+                        (student?.name ?? "Unknown").toLowerCase(),
                       r.grade,
                     ]);
                   }

@@ -92,6 +92,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'update_profile',
         parameters: {'type': widget.user.type, 'status': 'failed'},
       );
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),

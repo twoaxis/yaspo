@@ -14,12 +14,14 @@ class AddStudentGradeScreen extends StatefulWidget {
   final String gradeSheetId;
   final String studentId;
   final String studentName;
+  final String classId;
 
   const AddStudentGradeScreen({
     super.key,
     required this.gradeSheetId,
     required this.studentId,
     required this.studentName,
+    this.classId = 'single',
   });
 
   @override
@@ -58,6 +60,7 @@ class _AddStudentGradeScreenState extends State<AddStudentGradeScreen> {
         widget.studentId,
         widget.gradeSheetId,
         gradeController.text.trim(),
+        widget.classId,
       );
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_student_record',

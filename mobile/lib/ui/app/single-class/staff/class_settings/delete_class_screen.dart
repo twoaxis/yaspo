@@ -10,7 +10,8 @@ import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class DeleteClassScreen extends StatefulWidget {
-  const DeleteClassScreen({super.key});
+  const DeleteClassScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<DeleteClassScreen> createState() => _DeleteClassScreenState();

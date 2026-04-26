@@ -5,11 +5,13 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/profile/profile_info_scre
 class StudentWidget extends StatelessWidget {
   final Student student;
   final VoidCallback onDelete;
+  final String classId;
 
   const StudentWidget({
     super.key,
     required this.student,
     required this.onDelete,
+    this.classId = 'single',
   });
 
   @override
@@ -19,8 +21,11 @@ class StudentWidget extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                ProfileInfoScreen(studentId: student.id, onDelete: onDelete),
+            builder: (_) => ProfileInfoScreen(
+              studentId: student.id,
+              onDelete: onDelete,
+              classId: classId,
+            ),
           ),
         );
       },

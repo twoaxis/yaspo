@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/profile/profile_info_screen.dart';
+
+class StudentWidget extends StatelessWidget {
+  final Student student;
+  final VoidCallback onDelete;
+  final Function? onUpdate;
+
+  const StudentWidget({
+    super.key,
+    required this.student,
+    required this.onDelete,
+    this.onUpdate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProfileInfoScreen(
+              studentId: student.id,
+              onDelete: onDelete,
+              onUpdate: onUpdate,
+            ),
+          ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: Image.asset(
+                "assets/images/profile_picture.png",
+                width: 50,
+                height: 50,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                student.name,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -5,7 +5,8 @@ import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/settings_t
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ClassSettingsScreen extends StatelessWidget {
-  const ClassSettingsScreen({super.key});
+  const ClassSettingsScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +37,7 @@ class ClassSettingsScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return ClassInfoScreen();
+                              return ClassInfoScreen(classId: classId);
                             },
                           ),
                         );

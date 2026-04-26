@@ -12,8 +12,9 @@ import 'package:yaspo_mobile/values/spaces.dart';
 
 class AssignmentDetailsScreen extends StatefulWidget {
   final Assignment assignment;
+  final String classId;
 
-  const AssignmentDetailsScreen({super.key, required this.assignment});
+  const AssignmentDetailsScreen({super.key, required this.assignment, this.classId = 'single'});
 
   @override
   State<AssignmentDetailsScreen> createState() =>
@@ -65,6 +66,7 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
               });
             }
           },
+          widget.classId,
         );
         await GetIt.I<AnalyticsService>().trackEvent(
           'submit_assignment',

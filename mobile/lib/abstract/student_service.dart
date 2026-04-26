@@ -1,3 +1,4 @@
+import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 
 abstract class StudentService {
@@ -21,4 +22,10 @@ abstract class StudentService {
     String? password,
     bool? sendInstructions,
   );
+
+  Future<Student> getStudentById(String id);
+
+  Future<List<ClassModel>> getStudentClasses(String studentId);
+
+  Future<void> assignClassesToStudent(String studentId, List<String> classIds);
 }

@@ -9,7 +9,8 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AddAnnouncementScreen extends StatefulWidget {
-  const AddAnnouncementScreen({super.key});
+  const AddAnnouncementScreen({super.key, this.classId = 'single'});
+  final String classId;
 
   @override
   State<AddAnnouncementScreen> createState() => _AddAnnouncementScreenState();
@@ -47,6 +48,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
           .addAnnouncement(
             context.read<UserCubit>().state!.name,
             addController.text.trim(),
+            widget.classId,
           );
       await GetIt.I<AnalyticsService>().trackEvent(
         'add_announcements',

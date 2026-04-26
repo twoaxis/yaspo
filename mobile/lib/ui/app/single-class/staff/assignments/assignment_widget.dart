@@ -20,11 +20,13 @@ class AssignmentWidget extends StatelessWidget {
     required this.assignment,
     required this.onDelete,
     required this.onUpdate,
+    this.classId = 'single',
   });
 
   final Assignment assignment;
   final VoidCallback onDelete;
   final Function onUpdate;
+  final String classId;
 
   DateTime _parseDueDate() {
     try {
@@ -115,6 +117,7 @@ class AssignmentWidget extends StatelessWidget {
                         try {
                           await GetIt.I<AssignmentService>().deleteAssignment(
                             assignment.id,
+                            classId,
                           );
                           onDelete();
                           await GetIt.I<AnalyticsService>().trackEvent(
@@ -158,7 +161,7 @@ class AssignmentWidget extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                UpdateAssignmentScreen(assignments: assignment),
+                                UpdateAssignmentScreen(assignments: assignment, classId: classId),
                           ),
                         );
                         if (updateAssignment != null && context.mounted) {
