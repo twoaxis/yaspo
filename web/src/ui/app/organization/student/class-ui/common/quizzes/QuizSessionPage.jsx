@@ -314,12 +314,14 @@ export default function QuizSessionPage() {
 	};
 
 	const formatTime = (ms) => {
-		if (ms === null || isNaN(ms)) return "--:--:--";
+		if (ms === null || isNaN(ms)) return "--:--";
 		const totalSeconds = Math.max(0, Math.floor(ms / 1000));
 		const hours = Math.floor(totalSeconds / 3600);
 		const minutes = Math.floor((totalSeconds % 3600) / 60);
 		const seconds = totalSeconds % 60;
-		return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+		const mmss = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+		return hours > 0 ? `${hours.toString().padStart(2, '0')}:${mmss}` : mmss;
 	};
 
 	if (loading) return <LoadingOverlay><FontAwesomeIcon icon={faSpinner} spin /></LoadingOverlay>;
