@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/profile_info_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/profile/widgets/profile_management_actions.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ProfileInfoScreen extends StatefulWidget {
@@ -90,11 +91,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   Widget build(BuildContext context) {
     if (loading) {
       return Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
+        body: ProfileSkeleton(),
       );
     }
 

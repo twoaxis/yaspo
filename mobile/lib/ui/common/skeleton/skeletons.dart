@@ -49,13 +49,13 @@ class ProfileSkeleton extends StatelessWidget {
             Bone(height: 24, width: 180, horizontalMargin: fullscreenSpacing),
             const SizedBox(height: 8),
             Bone(height: 16, width: 220, horizontalMargin: fullscreenSpacing),
-            const SizedBox(height: 10),
-            Bone(
-              height: 30,
-              width: 80,
-              borderRadius: 20,
-              horizontalMargin: fullscreenSpacing,
-            ),
+            // const SizedBox(height: 10),
+            // Bone(
+            //   height: 30,
+            //   width: 80,
+            //   borderRadius: 20,
+            //   horizontalMargin: fullscreenSpacing,
+            // ),
           ],
         ),
       ),
@@ -277,6 +277,88 @@ class SheetItemSkeleton extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Bone(height: 15, width: 150, borderRadius: 4),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class QuizCardSkeleton extends StatelessWidget {
+  const QuizCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerLoading(
+      isLoading: true,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Bone(height: 18, width: 180, borderRadius: 4),
+                Bone(height: 24, width: 24, borderRadius: 12),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            Row(
+              children: const [
+                Bone(height: 14, width: 14, borderRadius: 7),
+                SizedBox(width: 6),
+                Bone(height: 14, width: 100, borderRadius: 4),
+                Spacer(),
+                Bone(height: 12, width: 70, borderRadius: 4),  
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AssignmentCardSkeleton extends StatelessWidget {
+  const AssignmentCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerLoading(
+      isLoading: true,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+        ),
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Bone(height: 16, width: 140, borderRadius: 4),
+                  SizedBox(height: 8),
+                  Bone(height: 14, width: 80, borderRadius: 4),
+                ],
+              ),
+            ),
+            const Bone(height: 16, width: 16, borderRadius: 4),
+          ],
         ),
       ),
     );
