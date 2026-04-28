@@ -1,0 +1,23 @@
+--- web/src/ui/onboarding/flow/OnboardingFlow.jsx
++++ web/src/ui/onboarding/flow/OnboardingFlow.jsx
+@@ -40,6 +40,9 @@
+			if(type === "SINGLE_CLASS") {
+				await tenantService.createSingleClass(plan, name);
+			}
++			else if(type === "ORGANIZATION") {
++				await tenantService.createOrganization(plan, name);
++			}
+
+			const token = await authService.forceRefresh();
+			userContext.setUser(decodeToken(token));
+@@ -56,8 +59,8 @@
+	return (
+		<>
+			{ progression === 0 && <ChooseTenantType setTenantType={setTenantType} /> }
+-			{ progression === 1 && <ChoosePlan setPlan={setPlanType} onBack={onBack}/> }
+-			{ progression === 2 && <ChooseClassName submit={submit} onBack={onBack} /> }
++			{ progression === 1 && <ChoosePlan type={type} setPlan={setPlanType} onBack={onBack}/> }
++			{ progression === 2 && <ChooseClassName type={type} submit={submit} onBack={onBack} /> }
+		</>
+	)
+ }

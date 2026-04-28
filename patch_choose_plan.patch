@@ -1,0 +1,19 @@
+--- web/src/ui/onboarding/single-class/ChoosePlan.jsx
++++ web/src/ui/onboarding/single-class/ChoosePlan.jsx
+@@ -87,14 +87,14 @@
+	}
+ `;
+
+-export default function ChoosePlan({ setPlan, onBack }) {
++export default function ChoosePlan({ type, setPlan, onBack }) {
+
+	return (
+		<Main>
+			<Header>
+			<BackArrow onClick={onBack}>
+				<FontAwesomeIcon icon={faArrowLeft} />
+			</BackArrow>
+			</Header>
+-			<Title>Choose your Single-Class plan.</Title>
++			<Title>Choose your {type === "ORGANIZATION" ? "Organization" : "Single-Class"} plan.</Title>
+			<CardContainer>
