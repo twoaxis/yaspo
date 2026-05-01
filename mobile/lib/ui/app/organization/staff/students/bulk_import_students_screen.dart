@@ -1,4 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:csv/csv.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class BulkImportStudentsScreen extends StatefulWidget {
@@ -62,7 +67,9 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
                     ),
                     SizedBox(height: 10),
                     IconButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        _pickCsvFile();
+                      },
                       icon: Icon(
                         Icons.upload_file_outlined,
                         size: 92,
@@ -77,5 +84,34 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickCsvFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      allowMultiple: false,
+    );
+
+    if (!mounted) return;
+    if (result == null) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'No CSV files were selected.',
+        onComplete: (_) {},
+      );
+    }
+
+    filePath = result!.files.single.path;
+    Stream<List<int>> input = File(filePath!).openRead();
+    List<List<dynamic>> fields = await input
+        .transform(utf8.decoder)
+        .transform(const CsvToListConverter())
+        .toList();
+
+    setState(() {
+      data = fields;
+    });
   }
 }
