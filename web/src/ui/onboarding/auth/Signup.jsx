@@ -9,6 +9,8 @@ import ErrorNotice from "../../common/notice/Error";
 import UserContext from "../../../context/UserContext";
 import { decodeToken } from "../../../util/token.util";
 import { trackEvent } from "../../../lib/analytics";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 
 const Container = styled.div`
 	display: flex;
@@ -160,7 +162,9 @@ export default function Signup() {
 						name="password"
 						onChange={handleInput}
 					/>
-					<CreateButton type="submit">Create your account</CreateButton>
+					<CreateButton type="submit" disabled={pending}>
+						{pending ? <FontAwesomeIcon icon={faSpinner} spin /> : "Create your account"}
+					</CreateButton>
 					<Terms>
 						By creating an account, you are agreeing to our <br />
 						<a href="https://yaspo.twoaxis.org/terms">Terms of Service</a> and <a href="https://yaspo.twoaxis.org/privacy">Privacy Policy</a>.
