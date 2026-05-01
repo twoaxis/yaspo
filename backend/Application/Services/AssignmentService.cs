@@ -83,6 +83,8 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 	public async Task<string> CreateAssignment(TokenTenantDTO tenant, string classId, string title, string description, int maxGrade, DateTime dueDate, string userId, bool visible)
 	{
+		if (dueDate.ToUniversalTime() <= DateTime.UtcNow) throw new InvalidAssignmentException();
+
 		var uuid = Guid.NewGuid().ToString();
 		var resolvedClassId = await ResolveClassId(tenant, classId);
 
@@ -99,7 +101,10 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 	public async Task UpdateAssignment(TokenTenantDTO tenant, string classId, string assignmentId, string title, string description, DateTime dueDate, int maxGrade, bool visible)
     {
         var assignment = await _assignmentRepository.GetAssignment(assignmentId) ?? throw new AssignmentNotFoundException();
-        var resolvedClassId = await ResolveClassId(tenant, classId);
+
+		if (dueDate.ToUniversalTime() <= DateTime.UtcNow && Math.Abs((dueDate.ToUniversalTime() - assignment.DueDate.ToUniversalTime()).TotalSeconds) > 1) throw new InvalidAssignmentException();
+
+		var resolvedClassId = await ResolveClassId(tenant, classId);
         if (assignment.ClassId != resolvedClassId) throw new InvalidTenantException();
         await _assignmentRepository.UpdateAssignment(assignmentId, title, description, dueDate, maxGrade, visible);
     }

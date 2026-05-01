@@ -107,6 +107,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
         {
             return NotFound();
         }
+		catch (InvalidAssignmentException)
+		{
+			return BadRequest();
+		}
     }
 
     [HttpPost("{id}")]
@@ -134,6 +138,10 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		catch (InvalidClassException)
 		{
 			return NotFound();
+		}
+		catch (InvalidAssignmentException)
+		{
+			return BadRequest();
 		}
     }
     [HttpDelete("{id}")]
