@@ -109,7 +109,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
         }
 		catch (InvalidAssignmentException)
 		{
-			return BadRequest(new { message = "Due date cannot be in the past" });
+			return BadRequest();
 		}
     }
 
@@ -141,7 +141,7 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		}
 		catch (InvalidAssignmentException)
 		{
-			return BadRequest(new { message = "Due date cannot be in the past" });
+			return BadRequest();
 		}
     }
     [HttpDelete("{id}")]
