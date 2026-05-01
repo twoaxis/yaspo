@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
@@ -77,9 +77,11 @@ export default function StaffPage() {
 		}
 	};
 
-	const filteredStaff = staff?.filter((s) =>
-		s.name.toLowerCase().includes(searchTerm.toLowerCase()),
-	);
+		const filteredStaff = useMemo(() => {
+		if (!staff) return undefined;
+		const lowercasedTerm = searchTerm.toLowerCase();
+		return staff.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
+	}, [staff, searchTerm]);
 
 	if (pending)
 		return (
