@@ -9,6 +9,8 @@ import InputField from '../../common/input/InputField';
 import Button from '../../common/input/Button';
 import { trackEvent } from '../../../lib/analytics';
 import ErrorNotice from '../../common/notice/Error';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 
 const Image = styled("img")`
 	width: 80px;
@@ -143,7 +145,9 @@ export default function Login() {
 						onChange={handleInput}
 					/>
 				</Inputs>
-				<SubmitBtn type="submit" width="100%">Log In</SubmitBtn>
+				<SubmitBtn type="submit" width="100%" disabled={pending}>
+					{pending ? <FontAwesomeIcon icon={faSpinner} spin /> : "Log In"}
+				</SubmitBtn>
 				<Para style={{ marginTop: "15px" }}>
 					Don't have an account? <Span to="/auth/signup">Sign up</Span>
 				</Para>
