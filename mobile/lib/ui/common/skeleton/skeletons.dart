@@ -364,3 +364,88 @@ class AssignmentCardSkeleton extends StatelessWidget {
     );
   }
 }
+
+class StaffClassSkeleton extends StatelessWidget {
+  const StaffClassSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerLoading(
+      isLoading: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Bone(
+                    height: 17,
+                    width: 150,
+                    borderRadius: 4
+                ),
+              ),
+              const SizedBox(width: 16),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  Bone(height: 20, width: 20, borderRadius: 4),
+                  SizedBox(width: 8),
+                  Bone(height: 20, width: 12, borderRadius: 4),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StudentClassSkeleton extends StatelessWidget {
+  const StudentClassSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerLoading(
+      isLoading: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: const [
+              Expanded(
+                child: Bone(
+                    height: 17,
+                    width: 180,
+                    borderRadius: 4
+                ),
+              ),
+              SizedBox(width: 16),
+              Bone(
+                  height: 20,
+                  width: 12,
+                  borderRadius: 4
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

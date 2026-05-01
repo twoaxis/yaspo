@@ -14,6 +14,7 @@ import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/classes/staff_class_widget.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/classes/staff_classes_header.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StaffClassesView extends StatefulWidget {
@@ -171,7 +172,11 @@ class _StaffClassesViewState extends State<StaffClassesView> {
 
   Widget _buildContent() {
     if (loading && context.read<ClassCubit>().state.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView.separated(
+        itemCount: 10,
+        separatorBuilder: (_, _) => const SizedBox(height: 16),
+        itemBuilder: (context, index) => const StaffClassSkeleton(),
+      );
     }
 
     if (error && context.read<ClassCubit>().state.isEmpty) {
