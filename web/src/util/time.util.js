@@ -1,5 +1,14 @@
 export function formatTime(input) {
-	const date = new Date(input);
+	let date = new Date(input);
+	if (typeof input === 'string' && !input.endsWith('Z') && !/[+-]\d{2}:?\d{2}$/.test(input)) {
+		// If the string does not end with Z and has no timezone offset, browsers like Safari/Chrome might parse it as local time.
+		// By appending Z, we force it to parse as UTC.
+		const parsed = new Date(input + 'Z');
+		if (!isNaN(parsed)) {
+			date = parsed;
+		}
+	}
+
 	if (isNaN(date)) return "";
 
 	const now = new Date();

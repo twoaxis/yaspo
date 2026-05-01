@@ -74,4 +74,15 @@ describe('time.util - formatTime', () => {
 		const result = formatTime(olderDate);
 		expect(result).to.include('at');
 	});
+
+	it('forces UTC parsing for string dates without Z', () => {
+		const stringWithoutZ = '2023-10-15T11:59:00.000';
+		expect(formatTime(stringWithoutZ)).to.equal('1 minute ago');
+	});
+
+	it('does not append Z to strings that already have a timezone offset', () => {
+		const stringOffset = '2023-10-15T12:00:00.000+01:00';
+		// 12:00 +01:00 is 11:00 UTC, which is 1 hour ago compared to current mock time 12:00 UTC.
+		expect(formatTime(stringOffset)).to.equal('1 hour ago');
+	});
 });

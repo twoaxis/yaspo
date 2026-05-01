@@ -61,7 +61,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
   }
 
   Future<void> _pickDate(BuildContext context) async {
-    DateTime? picked = await showDatePicker(
+    DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime.now(),
@@ -87,13 +87,44 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
       },
     );
 
-    if (picked != null) {
-      _selectedDueDate = picked;
-      dueDateController.text =
-          '${picked.day.toString().padLeft(2, '0')}/'
-          '${picked.month.toString().padLeft(2, '0')}/'
-          '${picked.year}';
-      checkInput();
+    if (pickedDate != null) {
+      if (!context.mounted) return;
+      TimeOfDay? pickedTime = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.now(),
+      );
+
+      if (pickedTime != null) {
+        DateTime picked = DateTime(
+          pickedDate.year,
+          pickedDate.month,
+          pickedDate.day,
+          pickedTime.hour,
+          pickedTime.minute,
+        );
+
+        if (picked.isBefore(DateTime.now())) {
+          if (!context.mounted) return;
+          showTimedModalNotice(
+            context: context,
+            duration: const Duration(seconds: 3),
+            icon: Icons.error_outline_outlined,
+            iconColor: Theme.of(context).colorScheme.primary,
+            text: 'Due date cannot be in the past',
+            onComplete: (_) {},
+          );
+          return;
+        }
+
+        _selectedDueDate = picked;
+        dueDateController.text =
+            '${picked.day.toString().padLeft(2, '0')}/'
+            '${picked.month.toString().padLeft(2, '0')}/'
+            '${picked.year} '
+            '${pickedTime.hour.toString().padLeft(2, '0')}:'
+            '${pickedTime.minute.toString().padLeft(2, '0')}';
+        checkInput();
+      }
     }
   }
 

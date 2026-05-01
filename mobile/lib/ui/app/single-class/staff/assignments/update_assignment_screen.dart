@@ -52,7 +52,7 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
     }
 
     _selectedDueDate = due;
-    _initialDueDate = DateFormat('dd/MM/yyyy').format(due);
+    _initialDueDate = DateFormat('dd/MM/yyyy HH:mm').format(due);
 
     assignmentController.text = _initialTitle;
     descriptionController.text = _initialDescription;
@@ -91,17 +91,47 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
   }
 
   Future<void> _pickDate(BuildContext context) async {
-    var picked = await showDatePicker(
+    var pickedDate = await showDatePicker(
       context: context,
       initialDate: _selectedDueDate ?? DateTime.now(),
       firstDate: DateTime.now(),
       lastDate: DateTime(2100),
     );
-    if (picked != null) {
-      _selectedDueDate = picked;
-      dueDateController.text =
-          '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
-      checkInput();
+    if (pickedDate != null) {
+      if (!context.mounted) return;
+      TimeOfDay? pickedTime = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.fromDateTime(_selectedDueDate ?? DateTime.now()),
+      );
+
+      if (pickedTime != null) {
+        DateTime picked = DateTime(
+          pickedDate.year,
+          pickedDate.month,
+          pickedDate.day,
+          pickedTime.hour,
+          pickedTime.minute,
+        );
+
+        if (picked.isBefore(DateTime.now())) {
+          if (!context.mounted) return;
+          showTimedModalNotice(
+            context: context,
+            duration: const Duration(seconds: 3),
+            icon: Icons.error_outline_outlined,
+            iconColor: Theme.of(context).colorScheme.primary,
+            text: 'Due date cannot be in the past',
+            onComplete: (_) {},
+          );
+          return;
+        }
+
+        _selectedDueDate = picked;
+        dueDateController.text =
+            '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year} '
+            '${pickedTime.hour.toString().padLeft(2, '0')}:${pickedTime.minute.toString().padLeft(2, '0')}';
+        checkInput();
+      }
     }
   }
 

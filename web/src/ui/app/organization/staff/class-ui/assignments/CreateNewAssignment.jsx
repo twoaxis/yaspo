@@ -136,12 +136,15 @@ export default function CreateNewAssignment({
 	const marksError =
 		marks !== "" && (Number(marks) <= 0 || Number(marks) > 100);
 
+	const isPastDate = date?.fullDate && date.fullDate < new Date() && !(mode === "update" && assignment?.due_date && date.fullDate.getTime() === new Date(assignment.due_date).getTime());
+
 	const isFormValid =
 		title.trim() &&
 		description.trim() &&
 		Number(marks) > 0 &&
 		Number(marks) <= 100 &&
-		date?.fullDate;
+		date?.fullDate &&
+		!isPastDate;
 
 	const handleSubmit = async () => {
 		if (!isFormValid || pending) return;
@@ -213,21 +216,35 @@ export default function CreateNewAssignment({
 
 				<Group>
 					<Label>Due Date:</Label>
-					<DateField onClick={() => !pending && setOpenDate(true)}>
-						<Input
-							value={
-								date?.fullDate
-									? date.fullDate.toLocaleString()
-									: ""
-							}
-							placeholder="DD/MM/YYYY"
-							readOnly
-							style={{ width: "100%" }}
-						/>
-						<CalendarIcon>
-							<FontAwesomeIcon icon={faCalendarAlt} size={18} />
-						</CalendarIcon>
-					</DateField>
+					<div
+						style={{
+							display: "flex",
+							flexDirection: "column",
+							gap: "8px",
+							width: "50%",
+						}}
+					>
+						<DateField onClick={() => !pending && setOpenDate(true)} style={{ width: "100%" }}>
+							<Input
+								value={
+									date?.fullDate
+										? date.fullDate.toLocaleString()
+										: ""
+								}
+								placeholder="DD/MM/YYYY"
+								readOnly
+								style={{ width: "100%" }}
+							/>
+							<CalendarIcon>
+								<FontAwesomeIcon icon={faCalendarAlt} size={18} />
+							</CalendarIcon>
+						</DateField>
+						{isPastDate && (
+							<ErrorNotice>
+								Due date cannot be in the past.
+							</ErrorNotice>
+						)}
+					</div>
 				</Group>
 
 				<Group>

@@ -64,7 +64,7 @@ const ChooseButton = styled(Button)`
 		background-color: #7f1414;
 	}
 `;
-export default function ChooseClassName({ submit, onBack}) {
+export default function ChooseClassName({ type, submit, onBack}) {
 
 	const [name, setName] = useState("");
 
@@ -76,10 +76,10 @@ export default function ChooseClassName({ submit, onBack}) {
 				</BackArrow>
 			</Header>
 			<Content onSubmit={(e) => submit(e, name)}>
-				<Title>Choose your class name</Title>
+				<Title>Choose your {type === "ORGANIZATION" ? "organization" : "class"} name</Title>
 				<Input
 					type="text"
-					placeholder="Math 2025"
+					placeholder={type === "ORGANIZATION" ? "Example School" : "Math 2025"}
 					value={name}
 					onChange={(e) => setName(e.target.value)}
 					required

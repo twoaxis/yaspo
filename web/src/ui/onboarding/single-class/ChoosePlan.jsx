@@ -107,7 +107,7 @@ const ChooseButton = styled(Button)`
 	}
 `;
 
-export default function ChoosePlan({ setPlan, onBack }) {
+export default function ChoosePlan({ type, setPlan, onBack }) {
 	
 	return (
 		<Main>
@@ -116,7 +116,7 @@ export default function ChoosePlan({ setPlan, onBack }) {
 				<FontAwesomeIcon icon={faArrowLeft} />
 			</BackArrow>
 			</Header>
-			<Title>Choose your Single-Class plan.</Title>
+			<Title>Choose your {type === "ORGANIZATION" ? "Organization" : "Single-Class"} plan.</Title>
 			<CardContainer>
 			<Card>
 				<div style={{ padding: "15px" }}>

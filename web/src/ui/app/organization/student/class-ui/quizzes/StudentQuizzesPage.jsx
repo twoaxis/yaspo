@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState , useMemo } from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faClipboardList, faCheckCircle, faClock } from "@fortawesome/free-solid-svg-icons";
@@ -108,10 +108,24 @@ export default function StudentQuizzesPage() {
 		})();
 	}, []);
 
-	const now = new Date();
-	const upcomingQuizzes = quizzes.filter(q => !q.has_taken && new Date(q.ends_at) > now);
-	const completedQuizzes = quizzes.filter(q => q.has_taken);
-	const missedQuizzes = quizzes.filter(q => !q.has_taken && new Date(q.ends_at) <= now);
+		const { upcomingQuizzes, completedQuizzes, missedQuizzes } = useMemo(() => {
+		const now = new Date();
+		const upcoming = [];
+		const completed = [];
+		const missed = [];
+
+		quizzes.forEach(q => {
+			if (q.has_taken) {
+				completed.push(q);
+			} else if (new Date(q.ends_at) > now) {
+				upcoming.push(q);
+			} else {
+				missed.push(q);
+			}
+		});
+
+		return { upcomingQuizzes: upcoming, completedQuizzes: completed, missedQuizzes: missed };
+	}, [quizzes]);
 
 	if (pending) return <LoadingSpinner icon={faSpinner} spin={true} />;
 	if (error) return <EmptyState message="Error loading quizzes" icon={faClipboardList} />;

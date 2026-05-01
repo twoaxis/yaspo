@@ -174,7 +174,7 @@ public class AssignmentServiceTests
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "Title", "Desc", DateTime.UtcNow, 100, true));
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "Title", "Desc", DateTime.UtcNow.AddDays(1), 100, true));
     }
 
     [Fact]

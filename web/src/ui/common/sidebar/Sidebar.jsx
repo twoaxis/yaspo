@@ -29,6 +29,9 @@ const Title = styled("h1")`
 	color: var(--color-primary);
 	font-size: 30px;
 	margin: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 `;
 const BackButton = styled(Link)`
 	color: var(--color-primary);
