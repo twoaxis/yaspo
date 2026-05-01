@@ -30,6 +30,19 @@ class StudentsHeader extends StatelessWidget {
         const Spacer(),
         IconButton(
           icon: Icon(
+            Icons.upload_file_outlined,
+            size: 32,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => AddStudentScreen()),
+            );
+          },
+        ),
+        IconButton(
+          icon: Icon(
             Icons.add,
             size: 32,
             color: Theme.of(context).colorScheme.onSurface,
