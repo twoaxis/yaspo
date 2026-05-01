@@ -72,8 +72,7 @@ export default function StudentsPage() {
 		}
 	};
 
-	// ⚡ Bolt: Memoize filtered students to avoid O(n) string comparisons on every render
-	const filteredStudents = useMemo(() => {
+		const filteredStudents = useMemo(() => {
 		if (!students) return undefined;
 		const lowercasedTerm = searchTerm.toLowerCase();
 		return students.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));

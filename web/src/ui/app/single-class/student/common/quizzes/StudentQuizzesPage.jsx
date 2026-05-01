@@ -108,8 +108,7 @@ export default function StudentQuizzesPage() {
 		})();
 	}, []);
 
-	// ⚡ Bolt: Memoize categorized quizzes to reduce 3 separate O(n) filter passes into a single O(n) loop
-	const { upcomingQuizzes, completedQuizzes, missedQuizzes } = useMemo(() => {
+		const { upcomingQuizzes, completedQuizzes, missedQuizzes } = useMemo(() => {
 		const now = new Date();
 		const upcoming = [];
 		const completed = [];

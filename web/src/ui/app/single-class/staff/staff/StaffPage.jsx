@@ -75,8 +75,7 @@ export default function StaffPage() {
 		}
 	};
 
-	// ⚡ Bolt: Memoize filtered staff to avoid O(n) string comparisons on every render
-	const filteredStaff = useMemo(() => {
+		const filteredStaff = useMemo(() => {
 		if (!staff) return undefined;
 		const lowercasedTerm = searchTerm.toLowerCase();
 		return staff.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
