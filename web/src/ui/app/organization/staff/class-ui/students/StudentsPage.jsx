@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
@@ -74,9 +74,12 @@ export default function StudentsPage() {
 		}
 	};
 
-	const filteredStudents = students?.filter((s) =>
-		s.name.toLowerCase().includes(searchTerm.toLowerCase()),
-	);
+	// ⚡ Bolt: Memoize filtered students to avoid O(n) string comparisons on every render
+	const filteredStudents = useMemo(() => {
+		if (!students) return undefined;
+		const lowercasedTerm = searchTerm.toLowerCase();
+		return students.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
+	}, [students, searchTerm]);
 
 	if (pending)
 		return (
