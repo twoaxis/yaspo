@@ -57,6 +57,9 @@ class RemoteStudentService extends StudentService {
   }
 
   @override
+  Future<void> bulkImportStudents(List<Student> studentsList) async {}
+
+  @override
   Future<void> deleteStudent(String id) async {
     var response = await authenticatedDio.delete('/students/$id');
 

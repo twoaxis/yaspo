@@ -32,6 +32,8 @@ dependencies:
   collection: ^1.19.1
   file_picker: ^10.3.10
   credential_manager: ^2.0.8
+  excel: ^4.0.6
+  path: ^1.9.1
 
 
 dev_dependencies:

@@ -12,6 +12,8 @@ abstract class StudentService {
     bool? sendInstructions,
   );
 
+  Future<void> bulkImportStudents(List<Student> studentsList);
+
   Future<void> deleteStudent(String id);
 
   Future<void> updateStudentInfo(String id, String name, String email);
