@@ -114,7 +114,15 @@ public class AuthController(AuthService authService) : ControllerBase
 			await _authService.VerifyPasswordReset(request.Email, request.Otp);
 			return Ok();
 		}
-		catch (ResetPasswordVerifyException)
+		catch (InvalidTokenException)
+		{
+			return Unauthorized();
+		}
+		catch (UserNotFoundException)
+		{
+			return Unauthorized();
+		}
+		catch (InvalidCredentialsException)
 		{
 			return Unauthorized();
 		}
@@ -133,7 +141,15 @@ public class AuthController(AuthService authService) : ControllerBase
 			await _authService.SubmitPasswordReset(request.Email, request.Otp, request.NewPassword);
 			return Ok();
 		}
-		catch (SubmitNewPasswordException)
+		catch (InvalidTokenException)
+		{
+			return Unauthorized();
+		}
+		catch (UserNotFoundException)
+		{
+			return Unauthorized();
+		}
+		catch (InvalidCredentialsException)
 		{
 			return Unauthorized();
 		}
