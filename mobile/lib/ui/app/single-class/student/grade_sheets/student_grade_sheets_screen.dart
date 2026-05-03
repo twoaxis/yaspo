@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentGradeSheetsScreen extends StatefulWidget {
@@ -106,7 +107,11 @@ class _StudentGradeSheetsScreenState extends State<StudentGradeSheetsScreen> {
     var gradeSheets = context.watch<GradeSheetCubit>().state;
 
     if (loading && gradeSheets.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return  ListView.separated(
+        itemCount: 10,
+        separatorBuilder: (_, _) => const SizedBox(height: 20),
+        itemBuilder: (context, index) => const SheetItemSkeleton(),
+      );
     }
 
     if ((error || gradeSheets.isEmpty) && !loading) {

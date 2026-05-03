@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/organization/student/classes/student_class_widget.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentClassesView extends StatefulWidget {
@@ -126,7 +127,11 @@ class _StudentClassesViewState extends State<StudentClassesView> {
 
   Widget _buildContent() {
     if (loading && context.read<ClassCubit>().state.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView.separated(
+        itemCount: 10,
+        separatorBuilder: (_, _) => const SizedBox(height: 16),
+        itemBuilder: (context, index) => const StudentClassSkeleton(),
+      );
     }
 
     if (error && context.read<ClassCubit>().state.isEmpty) {

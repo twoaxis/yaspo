@@ -9,6 +9,7 @@ import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/quiz/quiz_card.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/quiz/quiz_session_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/quiz/quiz_result_screen.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentQuizScreen extends StatefulWidget {
@@ -94,7 +95,11 @@ class _StudentQuizScreenState extends State<StudentQuizScreen> {
     return BlocBuilder<QuizCubit, List<Quiz>>(
       builder: (context, quizzes) {
         if (loading && quizzes.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return ListView.separated(
+            itemCount: 10,
+            separatorBuilder: (_, _) => const SizedBox(height: 16),
+            itemBuilder: (context, index) => const QuizCardSkeleton(),
+          );
         }
 
         if (error && quizzes.isEmpty) {

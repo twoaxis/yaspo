@@ -8,6 +8,7 @@ import 'package:yaspo_mobile/model/assignment/assignment.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/assignment/assignment_card.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/assignment/student_assignment_header.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class AssignmentScreen extends StatefulWidget {
@@ -98,7 +99,11 @@ class _AssignmentScreenState extends State<AssignmentScreen> {
     return BlocBuilder<AssignmentCubit, List<Assignment>>(
       builder: (context, assignments) {
         if (loading && assignments.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return ListView.separated(
+            itemCount: 10,
+            separatorBuilder: (_, _) => const SizedBox(height: 16),
+            itemBuilder: (context, index) => const AssignmentCardSkeleton(),
+          );
         }
 
         if (error && assignments.isEmpty) {

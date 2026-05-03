@@ -6,6 +6,7 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/students/student_widget.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/students/students_header.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class StudentsScreen extends StatefulWidget {
@@ -82,7 +83,11 @@ class _StudentsScreenState extends State<StudentsScreen> {
     var students = context.watch<StudentCubit>().state;
 
     if (loading && students.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView.separated(
+        itemCount: 10,
+        separatorBuilder: (_, _) => const SizedBox(height: 16),
+        itemBuilder: (context, index) => const MemberSkeleton(),
+      );
     }
 
     if ((error || students.isEmpty) && !loading) {

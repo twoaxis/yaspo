@@ -6,6 +6,7 @@ import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -53,10 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: BlocBuilder<UserCubit, User?>(
               builder: (context, user) {
                 if (user == null || _loading) {
-                  return const SizedBox(
-                    height: 500,
-                    child: Center(child: CircularProgressIndicator()),
-                  );
+                  return const ProfileSkeleton();
                 }
 
                 return Column(

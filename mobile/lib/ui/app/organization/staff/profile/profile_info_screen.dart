@@ -12,6 +12,7 @@ import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/profile/widgets/profile_info_header.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/profile/widgets/profile_management_actions.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
+import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/profile/widgets/assign_classes_dialog.dart';
@@ -187,15 +188,15 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: Theme.of(context).colorScheme.primary,
+      return const Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+            child: ProfileInfoSkeleton(),
           ),
         ),
       );
     }
-
     return _buildProfileView(context);
   }
 
@@ -303,12 +304,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                 ),
                 const SizedBox(height: 8),
                 if (loadingClasses)
-                  const SizedBox(
-                    height: 50,
-                    child: Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
+                  ClassChipsSkeleton()
                 else if (_assignedClasses.isEmpty)
                   Align(
                     alignment: Alignment.centerLeft,
