@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/students/bulk_import_students_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/add_student_screen.dart';
 
 class StudentsHeader extends StatelessWidget {
@@ -37,7 +38,7 @@ class StudentsHeader extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => AddStudentScreen()),
+              MaterialPageRoute(builder: (_) => BulkImportStudentsScreen()),
             );
           },
         ),

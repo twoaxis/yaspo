@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
 import 'package:csv/csv.dart';
 import 'package:excel/excel.dart';
@@ -123,7 +122,6 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
       _loading = true;
     });
 
-    // 1. Move the try block up here to catch ANY data crashes!
     try {
       int nameIndex = headers.indexOf(selectedNameHeader!);
       int emailIndex = headers.indexOf(selectedEmailHeader!);
@@ -133,11 +131,9 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
 
       List<Map<String, dynamic>> organizedStudentsList = [];
 
-      // 2. Start at index 1 to skip the header text row!
       for (int i = 1; i < fileData.length; i++) {
         var row = fileData[i];
 
-        // 3. Prevent the silent crash: Skip empty Excel rows
         if (row.isEmpty ||
             row.length <= nameIndex ||
             row.length <= emailIndex) {
@@ -200,7 +196,6 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
         onComplete: (_) {},
       );
     } catch (e) {
-      log("Import Error: $e");
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),
@@ -264,7 +259,6 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
       splashColor: Colors.transparent,
       onTap: () async {
         await _pickCsvFile();
-        log(fileData.toString());
       },
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

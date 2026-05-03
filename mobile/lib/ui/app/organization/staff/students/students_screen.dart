@@ -80,6 +80,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
 
   Widget _buildContent() {
     var students = context.watch<StudentCubit>().state;
+    students.sort(
+      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+    );
 
     if (loading && students.isEmpty) {
       return const Center(child: CircularProgressIndicator());
