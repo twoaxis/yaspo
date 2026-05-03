@@ -121,7 +121,6 @@ class _StudentsScreenState extends State<StudentsScreen> {
       ),
       child: ListView.separated(
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
         itemCount: students.length,
         separatorBuilder: (context, index) =>
             Divider(color: Theme.of(context).colorScheme.outline, height: 2),

@@ -5,6 +5,13 @@ import 'package:csv/csv.dart';
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/student_service.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/exceptions/student_exception.dart';
+import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:path/path.dart' as p;
@@ -17,10 +24,196 @@ class BulkImportStudentsScreen extends StatefulWidget {
       _BulkImportStudentsScreenState();
 }
 
-List<List<dynamic>> fileData = [];
-String? filePath;
-
 class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
+  List<List<dynamic>> fileData = [];
+  String? filePath;
+  List<String> headers = [];
+
+  String? selectedNameHeader;
+  String? selectedEmailHeader;
+  String? selectedPasswordHeader;
+  bool autoGeneratePassword = true;
+  bool sendInstructions = true;
+  bool _loading = false;
+
+  Future<void> _pickCsvFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      allowMultiple: false,
+      type: FileType.custom,
+      allowedExtensions: ['csv', 'xls', 'xlsx'],
+    );
+
+    if (!mounted) return;
+    if (result == null) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'No CSV or Excel files were selected.',
+        onComplete: (_) {},
+      );
+      return;
+    }
+
+    filePath = result.files.single.path;
+    String extension = p.extension(filePath!);
+
+    if (extension == '.csv') {
+      Stream<List<int>> input = File(filePath!).openRead();
+      List<List<dynamic>> fields = await input
+          .transform(utf8.decoder)
+          .transform(const CsvToListConverter())
+          .toList();
+
+      setState(() {
+        fileData = fields;
+        headers = fields.first.map((e) => e.toString()).toList();
+      });
+    } else if (extension == '.xls' || extension == '.xlsx') {
+      File file = File(filePath!);
+      var bytes = file.readAsBytesSync();
+      var excel = Excel.decodeBytes(bytes);
+      List<List<String>> fields = [];
+
+      for (var table in excel.tables.keys) {
+        for (var row in excel.tables[table]!.rows) {
+          List<String> filteredRow = row
+              .where((cell) => cell != null)
+              .map((cell) => cell!.value.toString())
+              .toList();
+          if (filteredRow.isNotEmpty) {
+            fields.add(filteredRow);
+          }
+        }
+        break;
+      }
+      setState(() {
+        fileData = fields;
+        headers = fields.first.map((e) => e.toString()).toList();
+      });
+    }
+  }
+
+  Future<void> bulkImportStudents() async {
+    if (selectedNameHeader == null || selectedEmailHeader == null) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'Please select both Name and Email columns.',
+        onComplete: (_) {},
+      );
+      return;
+    }
+    if (!autoGeneratePassword && selectedPasswordHeader == null) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'Please select the Password column.',
+        onComplete: (_) {},
+      );
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+    });
+
+    // 1. Move the try block up here to catch ANY data crashes!
+    try {
+      int nameIndex = headers.indexOf(selectedNameHeader!);
+      int emailIndex = headers.indexOf(selectedEmailHeader!);
+      int? passwordIndex = autoGeneratePassword
+          ? null
+          : headers.indexOf(selectedPasswordHeader!);
+
+      List<Map<String, dynamic>> organizedStudentsList = [];
+
+      // 2. Start at index 1 to skip the header text row!
+      for (int i = 1; i < fileData.length; i++) {
+        var row = fileData[i];
+
+        // 3. Prevent the silent crash: Skip empty Excel rows
+        if (row.isEmpty ||
+            row.length <= nameIndex ||
+            row.length <= emailIndex) {
+          continue;
+        }
+
+        Map<String, dynamic> studentData = {
+          'name': row[nameIndex],
+          'email': row[emailIndex],
+        };
+
+        if (!autoGeneratePassword &&
+            passwordIndex != null &&
+            row.length > passwordIndex) {
+          studentData['password'] = row[passwordIndex];
+        }
+
+        organizedStudentsList.add(studentData);
+      }
+
+      List<String> newStudentsIds = await GetIt.I<StudentService>()
+          .bulkImportStudents(
+            organizedStudentsList,
+            autoGeneratePassword,
+            sendInstructions,
+          );
+
+      List<Student> newStudentsList = [];
+      for (int i = 0; i < newStudentsIds.length; i++) {
+        newStudentsList.add(
+          Student(
+            id: newStudentsIds[i],
+            name: organizedStudentsList[i]['name'],
+            email: organizedStudentsList[i]['email'],
+            createdAt: DateTime.now().toIso8601String(),
+          ),
+        );
+      }
+
+      if (!mounted) return;
+      context.read<StudentCubit>().bulkImportStudents(newStudentsList);
+
+      showTimedModalNotice(
+        context: context,
+        text: 'Students were imported successfully.',
+        icon: Icons.check_circle_outline,
+        iconColor: Theme.of(context).colorScheme.tertiary,
+        duration: const Duration(seconds: 2),
+        onComplete: (_) {
+          if (mounted) Navigator.pop(context);
+        },
+      );
+    } on EmailAlreadyExist {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'Import failed. One or more emails in your file already exist.',
+        onComplete: (_) {},
+      );
+    } catch (e) {
+      log("Import Error: $e");
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'Import failed. Please recheck your data and try again.',
+        onComplete: (_) {},
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -50,40 +243,15 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
                 ],
               ),
               Expanded(
-                child: InkWell(
-                  splashColor: Colors.transparent,
-                  onTap: () async {
-                    await _pickCsvFile();
-                    log(fileData.toString());
-                  },
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Bulk Import Students',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Upload a CSV or Excel file containing students data',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      SizedBox(height: 10),
-                      Icon(
-                        Icons.upload_file_outlined,
-                        size: 92,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ],
-                  ),
-                ),
+                child: headers.isEmpty
+                    ? buildUploadView()
+                    : buildHeaderMappingView(),
               ),
+              if (headers.isNotEmpty)
+                PrimaryButton(
+                  text: _loading ? 'Importing...' : 'Import',
+                  onPressed: _loading ? () {} : bulkImportStudents,
+                ),
             ],
           ),
         ),
@@ -91,59 +259,166 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
     );
   }
 
-  Future<void> _pickCsvFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      allowMultiple: false,
-      type: FileType.custom,
-      allowedExtensions: ['csv', 'xls', 'xlsx'],
+  Widget buildUploadView() {
+    return InkWell(
+      splashColor: Colors.transparent,
+      onTap: () async {
+        await _pickCsvFile();
+        log(fileData.toString());
+      },
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Bulk Import Students',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Upload a CSV or Excel file containing students data',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+          ),
+          SizedBox(height: 10),
+          Icon(
+            Icons.upload_file_outlined,
+            size: 92,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ],
+      ),
     );
+  }
 
-    if (!mounted) return;
-    if (result == null) {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: 'No CSV or Excel files were selected.',
-        onComplete: (_) {},
-      );
-    }
+  Widget buildHeaderMappingView() {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: 25),
+          Text(
+            'Bulk Import Students',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          buildDropdownMenu(
+            label: 'Name Column',
+            onSelected: (value) {
+              selectedNameHeader = value;
+            },
+          ),
+          buildDropdownMenu(
+            label: 'Email Column',
+            onSelected: (value) {
+              selectedEmailHeader = value;
+            },
+          ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            activeColor: Theme.of(context).colorScheme.primary,
+            checkColor: Theme.of(context).colorScheme.surface,
+            title: Text(
+              "Autogenerate a password",
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontSize: 16,
+              ),
+            ),
+            value: autoGeneratePassword,
+            onChanged: (value) {
+              setState(() {
+                autoGeneratePassword = value!;
+                if (autoGeneratePassword) sendInstructions = true;
+              });
+            },
+          ),
+          if (!autoGeneratePassword)
+            buildDropdownMenu(
+              label: 'Password Column',
+              onSelected: (value) {
+                selectedPasswordHeader = value;
+              },
+            ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            activeColor: Theme.of(context).colorScheme.primary,
+            checkColor: Theme.of(context).colorScheme.surface,
+            title: Text(
+              "Send user instructions on how to login.",
+              style: TextStyle(
+                color: autoGeneratePassword
+                    ? Theme.of(context).colorScheme.onSurfaceVariant
+                    : Theme.of(context).colorScheme.onSurface,
+                fontSize: 16,
+              ),
+            ),
+            value: sendInstructions,
+            onChanged: autoGeneratePassword
+                ? null
+                : (v) => setState(() => sendInstructions = v!),
+          ),
+        ],
+      ),
+    );
+  }
 
-    filePath = result!.files.single.path;
-    String extension = p.extension(filePath!);
-
-    if (extension == '.csv') {
-      Stream<List<int>> input = File(filePath!).openRead();
-      List<List<dynamic>> fields = await input
-          .transform(utf8.decoder)
-          .transform(const CsvToListConverter())
-          .toList();
-
-      setState(() {
-        fileData = fields;
-      });
-    } else if (extension == '.xls' || extension == '.xlsx') {
-      File file = File(filePath!);
-      var bytes = file.readAsBytesSync();
-      var excel = Excel.decodeBytes(bytes);
-      List<List<String>> fields = [];
-
-      for (var table in excel.tables.keys) {
-        for (var row in excel.tables[table]!.rows) {
-          List<String> filteredRow = row
-              .where((cell) => cell != null)
-              .map((cell) => cell!.value.toString())
-              .toList();
-          if (filteredRow.isNotEmpty) {
-            fields.add(filteredRow);
-          }
-        }
-        break;
-      }
-      setState(() {
-        fileData = fields;
-      });
-    }
+  Widget buildDropdownMenu({
+    required String label,
+    required ValueChanged onSelected,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          SizedBox(height: 8),
+          DropdownMenu(
+            onSelected: onSelected,
+            inputDecorationTheme: InputDecorationTheme(
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  width: 2,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  width: 2,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  width: 2,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  width: 2,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+            hintText: '-- Select Column --',
+            expandedInsets: EdgeInsets.zero,
+            dropdownMenuEntries: headers.map((header) {
+              return DropdownMenuEntry(value: header, label: header);
+            }).toList(),
+          ),
+        ],
+      ),
+    );
   }
 }
