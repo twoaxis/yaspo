@@ -44,11 +44,13 @@ class ProfileSkeleton extends StatelessWidget {
           children: [
             const SizedBox(height: 48),
             const SizedBox(height: 15),
-            const CircleAvatar(radius: 100, backgroundColor: Colors.white),
-            const SizedBox(height: 37),
-            Bone(height: 24, width: 180, horizontalMargin: fullscreenSpacing),
+            const CircleAvatar(radius: 50, backgroundColor: Colors.white),
+            const SizedBox(height: 20),
+            Bone(height: 24, width: 80, horizontalMargin: fullscreenSpacing),
             const SizedBox(height: 8),
             Bone(height: 16, width: 220, horizontalMargin: fullscreenSpacing),
+            const SizedBox(height: 8),
+            Bone(height: 16, width:180 , horizontalMargin: fullscreenSpacing),
             // const SizedBox(height: 10),
             // Bone(
             //   height: 30,
@@ -445,6 +447,67 @@ class StudentClassSkeleton extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class ProfileInfoSkeleton extends StatelessWidget {
+  const ProfileInfoSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerLoading(
+      isLoading: true,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const ProfileSkeleton(),
+
+            const SizedBox(height: 24),
+
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Bone(height: 20, width: 100),
+            ),
+
+            const SizedBox(height: 12),
+
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8.0,
+                runSpacing: 8.0,
+                children: const [
+                  Bone(height: 32, width: 80, borderRadius: 20),
+                  Bone(height: 32, width: 110, borderRadius: 20),
+                  Bone(height: 32, width: 95, borderRadius: 20),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ClassChipsSkeleton extends StatelessWidget {
+  const ClassChipsSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerLoading(
+      isLoading: true,
+      child: Wrap(
+        spacing: 8.0,
+        runSpacing: 8.0,
+        children: const [
+          Bone(height: 32, width: 80, borderRadius: 20),
+          Bone(height: 32, width: 110, borderRadius: 20),
+          Bone(height: 32, width: 95, borderRadius: 20),
+        ],
       ),
     );
   }

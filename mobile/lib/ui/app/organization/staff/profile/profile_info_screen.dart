@@ -188,11 +188,15 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return Scaffold(
-        body: ProfileSkeleton(),
+      return const Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: fullscreenSpacing),
+            child: ProfileInfoSkeleton(),
+          ),
+        ),
       );
     }
-
     return _buildProfileView(context);
   }
 
@@ -300,12 +304,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                 ),
                 const SizedBox(height: 8),
                 if (loadingClasses)
-                  const SizedBox(
-                    height: 50,
-                    child: Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
+                  ClassChipsSkeleton()
                 else if (_assignedClasses.isEmpty)
                   Align(
                     alignment: Alignment.centerLeft,
