@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
@@ -145,6 +146,10 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
             onComplete: (_) {},
           );
           setState(() => _loading = false);
+          await GetIt.I<AnalyticsService>().trackEvent(
+            'bulk_import_student_record',
+            parameters: {'status': 'failed', 'error': 'id_doesn\'t_exist'},
+          );
           return;
         }
 
@@ -187,7 +192,13 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
           if (mounted) Navigator.pop(context);
         },
       );
+
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'bulk_import_student_record',
+        parameters: {'status': 'success'},
+      );
     } catch (e) {
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),
@@ -195,6 +206,10 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
         iconColor: Theme.of(context).colorScheme.primary,
         text: 'Import failed. Please recheck your data and try again.',
         onComplete: (_) {},
+      );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'bulk_import_student_record',
+        parameters: {'status': 'failed', 'error': 'unknown_error'},
       );
     } finally {
       if (mounted) setState(() => _loading = false);

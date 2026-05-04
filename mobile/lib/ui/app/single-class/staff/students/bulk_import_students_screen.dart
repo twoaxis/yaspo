@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
@@ -186,7 +187,12 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
           if (mounted) Navigator.pop(context);
         },
       );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'bulk_import_students',
+        parameters: {'status': 'success', 'tenant_type': 'single_class'},
+      );
     } on EmailAlreadyExist {
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),
@@ -195,7 +201,16 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
         text: 'Import failed. One or more emails in your file already exist.',
         onComplete: (_) {},
       );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'bulk_import_students',
+        parameters: {
+          'status': 'failed',
+          'error': 'email_exists',
+          'tenant_type': 'single_class',
+        },
+      );
     } catch (e) {
+      if (!mounted) return;
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),
@@ -203,6 +218,14 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
         iconColor: Theme.of(context).colorScheme.primary,
         text: 'Import failed. Please recheck your data and try again.',
         onComplete: (_) {},
+      );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'bulk_import_students',
+        parameters: {
+          'status': 'failed',
+          'error': 'unknown_error',
+          'tenant_type': 'single_class',
+        },
       );
     } finally {
       if (mounted) setState(() => _loading = false);
