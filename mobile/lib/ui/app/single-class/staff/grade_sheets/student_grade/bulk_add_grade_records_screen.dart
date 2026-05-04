@@ -47,57 +47,39 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
       allowedExtensions: ['csv', 'xls', 'xlsx'],
     );
 
-    if (!mounted) return;
-    if (result == null) {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: 'No CSV or Excel files were selected.',
-        onComplete: (_) {},
-      );
-      return;
-    }
-
-    filePath = result.files.single.path;
-    String extension = p.extension(filePath!);
-    File file = File(filePath!);
     List<List<dynamic>> fields = [];
 
-    if (file.lengthSync() == 0) {
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: 'The selected file is empty.',
-        onComplete: (_) {},
-      );
-      return;
-    }
+    if (result != null) {
+      filePath = result.files.single.path;
+      String extension = p.extension(filePath!);
+      File file = File(filePath!);
 
-    if (extension == '.csv') {
-      Stream<List<int>> input = File(filePath!).openRead();
-      fields = await input
-          .transform(utf8.decoder)
-          .transform(const CsvToListConverter())
-          .toList();
-    } else if (extension == '.xls' || extension == '.xlsx') {
-      var bytes = file.readAsBytesSync();
-      var excel = Excel.decodeBytes(bytes);
+      if (!mounted) return;
 
-      for (var table in excel.tables.keys) {
-        for (var row in excel.tables[table]!.rows) {
-          List<String> filteredRow = row
-              .where((cell) => cell != null)
-              .map((cell) => cell!.value.toString())
+      if (file.lengthSync() > 0) {
+        if (extension == '.csv') {
+          Stream<List<int>> input = File(filePath!).openRead();
+          fields = await input
+              .transform(utf8.decoder)
+              .transform(const CsvToListConverter())
               .toList();
-          if (filteredRow.isNotEmpty) {
-            fields.add(filteredRow);
+        } else if (extension == '.xls' || extension == '.xlsx') {
+          var bytes = file.readAsBytesSync();
+          var excel = Excel.decodeBytes(bytes);
+
+          for (var table in excel.tables.keys) {
+            for (var row in excel.tables[table]!.rows) {
+              List<String> filteredRow = row
+                  .where((cell) => cell != null)
+                  .map((cell) => cell!.value.toString())
+                  .toList();
+              if (filteredRow.isNotEmpty) {
+                fields.add(filteredRow);
+              }
+            }
+            break;
           }
         }
-        break;
       }
     }
 
@@ -170,7 +152,7 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
             duration: const Duration(seconds: 3),
             icon: Icons.error_outline_outlined,
             iconColor: Theme.of(context).colorScheme.primary,
-            text: 'Student ID "$currentId" does not exist in this class.',
+            text: 'One or more student IDs do not exist in this class.',
             onComplete: (_) {},
           );
           setState(() => _loading = false);
@@ -436,7 +418,13 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
             hintText: '-- Select Column --',
             expandedInsets: EdgeInsets.zero,
             dropdownMenuEntries: headers.map((header) {
-              return DropdownMenuEntry<String>(value: header, label: header);
+              return DropdownMenuEntry<String>(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.onPrimary,
+                ),
+                value: header,
+                label: header,
+              );
             }).toList(),
           ),
         ],

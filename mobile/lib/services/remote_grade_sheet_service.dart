@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
@@ -132,7 +130,6 @@ class RemoteGradeSheetService extends GradeSheetService {
       if (e.response?.statusCode == 404) {
         throw NotGradeSheetFound();
       } else {
-        log('Status code: ${e.response?.statusCode}');
         rethrow;
       }
     }
@@ -160,10 +157,8 @@ class RemoteGradeSheetService extends GradeSheetService {
       if (e.response?.statusCode == 404) {
         throw NotGradeSheetFound();
       } else if (e.response?.statusCode == 400) {
-        log('Bulk Import Validation Error: ${e.response?.data}');
         rethrow;
       } else {
-        log('Bulk Import Error: ${e.response?.statusCode}');
         rethrow;
       }
     }
