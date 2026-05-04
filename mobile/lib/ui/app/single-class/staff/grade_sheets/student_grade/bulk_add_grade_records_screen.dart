@@ -10,6 +10,7 @@ import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/exceptions/grade_sheet_record_exception.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet_record.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -125,6 +126,12 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
           .map((s) => s.id)
           .toSet();
 
+      var existingRecords = context
+          .read<GradeSheetRecordCubit>()
+          .state
+          .map((r) => r.studentId)
+          .toSet();
+
       List<Map<String, dynamic>> organizedRecordsList = [];
 
       for (int i = 1; i < fileData.length; i++) {
@@ -149,6 +156,23 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
           await GetIt.I<AnalyticsService>().trackEvent(
             'bulk_import_student_record',
             parameters: {'status': 'failed', 'error': 'id_doesn\'t_exist'},
+          );
+          return;
+        }
+
+        if (existingRecords.contains(currentId)) {
+          showTimedModalNotice(
+            context: context,
+            duration: const Duration(seconds: 3),
+            icon: Icons.error_outline_outlined,
+            iconColor: Theme.of(context).colorScheme.primary,
+            text: 'Import failed. One or more IDs already exists',
+            onComplete: (_) {},
+          );
+          setState(() => _loading = false);
+          await GetIt.I<AnalyticsService>().trackEvent(
+            'bulk_import_student_record',
+            parameters: {'status': 'failed', 'error': 'id_already_exists'},
           );
           return;
         }
@@ -196,6 +220,20 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
       await GetIt.I<AnalyticsService>().trackEvent(
         'bulk_import_student_record',
         parameters: {'status': 'success'},
+      );
+    } on NotGradeSheetFound {
+      if (!mounted) return;
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'Import failed. Class is not found.',
+        onComplete: (_) {},
+      );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'bulk_import_student_record',
+        parameters: {'status': 'failed', 'error': 'class_not_found'},
       );
     } catch (e) {
       if (!mounted) return;

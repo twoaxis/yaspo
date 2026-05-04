@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -129,6 +131,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
             Divider(color: Theme.of(context).colorScheme.outline, height: 2),
         itemBuilder: (context, index) {
           var student = students[index];
+          log(student.id);
           return StudentWidget(
             student: student,
             onDelete: () {
