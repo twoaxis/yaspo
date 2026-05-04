@@ -58,23 +58,30 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
 
     filePath = result.files.single.path;
     String extension = p.extension(filePath!);
+    File file = File(filePath!);
+    List<List<dynamic>> fields = [];
+
+    if (file.lengthSync() == 0) {
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'The selected file is empty.',
+        onComplete: (_) {},
+      );
+      return;
+    }
 
     if (extension == '.csv') {
       Stream<List<int>> input = File(filePath!).openRead();
-      List<List<dynamic>> fields = await input
+      fields = await input
           .transform(utf8.decoder)
           .transform(const CsvToListConverter())
           .toList();
-
-      setState(() {
-        fileData = fields;
-        headers = fields.first.map((e) => e.toString()).toList();
-      });
     } else if (extension == '.xls' || extension == '.xlsx') {
-      File file = File(filePath!);
       var bytes = file.readAsBytesSync();
       var excel = Excel.decodeBytes(bytes);
-      List<List<String>> fields = [];
 
       for (var table in excel.tables.keys) {
         for (var row in excel.tables[table]!.rows) {
@@ -88,11 +95,25 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
         }
         break;
       }
-      setState(() {
-        fileData = fields;
-        headers = fields.first.map((e) => e.toString()).toList();
-      });
     }
+
+    if (fields.isEmpty || fields.length == 1) {
+      if (!mounted) return;
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'The selected file has no data.',
+        onComplete: (_) {},
+      );
+      return;
+    }
+
+    setState(() {
+      fileData = fields;
+      headers = fields.first.map((e) => e.toString()).toList();
+    });
   }
 
   Future<void> bulkImportStudents() async {
@@ -142,14 +163,14 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
         }
 
         Map<String, dynamic> studentData = {
-          'name': row[nameIndex],
-          'email': row[emailIndex],
+          'name': row[nameIndex].toString().trim(),
+          'email': row[emailIndex].toString().trim(),
         };
 
         if (!autoGeneratePassword &&
             passwordIndex != null &&
             row.length > passwordIndex) {
-          studentData['password'] = row[passwordIndex];
+          studentData['password'] = row[passwordIndex].toString().trim();
         }
 
         organizedStudentsList.add(studentData);

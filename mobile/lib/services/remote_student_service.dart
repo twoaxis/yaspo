@@ -81,7 +81,7 @@ class RemoteStudentService extends StudentService {
         data: dataList,
       );
       if (response.statusCode == 200) {
-        return List<String>.from(response.data['students_ids']);
+        return List<String>.from(response.data['student_ids']);
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
