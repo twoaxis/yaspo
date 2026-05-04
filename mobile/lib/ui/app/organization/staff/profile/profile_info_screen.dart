@@ -115,9 +115,6 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
         classes = await GetIt.I<StaffService>().getStaffClasses(_staff!.id);
       }
       if (mounted) {
-        debugPrint(
-          "Fetched assigned classes: ${classes.map((c) => c.name).toList()}",
-        );
         setState(() {
           _assignedClasses = classes;
           loadingClasses = false;
