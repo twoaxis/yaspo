@@ -12,6 +12,10 @@ class GradeSheetRecordCubit extends Cubit<List<GradeSheetRecord>> {
     emit([...state, newRecord]);
   }
 
+  void bulkImportRecords(List<GradeSheetRecord> newRecords) {
+    emit([...state, ...newRecords]);
+  }
+
   void deleteStudentRecord(String recordId) {
     emit(state.where((record) => record.id != recordId).toList());
   }
