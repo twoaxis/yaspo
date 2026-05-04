@@ -60,13 +60,7 @@ class _StaffClassesViewState extends State<StaffClassesView> {
         }
         return;
       }
-
-      try {
-        await userCubit.refreshSession();
-        user = userCubit.state;
-      } catch (_) {}
-
-      var userId = user!.id;
+      var userId = user.id;
       var permissions = user.permissions;
 
       List<ClassModel> assignedClasses = [];

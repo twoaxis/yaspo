@@ -8,7 +8,7 @@ import 'package:yaspo_mobile/abstract/download_csv_service.dart';
 class RemoteCsvDownloadService extends DownloadCsvService {
   @override
   String convertToCSV(List<List<dynamic>> data) {
-    return const ListToCsvConverter().convert(data);
+    return csv.encode(data);
   }
 
   @override
