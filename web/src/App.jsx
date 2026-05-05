@@ -26,6 +26,7 @@ import OrgFinishAssignment from "./ui/app/organization/staff/class-ui/assignment
 import StudentsPage from "./ui/app/single-class/staff/students/StudentsPage";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import OrgSettings from "./ui/app/organization/staff/class-ui/settings/SettingsPage";
+import OrgLevelSettings from "./ui/app/organization/staff/settings/SettingsPage";
 import NotFoundPage from "./ui/common/pages/notfound/NotFoundPage";
 import UserContext from "./context/UserContext";
 
@@ -163,7 +164,7 @@ export default function App() {
 						},
 						{
 							path: "settings",
-							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
+							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><OrgLevelSettings /></RequirePermission>,
 						},
 						{
 							path: "profile",

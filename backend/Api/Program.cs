@@ -57,6 +57,7 @@ builder.Services.AddScoped<QuizService>();
 builder.Services.AddScoped<AssignmentService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ClassService>();
+builder.Services.AddHostedService<BillingBackgroundService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();

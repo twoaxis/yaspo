@@ -32,12 +32,12 @@ public class TenantServiceTests
 		string testName = "test name";
 		string testPlan = "test plan";
 
-		await _tenantService.CreateSingleClassTenant(testUuid, testName, testPlan);
+		await _tenantService.CreateSingleClassTenant(testUuid, testName, "Basic", new Application.DTOs.Tenant.PaymentCardDTO { CardNumber = "1", Expiry = "2", Cvv = "3", CardholderName = "4" });
 
 		_mockTenantRepository.Verify(r => r.CreateTenant(
 			It.IsAny<string>(),
 			testName,
-			TenantType.SINGLE_CLASS), 
+			TenantType.SINGLE_CLASS, "Basic", It.IsAny<DateTime>()),
 			Times.Once);
 
 		_mockClassRepository.Verify(r => r.CreateClass(
@@ -57,12 +57,12 @@ public class TenantServiceTests
 		string testUuid = "test-uuid";
 		string testName = "test name";
 
-		await _tenantService.CreateOrganizationTenant(testUuid, testName);
+		await _tenantService.CreateOrganizationTenant(testUuid, testName, "Basic", new Application.DTOs.Tenant.PaymentCardDTO { CardNumber = "1", Expiry = "2", Cvv = "3", CardholderName = "4" });
 
 		_mockTenantRepository.Verify(r => r.CreateTenant(
 			It.IsAny<string>(),
 			testName,
-			TenantType.ORGANIZATION),
+			TenantType.ORGANIZATION, It.IsAny<string>(), It.IsAny<DateTime>()),
 			Times.Once);
 
 		_mockUserRepository.Verify(r => r.SetUserTenant(
@@ -112,7 +112,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
+			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS, "Basic", It.IsAny<DateTime>()));
 
 		await Assert.ThrowsAsync<InvalidCredentialsException>(
 			() => _tenantService.DeleteTenant(testUuid, testTenantId, "any_password"));
@@ -130,7 +130,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
+			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS, "Basic", It.IsAny<DateTime>()));
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class("class_id", "class name", testTenantId)
@@ -155,7 +155,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "OrgName", TenantType.ORGANIZATION));
+			.ReturnsAsync(new Tenant(testTenantId, "OrgName", TenantType.ORGANIZATION, It.IsAny<string>(), It.IsAny<DateTime>()));
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class("class_id_1", "class name 1", testTenantId),

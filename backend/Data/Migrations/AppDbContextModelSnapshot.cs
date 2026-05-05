@@ -305,6 +305,45 @@ namespace Data.Migrations
                     b.ToTable("password_reset_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.PaymentCard", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CardNumber")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("card_number");
+
+                    b.Property<string>("CardholderName")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("cardholder_name");
+
+                    b.Property<string>("Cvv")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("cvv");
+
+                    b.Property<string>("Expiry")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("expiry");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique();
+
+                    b.ToTable("payment_cards", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Permission", b =>
                 {
                     b.Property<int>("Id")
@@ -534,10 +573,24 @@ namespace Data.Migrations
                         .HasColumnType("varchar(255)")
                         .HasColumnName("id");
 
+                    b.Property<bool>("IsCancelled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_cancelled");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext")
                         .HasColumnName("name");
+
+                    b.Property<DateTime?>("NextPaymentDate")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("next_payment_date");
+
+                    b.Property<string>("Plan")
+                        .HasColumnType("longtext")
+                        .HasColumnName("plan");
 
                     b.Property<string>("Type")
                         .HasColumnType("longtext")
@@ -737,6 +790,17 @@ namespace Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.PaymentCard", b =>
+                {
+                    b.HasOne("Domain.Entities.Tenant", "Tenant")
+                        .WithOne("PaymentCard")
+                        .HasForeignKey("Domain.Entities.PaymentCard", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("Domain.Entities.Permission", b =>
                 {
                     b.HasOne("Domain.Entities.User", "User")
@@ -880,6 +944,11 @@ namespace Data.Migrations
             modelBuilder.Entity("Domain.Entities.QuizSubmission", b =>
                 {
                     b.Navigation("Answers");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Tenant", b =>
+                {
+                    b.Navigation("PaymentCard");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>

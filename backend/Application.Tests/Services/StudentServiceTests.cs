@@ -317,7 +317,7 @@ public class StudentServiceTests
 		string testPassword = "test password";
 
 		var mockUser = new User(testUuid, testName, testEmail, testPassword, UserType.STUDENT, testTenantId, DateTime.UtcNow, []);
-		mockUser.Tenant = new Domain.Entities.Tenant("1", "test", Domain.Enums.TenantType.SINGLE_CLASS);
+		mockUser.Tenant = new Domain.Entities.Tenant("1", "test", Domain.Enums.TenantType.SINGLE_CLASS, "Basic", DateTime.UtcNow);
 
 		_mockUserRepository.Setup(r => r.GetUserById(testUuid))
 			.ReturnsAsync(mockUser);

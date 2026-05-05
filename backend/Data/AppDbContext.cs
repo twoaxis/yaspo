@@ -65,6 +65,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Id).HasColumnName("id");
 			action.Property(u => u.Name).HasColumnName("name").IsRequired();
 			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
+			action.Property(t => t.Plan).HasColumnName("plan");
+			action.Property(t => t.NextPaymentDate).HasColumnName("next_payment_date");
+			action.Property(t => t.IsCancelled).HasColumnName("is_cancelled").HasDefaultValue(false);
+			action.HasOne(t => t.PaymentCard).WithOne(p => p.Tenant).HasForeignKey<PaymentCard>(p => p.TenantId);
+		});
+
+		modelBuilder.Entity<PaymentCard>(action =>
+		{
+			action.ToTable("payment_cards");
+			action.HasKey(p => p.Id);
+			action.Property(p => p.Id).HasColumnName("id").IsRequired();
+			action.Property(p => p.CardNumber).HasColumnName("card_number").IsRequired();
+			action.Property(p => p.Expiry).HasColumnName("expiry").IsRequired();
+			action.Property(p => p.Cvv).HasColumnName("cvv").IsRequired();
+			action.Property(p => p.CardholderName).HasColumnName("cardholder_name").IsRequired();
+			action.Property(p => p.TenantId).HasColumnName("tenant_id").IsRequired();
 		});
 
 		modelBuilder.Entity<RefreshToken>(action =>

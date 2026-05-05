@@ -11,10 +11,21 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IClassRepository _classRepository = classRepository;
 
-	public async Task CreateSingleClassTenant(string userId, string name, string plan)
+	public async Task CreateSingleClassTenant(string userId, string name, string plan, Application.DTOs.Tenant.PaymentCardDTO cardDto)
 	{
 		var tenantId = Guid.NewGuid().ToString();
-		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS);
+		await _tenantRepository.CreateTenant(tenantId, name, TenantType.SINGLE_CLASS, plan, DateTime.UtcNow.AddMonths(1));
+
+		var paymentCard = new PaymentCard
+		{
+			Id = Guid.NewGuid().ToString(),
+			CardNumber = cardDto.CardNumber,
+			Expiry = cardDto.Expiry,
+			Cvv = cardDto.Cvv,
+			CardholderName = cardDto.CardholderName,
+			TenantId = tenantId
+		};
+		await _tenantRepository.SetPaymentCard(tenantId, paymentCard);
 
 		var classId = Guid.NewGuid().ToString();
 		await _classRepository.CreateClass(classId, name, tenantId);
@@ -24,10 +35,21 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 
 	}
 
-	public async Task CreateOrganizationTenant(string userId, string name)
+	public async Task CreateOrganizationTenant(string userId, string name, string plan, Application.DTOs.Tenant.PaymentCardDTO cardDto)
 	{
 		var tenantId = Guid.NewGuid().ToString();
-		await _tenantRepository.CreateTenant(tenantId, name, TenantType.ORGANIZATION);
+		await _tenantRepository.CreateTenant(tenantId, name, TenantType.ORGANIZATION, plan, DateTime.UtcNow.AddMonths(1));
+
+		var paymentCard = new PaymentCard
+		{
+			Id = Guid.NewGuid().ToString(),
+			CardNumber = cardDto.CardNumber,
+			Expiry = cardDto.Expiry,
+			Cvv = cardDto.Cvv,
+			CardholderName = cardDto.CardholderName,
+			TenantId = tenantId
+		};
+		await _tenantRepository.SetPaymentCard(tenantId, paymentCard);
 
 		await _userRepository.SetUserTenant(userId, tenantId);
 	}
@@ -61,6 +83,50 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 	{
 		await _tenantRepository.SetTenantName(tenantId, name);
 		await _classRepository.UpdateClassesNameByTenantId(tenantId, name);
+	}
+
+	public async Task<object> GetBillingDetails(string tenantId)
+	{
+		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
+		var card = await _tenantRepository.GetPaymentCardByTenantId(tenantId);
+
+		return new {
+			plan = tenant.Plan,
+			nextPaymentDate = tenant.NextPaymentDate,
+			isCancelled = tenant.IsCancelled,
+			card = card != null ? new {
+				cardNumber = card.CardNumber,
+				expiry = card.Expiry,
+				cardholderName = card.CardholderName
+			} : null
+		};
+	}
+
+	public async Task UpdatePaymentCard(string tenantId, Application.DTOs.Tenant.PaymentCardDTO cardDto)
+	{
+		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
+		var paymentCard = new PaymentCard
+		{
+			Id = Guid.NewGuid().ToString(),
+			CardNumber = cardDto.CardNumber,
+			Expiry = cardDto.Expiry,
+			Cvv = cardDto.Cvv,
+			CardholderName = cardDto.CardholderName,
+			TenantId = tenantId
+		};
+		await _tenantRepository.SetPaymentCard(tenantId, paymentCard);
+	}
+
+	public async Task UpdatePlan(string tenantId, string plan)
+	{
+		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
+		await _tenantRepository.UpdatePlan(tenantId, plan);
+	}
+
+	public async Task CancelSubscription(string tenantId)
+	{
+		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
+		await _tenantRepository.CancelSubscription(tenantId);
 	}
 
 	private async Task DeleteSingleClass(Tenant tenant)

@@ -15,9 +15,9 @@ public class TenantRepository(AppDbContext appDbContext) : ITenantRepository
 					.FirstOrDefaultAsync(t => t.Id == id);
 	}
 
-	public async Task CreateTenant(string id, string name, TenantType type)
+	public async Task CreateTenant(string id, string name, TenantType type, string plan, DateTime nextPaymentDate)
 	{
-		_context.Tenants.Add(new Tenant(id, name, type));
+		_context.Tenants.Add(new Tenant(id, name, type, plan, nextPaymentDate));
 		await _context.SaveChangesAsync();
 	}
 
@@ -37,4 +37,55 @@ public class TenantRepository(AppDbContext appDbContext) : ITenantRepository
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
 	}
 
+	public async Task<PaymentCard?> GetPaymentCardByTenantId(string tenantId)
+	{
+		return await _context.Set<PaymentCard>()
+			.FirstOrDefaultAsync(p => p.TenantId == tenantId);
+	}
+
+	public async Task SetPaymentCard(string tenantId, PaymentCard card)
+	{
+		var existingCard = await GetPaymentCardByTenantId(tenantId);
+		if (existingCard != null)
+		{
+			existingCard.CardNumber = card.CardNumber;
+			existingCard.Expiry = card.Expiry;
+			existingCard.Cvv = card.Cvv;
+			existingCard.CardholderName = card.CardholderName;
+		}
+		else
+		{
+			card.TenantId = tenantId;
+			_context.Set<PaymentCard>().Add(card);
+		}
+		await _context.SaveChangesAsync();
+	}
+
+	public async Task UpdatePlan(string tenantId, string plan)
+	{
+		await _context.Tenants
+			.Where(t => t.Id == tenantId)
+			.ExecuteUpdateAsync(t => t.SetProperty(p => p.Plan, plan));
+	}
+
+	public async Task CancelSubscription(string tenantId)
+	{
+		await _context.Tenants
+			.Where(t => t.Id == tenantId)
+			.ExecuteUpdateAsync(t => t.SetProperty(p => p.IsCancelled, true));
+	}
+
+	public async Task<List<Tenant>> GetActiveTenantsWithPassedPaymentDate(DateTime currentDate)
+	{
+		return await _context.Tenants
+			.Where(t => !t.IsCancelled && t.NextPaymentDate <= currentDate)
+			.ToListAsync();
+	}
+
+	public async Task UpdateNextPaymentDate(string tenantId, DateTime newDate)
+	{
+		await _context.Tenants
+			.Where(t => t.Id == tenantId)
+			.ExecuteUpdateAsync(t => t.SetProperty(p => p.NextPaymentDate, newDate));
+	}
 }

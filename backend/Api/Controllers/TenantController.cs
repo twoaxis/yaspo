@@ -28,7 +28,12 @@ public class TenantController(TenantService tenantService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
-		await _tenantService.CreateSingleClassTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name, request.Plan);
+		if (request.Card == null || request.Card.CardNumber != "1234 1234 1234 1234" || request.Card.Expiry != "06/2026" || request.Card.Cvv != "123" || request.Card.CardholderName != "Mohamed Eldahtoury")
+		{
+			return BadRequest(new { message = "Payment declined" });
+		}
+
+		await _tenantService.CreateSingleClassTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name, request.Plan, request.Card);
 
 		return Ok();
 
@@ -47,7 +52,12 @@ public class TenantController(TenantService tenantService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
-		await _tenantService.CreateOrganizationTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name);
+		if (request.Card == null || request.Card.CardNumber != "1234 1234 1234 1234" || request.Card.Expiry != "06/2026" || request.Card.Cvv != "123" || request.Card.CardholderName != "Mohamed Eldahtoury")
+		{
+			return BadRequest(new { message = "Payment declined" });
+		}
+
+		await _tenantService.CreateOrganizationTenant(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name, request.Plan, request.Card);
 
 		return Ok();
 
@@ -105,5 +115,67 @@ public class TenantController(TenantService tenantService) : ControllerBase
 		{
 			return Forbid();
 		}
+	}
+
+	[HttpGet("billing")]
+	[ServiceFilter(typeof(TenantFilter))]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageTenant")]
+	public async Task<IActionResult> GetBillingDetails()
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var details = await _tenantService.GetBillingDetails(tenant!.Id);
+		return Ok(details);
+	}
+
+	[HttpPut("billing/card")]
+	[ServiceFilter(typeof(TenantFilter))]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageTenant")]
+	public async Task<IActionResult> UpdatePaymentCard([FromBody] PaymentCardDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		if (request.CardNumber != "1234 1234 1234 1234" || request.Expiry != "06/2026" || request.Cvv != "123" || request.CardholderName != "Mohamed Eldahtoury")
+		{
+			return BadRequest(new { message = "Payment declined" });
+		}
+
+		await _tenantService.UpdatePaymentCard(tenant!.Id, request);
+		return Ok();
+	}
+
+	[HttpPut("billing/plan")]
+	[ServiceFilter(typeof(TenantFilter))]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageTenant")]
+	public async Task<IActionResult> UpdatePlan([FromBody] UpdatePlanDTO request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		await _tenantService.UpdatePlan(tenant!.Id, request.Plan);
+		return Ok();
+	}
+
+	[HttpPut("billing/cancel")]
+	[ServiceFilter(typeof(TenantFilter))]
+	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageTenant")]
+	public async Task<IActionResult> CancelSubscription()
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		await _tenantService.CancelSubscription(tenant!.Id);
+		return Ok();
 	}
 }

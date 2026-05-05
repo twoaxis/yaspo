@@ -2,6 +2,7 @@ import { useContext, useState } from "react"
 import { useNavigate } from "react-router-dom";
 import ChooseTenantType from "../single-class/ChooseTenant";
 import ChoosePlan from "../single-class/ChoosePlan";
+import PaymentStep from "../single-class/PaymentStep";
 import ChooseClassName from "../single-class/ChooseClassName";
 import TenantService from "../../../services/tenant.service";
 import AuthService from "../../../services/auth.service";
@@ -21,6 +22,7 @@ export default function OnboardingFlow() {
 	const [ progression, setProgression ] = useState(0);
 	const [ type, setType ] = useState();
 	const [ plan, setPlan ] = useState();
+	const [ card, setCard ] = useState(null);
 
 	const setTenantType = (type) => {
 		setType(type);
@@ -32,18 +34,24 @@ export default function OnboardingFlow() {
 		setProgression(2);
 	}
 
+	const handlePayment = (cardDetails) => {
+		setCard(cardDetails);
+		setProgression(3);
+	}
+
 	const onBack = () => {
 		setProgression(progression - 1);
 	}
+
 	const submit = async (e, name) => {	
 		e.preventDefault();
 		
 		try {
 			if(type === "SINGLE_CLASS") {
-				await tenantService.createSingleClass(plan, name);
+				await tenantService.createSingleClass(plan, name, card);
 			}
 			else if(type === "ORGANIZATION") {
-				await tenantService.createOrganization(plan, name);
+				await tenantService.createOrganization(plan, name, card);
 			}
 
 			const token = await authService.forceRefresh();
@@ -62,7 +70,8 @@ export default function OnboardingFlow() {
 		<>
 			{ progression === 0 && <ChooseTenantType setTenantType={setTenantType} /> }
 			{ progression === 1 && <ChoosePlan type={type} setPlan={setPlanType} onBack={onBack}/> }
-			{ progression === 2 && <ChooseClassName type={type} submit={submit} onBack={onBack} /> }
+			{ progression === 2 && <PaymentStep plan={plan} onSubmit={handlePayment} onBack={onBack} /> }
+			{ progression === 3 && <ChooseClassName type={type} submit={submit} onBack={onBack} /> }
 		</>
 	)
 }

@@ -23,9 +23,9 @@ describe('TenantService', () => {
 			const name = 'My Class';
 			axiosStub = sinon.stub(authenticatedAxios, 'put').resolves();
 
-			await tenantService.createSingleClass(plan, name);
+			await tenantService.createSingleClass(plan, name, null);
 
-			expect(axiosStub.calledOnceWithExactly('/tenant/single', { name, plan })).toBe(true);
+			expect(axiosStub.calledOnceWithExactly('/tenant/single', { name, plan, card: null })).toBe(true);
 		});
 	});
 

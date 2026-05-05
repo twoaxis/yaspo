@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 import InfoTab from "./InfoTab";
+import BillingTab from "../../../common/billing/BillingTab";
 import usePermission from "../../../../../hooks/usePermission";
 
 const PageContainer = styled.div`
@@ -83,7 +84,7 @@ export default function Settings() {
 				<InfoSec>
 					{activeTab === "Info" && canManageTenant && <InfoTab></InfoTab>}
 					{activeTab === "Billing" && canManageBilling && (
-						<p>Billing settings content...</p>
+						<BillingTab />
 					)}
 				</InfoSec>
 			</Container>
