@@ -1,12 +1,13 @@
 import React from "react";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
-import { faPlus, faSpinner, faTable } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faTable } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
 import GradesService from "../../../../../services/grades.service";
 import { useEffect, useState } from "react";
 import AddSheetModal from "./AddSheetModal";
+import { ProfileListBody, SkeletonTable } from "../../../../common/skeleton/Skeleton";
 import EmptyState from "../../../../common/notice/EmptyState";
 
 export const Container = styled.div`
@@ -56,14 +57,6 @@ const SpecifiedButton = styled("button")`
 	place-items: center;
 	cursor: pointer;
 `;
-const FaSpinner = styled(FontAwesomeIcon)`
-	display: flex;
-	margin: 40px auto ;
-    
-	width: 50px;
-	height: 50px;
-`
-
 export default function GradeSheets() {
 	const navigate = useNavigate();
 	const [sheets, setSheets] = useState([]);
@@ -99,7 +92,9 @@ export default function GradeSheets() {
 					)}
 				</Content>
 				{loading ? (
-					<FaSpinner icon={faSpinner} />
+					<ProfileListBody padding="20px 0">
+						<SkeletonTable rows={13} />
+					</ProfileListBody>
 				) : sheets.length === 0 ? (
 					<EmptyState message="No grade sheets" icon={faTable} />
 				) : (

@@ -7,6 +7,7 @@ import Modal from "../../../../../../common/prompts/Modal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFile } from "@fortawesome/free-solid-svg-icons";
 import { trackEvent } from "../../../../../../../lib/analytics";
+import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../../common/skeleton/Skeleton.jsx";
 
 const assignmentService = new AssignmentService();
 
@@ -195,7 +196,7 @@ export default function AssignmentDetailsPage() {
         }
     };
 
-    if (loading) return <p>Loading...</p>;
+    if (loading) return <SkeletonPage />;
     if (!assignment) return <p>Assignment not found</p>;
 
     const due = new Date(assignment.due_date);

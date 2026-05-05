@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faCheckCircle } from "@fortawesome/free-solid-svg-icons";
+import { faCheckCircle } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import { useParams, useNavigate } from "react-router-dom";
 import Button from "../../../../../common/input/Button";
+import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../../common/skeleton/Skeleton.jsx";
 
 const Container = styled.div`
 	display: flex;
@@ -120,9 +121,9 @@ export default function QuizQuestionsViewPage() {
 
 	if (loading) {
 		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
+			<SkeletonOverlay>
+				<SkeletonCard width="120px" height="120px" />
+			</SkeletonOverlay>
 		);
 	}
 

@@ -2,7 +2,11 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faCheckCircle, faTimesCircle } from "@fortawesome/free-solid-svg-icons";
+import {
+	faSpinner,
+	faCheckCircle,
+	faTimesCircle,
+} from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
 
 const Container = styled.div`
@@ -37,13 +41,16 @@ const SubmissionItem = styled.div`
 	margin-bottom: 10px;
 	border-radius: 8px;
 	cursor: pointer;
-	background-color: ${props => props.active ? "var(--color-primary)" : "white"};
-	color: ${props => props.active ? "white" : "black"};
-	border: 1px solid ${props => props.active ? "var(--color-primary)" : "#eee"};
+	background-color: ${(props) =>
+		props.active ? "var(--color-primary)" : "white"};
+	color: ${(props) => (props.active ? "white" : "black")};
+	border: 1px solid
+		${(props) => (props.active ? "var(--color-primary)" : "#eee")};
 	transition: all 0.2s;
 
 	&:hover {
-		background-color: ${props => props.active ? "var(--color-primary)" : "#f0f0f0"};
+		background-color: ${(props) =>
+			props.active ? "var(--color-primary)" : "#f0f0f0"};
 	}
 `;
 
@@ -80,12 +87,12 @@ const AnswerOption = styled.div`
 	padding: 10px;
 	border-radius: 8px;
 	margin-bottom: 5px;
-	border: 1px solid ${props => props.statusColor || "#eee"};
-	background-color: ${props => props.statusBg || "transparent"};
+	border: 1px solid ${(props) => props.statusColor || "#eee"};
+	background-color: ${(props) => props.statusBg || "transparent"};
 `;
 
 const StatusIcon = styled(FontAwesomeIcon)`
-	color: ${props => props.color};
+	color: ${(props) => props.color};
 `;
 
 const ScoreBadge = styled.div`
@@ -135,7 +142,10 @@ export default function QuizSubmissionsPage() {
 	const fetchSubmissionDetails = async (submissionId) => {
 		setDetailsLoading(true);
 		try {
-			const details = await quizService.getSubmissionDetails(id, submissionId);
+			const details = await quizService.getSubmissionDetails(
+				id,
+				submissionId,
+			);
 			setSubmissionDetails(details);
 			setDetailsLoading(false);
 		} catch (error) {
@@ -161,7 +171,7 @@ export default function QuizSubmissionsPage() {
 		<Container>
 			<Sidebar>
 				<Title>Submissions ({submissions.length})</Title>
-				{submissions.map(sub => (
+				{submissions.map((sub) => (
 					<SubmissionItem
 						key={sub.id}
 						active={selectedSubmission?.id === sub.id}
@@ -180,7 +190,13 @@ export default function QuizSubmissionsPage() {
 
 			<Content>
 				{!selectedSubmission ? (
-					<div style={{ textAlign: "center", marginTop: "100px", color: "#888" }}>
+					<div
+						style={{
+							textAlign: "center",
+							marginTop: "100px",
+							color: "#888",
+						}}
+					>
 						Select a student to view their answers
 					</div>
 				) : detailsLoading ? (
@@ -191,15 +207,23 @@ export default function QuizSubmissionsPage() {
 					<>
 						<h2>{selectedSubmission.studentName}'s Answers</h2>
 						{quiz?.questions.map((q, qIdx) => {
-							const studentAnswer = submissionDetails?.answers.find(a => a.questionId === q.id);
-							const isCorrect = studentAnswer?.selectedAnswerIndex === q.correct_answer_index;
+							const studentAnswer =
+								submissionDetails?.answers.find(
+									(a) => a.questionId === q.id,
+								);
+							const isCorrect =
+								studentAnswer?.selectedAnswerIndex ===
+								q.correct_answer_index;
 
 							return (
 								<QuestionCard key={q.id}>
 									<QuestionHeader>
-										<strong>Question {qIdx + 1}: {q.title}</strong>
+										<strong>
+											Question {qIdx + 1}: {q.title}
+										</strong>
 										<ScoreBadge>
-											{isCorrect ? q.points : 0} / {q.points} Points
+											{isCorrect ? q.points : 0} /{" "}
+											{q.points} Points
 										</ScoreBadge>
 									</QuestionHeader>
 
@@ -208,14 +232,20 @@ export default function QuizSubmissionsPage() {
 										let statusBg = null;
 										let icon = null;
 
-										const isSelected = studentAnswer?.selectedAnswerIndex === aIdx;
-										const isCorrectAns = q.correct_answer_index === aIdx;
+										const isSelected =
+											studentAnswer?.selectedAnswerIndex ===
+											aIdx;
+										const isCorrectAns =
+											q.correct_answer_index === aIdx;
 
 										if (isCorrectAns) {
 											statusColor = "#4caf50";
 											statusBg = "#e8f5e9";
 											icon = faCheckCircle;
-										} else if (isSelected && !isCorrectAns) {
+										} else if (
+											isSelected &&
+											!isCorrectAns
+										) {
 											statusColor = "#f44336";
 											statusBg = "#ffebee";
 											icon = faTimesCircle;
@@ -230,8 +260,16 @@ export default function QuizSubmissionsPage() {
 												<div style={{ width: "20px" }}>
 													{isSelected && (
 														<StatusIcon
-															icon={icon || (isCorrectAns ? faCheckCircle : null)}
-															color={statusColor || "#333"}
+															icon={
+																icon ||
+																(isCorrectAns
+																	? faCheckCircle
+																	: null)
+															}
+															color={
+																statusColor ||
+																"#333"
+															}
 														/>
 													)}
 												</div>

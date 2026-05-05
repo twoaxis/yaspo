@@ -4,9 +4,7 @@ import {
 	faAdd,
 	faSearch,
 	faTrashAlt,
-	faSpinner,
-	faFileImport,
-} from "@fortawesome/free-solid-svg-icons";
+	faFileImport } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StudentService from "../../../../../services/student.service";
 import { trackEvent } from "../../../../../lib/analytics";
@@ -16,6 +14,7 @@ import UpdateStudentModal from "./UpdateStudentModal";
 import ResetPasswordStudentModal from "./ResetPasswordStudentModal";
 import BulkImportStudentsModal from "../../../common/bulk-import/BulkImportStudentsModal";
 import ErrorNotice from "../../../../common/notice/Error";
+import { SkeletonProfileLayout } from "../../../../common/skeleton/Skeleton";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import usePermission from "../../../../../hooks/usePermission";
@@ -78,12 +77,7 @@ export default function StudentsPage() {
 		return students.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
 	}, [students, searchTerm]);
 
-	if (pending)
-		return (
-			<LoadingWrapper>
-				<FontAwesomeIcon icon={faSpinner} spin />
-			</LoadingWrapper>
-		);
+	if (pending) return <SkeletonProfileLayout />;
 	if (error) return <ErrorNotice />;
 
 	return (

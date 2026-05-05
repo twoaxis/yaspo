@@ -3,11 +3,12 @@ import styled from "styled-components";
 import AnnouncementCard from "./AnnouncementCard";
 import AnnouncementService from "../../../../../services/announcement.service";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faPlus, faBullhorn } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faBullhorn } from "@fortawesome/free-solid-svg-icons";
 import ErrorNotice from "../../../../common/notice/Error";
 import EmptyState from "../../../../common/notice/EmptyState";
 import Modal from "../../../../common/prompts/Modal";
 import AnnouncementCreateModal from "./AnnouncementCreateModal";
+import { BaseSkeleton, ProfileListBody, ProfileListHeader, ProfileListItem, ProfileListItemContent, SkeletonAvatar, SkeletonLine } from "../../../../common/skeleton/Skeleton.jsx";
 
 const Page = styled("section")`
 	width: 100%;
@@ -117,7 +118,50 @@ export default function AnnouncementsPage() {
 				</Header>
 
 				<PostsSection>
-					{pending && <LoadingSpinner icon={faSpinner} spin={true} />}
+					{pending && (
+						<ProfileListBody padding="0">
+							{Array.from({ length: 4 }).map((_, i) => (
+								<ProfileListHeader key={i} padding="12px 0">
+
+									<ProfileListItem mb="10px">
+										<ProfileListItemContent>
+											<SkeletonAvatar
+												width="40px"
+												height="40px"
+												rounded
+												mb="0"
+												mr="15px"
+											/>
+											<SkeletonLine
+												width="60%"
+												height="16px"
+												rounded
+												mb="0"
+												/>
+										</ProfileListItemContent>
+										<BaseSkeleton
+											width="32px"
+											height="32px"
+											rounded
+											mb="0"
+										/>
+									</ProfileListItem>
+									<SkeletonLine
+										width="100%"
+										height="16px"
+										rounded
+										mb="5px"
+									/>
+									<SkeletonLine
+										width="100%"
+										height="16px"
+										rounded
+										mb="0"
+									/>
+								</ProfileListHeader>
+							))}
+						</ProfileListBody>
+					)}
 					{error && (
 						<ErrorNotice>Error loading announcements.</ErrorNotice>
 					)}

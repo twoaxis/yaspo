@@ -7,6 +7,7 @@ import {
 	faExclamationTriangle,
 	faCheckCircle,
 } from "@fortawesome/free-solid-svg-icons";
+import { SkeletonCard } from "../skeleton/Skeleton.jsx";
 
 export default function ConfirmModal({
 	title,
@@ -36,7 +37,7 @@ export default function ConfirmModal({
 				</CloseWrapper>
 
 				{loading ? (
-					<p>Loading...</p>
+					<SkeletonCard height="140px" />
 				) : (
 					<>
 						<IconWrapper status={status}>
@@ -58,7 +59,6 @@ export default function ConfirmModal({
 		</Overlay>
 	);
 }
-
 
 const Overlay = styled.div`
 	position: fixed;
@@ -149,4 +149,3 @@ const Button = styled.button`
 		opacity: 0.9;
 	}
 `;
-

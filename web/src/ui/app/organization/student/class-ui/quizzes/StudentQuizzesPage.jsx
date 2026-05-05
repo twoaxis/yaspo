@@ -1,10 +1,11 @@
 import { useEffect, useState , useMemo } from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faClipboardList, faCheckCircle, faClock } from "@fortawesome/free-solid-svg-icons";
+import { faClipboardList, faCheckCircle, faClock } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import QuizzesService from "../../../../../../../services/quizzes.service";
 import EmptyState from "../../../../../../common/notice/EmptyState";
+import { SkeletonGrid } from "../../../../../../common/skeleton/Skeleton";
 import Button from "../../../../../../common/input/Button";
 import StartQuizButton from "./StartQuizButton";
 
@@ -127,7 +128,16 @@ export default function StudentQuizzesPage() {
 		return { upcomingQuizzes: upcoming, completedQuizzes: completed, missedQuizzes: missed };
 	}, [quizzes]);
 
-	if (pending) return <LoadingSpinner icon={faSpinner} spin={true} />;
+	if (pending) return (
+		<Page>
+			<Container>
+				<Header>
+					<Title>Quizzes</Title>
+				</Header>
+				<SkeletonGrid count={6} />
+			</Container>
+		</Page>
+	);
 	if (error) return <EmptyState message="Error loading quizzes" icon={faClipboardList} />;
 
 	return (

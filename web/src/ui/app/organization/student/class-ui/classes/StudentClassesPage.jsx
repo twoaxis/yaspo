@@ -2,9 +2,10 @@ import styled from "styled-components";
 import { useEffect, useState } from "react";
 import ClassService from "../../../../../../services/class.service";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faChevronRight } from "@fortawesome/free-solid-svg-icons";
+import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import ErrorNotice from "../../../../../common/notice/Error";
+import { SkeletonCard } from "../../../../../common/skeleton/Skeleton";
 
 const PageContainer = styled.div`
 	padding: 40px;
@@ -103,9 +104,11 @@ export default function StudentClassesPage() {
 				<Header>
 					<Title>Classes</Title>
 				</Header>
-				<LoadingWrapper>
-					<FontAwesomeIcon icon={faSpinner} spin />
-				</LoadingWrapper>
+				<ClassesGrid>
+					{Array.from({ length: 4 }).map((_, idx) => (
+						<SkeletonCard key={idx} width="250px" height="50px" />
+					))}
+				</ClassesGrid>
 			</PageContainer>
 		);
 	}

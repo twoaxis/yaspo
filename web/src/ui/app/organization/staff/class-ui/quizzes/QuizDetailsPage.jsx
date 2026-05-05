@@ -2,13 +2,14 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useParams, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrash, faEdit, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faEdit } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../../lib/analytics";
 import StudentService from "../../../../../../services/student.service";
 import StudentContext from "../../../../../../context/StudentContext";
 import Button from "../../../../../common/input/Button";
 import Modal from "../../../../../common/prompts/Modal";
+import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../../common/skeleton/Skeleton.jsx";
 
 const Container = styled.div`
 	padding: 40px 60px;
@@ -204,15 +205,14 @@ export default function QuizDetailsPage() {
 			year: "numeric",
 			hour: "numeric",
 			minute: "numeric",
-			hour12: true,
-		}).replace(",", "");
+			hour12: true }).replace(",", "");
 	};
 
 	if (loading) {
 		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
+			<SkeletonOverlay>
+				<SkeletonCard width="120px" height="120px" />
+			</SkeletonOverlay>
 		);
 	}
 

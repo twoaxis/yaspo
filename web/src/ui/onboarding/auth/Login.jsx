@@ -1,16 +1,16 @@
-import React, { useContext, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import styled from 'styled-components'
-import AuthService from '../../../services/auth.service';
-import UserContext from '../../../context/UserContext';
-import { decodeToken } from '../../../util/token.util';
-import { UserExistsError } from '../../../errors/auth.errors';
-import InputField from '../../common/input/InputField';
-import Button from '../../common/input/Button';
-import { trackEvent } from '../../../lib/analytics';
-import ErrorNotice from '../../common/notice/Error';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSpinner } from '@fortawesome/free-solid-svg-icons';
+import React, { useContext, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import styled from "styled-components";
+import AuthService from "../../../services/auth.service";
+import UserContext from "../../../context/UserContext";
+import { decodeToken } from "../../../util/token.util";
+import { UserExistsError } from "../../../errors/auth.errors";
+import InputField from "../../common/input/InputField";
+import Button from "../../common/input/Button";
+import { trackEvent } from "../../../lib/analytics";
+import ErrorNotice from "../../common/notice/Error";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 
 const Image = styled("img")`
 	width: 80px;
@@ -40,7 +40,7 @@ const Inputs = styled("div")`
 	margin: 0 0 20px 0;
 `;
 const SubmitBtn = styled(Button)`
-	width: 100%;	
+	width: 100%;
 	margin-top: 10px;
 `;
 const Para = styled("p")`
@@ -55,7 +55,7 @@ const Span = styled(NavLink)`
 	cursor: pointer;
 	transition: all 150ms ease-in-out;
 	color: var(--color-text);
-	&:hover{
+	&:hover {
 		color: var(--color-primary);
 	}
 `;
@@ -69,17 +69,16 @@ export default function Login() {
 
 	const userContext = useContext(UserContext);
 
-	const [ pending, setPending ] = useState(false);
-	const [ error, setError ] = useState();
-	const [ input, setInput ] = useState({
-
+	const [pending, setPending] = useState(false);
+	const [error, setError] = useState();
+	const [input, setInput] = useState({
 		email: "",
-		password: ""
+		password: "",
 	});
 
 	const navigate = useNavigate();
-	
-	async function Submit(e){
+
+	async function Submit(e) {
 		e.preventDefault();
 
 		setError(null);
@@ -96,26 +95,23 @@ export default function Login() {
 			trackEvent("user_login");
 
 			navigate("/onboarding");
-
 		} catch (err) {
-			if(err instanceof UserExistsError) {
-				setError("Invalid E-mail or password.");	
-			}
-			else {
+			if (err instanceof UserExistsError) {
+				setError("Invalid E-mail or password.");
+			} else {
 				setError("An unknown error has occured.");
 			}
-		}
-		finally {
+		} finally {
 			setPending(false);
 		}
-	};
+	}
 
 	const handleInput = async (e) => {
 		setInput({
 			...input,
-			[e.target.name]: e.target.value
-		})
-	}
+			[e.target.name]: e.target.value,
+		});
+	};
 
 	return (
 		<>
@@ -146,14 +142,26 @@ export default function Login() {
 					/>
 				</Inputs>
 				<SubmitBtn type="submit" width="100%" disabled={pending}>
-					{pending ? <FontAwesomeIcon icon={faSpinner} spin /> : "Log In"}
+					{pending ? (
+						<FontAwesomeIcon icon={faSpinner} spin />
+					) : (
+						"Log In"
+					)}
 				</SubmitBtn>
 				<Para style={{ marginTop: "15px" }}>
-					Don't have an account? <Span to="/auth/signup">Sign up</Span>
+					Don't have an account?{" "}
+					<Span to="/auth/signup">Sign up</Span>
 				</Para>
 				<Para>
-					By logging, you are agreeing to our <Span to="https://yaspo.twoaxis.org/terms">Terms of Service</Span> and 
-					<Span to="https://yaspo.twoaxis.org/privacy"> Privacy Policy</Span>
+					By logging, you are agreeing to our{" "}
+					<Span to="https://yaspo.twoaxis.org/terms">
+						Terms of Service
+					</Span>{" "}
+					and
+					<Span to="https://yaspo.twoaxis.org/privacy">
+						{" "}
+						Privacy Policy
+					</Span>
 				</Para>
 			</LoginForm>
 		</>

@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faTrash, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../../lib/analytics";
 import { useParams, useNavigate } from "react-router-dom";
+import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../../common/skeleton/Skeleton.jsx";
 
 const Form = styled.form`
 	width: 100%;
@@ -263,8 +264,7 @@ export default function EditQuizPage() {
 						...q,
 						options: q.options.map((opt) =>
 							opt.id === optionId ? { ...opt, value } : opt,
-						),
-					}
+						) }
 					: q,
 			),
 		);
@@ -272,8 +272,7 @@ export default function EditQuizPage() {
 	const handleAddOption = (questionId) => {
 		const newOption = {
 			id: Date.now(),
-			value: "",
-		};
+			value: "" };
 
 		setQuestions((prev) =>
 			prev.map((question) =>
@@ -296,8 +295,7 @@ export default function EditQuizPage() {
 						correctOptionId:
 							question.correctOptionId === optionId
 								? null
-								: question.correctOptionId,
-					}
+								: question.correctOptionId }
 					: question,
 			),
 		);
@@ -372,9 +370,7 @@ export default function EditQuizPage() {
 						)
 						: null,
 					points: q.points || 1,
-					answers: q.options.map((opt) => opt.value),
-				})),
-			};
+					answers: q.options.map((opt) => opt.value) })) };
 			await quizService.updateQuiz(id, payload);
 			trackEvent("update_quiz", { quiz_id: id, title: quizName });
 			navigate(`/staff/quizzes/${id}`);
@@ -385,9 +381,9 @@ export default function EditQuizPage() {
 
 	if (loading) {
 		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
+			<SkeletonOverlay>
+				<SkeletonCard width="120px" height="120px" />
+			</SkeletonOverlay>
 		);
 	}
 

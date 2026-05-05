@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import styled from "styled-components";
 import AnnouncementCard from "./AnnouncementCard";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faBullhorn } from "@fortawesome/free-solid-svg-icons";
+import { faBullhorn } from "@fortawesome/free-solid-svg-icons";
 import AnnouncementService from "../../../../../../../services/announcement.service";
 import ErrorNotice from "../../../../../../common/notice/Error";
 import EmptyState from "../../../../../../common/notice/EmptyState";
+import { SkeletonAnnouncements } from "../../../../../../common/skeleton/Skeleton";
 const Page = styled("section")`
 	width: 100%;
 	min-height: 100vh;
@@ -73,7 +74,7 @@ export default function AnnouncementsPage() {
 				</Header>
 
 				<PostsSection>
-					{pending && <LoadingSpinner icon={faSpinner} spin={true} />}
+					{pending && <SkeletonAnnouncements count={4} />}
 					{error && (
 						<ErrorNotice>Error loading announcements.</ErrorNotice>
 					)}
