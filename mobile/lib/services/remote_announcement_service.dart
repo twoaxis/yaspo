@@ -12,9 +12,10 @@ class RemoteAnnouncementService extends AnnouncementService {
   final String _cacheKey = 'announcements';
 
   @override
-  Future<List<Announcement>> getAnnouncements() async {
+  Future<List<Announcement>> getAnnouncements([String classId = 'single']) async {
     try {
-      var response = await authenticatedDio.get("/announcements");
+      var response = await authenticatedDio.get(
+          "/classes/$classId/announcements");
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
         await _cache.cacheData(_cacheKey, data);
@@ -27,30 +28,14 @@ class RemoteAnnouncementService extends AnnouncementService {
             .map((e) => Announcement.fromJson(Map<String, dynamic>.from(e)))
             .toList();
       }
-  Future<List<Announcement>> getAnnouncements([
-    String classId = 'single',
-  ]) async {
-    var response = await authenticatedDio.get(
-      "/classes/$classId/announcements",
-    );
-    if (response.statusCode == 200) {
-      List<dynamic> data = response.data;
-      return data.map((e) => Announcement.fromJson(e)).toList();
     }
     return [];
   }
-
   @override
-  Future<Announcement> addAnnouncement(String name, String content) async {
+  Future<Announcement> addAnnouncement(String name, String content, [String classId = 'single']) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
-
-  Future<Announcement> addAnnouncement(
-    String name,
-    String content, [
-    String classId = 'single',
-  ]) async {
     var response = await authenticatedDio.put(
       "/classes/$classId/announcements",
       data: {"content": content},
@@ -66,7 +51,6 @@ class RemoteAnnouncementService extends AnnouncementService {
         createdAt: DateTime.now().toIso8601String(),
       );
 
-      // Update Cache
       var cachedData = await _cache.getCachedData(_cacheKey);
       List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
       list.add(newAnnouncement.toJson());
@@ -88,7 +72,6 @@ class RemoteAnnouncementService extends AnnouncementService {
     );
 
     if (response.statusCode == 204) {
-      // Update Cache
       var cachedData = await _cache.getCachedData(_cacheKey);
       if (cachedData != null) {
         List<dynamic> list = List.from(cachedData);

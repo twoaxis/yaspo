@@ -11,8 +11,7 @@ import 'package:yaspo_mobile/abstract/local_cache_service.dart';
 import 'package:yaspo_mobile/exceptions/network_exception.dart';
 
 class RemoteQuizService implements QuizService {
-  final ConnectivityBaseService _connectivity =
-      GetIt.I<ConnectivityBaseService>();
+  final ConnectivityBaseService _connectivity = GetIt.I<ConnectivityBaseService>();
   final LocalCacheBaseService _cache = GetIt.I<LocalCacheBaseService>();
   final String _cacheKey = 'quizzes';
 
@@ -64,7 +63,6 @@ class RemoteQuizService implements QuizService {
     String quizId, [
     String classId = 'single',
   ]) async {
-  Future<List<Submission>> getSubmissions(String quizId) async {
     var cacheKey = '${_cacheKey}_${quizId}_submissions';
     try {
       var response = await authenticatedDio.get(
@@ -74,9 +72,6 @@ class RemoteQuizService implements QuizService {
         var data = response.data as List;
         await _cache.cacheData(cacheKey, data);
         return data.map((e) => Submission.fromJson(e)).toList();
-        return (response.data as List)
-            .map((e) => Submission.fromJson(e))
-            .toList();
       }
     } catch (_) {
       var cachedData = await _cache.getCachedData(cacheKey);
@@ -95,15 +90,8 @@ class RemoteQuizService implements QuizService {
     String submissionId, [
     String classId = 'single',
   ]) async {
-  Future<SubmissionDetail> getSubmission(
-    String quizId,
-    String submissionId,
-  ) async {
     var cacheKey = '${_cacheKey}_${quizId}_submission_$submissionId';
     try {
-      var response = await authenticatedDio.get(
-        '/quizzes/$quizId/submissions/$submissionId',
-      );
       var response = await authenticatedDio.get(
         '/classes/$classId/quizzes/$quizId/submissions/$submissionId',
       );
@@ -131,8 +119,6 @@ class RemoteQuizService implements QuizService {
     List<Question> questions, [
     String classId = 'single',
   ]) async {
-    List<Question> questions,
-  ) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
@@ -155,7 +141,6 @@ class RemoteQuizService implements QuizService {
         String id = response.data['id'];
         int totalPoints = questions.fold(0, (sum, q) => sum + q.points);
 
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
 
@@ -192,8 +177,6 @@ class RemoteQuizService implements QuizService {
     List<Question> questions, [
     String classId = 'single',
   ]) async {
-    List<Question> questions,
-  ) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
@@ -215,9 +198,7 @@ class RemoteQuizService implements QuizService {
       if (response.statusCode != 200) {
         throw QuizUpdateFailed();
       }
-      var response = await authenticatedDio.patch('/quizzes/$id', data: data);
       if (response.statusCode == 200) {
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         if (cachedData != null) {
           List<dynamic> list = List.from(cachedData);
@@ -251,22 +232,15 @@ class RemoteQuizService implements QuizService {
   }
 
   @override
-  Future<void> deleteQuiz(String id) async {
+  Future<void> deleteQuiz(String id, [String classId = 'single']) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
-
-  Future<void> deleteQuiz(String id, [String classId = 'single']) async {
     try {
       var response = await authenticatedDio.delete(
         '/classes/$classId/quizzes/$id',
       );
-      if (response.statusCode != 200) {
-        throw Exception('Failed to delete quiz');
-      }
-      var response = await authenticatedDio.delete('/quizzes/$id');
       if (response.statusCode == 200) {
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         if (cachedData != null) {
           List<dynamic> list = List.from(cachedData);
@@ -286,7 +260,6 @@ class RemoteQuizService implements QuizService {
 
   @override
   Future<Quiz> startQuiz(String quizId, [String classId = 'single']) async {
-  Future<Quiz> startQuiz(String quizId) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
@@ -296,7 +269,6 @@ class RemoteQuizService implements QuizService {
         '/classes/$classId/quizzes/$quizId/start',
       );
       if (response.statusCode == 200) {
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         if (cachedData != null) {
           List<dynamic> list = List.from(cachedData);
@@ -324,23 +296,17 @@ class RemoteQuizService implements QuizService {
 
   @override
   Future<QuizResult> submitQuiz(
-    String quizId,
-    List<Map<String, dynamic>> answers,
+    String quizId, List<Map<String, dynamic>> answers, [String classId = 'single']
   ) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
-
-    List<Map<String, dynamic>> answers, [
-    String classId = 'single',
-  ]) async {
     try {
       var response = await authenticatedDio.post(
         '/classes/$classId/quizzes/$quizId/submit',
         data: {'answers': answers},
       );
       if (response.statusCode == 200) {
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         if (cachedData != null) {
           List<dynamic> list = List.from(cachedData);
@@ -365,7 +331,6 @@ class RemoteQuizService implements QuizService {
     String quizId, [
     String classId = 'single',
   ]) async {
-  Future<QuizResult> getScore(String quizId) async {
     var cacheKey = '${_cacheKey}_${quizId}_score';
     try {
       var response = await authenticatedDio.get(

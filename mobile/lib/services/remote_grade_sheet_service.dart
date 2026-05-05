@@ -16,14 +16,8 @@ class RemoteGradeSheetService extends GradeSheetService {
 
   @override
   Future<List<GradeSheet>> getGradeSheets([String classId = 'single']) async {
-    var response = await authenticatedDio.get("/classes/$classId/grade-sheets");
-    if (response.statusCode == 200) {
-      return (response.data as List)
-          .map((e) => GradeSheet.fromJson(e))
-          .toList();
-  Future<List<GradeSheet>> getGradeSheets() async {
     try {
-      var response = await authenticatedDio.get("/grade-sheets");
+      var response = await authenticatedDio.get("/classes/$classId/grade-sheets");
       if (response.statusCode == 200) {
         List<dynamic> data = response.data;
         await _cache.cacheData(_cacheKey, data);
@@ -46,7 +40,6 @@ class RemoteGradeSheetService extends GradeSheetService {
     bool visible, [
     String classId = 'single',
   ]) async {
-  Future<GradeSheet> addGradeSheet(String name, bool visible) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
@@ -57,7 +50,6 @@ class RemoteGradeSheetService extends GradeSheetService {
       "/classes/$classId/grade-sheets",
       data: data,
     );
-    var response = await authenticatedDio.put("/grade-sheets", data: data);
 
     if (response.statusCode == 201) {
       var newGradeSheet = GradeSheet(
@@ -66,7 +58,6 @@ class RemoteGradeSheetService extends GradeSheetService {
         visible: visible,
       );
 
-      // Update Cache
       var cachedData = await _cache.getCachedData(_cacheKey);
       List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
       list.add(newGradeSheet.toJson());
@@ -83,7 +74,6 @@ class RemoteGradeSheetService extends GradeSheetService {
     String gradeSheetId, [
     String classId = 'single',
   ]) async {
-  Future<void> deleteGradeSheet(String gradeSheetId) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
@@ -93,7 +83,6 @@ class RemoteGradeSheetService extends GradeSheetService {
         "/classes/$classId/grade-sheets/$gradeSheetId",
       );
       if (response.statusCode == 204) {
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         if (cachedData != null) {
           List<dynamic> list = List.from(cachedData);
@@ -117,19 +106,16 @@ class RemoteGradeSheetService extends GradeSheetService {
     bool visible, [
     String classId = 'single',
   ]) async {
-    bool visible,
-  ) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
 
     try {
       var response = await authenticatedDio.post(
-        "/grade-sheets/$gradeSheetId/visible",
+        "/classes/$classId/grade-sheets/$gradeSheetId/visible",
         data: {"visible": visible},
       );
       if (response.statusCode == 200) {
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         if (cachedData != null) {
           List<dynamic> list = List.from(cachedData);
@@ -158,7 +144,6 @@ class RemoteGradeSheetService extends GradeSheetService {
     String gradeSheetId, [
     String classId = 'single',
   ]) async {
-  Future<List<GradeSheetRecord>> getRecords(String gradeSheetId) async {
     String recordsCacheKey = '${_cacheKey}_${gradeSheetId}_records';
     try {
       var response = await authenticatedDio.get(
@@ -169,18 +154,17 @@ class RemoteGradeSheetService extends GradeSheetService {
         await _cache.cacheData(recordsCacheKey, data);
         return data.map((e) => GradeSheetRecord.fromJson(e)).toList();
       }
-    } catch (_) {
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw NotGradeSheetFound();
+      }
+    }
+    catch (_) {
       var cachedData = await _cache.getCachedData(recordsCacheKey);
       if (cachedData != null) {
         return (cachedData as List)
             .map((e) => GradeSheetRecord.fromJson(Map<String, dynamic>.from(e)))
             .toList();
-      }
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 404) {
-        throw NotGradeSheetFound();
-      } else {
-        rethrow;
       }
     }
     return [];
@@ -190,15 +174,11 @@ class RemoteGradeSheetService extends GradeSheetService {
   Future<GradeSheetRecord> addStudentRecord(
     String studentId,
     String gradeSheetId,
-    String grade,
+    String grade, [String classId = 'single']
   ) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
-
-    String grade, [
-    String classId = 'single',
-  ]) async {
     var data = {"student_id": studentId, "grade": grade};
     try {
       var response = await authenticatedDio.put(
@@ -212,7 +192,6 @@ class RemoteGradeSheetService extends GradeSheetService {
           grade: grade,
         );
 
-        // Update Cache
         String recordsCacheKey = '${_cacheKey}_${gradeSheetId}_records';
         var cachedData = await _cache.getCachedData(recordsCacheKey);
         List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
@@ -263,23 +242,17 @@ class RemoteGradeSheetService extends GradeSheetService {
   @override
   Future<void> deleteStudentRecord(
     String gradeSheetId,
-    String studentRecordId,
-  ) async {
-    if (!await _connectivity.hasInternet()) {
-      throw OfflineException('No internet connection');
-    }
-
-  Future<void> deleteStudentRecord(
-    String gradeSheetId,
     String studentRecordId, [
     String classId = 'single',
   ]) async {
+    if (!await _connectivity.hasInternet()) {
+      throw OfflineException('No internet connection');
+    }
     try {
       var response = await authenticatedDio.delete(
         '/classes/$classId/grade-sheets/$gradeSheetId/records/$studentRecordId',
       );
       if (response.statusCode == 204) {
-        // Update Cache
         String recordsCacheKey = '${_cacheKey}_${gradeSheetId}_records';
         var cachedData = await _cache.getCachedData(recordsCacheKey);
         if (cachedData != null) {
@@ -301,23 +274,17 @@ class RemoteGradeSheetService extends GradeSheetService {
   @override
   Future<void> updateStudentRecord(
     String studentRecordId,
-    String gradeSheetId,
-    String grade,
+    String gradeSheetId, String grade, [String classId = 'single']
   ) async {
     if (!await _connectivity.hasInternet()) {
       throw OfflineException('No internet connection');
     }
-
-    String grade, [
-    String classId = 'single',
-  ]) async {
     try {
       var response = await authenticatedDio.patch(
         '/classes/$classId/grade-sheets/$gradeSheetId/records/$studentRecordId',
         data: {"grade": grade},
       );
       if (response.statusCode == 200) {
-        // Update Cache
         String recordsCacheKey = '${_cacheKey}_${gradeSheetId}_records';
         var cachedData = await _cache.getCachedData(recordsCacheKey);
         if (cachedData != null) {
