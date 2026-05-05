@@ -122,7 +122,6 @@ export default function AnnouncementsPage() {
 						<ProfileListBody padding="0">
 							{Array.from({ length: 4 }).map((_, i) => (
 								<ProfileListHeader key={i} padding="12px 0">
-
 									<ProfileListItem mb="10px">
 										<ProfileListItemContent>
 											<SkeletonAvatar
@@ -132,12 +131,20 @@ export default function AnnouncementsPage() {
 												mb="0"
 												mr="15px"
 											/>
-											<SkeletonLine
-												width="60%"
-												height="16px"
-												rounded
-												mb="0"
-												/>
+											<ProfileListBody padding="0">
+												<SkeletonLine
+													width="20%"
+													height="16px"
+													rounded
+													mb="5px"
+													/>
+												<SkeletonLine
+													width="10%"
+													height="16px"
+													rounded
+													mb="0"
+													/>
+											</ProfileListBody>
 										</ProfileListItemContent>
 										<BaseSkeleton
 											width="32px"

@@ -2,13 +2,14 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useParams, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrash, faEdit, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faEdit } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../lib/analytics";
 import StudentService from "../../../../../services/student.service";
 import StudentContext from "../../../../../context/StudentContext";
 import Button from "../../../../common/input/Button";
 import Modal from "../../../../common/prompts/Modal";
+import { BaseSkeleton, ProfileListBody, ProfileListHeader, ProfileListItem, ProfileListItemContent, SkeletonAvatar, SkeletonLine } from "../../../../common/skeleton/Skeleton";
 
 const Container = styled.div`
 	padding: 40px 60px;
@@ -214,9 +215,54 @@ export default function QuizDetailsPage() {
 
 	if (loading) {
 		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
+			<ProfileListBody padding="40px 60px" width="100%">
+				<ProfileListItem mb="10px">
+					<ProfileListItemContent width="65%">
+						<SkeletonLine
+							width="15%"
+							height="32px"
+							rounded
+							mb="0"
+						/>
+					</ProfileListItemContent>
+					<BaseSkeleton
+						width="150px"
+						height="34px"
+						rounded
+						mb="0"
+						m="0 5px"
+					/>
+					<BaseSkeleton
+						width="150px"
+						height="34px"
+						mb="0"
+						m="0 5px"
+					/>
+					<BaseSkeleton
+						width="32px"
+						height="32px"
+						mb="0"
+						m="0 5px"
+					/>
+				</ProfileListItem>
+				<SkeletonLine width="30%" height="20px" rounded mb="7px" />
+				<SkeletonLine width="40%" height="24px" rounded mb="0" />
+				<ProfileListItem mb="10px">
+					<BaseSkeleton
+							maxWidth="350px"
+							height="144px"
+							mb="0"
+							m="40px 0"
+					/>
+					<BaseSkeleton
+							maxWidth="350px"
+							height="144px"
+							mb="0"
+							m="40px 20px"
+					/>
+				</ProfileListItem>
+				
+			</ProfileListBody>
 		);
 	}
 

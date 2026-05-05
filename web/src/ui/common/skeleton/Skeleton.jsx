@@ -14,7 +14,9 @@ export const BaseSkeleton = styled.div`
 	border-radius: ${({ rounded }) => (rounded ? "999px" : "8px")};
 	width: ${({ width }) => width || "100%"};
 	height: ${({ height }) => height || "16px"};
+	margin: ${({ m }) => m || "0"};
 	margin-bottom: ${({ mb }) => (mb !== undefined ? mb : "12px")};
+	max-width: ${({ maxWidth }) => maxWidth || "100%"};
 
 	&::after {
 		content: "";
@@ -176,7 +178,7 @@ export const ProfileListItem = styled.div`
 	margin-bottom: ${({ mb }) => mb || "30px"};
 `;
 export const ProfileListItemContent = styled.div`
-	width: 100%;
+	width: ${({ width }) => width || "100%"};
 	display: flex;
 	flex-flow: row nowrap;
 	align-items: center;
