@@ -83,12 +83,28 @@ builder.Services.AddScoped<INotificationProvider, NotificationProvider>(sp =>
 	return new NotificationProvider(secret!);
 });
 
-// TODO: Update in production to E-mail
-builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
+builder.Services.AddScoped<IEmailProvider>(sp =>
 {
 	var config = sp.GetRequiredService<IConfiguration>();
+
+	var host = config["Smtp:Host"];
+	if (!string.IsNullOrWhiteSpace(host))
+	{
+		var port = int.TryParse(config["Smtp:Port"], out var parsedPort) ? parsedPort : 587;
+		var enableSsl = bool.TryParse(config["Smtp:EnableSsl"], out var parsedEnableSsl) ? parsedEnableSsl : true;
+		var username = config["Smtp:Username"];
+		var password = config["Smtp:Password"];
+		var fromEmail = config["Smtp:FromEmail"] ?? username ?? throw new InvalidOperationException("Missing SMTP FromEmail.");
+		var fromName = config["Smtp:FromName"];
+
+		return new SmtpEmailProvider(host, port, enableSsl, username, password, fromEmail, fromName);
+	}
+
 	var url = config["DiscordWebhook"];
-	return new DiscordWebhookProvider(url!);
+	if (string.IsNullOrWhiteSpace(url))
+		throw new InvalidOperationException("Missing email provider config. Set Smtp:* or DiscordWebhook.");
+
+	return new DiscordWebhookProvider(url);
 });
 
 builder.Services.AddScoped<TenantFilter>();
