@@ -261,7 +261,7 @@ public class QuizService(IQuizRepository quizRepository ,IClassRepository classR
 
 		var currentTime = DateTime.UtcNow;
 
-		if(currentTime < quizSession.StartTime || currentTime > quizSession.EndTime)
+		if(currentTime < quizSession.StartTime || currentTime > quizSession.EndTime.AddMinutes(2))
 		{
 			throw new InvalidOperationException();
 		}

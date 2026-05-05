@@ -46,7 +46,18 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
       if (mounted) {
         setState(() {
           _sessionCubit = QuizSessionCubit(quizData);
-          _endTime = quizData.endsAt!;
+          // start_time maps to startsAt in Quiz.fromJson
+          var sessionStartTime = quizData.startsAt;
+          var sessionEndTime = quizData.endsAt!;
+
+          if (sessionStartTime != null) {
+            var localNow = DateTime.now().toUtc();
+            var clockSkew = sessionStartTime.difference(localNow);
+            _endTime = sessionEndTime.subtract(clockSkew);
+          } else {
+            _endTime = sessionEndTime;
+          }
+
           _timeLeft = _endTime.difference(DateTime.now().toUtc());
           _initialized = true;
           _loading = false;
@@ -57,7 +68,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
       if (mounted) {
         setState(() => _loading = false);
         _showErrorDialog('''Failed to start quiz session.
-$e''');
+$e''', forceExit: true);
       }
     }
   }
@@ -124,13 +135,16 @@ $e''');
       );
       if (mounted) {
         _sessionCubit.setSubmitting(false);
-        _showErrorDialog('''Failed to submit quiz. Please try again.
-$e''');
+        var is403 = e.toString().contains('403');
+        var message = is403
+            ? 'Time is up! Your quiz session has ended.'
+            : 'Failed to submit quiz.\n$e';
+        _showErrorDialog(message, forceExit: is403);
       }
     }
   }
 
-  void _showErrorDialog(String message) {
+  void _showErrorDialog(String message, {bool forceExit = false}) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -140,7 +154,7 @@ $e''');
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              Navigator.pop(context);
+              if (forceExit) Navigator.pop(context);
             },
             child: const Text('OK'),
           ),
