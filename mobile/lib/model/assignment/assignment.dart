@@ -6,6 +6,7 @@ class Assignment {
   final int maxGrade;
   final String dueDate;
   final bool submitted;
+  final bool isPending;
 
   Assignment({
     required this.id,
@@ -15,6 +16,7 @@ class Assignment {
     required this.maxGrade,
     required this.dueDate,
     this.submitted = false,
+    this.isPending = false,
   });
 
   factory Assignment.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class Assignment {
       maxGrade: json['max_grade'] ?? 0,
       dueDate: json['due_date'] ?? '',
       submitted: json['submitted'] ?? false,
+      isPending: json['isPending'] ?? false,
     );
   }
 
@@ -38,6 +41,7 @@ class Assignment {
       'max_grade': maxGrade,
       'due_date': dueDate,
       'submitted': submitted,
+      'isPending': isPending,
     };
   }
 }

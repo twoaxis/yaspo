@@ -1,20 +1,20 @@
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
-import 'package:yaspo_mobile/abstract/connectivity_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
-import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/exceptions/staff_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/abstract/local_cache_service.dart';
+import 'package:yaspo_mobile/abstract/connectivity_service.dart';
+import 'package:yaspo_mobile/abstract/offline_sync_service.dart';
+import 'package:yaspo_mobile/model/offline_sync/offline_sync_request.dart';
 
 class RemoteStaffService extends StaffService {
-  final ConnectivityBaseService _connectivity =
-      GetIt.I<ConnectivityBaseService>();
   final LocalCacheBaseService _cache = GetIt.I<LocalCacheBaseService>();
+  final ConnectivityBaseService _connectivity = GetIt.I<ConnectivityBaseService>();
   final String _cacheKey = 'staff';
 
   @override
@@ -60,9 +60,37 @@ class RemoteStaffService extends StaffService {
       data['password'] = password;
       data['send_instructions'] = sendInstructions;
     }
+
     if (!await _connectivity.hasInternet()) {
-      throw OfflineException('No internet connection');
+      String tempId = 'pending_${DateTime.now().millisecondsSinceEpoch}';
+      var optimistic = Staff(
+        id: tempId,
+        name: name,
+        email: email,
+        permissions: permissions ?? [],
+        createdAt: DateTime.now().toString(),
+        isPending: true,
+      );
+
+      var cachedData = await _cache.getCachedData(_cacheKey);
+      List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
+      list.add(optimistic.toJson());
+      await _cache.cacheData(_cacheKey, list);
+
+      await GetIt.I<OfflineSyncService>().enqueueRequest(
+        OfflineSyncRequest(
+          tempId: tempId,
+          method: 'PUT',
+          url: '/staff',
+          data: data,
+          entityType: 'staff',
+          classId: 'all',
+        ),
+      );
+
+      return optimistic;
     }
+
     try {
       var response = await authenticatedDio.put('/staff', data: data);
       if (response.statusCode == 200) {
@@ -74,7 +102,6 @@ class RemoteStaffService extends StaffService {
           createdAt: DateTime.now().toString(),
         );
 
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
         list.add(newStaff.toJson());
@@ -95,12 +122,31 @@ class RemoteStaffService extends StaffService {
   @override
   Future<void> deleteStaff(String id) async {
     if (!await _connectivity.hasInternet()) {
-      throw OfflineException('No internet connection');
+      var cachedData = await _cache.getCachedData(_cacheKey);
+      if (cachedData != null) {
+        List<dynamic> list = List.from(cachedData);
+        list.removeWhere((e) => e['id'] == id);
+        await _cache.cacheData(_cacheKey, list);
+      }
+
+      if (!id.startsWith('pending_')) {
+        await GetIt.I<OfflineSyncService>().enqueueRequest(
+          OfflineSyncRequest(
+            tempId: id,
+            method: 'DELETE',
+            url: '/staff/$id',
+            data: {},
+            entityType: 'staff',
+            classId: 'all',
+          ),
+        );
+      }
+      return;
     }
+
     var response = await authenticatedDio.delete('/staff/$id');
 
     if (response.statusCode == 200) {
-      // Update Cache
       var cachedData = await _cache.getCachedData(_cacheKey);
       if (cachedData != null) {
         List<dynamic> list = List.from(cachedData);
@@ -119,9 +165,6 @@ class RemoteStaffService extends StaffService {
     String? email,
     List<Permission>? permissions,
   }) async {
-    if (!await _connectivity.hasInternet()) {
-      throw OfflineException('No internet connection');
-    }
     Map<String, dynamic> data = {};
     if (name != null) data['name'] = name;
     if (email != null) data['email'] = email;
@@ -129,11 +172,43 @@ class RemoteStaffService extends StaffService {
       data['permissions'] = permissions.map((e) => e.name).toList();
     }
 
+    if (!await _connectivity.hasInternet()) {
+      var cachedData = await _cache.getCachedData(_cacheKey);
+      if (cachedData != null) {
+        List<dynamic> list = List.from(cachedData);
+        int index = list.indexWhere((e) => e['id'] == id);
+        if (index != -1) {
+          var item = Map<String, dynamic>.from(list[index]);
+          if (name != null) item['name'] = name;
+          if (email != null) item['email'] = email;
+          if (permissions != null) {
+            item['permissions'] = permissions.map((e) => e.name).toList();
+          }
+          item['isPending'] = true;
+          list[index] = item;
+          await _cache.cacheData(_cacheKey, list);
+        }
+      }
+
+      if (!id.startsWith('pending_')) {
+        await GetIt.I<OfflineSyncService>().enqueueRequest(
+          OfflineSyncRequest(
+            tempId: id,
+            method: 'PATCH',
+            url: '/staff/$id',
+            data: data,
+            entityType: 'staff',
+            classId: 'all',
+          ),
+        );
+      }
+      return;
+    }
+
     try {
       var response = await authenticatedDio.patch('/staff/$id', data: data);
 
       if (response.statusCode == 200) {
-        // Update Cache
         var cachedData = await _cache.getCachedData(_cacheKey);
         if (cachedData != null) {
           List<dynamic> list = List.from(cachedData);
@@ -167,9 +242,6 @@ class RemoteStaffService extends StaffService {
     String? password,
     bool? sendInstructions,
   ) async {
-    if (!await _connectivity.hasInternet()) {
-      throw OfflineException('No internet connection');
-    }
     Map<String, dynamic> data = {'autogenerate_password': autoGenerate};
     if (!autoGenerate) {
       data['password'] = password;
@@ -209,10 +281,21 @@ class RemoteStaffService extends StaffService {
 
   @override
   Future<List<ClassModel>> getStaffClasses(String staffId) async {
-    var response = await authenticatedDio.get('/staff/$staffId/classes');
-    if (response.statusCode == 200) {
-      List<dynamic> data = response.data;
-      return data.map((e) => ClassModel.fromJson(e)).toList();
+    String cacheKey = 'staff_${staffId}_classes';
+    try {
+      var response = await authenticatedDio.get('/staff/$staffId/classes');
+      if (response.statusCode == 200) {
+        List<dynamic> data = response.data;
+        await _cache.cacheData(cacheKey, data);
+        return data.map((e) => ClassModel.fromJson(e)).toList();
+      }
+    } catch (_) {
+      var cachedData = await _cache.getCachedData(cacheKey);
+      if (cachedData != null) {
+        return (cachedData as List)
+            .map((e) => ClassModel.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      }
     }
     return [];
   }
@@ -225,6 +308,8 @@ class RemoteStaffService extends StaffService {
         data: {'classIds': classIds},
       );
       if (response.statusCode == 200) {
+        // Clear classes cache
+        await _cache.clearCache('staff_${id}_classes');
         return;
       }
     } catch (e) {

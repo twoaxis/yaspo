@@ -53,6 +53,19 @@ class StudentWidget extends StatelessWidget {
                 ),
               ),
             ),
+            if (student.isPending)
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Icon(
+                  Icons.schedule_rounded,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+            Icon(
+              Icons.chevron_right,
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+            ),
           ],
         ),
       ),

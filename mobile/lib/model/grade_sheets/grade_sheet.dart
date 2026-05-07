@@ -3,8 +3,15 @@ class GradeSheet {
   final String name;
   final bool? visible;
   final String? grade;
+  final bool isPending;
 
-  GradeSheet({required this.id, required this.name, this.visible, this.grade});
+  GradeSheet({
+    required this.id,
+    required this.name,
+    this.visible,
+    this.grade,
+    this.isPending = false,
+  });
 
   factory GradeSheet.fromJson(Map<String, dynamic> json) {
     return GradeSheet(
@@ -12,6 +19,7 @@ class GradeSheet {
       name: json['name'],
       visible: json['visible'],
       grade: json['grade'],
+      isPending: json['isPending'] ?? false,
     );
   }
 
@@ -21,6 +29,7 @@ class GradeSheet {
       'name': name,
       'visible': visible,
       'grade': grade,
+      'isPending': isPending,
     };
   }
 }

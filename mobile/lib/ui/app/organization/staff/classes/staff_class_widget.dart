@@ -199,49 +199,62 @@ class StaffClassWidget extends StatelessWidget {
                   builder: (context, user) {
                     bool isManager = user?.permissions.contains(Permission.MANAGE_CLASSES) ?? false;
                     bool isEducator = user?.permissions.contains(Permission.EDUCATOR) ?? false;
-
                     bool isLocked = !isAssigned || !isEducator;
 
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        if (isLocked)
-                          Icon(
-                            Icons.lock_outline,
-                            color: Theme.of(context).colorScheme.outline,
-                            size: 20,
-                          ),
-                        if (isManager) ...[
-                          if (isLocked) const SizedBox(width: 8),
-                          OptionsItem(
-                            iconKey: Key("${cls.id}-options"),
-                            options: [
-                              OptionTile(
-                                optionKey: Key("${cls.id}-update"),
-                                label: 'Update Class',
-                                icon: Icons.edit_outlined,
-                                onTap: () {
-                                  Navigator.of(context).pop();
-                                  _updateClass(context);
-                                },
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isLocked)
+                              Icon(
+                                Icons.lock_outline,
+                                color: Theme.of(context).colorScheme.outline,
+                                size: 20,
                               ),
-                              OptionTile(
-                                optionKey: Key("${cls.id}-delete"),
-                                label: 'Delete Class',
-                                icon: Icons.delete,
-                                onTap: () {
-                                  Navigator.of(context).pop();
-                                  _deleteClass(context);
-                                },
+                            if (isManager) ...[
+                              if (isLocked) const SizedBox(width: 8),
+                              OptionsItem(
+                                iconKey: Key("${cls.id}-options"),
+                                options: [
+                                  OptionTile(
+                                    optionKey: Key("${cls.id}-update"),
+                                    label: 'Update Class',
+                                    icon: Icons.edit_outlined,
+                                    onTap: () {
+                                      Navigator.of(context).pop();
+                                      _updateClass(context);
+                                    },
+                                  ),
+                                  OptionTile(
+                                    optionKey: Key("${cls.id}-delete"),
+                                    label: 'Delete Class',
+                                    icon: Icons.delete,
+                                    onTap: () {
+                                      Navigator.of(context).pop();
+                                      _deleteClass(context);
+                                    },
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ] else if (!isLocked)
-                          Icon(
-                            Icons.chevron_right,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurface.withValues(alpha: 0.3),
+                            ] else if (!isLocked)
+                              Icon(
+                                Icons.chevron_right,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.3),
+                              ),
+                          ],
+                        ),
+                        if (cls.isPending)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 12.0),
+                            child: Icon(
+                              Icons.schedule_rounded,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                            ),
                           ),
                       ],
                     );

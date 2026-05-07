@@ -85,7 +85,7 @@ class _AddAnnouncementScreenState extends State<AddAnnouncementScreen> {
         );
       }
     } finally {
-      setState(() => isSubmitting = false);
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 

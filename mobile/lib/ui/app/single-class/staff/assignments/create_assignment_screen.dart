@@ -184,7 +184,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         );
       }
     } finally {
-      setState(() => isSubmitting = false);
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 

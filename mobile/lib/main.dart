@@ -21,13 +21,13 @@ import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
+import 'package:yaspo_mobile/abstract/offline_sync_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
-import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/firebase_options.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/services/remote_connectivity_service.dart';
@@ -45,8 +45,9 @@ import 'package:yaspo_mobile/services/remote_staff_service.dart';
 import 'package:yaspo_mobile/services/remote_student_service.dart';
 import 'package:yaspo_mobile/services/remote_tenant_service.dart';
 import 'package:yaspo_mobile/services/remote_class_service.dart';
-import 'package:yaspo_mobile/services/local_credential_manager_service.dart';
 import 'package:yaspo_mobile/services/remote_user_service.dart';
+import 'package:yaspo_mobile/services/remote_offline_sync_service.dart';
+import 'package:yaspo_mobile/services/local_credential_manager_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/organization/student/student_organization_host.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
@@ -86,6 +87,7 @@ void main() async {
     LocalCredentialManagerService(),
   );
   GetIt.I.registerSingleton<ClassService>(RemoteClassService());
+  GetIt.I.registerSingleton<OfflineSyncService>(RemoteOfflineSyncService());
 
   await GetIt.I<CredentialManagerService>().init();
 
