@@ -7,13 +7,9 @@ import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
 import 'package:yaspo_mobile/abstract/local_cache_service.dart';
-import 'package:yaspo_mobile/abstract/connectivity_service.dart';
-import 'package:yaspo_mobile/abstract/offline_sync_service.dart';
-import 'package:yaspo_mobile/model/offline_sync/offline_sync_request.dart';
 
 class RemoteStudentService extends StudentService {
   final LocalCacheBaseService _cache = GetIt.I<LocalCacheBaseService>();
-  final ConnectivityBaseService _connectivity = GetIt.I<ConnectivityBaseService>();
   final String _cacheKey = 'students';
 
   @override
@@ -54,35 +50,6 @@ class RemoteStudentService extends StudentService {
       data["send_instructions"] = sendInstructions;
     }
 
-    if (!await _connectivity.hasInternet()) {
-      String tempId = 'pending_${DateTime.now().millisecondsSinceEpoch}';
-      var optimistic = Student(
-        id: tempId,
-        name: name,
-        email: email,
-        createdAt: DateTime.now().toIso8601String(),
-        isPending: true,
-      );
-
-      var cachedData = await _cache.getCachedData(_cacheKey);
-      List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
-      list.add(optimistic.toJson());
-      await _cache.cacheData(_cacheKey, list);
-
-      await GetIt.I<OfflineSyncService>().enqueueRequest(
-        OfflineSyncRequest(
-          tempId: tempId,
-          method: 'PUT',
-          url: '/students',
-          data: data,
-          entityType: 'student',
-          classId: 'all',
-        ),
-      );
-
-      return optimistic;
-    }
-
     try {
       var response = await authenticatedDio.put('/students', data: data);
       if (response.statusCode == 200) {
@@ -104,6 +71,7 @@ class RemoteStudentService extends StudentService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
@@ -149,29 +117,6 @@ class RemoteStudentService extends StudentService {
 
   @override
   Future<void> deleteStudent(String id) async {
-    if (!await _connectivity.hasInternet()) {
-      var cachedData = await _cache.getCachedData(_cacheKey);
-      if (cachedData != null) {
-        List<dynamic> list = List.from(cachedData);
-        list.removeWhere((e) => e['id'] == id);
-        await _cache.cacheData(_cacheKey, list);
-      }
-
-      if (!id.startsWith('pending_')) {
-        await GetIt.I<OfflineSyncService>().enqueueRequest(
-          OfflineSyncRequest(
-            tempId: id,
-            method: 'DELETE',
-            url: '/students/$id',
-            data: {},
-            entityType: 'student',
-            classId: 'all',
-          ),
-        );
-      }
-      return;
-    }
-
     var response = await authenticatedDio.delete('/students/$id');
 
     if (response.statusCode == 200) {
@@ -189,36 +134,6 @@ class RemoteStudentService extends StudentService {
   @override
   Future<void> updateStudentInfo(String id, String name, String email) async {
     Map<String, dynamic> data = {'name': name, 'email': email};
-
-    if (!await _connectivity.hasInternet()) {
-      var cachedData = await _cache.getCachedData(_cacheKey);
-      if (cachedData != null) {
-        List<dynamic> list = List.from(cachedData);
-        int index = list.indexWhere((e) => e['id'] == id);
-        if (index != -1) {
-          var item = Map<String, dynamic>.from(list[index]);
-          item['name'] = name;
-          item['email'] = email;
-          item['isPending'] = true;
-          list[index] = item;
-          await _cache.cacheData(_cacheKey, list);
-        }
-      }
-
-      if (!id.startsWith('pending_')) {
-        await GetIt.I<OfflineSyncService>().enqueueRequest(
-          OfflineSyncRequest(
-            tempId: id,
-            method: 'PATCH',
-            url: '/students/$id',
-            data: data,
-            entityType: 'student',
-            classId: 'all',
-          ),
-        );
-      }
-      return;
-    }
 
     try {
       var response = await authenticatedDio.patch('/students/$id', data: data);
@@ -241,6 +156,7 @@ class RemoteStudentService extends StudentService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
