@@ -8,7 +8,15 @@ import ErrorNotice from "../../../../common/notice/Error";
 import EmptyState from "../../../../common/notice/EmptyState";
 import Modal from "../../../../common/prompts/Modal";
 import AnnouncementCreateModal from "./AnnouncementCreateModal";
-import { BaseSkeleton, ProfileListBody, ProfileListHeader, ProfileListItem, ProfileListItemContent, SkeletonAvatar, SkeletonLine } from "../../../../common/skeleton/Skeleton.jsx";
+import {
+	BaseSkeleton,
+	ProfileListBody,
+	ProfileListHeader,
+	ProfileListItem,
+	ProfileListItemContent,
+	SkeletonAvatar,
+	SkeletonLine,
+} from "../../../../common/skeleton/Skeleton.jsx";
 
 const Page = styled("section")`
 	width: 100%;
@@ -45,15 +53,6 @@ const AddButton = styled("button")`
 	place-items: center;
 	cursor: pointer;
 `;
-
-const LoadingSpinner = styled(FontAwesomeIcon)`
-	text-align: center;
-	margin: 0 auto;
-	display: block;
-	margin-top: 30px;
-	font-size: 55px;
-`;
-
 const PostsSection = styled("div")`
 	width: 100%;
 	display: flex;
@@ -137,13 +136,13 @@ export default function AnnouncementsPage() {
 													height="16px"
 													rounded
 													mb="5px"
-													/>
+												/>
 												<SkeletonLine
 													width="10%"
 													height="16px"
 													rounded
 													mb="0"
-													/>
+												/>
 											</ProfileListBody>
 										</ProfileListItemContent>
 										<BaseSkeleton

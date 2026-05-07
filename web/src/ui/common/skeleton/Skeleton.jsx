@@ -10,7 +10,7 @@ const shimmer = keyframes`
 export const BaseSkeleton = styled.div`
 	position: relative;
 	overflow: hidden;
-	background-color: #E3E3E3;
+	background-color: #e3e3e3;
 	border-radius: ${({ rounded }) => (rounded ? "999px" : "8px")};
 	width: ${({ width }) => width || "100%"};
 	height: ${({ height }) => height || "16px"};
@@ -197,12 +197,6 @@ export const ProfileCardLayout = styled.div`
 	align-items: center;
 	width: 100%;
 	max-width: 450px;
-`;
-
-export const ProfileCardActions = styled.div`
-	display: flex;
-	gap: 10px;
-	width: 100%;
 `;
 export function SkeletonProfileLayout() {
 	return (
@@ -736,6 +730,203 @@ export function SkeletonList({ rows = 5 }) {
 	);
 }
 
+export const QuizSubmissionsContainer = styled.div`
+	display: flex;
+	width: 100%;
+	min-height: 100%;
+`;
+
+export const QuizSubmissionsSidebar = styled.div`
+	width: 350px;
+	border-right: 1px solid #eee;
+	padding: 30px;
+	background-color: #fafafa;
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	overflow-y: auto;
+`;
+
+export const QuizSubmissionsContent = styled.div`
+	flex: 1;
+	padding: 40px;
+`;
+
+export const SubmissionItemSkeleton = styled.div`
+	padding: 15px;
+	margin-bottom: 10px;
+	border-radius: 8px;
+	background-color: white;
+	border: 1px solid #eee;
+`;
+
+export const QuestionCardSkeleton = styled.div`
+	background-color: white;
+	padding: 20px;
+	border-radius: 12px;
+	margin-bottom: 20px;
+	border: 1px solid #eee;
+`;
+
+export function SkeletonQuizSubmissions() {
+	return (
+		<QuizSubmissionsContainer>
+			<QuizSubmissionsSidebar>
+				<SkeletonLine width="60%" height="28px" rounded mb="20px" />
+				{Array.from({ length: 5 }).map((_, i) => (
+					<SubmissionItemSkeleton key={i}>
+						<SkeletonLine
+							width="70%"
+							height="18px"
+							rounded
+							mb="5px"
+						/>
+						<SkeletonLine
+							width="40%"
+							height="14px"
+							rounded
+							mb="5px"
+						/>
+						<SkeletonLine
+							width="50%"
+							height="14px"
+							rounded
+							mb="0"
+						/>
+					</SubmissionItemSkeleton>
+				))}
+			</QuizSubmissionsSidebar>
+			<QuizSubmissionsContent>
+				{Array.from({ length: 3 }).map((_, i) => (
+					<QuestionCardSkeleton key={i}>
+						<SkeletonLine
+							width="80%"
+							height="20px"
+							rounded
+							mb="15px"
+						/>
+						<SkeletonLine
+							width="100%"
+							height="14px"
+							rounded
+							mb="10px"
+						/>
+						<SkeletonLine
+							width="90%"
+							height="14px"
+							rounded
+							mb="10px"
+						/>
+						<SkeletonLine
+							width="60%"
+							height="14px"
+							rounded
+							mb="10px"
+						/>
+						<SkeletonLine
+							width="40%"
+							height="14px"
+							rounded
+							mb="0"
+						/>
+					</QuestionCardSkeleton>
+				))}
+			</QuizSubmissionsContent>
+		</QuizSubmissionsContainer>
+	);
+}
+
+export function SkeletonQuizSubmissionDetails() {
+	return (
+		<>
+			{Array.from({ length: 3 }).map((_, i) => (
+				<QuestionCardSkeleton key={i}>
+					<SkeletonLine width="80%" height="20px" rounded mb="15px" />
+					<SkeletonLine
+						width="100%"
+						height="14px"
+						rounded
+						mb="10px"
+					/>
+					<SkeletonLine width="90%" height="14px" rounded mb="10px" />
+					<SkeletonLine width="60%" height="14px" rounded mb="10px" />
+					<SkeletonLine width="40%" height="14px" rounded mb="0" />
+				</QuestionCardSkeleton>
+			))}
+		</>
+	);
+}
+
+export const QuizQuestionsContainer = styled.div`
+	display: flex;
+	width: 100%;
+	height: 100%;
+`;
+
+export const QuizQuestionsContent = styled.div`
+	flex: 3;
+	display: flex;
+	align-items: center;
+	padding: 20px 0;
+	flex-direction: column;
+	overflow-y: auto;
+`;
+
+export const QuizQuestionDiv = styled.div`
+	width: 90%;
+	background-color: #f9f9f9;
+	margin: 10px;
+	padding: 25px;
+	border-radius: 12px;
+	border: 1px solid #eee;
+`;
+
+export const QuizInfoSidebar = styled.div`
+	flex: 2;
+	background-color: var(--color-background-secondary);
+	padding: 30px;
+	display: flex;
+	flex-direction: column;
+	border-left: 1px solid #eee;
+`;
+
+export function SkeletonQuizQuestions() {
+	return (
+		<QuizQuestionsContainer>
+			<QuizQuestionsContent>
+				<SkeletonLine width="50%" height="24px" rounded mb="20px" />
+				{Array.from({ length: 4 }).map((_, i) => (
+					<QuizQuestionDiv key={i}>
+						<SkeletonLine
+							width="70%"
+							height="18px"
+							rounded
+							mb="20px"
+						/>
+						{Array.from({ length: 4 }).map((_, j) => (
+							<SkeletonLine
+								key={j}
+								width="85%"
+								height="14px"
+								rounded
+								mb="8px"
+							/>
+						))}
+					</QuizQuestionDiv>
+				))}
+			</QuizQuestionsContent>
+			<QuizInfoSidebar>
+				<SkeletonLine width="60%" height="32px" rounded mb="20px" />
+				<SkeletonLine width="40%" height="18px" rounded mb="5px" />
+				<SkeletonLine width="80%" height="18px" rounded mb="20px" />
+				<SkeletonLine width="50%" height="14px" rounded mb="5px" />
+				<SkeletonLine width="70%" height="14px" rounded mb="30px" />
+				<SkeletonLine width="60%" height="20px" rounded mb="0" />
+			</QuizInfoSidebar>
+		</QuizQuestionsContainer>
+	);
+}
+
 export default function Skeleton({ variant = "line", ...props }) {
 	switch (variant) {
 		case "page":
@@ -756,6 +947,10 @@ export default function Skeleton({ variant = "line", ...props }) {
 			return <SkeletonStudents {...props} />;
 		case "classes":
 			return <SkeletonClasses {...props} />;
+		case "quiz-submissions":
+			return <SkeletonQuizSubmissions {...props} />;
+		case "quiz-questions":
+			return <SkeletonQuizQuestions {...props} />;
 		case "list":
 			return <SkeletonList {...props} />;
 		case "card":

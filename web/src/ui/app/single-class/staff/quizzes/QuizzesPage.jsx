@@ -49,13 +49,6 @@ const SpecifiedButton = styled(Button)`
 	height: 34px;
 	border-radius: 9px;
 `;
-const FaSpinner = styled(FontAwesomeIcon)`
-	display: flex;
-	margin: 40px auto;
-
-	width: 50px;
-	height: 50px;
-`;
 export default function Quizzes() {
 	const navigate = useNavigate();
 	const [quizzes, setQuizzes] = useState([]);

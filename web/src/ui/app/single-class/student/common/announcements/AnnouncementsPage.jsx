@@ -31,15 +31,6 @@ const Title = styled("p")`
 	margin-bottom: 5px;
 `;
 
-
-const LoadingSpinner = styled(FontAwesomeIcon)`
-	text-align: center;
-	margin: 0 auto;
-	display: block;
-	margin-top: 30px;
-	font-size: 55px;
-`;
-
 const PostsSection = styled("div")`
 	width: 100%;
 	display: flex;

@@ -8,6 +8,7 @@ import {
 	faTimesCircle,
 } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
+import { SkeletonQuizSubmissionDetails, SkeletonQuizSubmissions } from "../../../../common/skeleton/Skeleton";
 
 const Container = styled.div`
 	display: flex;
@@ -160,11 +161,7 @@ export default function QuizSubmissionsPage() {
 	};
 
 	if (loading) {
-		return (
-			<LoadingContainer>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingContainer>
-		);
+		return <SkeletonQuizSubmissions />;
 	}
 
 	return (
@@ -200,9 +197,7 @@ export default function QuizSubmissionsPage() {
 						Select a student to view their answers
 					</div>
 				) : detailsLoading ? (
-					<LoadingContainer>
-						<FontAwesomeIcon icon={faSpinner} spin size="2x" />
-					</LoadingContainer>
+					<SkeletonQuizSubmissionDetails />
 				) : (
 					<>
 						<h2>{selectedSubmission.studentName}'s Answers</h2>

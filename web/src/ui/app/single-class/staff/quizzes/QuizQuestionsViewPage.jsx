@@ -5,6 +5,7 @@ import { faSpinner, faCheckCircle } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
 import { useParams, useNavigate } from "react-router-dom";
 import Button from "../../../../common/input/Button";
+import { SkeletonQuizQuestions } from "../../../../common/skeleton/Skeleton";
 
 const Container = styled.div`
 	display: flex;
@@ -119,11 +120,7 @@ export default function QuizQuestionsViewPage() {
 	};
 
 	if (loading) {
-		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
-		);
+		return <SkeletonQuizQuestions />;
 	}
 
 	if (!quiz) return <div>Quiz not found.</div>;

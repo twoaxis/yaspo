@@ -1,7 +1,11 @@
-import { useEffect, useState , useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faClipboardList, faCheckCircle, faClock } from "@fortawesome/free-solid-svg-icons";
+import {
+	faClipboardList,
+	faCheckCircle,
+	faClock,
+} from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import EmptyState from "../../../../../common/notice/EmptyState";
@@ -54,12 +58,12 @@ const Card = styled("div")`
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 	transition: transform 0.2s;
 
 	&:hover {
 		transform: translateY(-2px);
-		box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 	}
 `;
 
@@ -78,14 +82,6 @@ const CardInfo = styled("div")`
 	margin-bottom: 20px;
 `;
 
-const LoadingSpinner = styled(FontAwesomeIcon)`
-	text-align: center;
-	margin: 0 auto;
-	display: block;
-	margin-top: 30px;
-	font-size: 55px;
-`;
-
 export default function StudentQuizzesPage() {
 	const quizService = new QuizzesService();
 	const navigate = useNavigate();
@@ -98,7 +94,9 @@ export default function StudentQuizzesPage() {
 		(async () => {
 			try {
 				const allQuizzes = await quizService.getQuizzes();
-				const publishedQuizzes = allQuizzes.filter(q => q.is_published);
+				const publishedQuizzes = allQuizzes.filter(
+					(q) => q.is_published,
+				);
 				setQuizzes(publishedQuizzes);
 			} catch (e) {
 				console.error(e);
@@ -109,13 +107,13 @@ export default function StudentQuizzesPage() {
 		})();
 	}, []);
 
-		const { upcomingQuizzes, completedQuizzes, missedQuizzes } = useMemo(() => {
+	const { upcomingQuizzes, completedQuizzes, missedQuizzes } = useMemo(() => {
 		const now = new Date();
 		const upcoming = [];
 		const completed = [];
 		const missed = [];
 
-		quizzes.forEach(q => {
+		quizzes.forEach((q) => {
 			if (q.has_taken) {
 				completed.push(q);
 			} else if (new Date(q.ends_at) > now) {
@@ -125,20 +123,31 @@ export default function StudentQuizzesPage() {
 			}
 		});
 
-		return { upcomingQuizzes: upcoming, completedQuizzes: completed, missedQuizzes: missed };
+		return {
+			upcomingQuizzes: upcoming,
+			completedQuizzes: completed,
+			missedQuizzes: missed,
+		};
 	}, [quizzes]);
 
-	if (pending) return (
-		<Page>
-			<Container>
-				<Header>
-					<Title>Quizzes</Title>
-				</Header>
-				<SkeletonGrid count={6} />
-			</Container>
-		</Page>
-	);
-	if (error) return <EmptyState message="Error loading quizzes" icon={faClipboardList} />;
+	if (pending)
+		return (
+			<Page>
+				<Container>
+					<Header>
+						<Title>Quizzes</Title>
+					</Header>
+					<SkeletonGrid count={6} />
+				</Container>
+			</Page>
+		);
+	if (error)
+		return (
+			<EmptyState
+				message="Error loading quizzes"
+				icon={faClipboardList}
+			/>
+		);
 
 	return (
 		<Page>
@@ -148,19 +157,24 @@ export default function StudentQuizzesPage() {
 				</Header>
 
 				{quizzes.length === 0 && (
-					<EmptyState message="No quizzes available" icon={faClipboardList} />
+					<EmptyState
+						message="No quizzes available"
+						icon={faClipboardList}
+					/>
 				)}
 
 				{upcomingQuizzes.length > 0 && (
 					<>
 						<SectionTitle>Upcoming Quizzes</SectionTitle>
 						<Grid>
-							{upcomingQuizzes.map(quiz => (
+							{upcomingQuizzes.map((quiz) => (
 								<Card key={quiz.id}>
 									<div>
 										<CardTitle>{quiz.title}</CardTitle>
 										<CardInfo>
-											<FontAwesomeIcon icon={faCheckCircle} />
+											<FontAwesomeIcon
+												icon={faCheckCircle}
+											/>
 											{quiz.questions_count} Questions
 										</CardInfo>
 									</div>
@@ -175,16 +189,25 @@ export default function StudentQuizzesPage() {
 					<>
 						<SectionTitle>Completed Quizzes</SectionTitle>
 						<Grid>
-							{completedQuizzes.map(quiz => (
+							{completedQuizzes.map((quiz) => (
 								<Card key={quiz.id}>
 									<div>
 										<CardTitle>{quiz.title}</CardTitle>
 										<CardInfo>
-											<FontAwesomeIcon icon={faCheckCircle} />
+											<FontAwesomeIcon
+												icon={faCheckCircle}
+											/>
 											{quiz.questions_count} Questions
 										</CardInfo>
 									</div>
-									<Button onClick={() => navigate(`/student/quizzes/${quiz.id}/result`)} style={{ backgroundColor: '#555' }}>
+									<Button
+										onClick={() =>
+											navigate(
+												`/student/quizzes/${quiz.id}/result`,
+											)
+										}
+										style={{ backgroundColor: "#555" }}
+									>
 										View Results
 									</Button>
 								</Card>
@@ -197,12 +220,14 @@ export default function StudentQuizzesPage() {
 					<>
 						<SectionTitle>Missed Quizzes</SectionTitle>
 						<Grid>
-							{missedQuizzes.map(quiz => (
+							{missedQuizzes.map((quiz) => (
 								<Card key={quiz.id}>
 									<div>
 										<CardTitle>{quiz.title}</CardTitle>
 										<CardInfo>
-											<FontAwesomeIcon icon={faCheckCircle} />
+											<FontAwesomeIcon
+												icon={faCheckCircle}
+											/>
 											{quiz.questions_count} Questions
 										</CardInfo>
 									</div>

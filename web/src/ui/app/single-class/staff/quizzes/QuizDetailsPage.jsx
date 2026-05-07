@@ -228,7 +228,6 @@ export default function QuizDetailsPage() {
 					<BaseSkeleton
 						width="150px"
 						height="34px"
-						rounded
 						mb="0"
 						m="0 5px"
 					/>
