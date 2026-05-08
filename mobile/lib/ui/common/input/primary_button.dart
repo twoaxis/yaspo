@@ -9,11 +9,13 @@ class PrimaryButton extends StatelessWidget {
     this.testKey = "",
     this.backgroundColor,
     this.textColor,
+    this.danger = false,
   });
 
   final VoidCallback? onPressed;
   final String text;
   final bool enabled;
+  final bool danger;
   final String testKey;
   final Color? backgroundColor;
   final Color? textColor;
@@ -27,7 +29,7 @@ class PrimaryButton extends StatelessWidget {
         key: Key(testKey),
         style: ElevatedButton.styleFrom(
           backgroundColor: enabled
-              ? (backgroundColor ?? Theme.of(context).colorScheme.primary)
+              ? (danger ? Colors.red : (backgroundColor ?? Theme.of(context).colorScheme.primary))
               : Theme.of(context).colorScheme.onSurfaceVariant,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),

@@ -57,6 +57,7 @@ builder.Services.AddScoped<QuizService>();
 builder.Services.AddScoped<AssignmentService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ClassService>();
+builder.Services.AddScoped<BillingService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
@@ -139,6 +140,7 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("RequireEducator", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.EDUCATOR)))
 	.AddPolicy("RequireManageSelfProfile", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_SELF_PROFILE)))
 	.AddPolicy("RequireManageClasses", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_CLASSES)))
+	.AddPolicy("RequireManageBilling", policy => policy.Requirements.Add(new PermissionRequirement(PermissionType.MANAGE_BILLING)))
 	.AddPolicy("RequireViewAllClasses", policy => policy.RequireAssertion(context =>
 	{
 		var permissions = context.User

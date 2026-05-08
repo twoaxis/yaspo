@@ -13,6 +13,7 @@ public class TenantServiceTests
 	private readonly Mock<ITenantRepository> _mockTenantRepository = new();
 	private readonly Mock<IUserRepository> _mockUserRepository = new();
 	private readonly Mock<IClassRepository> _mockClassRepository = new();
+	private readonly Mock<IEmailProvider> _mockEmailProvider = new();
 
 	private readonly TenantService _tenantService;
 
@@ -21,7 +22,8 @@ public class TenantServiceTests
 		_tenantService = new TenantService(
 			_mockTenantRepository.Object,
 			_mockUserRepository.Object,
-			_mockClassRepository.Object
+			_mockClassRepository.Object,
+			_mockEmailProvider.Object
 		);
 	}
 
@@ -30,14 +32,21 @@ public class TenantServiceTests
 	{
 		string testUuid = "test-uuid";
 		string testName = "test name";
-		string testPlan = "test plan";
+		string testPlan = "BASIC";
 
-		await _tenantService.CreateSingleClassTenant(testUuid, testName, testPlan);
+		await _tenantService.CreateSingleClassTenant(testUuid, testName, testPlan, "1234123412341234", "06/2026", "123", "Mohamed");
 
 		_mockTenantRepository.Verify(r => r.CreateTenant(
 			It.IsAny<string>(),
 			testName,
-			TenantType.SINGLE_CLASS), 
+			TenantType.SINGLE_CLASS,
+			SubscriptionPlan.BASIC,
+			"ACTIVE",
+			It.IsAny<DateTime>(),
+			"visa",
+			"1234",
+			"06/2026",
+			"Mohamed"), 
 			Times.Once);
 
 		_mockClassRepository.Verify(r => r.CreateClass(
@@ -56,13 +65,21 @@ public class TenantServiceTests
 	{
 		string testUuid = "test-uuid";
 		string testName = "test name";
+		string testPlan = "STARTER";
 
-		await _tenantService.CreateOrganizationTenant(testUuid, testName);
+		await _tenantService.CreateOrganizationTenant(testUuid, testName, testPlan, "1234123412341234", "06/2026", "123", "Mohamed");
 
 		_mockTenantRepository.Verify(r => r.CreateTenant(
 			It.IsAny<string>(),
 			testName,
-			TenantType.ORGANIZATION),
+			TenantType.ORGANIZATION,
+			SubscriptionPlan.STARTER,
+			"ACTIVE",
+			It.IsAny<DateTime>(),
+			"visa",
+			"1234",
+			"06/2026",
+			"Mohamed"),
 			Times.Once);
 
 		_mockUserRepository.Verify(r => r.SetUserTenant(
@@ -112,7 +129,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
+			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS, SubscriptionPlan.BASIC, "ACTIVE", DateTime.UtcNow.AddMonths(1)));
 
 		await Assert.ThrowsAsync<InvalidCredentialsException>(
 			() => _tenantService.DeleteTenant(testUuid, testTenantId, "any_password"));
@@ -130,7 +147,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS));
+			.ReturnsAsync(new Tenant(testTenantId, "Math", TenantType.SINGLE_CLASS, SubscriptionPlan.BASIC, "ACTIVE", DateTime.UtcNow.AddMonths(1)));
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class("class_id", "class name", testTenantId)
@@ -155,7 +172,7 @@ public class TenantServiceTests
 			.ReturnsAsync(new User("id", "Existing User", testEmail, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, []));
 
 		_mockTenantRepository.Setup(r => r.GetTenantById(testTenantId))
-			.ReturnsAsync(new Tenant(testTenantId, "OrgName", TenantType.ORGANIZATION));
+			.ReturnsAsync(new Tenant(testTenantId, "OrgName", TenantType.ORGANIZATION, SubscriptionPlan.STARTER, "ACTIVE", DateTime.UtcNow.AddMonths(1)));
 
 		_mockClassRepository.Setup(r => r.GetAllClassesByTenantId(testTenantId)).ReturnsAsync([
 			new Class("class_id_1", "class name 1", testTenantId),

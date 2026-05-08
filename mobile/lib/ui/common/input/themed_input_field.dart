@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class ThemedInputField extends StatefulWidget {
   const ThemedInputField({
     super.key,
     required this.labelText,
-    required this.hintText,
+    this.hintText = "",
     required this.controller,
     this.validator,
     this.obscureText = false,
     this.toggleVisibilityButton = false,
     this.primaryColored = false,
     this.keyboardType = TextInputType.emailAddress,
-    required this.textInputAction,
+    this.textInputAction = TextInputAction.next,
     this.testKey = "",
     this.readonly,
     this.ontap,
@@ -19,6 +20,7 @@ class ThemedInputField extends StatefulWidget {
     this.focusNode,
     this.onFieldSubmitted,
     this.autofillHints,
+    this.inputFormatters,
   });
 
   final String labelText;
@@ -37,6 +39,7 @@ class ThemedInputField extends StatefulWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onFieldSubmitted;
   final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<ThemedInputField> createState() => _ThemedInputFieldState();
@@ -81,6 +84,7 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
               autovalidateMode: AutovalidateMode.disabled,
               cursorColor: Theme.of(context).colorScheme.outline,
               textInputAction: widget.textInputAction,
+              inputFormatters: widget.inputFormatters,
               autofocus: true,
               obscureText: widget.obscureText && !isVisible,
               decoration: InputDecoration(
@@ -105,7 +109,6 @@ class _ThemedInputFieldState extends State<ThemedInputField> {
                   borderSide: BorderSide(
                     color: Theme.of(context).colorScheme.primary,
                   ),
-
                   borderRadius: BorderRadius.circular(8),
                 ),
                 hintStyle: TextStyle(

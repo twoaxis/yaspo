@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
-import 'package:yaspo_mobile/abstract/notification_service.dart';
-import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
-import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
-import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart';
+import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_payment_screen.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -56,82 +50,17 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
 
   void createTenant() async {
     if (!isButtonEnabled || isSubmitting) return;
-    setState(() => isSubmitting = true);
-    try {
-      await GetIt.I<AnalyticsService>().trackEvent(
-        'create_class',
-        parameters: {
-          'status': 'success',
-          'class_name': classNameController.text.trim(),
-        },
-      );
-      if (widget.isOrganization) {
-        await GetIt.I<TenantService>().createOrganization(
-          classNameController.text.trim(),
-          widget.tenantPlan,
-        );
-      } else {
-        await GetIt.I<TenantService>().createTenant(
-          classNameController.text.trim(),
-          widget.tenantPlan,
-        );
-      }
-
-      refreshUserToken();
-
-      if (mounted) {
-        showTimedModalNotice(
-          context: context,
-          duration: Duration(seconds: 3),
-          icon: Icons.check_circle_outline,
-          iconColor: Theme.of(context).colorScheme.tertiary,
-          text: "Add Tenant successfully",
-          onComplete: (_) async {
-            bool hasPermission = await GetIt.I<NotificationService>()
-                .hasPermission();
-            if (!hasPermission && mounted) {
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (context) => NotificationScreen()),
-                (route) => false,
-              );
-            } else {
-              if (mounted) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      if (widget.isOrganization) {
-                        return const StaffOrganizationHost();
-                      }
-                      return const StaffAppHost();
-                    },
-                  ),
-                  (route) => false,
-                );
-              }
-            }
-          },
-        );
-      }
-    } catch (e) {
-      await GetIt.I<AnalyticsService>().trackEvent(
-        'create_class',
-        parameters: {'status': 'failed'},
-      );
-      if (mounted) {
-        showTimedModalNotice(
-          context: context,
-          duration: Duration(seconds: 3),
-          icon: Icons.error_outline_outlined,
-          iconColor: Theme.of(context).colorScheme.primary,
-          text: "An error has occurred",
-          onComplete: (_) {},
-        );
-      }
-    } finally {
-      if (mounted) setState(() => isSubmitting = false);
-    }
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TenantPaymentScreen(
+          tenantPlan: widget.tenantPlan,
+          tenantName: classNameController.text.trim(),
+          isOrganization: widget.isOrganization,
+        ),
+      ),
+    );
   }
 
   Future<void> refreshUserToken() async {
@@ -153,7 +82,6 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
       }
     } on InvalidCredentialException {
       await GetIt.I<TokenStorageService>().clearTokens();
-
       if (mounted) context.read<UserCubit>().setUserModel(null);
     } catch (_) {}
   }

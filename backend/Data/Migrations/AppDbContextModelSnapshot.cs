@@ -534,10 +534,31 @@ namespace Data.Migrations
                         .HasColumnType("varchar(255)")
                         .HasColumnName("id");
 
+                    b.Property<string>("CardBrand")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("CardExpiry")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("CardHolderName")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Last4")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext")
                         .HasColumnName("name");
+
+                    b.Property<DateTime?>("NextBillingDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("Plan")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubscriptionStatus")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Type")
                         .HasColumnType("longtext")
