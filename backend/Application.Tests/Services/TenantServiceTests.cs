@@ -33,8 +33,9 @@ public class TenantServiceTests
 		string testUuid = "test-uuid";
 		string testName = "test name";
 		string testPlan = "BASIC";
+		_mockUserRepository.Setup(r => r.GetUserById(testUuid)).ReturnsAsync(new User { Email = "test@test.com" });
 
-		await _tenantService.CreateSingleClassTenant(testUuid, testName, testPlan, "1234123412341234", "06/2026", "123", "Mohamed");
+		await _tenantService.CreateSingleClassTenant(testUuid, testName, testPlan, "1234123412341234", "06/2026", "123", "Mohamed Eldahtoury");
 
 		_mockTenantRepository.Verify(r => r.CreateTenant(
 			It.IsAny<string>(),
@@ -43,10 +44,10 @@ public class TenantServiceTests
 			SubscriptionPlan.BASIC,
 			"ACTIVE",
 			It.IsAny<DateTime>(),
-			"visa",
+			"Visa",
 			"1234",
 			"06/2026",
-			"Mohamed"), 
+			"Mohamed Eldahtoury"), 
 			Times.Once);
 
 		_mockClassRepository.Verify(r => r.CreateClass(
@@ -66,8 +67,9 @@ public class TenantServiceTests
 		string testUuid = "test-uuid";
 		string testName = "test name";
 		string testPlan = "STARTER";
+		_mockUserRepository.Setup(r => r.GetUserById(testUuid)).ReturnsAsync(new User { Email = "test@test.com" });
 
-		await _tenantService.CreateOrganizationTenant(testUuid, testName, testPlan, "1234123412341234", "06/2026", "123", "Mohamed");
+		await _tenantService.CreateOrganizationTenant(testUuid, testName, testPlan, "1234123412341234", "06/2026", "123", "Mohamed Eldahtoury");
 
 		_mockTenantRepository.Verify(r => r.CreateTenant(
 			It.IsAny<string>(),
@@ -76,10 +78,10 @@ public class TenantServiceTests
 			SubscriptionPlan.STARTER,
 			"ACTIVE",
 			It.IsAny<DateTime>(),
-			"visa",
+			"Visa",
 			"1234",
 			"06/2026",
-			"Mohamed"),
+			"Mohamed Eldahtoury"),
 			Times.Once);
 
 		_mockUserRepository.Verify(r => r.SetUserTenant(

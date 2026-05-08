@@ -48,7 +48,7 @@ class _TenantClassNameScreenState extends State<TenantClassNameScreen> {
     super.dispose();
   }
 
-  void createTenant() async {
+  void createTenant() {
     if (!isButtonEnabled || isSubmitting) return;
     
     Navigator.push(

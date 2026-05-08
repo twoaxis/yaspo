@@ -4,9 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/tenant_service.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
-import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/util/payment_formatters.dart';
-import 'package:yaspo_mobile/values/spaces.dart';
 
 class BillingScreen extends StatefulWidget {
   const BillingScreen({super.key, this.isOrganization = false});
@@ -30,24 +28,24 @@ class _BillingScreenState extends State<BillingScreen> {
   Future<void> _fetchBilling() async {
     setState(() => loading = true);
     try {
-      final data = await _tenantService.getBillingInfo();
+      var data = await _tenantService.getBillingInfo();
       setState(() => billing = data);
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Failed to load billing info")),
-        );
-      }
+      if (!context.mounted) return;
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Failed to load billing info")),
+      );
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (context.mounted) setState(() => loading = false);
     }
   }
 
-  void _updateCard() async {
-    final nameController = TextEditingController();
-    final numberController = TextEditingController();
-    final expiryController = TextEditingController();
-    final cvvController = TextEditingController();
+  void _updateCard() {
+    var nameController = TextEditingController();
+    var numberController = TextEditingController();
+    var expiryController = TextEditingController();
+    var cvvController = TextEditingController();
 
     showModalBottomSheet(
       context: context,
@@ -126,12 +124,11 @@ class _BillingScreenState extends State<BillingScreen> {
                     "expiry": expiryController.text.trim(),
                     "cvv": cvvController.text.trim(),
                   });
-                  if (mounted) {
-                    Navigator.pop(context);
-                    _fetchBilling();
-                  }
+                  if (!context.mounted) return;
+                  Navigator.pop(context);
+                  _fetchBilling();
                 } catch (e) {
-                   // error
+                  debugPrint(e.toString());
                 }
               },
             ),
@@ -142,8 +139,8 @@ class _BillingScreenState extends State<BillingScreen> {
     );
   }
 
-  void _changePlan() async {
-    final plans = widget.isOrganization 
+  void _changePlan() {
+    var plans = widget.isOrganization 
         ? ["STARTER", "GROWTH", "ENTERPRISE"] 
         : ["BASIC", "PRO", "PREMIUM"];
 
@@ -159,11 +156,12 @@ class _BillingScreenState extends State<BillingScreen> {
             onTap: () async {
               try {
                 await _tenantService.changePlan(p);
-                if (mounted) {
-                  Navigator.pop(context);
-                  _fetchBilling();
-                }
-              } catch (e) {}
+                if (!context.mounted) return;
+                Navigator.pop(context);
+                _fetchBilling();
+              } catch (e) {
+                debugPrint(e.toString());
+              }
             },
           )).toList(),
         ),
@@ -171,7 +169,7 @@ class _BillingScreenState extends State<BillingScreen> {
     );
   }
 
-  void _cancelSubscription() async {
+  void _cancelSubscription() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -183,11 +181,12 @@ class _BillingScreenState extends State<BillingScreen> {
             onPressed: () async {
               try {
                 await _tenantService.cancelSubscription();
-                if (mounted) {
-                  Navigator.pop(context);
-                  _fetchBilling();
-                }
-              } catch (e) {}
+                if (!context.mounted) return;
+                Navigator.pop(context);
+                _fetchBilling();
+              } catch (e) {
+                debugPrint(e.toString());
+              }
             },
             child: const Text("Yes, Cancel", style: TextStyle(color: Colors.red)),
           ),

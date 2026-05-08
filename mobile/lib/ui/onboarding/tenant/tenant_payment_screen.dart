@@ -16,7 +16,6 @@ import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/util/payment_formatters.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
-import 'package:yaspo_mobile/values/spaces.dart';
 
 class TenantPaymentScreen extends StatefulWidget {
   const TenantPaymentScreen({
@@ -74,7 +73,7 @@ class _TenantPaymentScreenState extends State<TenantPaymentScreen> {
     if (!isButtonEnabled || isSubmitting) return;
     setState(() => isSubmitting = true);
     
-    final payment = {
+    var payment = {
       "cardHolderName": cardHolderController.text.trim(),
       "cardNumber": cardNumberController.text.trim(),
       "expiry": expiryController.text.trim(),

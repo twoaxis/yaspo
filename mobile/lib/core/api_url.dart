@@ -1,1 +1,1 @@
-const String baseUrl = 'http://10.0.2.2:5003';
+const String baseUrl = 'https://api.staging.yaspo.twoaxis.org';
