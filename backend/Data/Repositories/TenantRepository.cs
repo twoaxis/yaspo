@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Exceptions;
@@ -15,9 +15,21 @@ public class TenantRepository(AppDbContext appDbContext) : ITenantRepository
 					.FirstOrDefaultAsync(t => t.Id == id);
 	}
 
-	public async Task CreateTenant(string id, string name, TenantType type)
+	public async Task CreateTenant(string id, string name, TenantType type, SubscriptionPlan plan, string status, DateTime? nextBillingDate, string cardBrand, string last4, string cardExpiry, string cardHolderName)
 	{
-		_context.Tenants.Add(new Tenant(id, name, type));
+		_context.Tenants.Add(new Tenant
+		{
+			Id = id,
+			Name = name,
+			Type = type,
+			Plan = plan,
+			SubscriptionStatus = status,
+			NextBillingDate = nextBillingDate,
+			CardBrand = cardBrand,
+			Last4 = last4,
+			CardExpiry = cardExpiry,
+			CardHolderName = cardHolderName
+		});
 		await _context.SaveChangesAsync();
 	}
 
@@ -37,4 +49,24 @@ public class TenantRepository(AppDbContext appDbContext) : ITenantRepository
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
 	}
 
+	public async Task UpdateSubscription(string tenantId, SubscriptionPlan plan, string status, DateTime? nextBillingDate)
+	{
+		await _context.Tenants
+			.Where(t => t.Id == tenantId)
+			.ExecuteUpdateAsync(t => t
+				.SetProperty(t => t.Plan, plan)
+				.SetProperty(t => t.SubscriptionStatus, status)
+				.SetProperty(t => t.NextBillingDate, nextBillingDate));
+	}
+
+	public async Task UpdateCard(string tenantId, string cardBrand, string last4, string cardExpiry, string cardHolderName)
+	{
+		await _context.Tenants
+			.Where(t => t.Id == tenantId)
+			.ExecuteUpdateAsync(t => t
+				.SetProperty(t => t.CardBrand, cardBrand)
+				.SetProperty(t => t.Last4, last4)
+				.SetProperty(t => t.CardExpiry, cardExpiry)
+				.SetProperty(t => t.CardHolderName, cardHolderName));
+	}
 }

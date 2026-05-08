@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_info_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_settings_header.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/settings_tile.dart';
+import 'package:yaspo_mobile/ui/common/billing/billing_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class ClassSettingsScreen extends StatelessWidget {
@@ -18,7 +19,7 @@ class ClassSettingsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClassSettingsHeader(),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
@@ -43,12 +44,21 @@ class ClassSettingsScreen extends StatelessWidget {
                         );
                       },
                     ),
-
                     Divider(
                       color: Theme.of(context).colorScheme.outline,
                       height: 2,
                     ),
-                    SettingsTile(title: 'Billing', onTap: () {}),
+                    SettingsTile(
+                      title: 'Billing', 
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const BillingScreen(isOrganization: false),
+                          ),
+                        );
+                      }
+                    ),
                   ],
                 ),
               ),

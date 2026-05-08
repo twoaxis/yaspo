@@ -3,10 +3,10 @@ import 'package:yaspo_mobile/core/authenticated_dio.dart';
 
 class RemoteTenantService extends TenantService {
   @override
-  Future<void> createTenant(String name, String plan) async {
+  Future<void> createTenant(String name, String plan, Map<String, dynamic> payment) async {
     var response = await authenticatedDio.put(
       '/tenant/single',
-      data: {"name": name, "plan": plan},
+      data: {"name": name, "plan": plan, "payment": payment},
     );
     if (response.statusCode != 200) {
       throw Exception('Failed to add tenant.');
@@ -14,10 +14,10 @@ class RemoteTenantService extends TenantService {
   }
 
   @override
-  Future<void> createOrganization(String name, String plan) async {
+  Future<void> createOrganization(String name, String plan, Map<String, dynamic> payment) async {
     var response = await authenticatedDio.put(
       '/tenant/organization',
-      data: {"name": name, "plan": plan},
+      data: {"name": name, "plan": plan, "payment": payment},
     );
     if (response.statusCode != 200) {
       throw Exception('Failed to create organization.');
@@ -43,6 +43,39 @@ class RemoteTenantService extends TenantService {
     );
     if (response.statusCode != 200) {
       throw Exception('Failed to delete tenant.');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getBillingInfo() async {
+    var response = await authenticatedDio.get('/tenant/billing');
+    if (response.statusCode != 200) {
+      throw Exception('Failed to get billing info.');
+    }
+    return response.data as Map<String, dynamic>;
+  }
+
+  @override
+  Future<void> updateCard(Map<String, dynamic> payment) async {
+    var response = await authenticatedDio.post('/tenant/billing/card', data: payment);
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update card.');
+    }
+  }
+
+  @override
+  Future<void> cancelSubscription() async {
+    var response = await authenticatedDio.post('/tenant/billing/cancel');
+    if (response.statusCode != 200) {
+      throw Exception('Failed to cancel subscription.');
+    }
+  }
+
+  @override
+  Future<void> changePlan(String plan) async {
+    var response = await authenticatedDio.post('/tenant/billing/plan', data: {"plan": plan});
+    if (response.statusCode != 200) {
+      throw Exception('Failed to change plan.');
     }
   }
 }

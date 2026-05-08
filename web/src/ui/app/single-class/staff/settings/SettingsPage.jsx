@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import styled from "styled-components";
 import InfoTab from "./InfoTab";
+import BillingTab from "./BillingTab";
 import usePermission from "../../../../../hooks/usePermission";
+import UserContext from "../../../../../context/UserContext";
 
 const PageContainer = styled.div`
 	margin: 20px;
@@ -51,15 +53,18 @@ const InfoSec = styled.div`
 `;
 
 export default function Settings() {
+	const { user } = useContext(UserContext);
 	const { hasPermission } = usePermission();
 	const canManageTenant = hasPermission("MANAGE_TENANT");
 	const canManageBilling = hasPermission("MANAGE_BILLING");
 
 	const [activeTab, setActiveTab] = useState(canManageTenant ? "Info" : (canManageBilling ? "Billing" : ""));
 
+	const isOrg = user?.tenant?.type === "ORGANIZATION";
+
 	return (
 		<PageContainer>
-			<Title>Class Settings</Title>
+			<Title>{isOrg ? "Organization" : "Class"} Settings</Title>
 			<Container>
 				<Tabs>
 					{canManageTenant && (
@@ -67,7 +72,7 @@ export default function Settings() {
 							active={activeTab === "Info"}
 							onClick={() => setActiveTab("Info")}
 						>
-							Class Info
+							{isOrg ? "Organization Info" : "Class Info"}
 						</Tab>
 					)}
 
@@ -83,7 +88,7 @@ export default function Settings() {
 				<InfoSec>
 					{activeTab === "Info" && canManageTenant && <InfoTab></InfoTab>}
 					{activeTab === "Billing" && canManageBilling && (
-						<p>Billing settings content...</p>
+						<BillingTab />
 					)}
 				</InfoSec>
 			</Container>

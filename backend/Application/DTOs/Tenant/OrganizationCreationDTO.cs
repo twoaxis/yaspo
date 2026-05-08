@@ -12,4 +12,8 @@ public class OrganizationCreationDTO
 	[Required]
 	[JsonPropertyName("plan")]
 	public string Plan { get; set; } = string.Empty;
+
+	[Required]
+	[JsonPropertyName("payment")]
+	public PaymentDTO Payment { get; set; } = null!;
 }

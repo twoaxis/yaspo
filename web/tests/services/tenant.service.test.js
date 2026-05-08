@@ -18,14 +18,15 @@ describe('TenantService', () => {
 	});
 
 	describe('createSingleClass', () => {
-		it('should call PUT /tenant/single with name and plan', async () => {
+		it('should call PUT /tenant/single with name, plan, and payment', async () => {
 			const plan = 'premium';
 			const name = 'My Class';
+			const payment = { cardNumber: '1234', holderName: 'Test' };
 			axiosStub = sinon.stub(authenticatedAxios, 'put').resolves();
 
-			await tenantService.createSingleClass(plan, name);
+			await tenantService.createSingleClass(plan, name, payment);
 
-			expect(axiosStub.calledOnceWithExactly('/tenant/single', { name, plan })).toBe(true);
+			expect(axiosStub.calledOnceWithExactly('/tenant/single', { name, plan, payment })).toBe(true);
 		});
 	});
 
