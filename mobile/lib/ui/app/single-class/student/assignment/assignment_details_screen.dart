@@ -27,7 +27,7 @@ class _AssignmentDetailsScreenState extends State<AssignmentDetailsScreen> {
   double progress = 0.0;
 
   Future<void> _pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
+    FilePickerResult? result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'zip'],
     );

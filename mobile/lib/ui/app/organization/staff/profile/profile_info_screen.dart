@@ -15,8 +15,7 @@ import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/skeleton/skeletons.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
-import 'package:yaspo_mobile/ui/app/organization/staff/profile/widgets/assign_classes_dialog.dart';
-import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/profile/assign_classes_screen.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
 
 class ProfileInfoScreen extends StatefulWidget {
@@ -140,36 +139,19 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
 
       if (!context.mounted) return;
 
-      List<String>? selectedIds = await showDialog<List<String>>(
-        context: context,
-        builder: (context) => ClassSelectionDialog(
-          allClasses: allClasses,
-          initialSelectedIds: currentAssignedIds,
+      bool? isUpdated = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (context) => AssignClassesScreen(
+            allClasses: allClasses,
+            initialSelectedIds: currentAssignedIds,
+            targetId: isStudent ? _student!.id : _staff!.id,
+            isStudent: isStudent,
+          ),
         ),
       );
 
-      if (selectedIds != null) {
-        if (isStudent) {
-          await GetIt.I<StudentService>().assignClassesToStudent(
-            _student!.id,
-            selectedIds,
-          );
-        } else {
-          await GetIt.I<StaffService>().assignClasses(_staff!.id, selectedIds);
-        }
-
-        if (!context.mounted) return;
-
-        showTimedModalNotice(
-          context: context,
-          text: 'Classes assigned successfully',
-          icon: Icons.check_circle_outline,
-          iconColor: Theme.of(context).colorScheme.tertiary,
-          duration: const Duration(seconds: 2),
-          onComplete: (bool dismissedManually) {},
-        );
-
-        context.read<AssignedClassCubit>().setAssignedClasses(selectedIds);
+      if (isUpdated == true) {
         _fetchAssignedClasses();
       }
     } catch (e) {
