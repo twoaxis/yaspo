@@ -3,6 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import styled from 'styled-components';
 import UserContext from '../../../../../../context/UserContext';
 import { faBars, faFile, faGear, faMessage, faPeopleGroup, faShield, faSquareCheck } from '@fortawesome/free-solid-svg-icons';
+import { useEffect } from 'react';
 
 const AdminPages = styled("div")`
 	width: calc(100% - 350px);
@@ -68,6 +69,9 @@ function filterNav(items, permissions) {
 }
 
 export default function StaffLayout() {
+	useEffect(() => {
+		localStorage.setItem('selectedClass', 'single');
+	}, []);
 
 	return (
 		<>

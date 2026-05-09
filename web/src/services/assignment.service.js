@@ -1,9 +1,10 @@
 import authenticatedAxios from "../lib/authenticated-client";
 import { UpdateAssignmentNotFoundError } from "../errors/assignment.errors";
 import axios, { AxiosError } from "axios";
+import { getDefaultClassId } from "../util/class.util";
 
 class AssignmentService {
-	async getAssignments(classId = localStorage.getItem('selectedClass') || 'single') {
+	async getAssignments(classId = getDefaultClassId()) {
 		const response = await authenticatedAxios.get(`/classes/${classId}/assignments`);
 		return response.data;
 	}
@@ -14,7 +15,7 @@ class AssignmentService {
 		max_grade,
 		due_date,
 		visible,
-	}, classId = localStorage.getItem('selectedClass') || 'single') {
+	}, classId = getDefaultClassId()) {
 		const response = await authenticatedAxios.put(`/classes/${classId}/assignments`, {
 			title,
 			description,
@@ -28,7 +29,7 @@ class AssignmentService {
 	async updateAssignment(
 		id,
 		{ title, description, max_grade, due_date, visible },
-	classId = localStorage.getItem('selectedClass') || 'single'
+	classId = getDefaultClassId()
 	) {
 		try {
 			const response = await authenticatedAxios.post(
@@ -50,11 +51,11 @@ class AssignmentService {
 		}
 	}
 
-	async deleteAssignment(id, classId = localStorage.getItem('selectedClass') || 'single') {
+	async deleteAssignment(id, classId = getDefaultClassId()) {
 		await authenticatedAxios.delete(`/classes/${classId}/assignments/${id}`);
 	}
 
-	async submitAssignment(id, file, onProgress, classId = localStorage.getItem('selectedClass') || 'single') {
+	async submitAssignment(id, file, onProgress, classId = getDefaultClassId()) {
 		// Step 1: Get upload URL
 		const response = await authenticatedAxios.put(`/classes/${classId}/assignments/${id}/submissions`, {
 			size: file.size,
@@ -81,16 +82,16 @@ class AssignmentService {
 		await authenticatedAxios.post(`/classes/${classId}/assignments/${id}/submissions/confirm`);
 	}
 
-	async getAssignmentSubmissions(id, classId = localStorage.getItem('selectedClass') || 'single') {
+	async getAssignmentSubmissions(id, classId = getDefaultClassId()) {
 		const response = await authenticatedAxios.get(`/classes/${classId}/assignments/${id}/submissions`);
 		return response.data;
 	}
 
-	async getSubmissionFile(id, submissionId, classId = localStorage.getItem('selectedClass') || 'single') {
+	async getSubmissionFile(id, submissionId, classId = getDefaultClassId()) {
 		const response = await authenticatedAxios.get(`/classes/${classId}/assignments/${id}/submissions/${submissionId}/file`);
 		return response.data.url;
 	}
-	async gradeAssignment(id, submissionId, grade, classId = localStorage.getItem('selectedClass') || 'single') {
+	async gradeAssignment(id, submissionId, grade, classId = getDefaultClassId()) {
 		const response = await authenticatedAxios.post(`/classes/${classId}/assignments/${id}/submissions/${submissionId}/grade`, {
 			grade: parseInt(grade, 10)
 		});

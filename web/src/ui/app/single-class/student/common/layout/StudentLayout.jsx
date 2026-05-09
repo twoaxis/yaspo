@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import styled from "styled-components";
 import UserContext from "../../../../../../context/UserContext";
 import { faBars, faFile, faMessage, faSquareCheck } from "@fortawesome/free-solid-svg-icons";
+import { useEffect } from "react";
 
 const StudentPages = styled("div")`
 	width: calc(100% - 350px);
@@ -37,6 +38,10 @@ const navItems = [
 ];
 
 export default function StudentLayout() {
+	useEffect(() => {
+		localStorage.setItem('selectedClass', 'single');
+	}, []);
+
 	return (
 		<>
 			<UserContext.Consumer>
