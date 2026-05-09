@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import Button from "../../../../../common/input/Button";
 import EmptyState from "../../../../../common/notice/EmptyState";
 import { trackEvent } from "../../../../../../lib/analytics";
+import { SkeletonQuizResult } from "../../../../../common/skeleton/Skeleton";
 
 const Page = styled("div")`
 	width: 100%;
@@ -50,7 +51,7 @@ const CircleContainer = styled("div")`
 	align-items: center;
 	justify-content: center;
 	background: white;
-	box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 	position: relative;
 `;
 
@@ -82,14 +83,6 @@ const ScoreMessage = styled("p")`
 	line-height: 1.5;
 `;
 
-const LoadingSpinner = styled(FontAwesomeIcon)`
-	text-align: center;
-	margin: 0 auto;
-	display: block;
-	margin-top: 30px;
-	font-size: 55px;
-`;
-
 const BackButton = styled(Button)`
 	background: var(--color-primary);
 	color: white;
@@ -105,7 +98,7 @@ const BackButton = styled(Button)`
 export default function QuizResultPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
-    const location = useLocation();
+	const location = useLocation();
 	const quizService = new QuizzesService();
 
 	const [loading, setLoading] = useState(true);
@@ -113,12 +106,12 @@ export default function QuizResultPage() {
 	const [error, setError] = useState(false);
 
 	useEffect(() => {
-        if (location.state && location.state.result) {
-            setResult(location.state.result);
-            trackEvent("view_quiz_result", { quiz_id: id });
-            setLoading(false);
-            return;
-        }
+		if (location.state && location.state.result) {
+			setResult(location.state.result);
+			trackEvent("view_quiz_result", { quiz_id: id });
+			setLoading(false);
+			return;
+		}
 
 		const fetchScore = async () => {
 			try {
@@ -135,41 +128,82 @@ export default function QuizResultPage() {
 		fetchScore();
 	}, [id, location.state]);
 
-	if (loading) return <LoadingSpinner icon={faSpinner} spin />;
+	if (loading)
+		return (
+			<Page>
+				<SkeletonQuizResult />
+			</Page>
+		);
 
 	if (error || !result) {
 		return (
 			<Page>
 				<EmptyState message="Could not load quiz results." />
-				<BackButton onClick={() => navigate("/student/quizzes")} style={{ marginTop: '20px' }}>
+				<BackButton
+					onClick={() => navigate("/student/quizzes")}
+					style={{ marginTop: "20px" }}
+				>
 					<FontAwesomeIcon icon={faArrowLeft} /> Back To Quizzes
 				</BackButton>
 			</Page>
 		);
 	}
 
-	const percentage = result.total_points > 0 ? Math.round((result.score / result.total_points) * 100) : 0;
+	const percentage =
+		result.total_points > 0
+			? Math.round((result.score / result.total_points) * 100)
+			: 0;
 	const isPassed = percentage >= 50;
 
 	const circleStyle = {
-		background: `conic-gradient(var(--color-primary) ${percentage * 3.6}deg, #ddd 0deg)`
+		background: `conic-gradient(var(--color-primary) ${percentage * 3.6}deg, #ddd 0deg)`,
 	};
 
 	return (
 		<Page>
 			<Title>Quiz Result</Title>
-			<Subtitle>{isPassed ? "Great Job! You've successfully completed this quiz" : "Keep practicing! You can do better next time."}</Subtitle>
+			<Subtitle>
+				{isPassed
+					? "Great Job! You've successfully completed this quiz"
+					: "Keep practicing! You can do better next time."}
+			</Subtitle>
 
 			<ResultCard>
-				<div style={{ position: 'relative', width: '150px', height: '150px', borderRadius: '50%', background: circleStyle, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-					<div style={{ width: '130px', height: '130px', borderRadius: '50%', background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+				<div
+					style={{
+						position: "relative",
+						width: "150px",
+						height: "150px",
+						borderRadius: "50%",
+						background: circleStyle,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+					}}
+				>
+					<div
+						style={{
+							width: "130px",
+							height: "130px",
+							borderRadius: "50%",
+							background: "white",
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
 						<PercentageText>{percentage}%</PercentageText>
-						<StatusText>{isPassed ? "Passed" : "Failed"}</StatusText>
+						<StatusText>
+							{isPassed ? "Passed" : "Failed"}
+						</StatusText>
 					</div>
 				</div>
 
 				<ScoreDetails>
-					<ScoreTitle>Final Score: {result.score} / {result.total_points}</ScoreTitle>
+					<ScoreTitle>
+						Final Score: {result.score} / {result.total_points}
+					</ScoreTitle>
 					<ScoreMessage>
 						{isPassed
 							? "You have demonstrated a good understanding of the material."

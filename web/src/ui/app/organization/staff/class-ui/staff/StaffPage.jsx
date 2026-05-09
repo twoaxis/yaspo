@@ -3,9 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
 	faSearch,
-	faTrashAlt,
-	faSpinner,
-} from "@fortawesome/free-solid-svg-icons";
+	faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StaffService from "../../../../../../services/staff.service";
 import { trackEvent } from "../../../../../../lib/analytics";
@@ -20,6 +18,7 @@ import { faUser } from "@fortawesome/free-regular-svg-icons";
 import UserContext from "../../../../../../context/UserContext";
 import usePermission from "../../../../../../hooks/usePermission";
 import { Navigate } from "react-router-dom";
+import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../../common/skeleton/Skeleton.jsx";
 
 export default function StaffPage() {
 	const { hasPermission } = usePermission();
@@ -85,9 +84,11 @@ export default function StaffPage() {
 
 	if (pending)
 		return (
-			<LoadingWrapper>
-				<FontAwesomeIcon icon={faSpinner} spin />
-			</LoadingWrapper>
+			<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "15px" }}>
+			{Array.from({ length: 4 }).map((_, index) => (
+				<SkeletonCard key={index} height="110px" />
+			))}
+		</div>
 		);
 	if (error) return <ErrorNotice />;
 

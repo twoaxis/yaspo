@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faTrash, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../lib/analytics";
 import { useParams, useNavigate } from "react-router-dom";
+import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../common/skeleton/Skeleton.jsx";
 
 const Form = styled.form`
 	width: 100%;
@@ -152,7 +153,7 @@ export default function EditQuizPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const quizService = new QuizzesService();
-	
+
 	const [loading, setLoading] = useState(true);
 	const [quizName, setQuizName] = useState("");
 	const [startsAt, setStartsAt] = useState("");
@@ -162,14 +163,14 @@ export default function EditQuizPage() {
 	const [questions, setQuestions] = useState([]);
 	const [originalData, setOriginalData] = useState(null);
 
-	const isDirty = originalData && (
-		quizName !== originalData.quizName ||
-		startsAt !== originalData.startsAt ||
-		endsAt !== originalData.endsAt ||
-		Duration !== originalData.Duration ||
-		publish !== originalData.publish ||
-		JSON.stringify(questions) !== originalData.questions
-	);
+	const isDirty =
+		originalData &&
+		(quizName !== originalData.quizName ||
+			startsAt !== originalData.startsAt ||
+			endsAt !== originalData.endsAt ||
+			Duration !== originalData.Duration ||
+			publish !== originalData.publish ||
+			JSON.stringify(questions) !== originalData.questions);
 
 	useEffect(() => {
 		const handleBeforeUnload = (e) => {
@@ -179,45 +180,48 @@ export default function EditQuizPage() {
 			}
 		};
 		window.addEventListener("beforeunload", handleBeforeUnload);
-		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+		return () =>
+			window.removeEventListener("beforeunload", handleBeforeUnload);
 	}, [isDirty]);
 
 	useEffect(() => {
 		(async () => {
 			try {
 				const data = await quizService.getQuiz(id);
-				
+
 				if (data.is_published) {
-					navigate(`/staff/quizzes/${id}/questions`, { replace: true });
+					navigate(`/staff/quizzes/${id}/questions`, {
+						replace: true });
 					return;
 				}
 
 				setQuizName(data.title);
 				setpublish(data.is_published);
 				setDuration(data.time_limit_in_minutes?.toString() || "");
-				
+
 				const formatDate = (dateStr) => {
 					if (!dateStr) return "";
 					const date = new Date(dateStr);
 					// Format to YYYY-MM-DDThh:mm
-					const tzoffset = (new Date()).getTimezoneOffset() * 60000;
-					const localISOTime = (new Date(date - tzoffset)).toISOString().slice(0, 16);
+					const tzoffset = new Date().getTimezoneOffset() * 60000;
+					const localISOTime = new Date(date - tzoffset)
+						.toISOString()
+						.slice(0, 16);
 					return localISOTime;
 				};
 
 				const formattedStartsAt = formatDate(data.starts_at);
 				const formattedEndsAt = formatDate(data.ends_at);
-				const formattedQuestions = data.questions.map(q => ({
+				const formattedQuestions = data.questions.map((q) => ({
 					id: q.id,
 					text: q.title,
 					options: q.answers.map((ans, idx) => ({
 						id: ans.id,
 						value: ans.text,
-						index: idx
-					})),
-					correctOptionId: q.answers[q.correct_answer_index]?.id || null,
-					points: q.points
-				}));
+						index: idx })),
+					correctOptionId:
+						q.answers[q.correct_answer_index]?.id || null,
+					points: q.points }));
 
 				setStartsAt(formattedStartsAt);
 				setEndsAt(formattedEndsAt);
@@ -229,8 +233,7 @@ export default function EditQuizPage() {
 					endsAt: formattedEndsAt,
 					Duration: data.time_limit_in_minutes?.toString() || "",
 					publish: data.is_published,
-					questions: JSON.stringify(formattedQuestions)
-				});
+					questions: JSON.stringify(formattedQuestions) });
 
 				setLoading(false);
 			} catch (error) {
@@ -246,8 +249,7 @@ export default function EditQuizPage() {
 			text: "",
 			options: [],
 			correctOptionId: null,
-			points: 1
-		};
+			points: 1 };
 		setQuestions((prev) => [...prev, newQuestion]);
 	};
 	const handleQuestionChange = (id, value) => {
@@ -260,11 +262,10 @@ export default function EditQuizPage() {
 			prev.map((q) =>
 				q.id === questionId
 					? {
-						...q,
-						options: q.options.map((opt) =>
-							opt.id === optionId ? { ...opt, value } : opt,
-						),
-					}
+							...q,
+							options: q.options.map((opt) =>
+								opt.id === optionId ? { ...opt, value } : opt,
+							) }
 					: q,
 			),
 		);
@@ -272,8 +273,7 @@ export default function EditQuizPage() {
 	const handleAddOption = (questionId) => {
 		const newOption = {
 			id: Date.now(),
-			value: "",
-		};
+			value: "" };
 
 		setQuestions((prev) =>
 			prev.map((question) =>
@@ -289,15 +289,14 @@ export default function EditQuizPage() {
 			prev.map((question) =>
 				question.id === questionId
 					? {
-						...question,
-						options: question.options.filter(
-							(opt) => opt.id !== optionId,
-						),
-						correctOptionId:
-							question.correctOptionId === optionId
-								? null
-								: question.correctOptionId,
-					}
+							...question,
+							options: question.options.filter(
+								(opt) => opt.id !== optionId,
+							),
+							correctOptionId:
+								question.correctOptionId === optionId
+									? null
+									: question.correctOptionId }
 					: question,
 			),
 		);
@@ -368,13 +367,11 @@ export default function EditQuizPage() {
 					title: q.text,
 					correct_answer: q.correctOptionId
 						? q.options.findIndex(
-							(opt) => opt.id === q.correctOptionId,
-						)
+								(opt) => opt.id === q.correctOptionId,
+							)
 						: null,
 					points: q.points || 1,
-					answers: q.options.map((opt) => opt.value),
-				})),
-			};
+					answers: q.options.map((opt) => opt.value) })) };
 			await quizService.updateQuiz(id, payload);
 			trackEvent("update_quiz", { quiz_id: id, title: quizName });
 			navigate(`/staff/quizzes/${id}`);
@@ -385,9 +382,9 @@ export default function EditQuizPage() {
 
 	if (loading) {
 		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
+			<SkeletonOverlay>
+				<SkeletonCard width="120px" height="120px" />
+			</SkeletonOverlay>
 		);
 	}
 

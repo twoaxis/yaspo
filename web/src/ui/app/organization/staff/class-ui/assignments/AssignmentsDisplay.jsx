@@ -1,8 +1,9 @@
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faSpinner, faClipboard } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faClipboard } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import EmptyState from "../../../../../common/notice/EmptyState";
+import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../../common/skeleton/Skeleton.jsx";
 
 const Wrapper = styled.div`
 	height: 100vh;
@@ -79,17 +80,9 @@ export default function AssignmentsDisplay() {
 					border:
 						!loading && assignments.length > 0
 							? "1px solid black"
-							: "none",
-				}}
+							: "none" }}
 			>
-				{loading && (
-					<FontAwesomeIcon
-						icon={faSpinner}
-						spin
-						size="3x"
-						style={{ margin: "40px auto", display: "block" }}
-					/>
-				)}
+				{loading && <SkeletonTable rows={4} />}
 				{!loading && assignments.length === 0 && (
 					<EmptyState message="No assignments" icon={faClipboard} />
 				)}
@@ -106,8 +99,7 @@ export default function AssignmentsDisplay() {
 								{new Date(a.due_date).toLocaleDateString(
 									"en-US",
 									{
-										weekday: "long",
-									}
+										weekday: "long" }
 								)}
 							</span>
 						</Row>

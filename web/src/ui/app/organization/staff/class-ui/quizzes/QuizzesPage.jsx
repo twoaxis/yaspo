@@ -1,11 +1,12 @@
 import EmptyState from "../../../../../common/notice/EmptyState";
-import { faFile, faPlus, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faFile, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import { useEffect, useState } from "react";
+import { SkeletonList } from "../../../../../common/skeleton/Skeleton.jsx";
 
 const Container = styled.div`
 	padding: 40px 60px;
@@ -48,13 +49,6 @@ const SpecifiedButton = styled(Button)`
 	height: 34px;
 	border-radius: 9px;
 `;
-const FaSpinner = styled(FontAwesomeIcon)`
-	display: flex;
-	margin: 40px auto;
-
-	width: 50px;
-	height: 50px;
-`;
 export default function Quizzes() {
 	const navigate = useNavigate();
 	const [quizzes, setQuizzes] = useState([]);
@@ -82,12 +76,9 @@ export default function Quizzes() {
 					</SpecifiedButton>
 				</Content>
 
-				{loading && <FaSpinner icon={faSpinner} />}
+				{loading && <SkeletonList rows={5} />}
 				{quizzes.length === 0 ? (
-					<EmptyState
-						message="No quizzes available"
-						icon={faFile}
-					/>
+					<EmptyState message="No quizzes available" icon={faFile} />
 				) : (
 					<List>
 						{quizzes.map((quiz) => (

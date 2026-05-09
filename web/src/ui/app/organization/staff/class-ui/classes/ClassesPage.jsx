@@ -4,12 +4,20 @@ import ClassService from "../../../../../../services/class.service";
 import usePermission from "../../../../../../hooks/usePermission";
 import UserContext from "../../../../../../context/UserContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faSpinner, faTimes, faChevronRight } from "@fortawesome/free-solid-svg-icons";
+import {
+	faPlus,
+	faTimes,
+	faChevronRight,
+} from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import Modal from "../../../../../common/prompts/Modal";
 import Button from "../../../../../common/input/Button";
 import ErrorNotice from "../../../../../common/notice/Error";
 import Alert from "../../../../../common/prompts/Alert";
+import {
+	SkeletonCard,
+	SkeletonClasses,
+} from "../../../../../common/skeleton/Skeleton.jsx";
 
 const PageContainer = styled.div`
 	padding: 40px;
@@ -62,12 +70,13 @@ const ClassCard = styled.div`
 	padding: 15px 20px;
 	border-radius: 8px;
 	width: 250px;
-	cursor: ${props => props.disabled ? "not-allowed" : "pointer"};
+	cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
 	transition: background-color 0.2s ease;
-	opacity: ${props => props.disabled ? 0.7 : 1};
+	opacity: ${(props) => (props.disabled ? 0.7 : 1)};
 
 	&:hover {
-		background-color: ${props => props.disabled ? "#f4f4f4" : "#e9e9e9"};
+		background-color: ${(props) =>
+			props.disabled ? "#f4f4f4" : "#e9e9e9"};
 	}
 
 	span {
@@ -161,7 +170,10 @@ export default function ClassesPage() {
 	const [classToDelete, setClassToDelete] = useState(null);
 
 	const canManageClasses = hasPermission("MANAGE_CLASSES");
-	const canSeeAllClasses = canManageClasses || hasPermission("MANAGE_STUDENTS") || hasPermission("MANAGE_STAFF");
+	const canSeeAllClasses =
+		canManageClasses ||
+		hasPermission("MANAGE_STUDENTS") ||
+		hasPermission("MANAGE_STAFF");
 
 	const loadClasses = async () => {
 		setLoading(true);
@@ -169,7 +181,7 @@ export default function ClassesPage() {
 		try {
 			let data;
 			let myClassesData = await classService.getMyClasses();
-			setMyClassIds(myClassesData.map(c => c.id));
+			setMyClassIds(myClassesData.map((c) => c.id));
 
 			if (canSeeAllClasses) {
 				data = await classService.getClasses();
@@ -231,9 +243,7 @@ export default function ClassesPage() {
 				<Header>
 					<Title>Classes</Title>
 				</Header>
-				<LoadingWrapper>
-					<FontAwesomeIcon icon={faSpinner} spin />
-				</LoadingWrapper>
+				<SkeletonClasses />
 			</PageContainer>
 		);
 	}
@@ -265,8 +275,16 @@ export default function ClassesPage() {
 						onClick={() => openClass(c.id)}
 					>
 						<span>{c.name}</span>
-						<div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-							{myClassIds.includes(c.id) && <ArrowIcon icon={faChevronRight} />}
+						<div
+							style={{
+								display: "flex",
+								alignItems: "center",
+								gap: "15px",
+							}}
+						>
+							{myClassIds.includes(c.id) && (
+								<ArrowIcon icon={faChevronRight} />
+							)}
 							{canManageClasses && (
 								<DeleteIcon
 									icon={faTimes}
@@ -299,9 +317,17 @@ export default function ClassesPage() {
 							onChange={(e) => setNewClassName(e.target.value)}
 						/>
 					</FormGroup>
-					{addError && <ErrorNotice style={{ marginBottom: "15px" }}>{addError}</ErrorNotice>}
+					{addError && (
+						<ErrorNotice style={{ marginBottom: "15px" }}>
+							{addError}
+						</ErrorNotice>
+					)}
 					<CenteredButton>
-						<Button onClick={handleAddClass} disabled={isAdding} style={{ width: "100%" }}>
+						<Button
+							onClick={handleAddClass}
+							disabled={isAdding}
+							style={{ width: "100%" }}
+						>
 							Create Class
 						</Button>
 					</CenteredButton>

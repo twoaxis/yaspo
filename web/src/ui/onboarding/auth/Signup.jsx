@@ -78,12 +78,12 @@ export default function Signup() {
 
 	const userContext = useContext(UserContext);
 
-	const [ pending, setPending ] = useState(false);
-	const [ error, setError ] = useState();
-	const [ input, setInput ] = useState({
+	const [pending, setPending] = useState(false);
+	const [error, setError] = useState();
+	const [input, setInput] = useState({
 		name: "",
 		email: "",
-		password: ""
+		password: "",
 	});
 
 	const navigate = useNavigate();
@@ -94,8 +94,11 @@ export default function Signup() {
 		setError(null);
 
 		try {
-
-			const data = await authService.signUp(input.name, input.email, input.password);
+			const data = await authService.signUp(
+				input.name,
+				input.email,
+				input.password,
+			);
 
 			localStorage.setItem("access_token", data["access_token"]);
 			localStorage.setItem("refresh_token", data["refresh_token"]);
@@ -105,17 +108,13 @@ export default function Signup() {
 			trackEvent("user_signup");
 
 			navigate("/onboarding");
-	
-		} 
-		catch (error) {
-			if(error instanceof UserExistsError) {
-				setError("E-mail is already in use.");	
-			}
-			else {
+		} catch (error) {
+			if (error instanceof UserExistsError) {
+				setError("E-mail is already in use.");
+			} else {
 				setError("An unknown error has occured.");
 			}
-		}
-		finally {
+		} finally {
 			setPending(false);
 		}
 	};
@@ -123,9 +122,9 @@ export default function Signup() {
 	const handleInput = async (e) => {
 		setInput({
 			...input,
-			[e.target.name]: e.target.value
-		})
-	}
+			[e.target.name]: e.target.value,
+		});
+	};
 
 	return (
 		<Container>
@@ -163,14 +162,26 @@ export default function Signup() {
 						onChange={handleInput}
 					/>
 					<CreateButton type="submit" disabled={pending}>
-						{pending ? <FontAwesomeIcon icon={faSpinner} spin /> : "Create your account"}
+						{pending ? (
+							<FontAwesomeIcon icon={faSpinner} spin />
+						) : (
+							"Create your account"
+						)}
 					</CreateButton>
 					<Terms>
 						By creating an account, you are agreeing to our <br />
-						<a href="https://yaspo.twoaxis.org/terms">Terms of Service</a> and <a href="https://yaspo.twoaxis.org/privacy">Privacy Policy</a>.
+						<a href="https://yaspo.twoaxis.org/terms">
+							Terms of Service
+						</a>{" "}
+						and{" "}
+						<a href="https://yaspo.twoaxis.org/privacy">
+							Privacy Policy
+						</a>
+						.
 					</Terms>
 					<Terms style={{ marginTop: "15px" }}>
-						Already have an account? <Span to="/auth/login">Log in</Span>
+						Already have an account?{" "}
+						<Span to="/auth/login">Log in</Span>
 					</Terms>
 				</Form>
 			</LeftSection>

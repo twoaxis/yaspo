@@ -4,7 +4,7 @@ import Modal from "../../../../common/prompts/Modal";
 import Button from "../../../../common/input/Button";
 import ErrorNotice from "../../../../common/notice/Error";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import Skeleton from "../../../../common/skeleton/Skeleton";
 import StudentService from "../../../../../services/student.service";
 import StaffService from "../../../../../services/staff.service";
 import ClassService from "../../../../../services/class.service";
@@ -145,7 +145,9 @@ export default function AssignClassesModal({ onDismiss, userTarget, userType }) 
 				
 				{loading ? (
 					<LoadingWrapper>
-						<FontAwesomeIcon icon={faSpinner} spin />
+						<Skeleton variant="row" height="40px" />
+						<Skeleton variant="row" height="40px" />
+						<Skeleton variant="row" height="40px" />
 					</LoadingWrapper>
 				) : (
 					<>
@@ -168,7 +170,7 @@ export default function AssignClassesModal({ onDismiss, userTarget, userType }) 
 						)}
 
 						<SaveButton disabled={saving || classes.length === 0}>
-							{saving ? <FontAwesomeIcon icon={faSpinner} spin /> : "Save Assignments"}
+							{saving ? <Skeleton variant="line" width="60px" mb="0" /> : "Save Assignments"}
 						</SaveButton>
 					</>
 				)}

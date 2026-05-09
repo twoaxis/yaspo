@@ -5,6 +5,7 @@ import { faSpinner, faCheckCircle } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
 import { useParams, useNavigate } from "react-router-dom";
 import Button from "../../../../common/input/Button";
+import { SkeletonQuizQuestions } from "../../../../common/skeleton/Skeleton";
 
 const Container = styled.div`
 	display: flex;
@@ -42,8 +43,8 @@ const OptionRow = styled.div`
 	padding: 12px;
 	border-radius: 8px;
 	margin-bottom: 8px;
-	background-color: ${props => props.isCorrect ? "#e8f5e9" : "white"};
-	border: 1px solid ${props => props.isCorrect ? "#4caf50" : "#eee"};
+	background-color: ${(props) => (props.isCorrect ? "#e8f5e9" : "white")};
+	border: 1px solid ${(props) => (props.isCorrect ? "#4caf50" : "#eee")};
 `;
 
 const InfoSidebar = styled.div`
@@ -96,7 +97,7 @@ export default function QuizQuestionsViewPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const quizService = new QuizzesService();
-	
+
 	const [loading, setLoading] = useState(true);
 	const [quiz, setQuiz] = useState(null);
 
@@ -119,11 +120,7 @@ export default function QuizQuestionsViewPage() {
 	};
 
 	if (loading) {
-		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
-		);
+		return <SkeletonQuizQuestions />;
 	}
 
 	if (!quiz) return <div>Quiz not found.</div>;
@@ -131,23 +128,39 @@ export default function QuizQuestionsViewPage() {
 	return (
 		<Container>
 			<QuestionContent>
-				<h2 style={{ marginBottom: "20px", width: "90%" }}>Quiz Questions</h2>
+				<h2 style={{ marginBottom: "20px", width: "90%" }}>
+					Quiz Questions
+				</h2>
 				{quiz.questions.map((q, index) => (
 					<QuestionDiv key={q.id}>
-						<QuestionText>{index + 1}. {q.title}</QuestionText>
-						
+						<QuestionText>
+							{index + 1}. {q.title}
+						</QuestionText>
+
 						{q.answers.map((ans, idx) => (
-							<OptionRow key={ans.id} isCorrect={idx === q.correct_answer_index}>
+							<OptionRow
+								key={ans.id}
+								isCorrect={idx === q.correct_answer_index}
+							>
 								<div style={{ width: "24px" }}>
 									{idx === q.correct_answer_index && (
-										<FontAwesomeIcon icon={faCheckCircle} color="#4caf50" />
+										<FontAwesomeIcon
+											icon={faCheckCircle}
+											color="#4caf50"
+										/>
 									)}
 								</div>
 								<span>{ans.text}</span>
 							</OptionRow>
 						))}
-						
-						<p style={{ marginTop: "15px", fontSize: "14px", color: "#666" }}>
+
+						<p
+							style={{
+								marginTop: "15px",
+								fontSize: "14px",
+								color: "#666",
+							}}
+						>
 							Points: {q.points}
 						</p>
 					</QuestionDiv>
@@ -157,24 +170,27 @@ export default function QuizQuestionsViewPage() {
 			<InfoSidebar>
 				<MetaTitle>{quiz.title}</MetaTitle>
 				<StatusBadge>Published & Live</StatusBadge>
-				
+
 				<Label>Total Questions</Label>
 				<Value>{quiz.questions.length}</Value>
-				
+
 				<Label>Total Points</Label>
 				<Value>{quiz.total_points}</Value>
-				
+
 				<Label>Time Limit</Label>
 				<Value>{quiz.time_limit_in_minutes} minutes</Value>
-				
+
 				<Label>Starts At</Label>
 				<Value>{formatDate(quiz.starts_at)}</Value>
-				
+
 				<Label>Ends At</Label>
 				<Value>{formatDate(quiz.ends_at)}</Value>
-				
+
 				<div style={{ marginTop: "auto" }}>
-					<Button onClick={() => navigate(`/staff/quizzes/${id}`)} style={{ width: "100%" }}>
+					<Button
+						onClick={() => navigate(`/staff/quizzes/${id}`)}
+						style={{ width: "100%" }}
+					>
 						Back to Details
 					</Button>
 				</div>

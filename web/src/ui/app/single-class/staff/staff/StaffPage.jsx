@@ -3,9 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
 	faSearch,
-	faTrashAlt,
-	faSpinner,
-} from "@fortawesome/free-solid-svg-icons";
+	faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StaffService from "../../../../../services/staff.service";
 import { trackEvent } from "../../../../../lib/analytics";
@@ -14,6 +12,7 @@ import StaffModal from "./StaffModal";
 import UpdateStaffModal from "./UpdateStaffModal";
 import ResetPasswordStaffModal from "./ResetPasswordStaffModal";
 import ErrorNotice from "../../../../common/notice/Error";
+import { SkeletonProfileLayout } from "../../../../common/skeleton/Skeleton";
 import Alert from "../../../../common/prompts/Alert";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import UserContext from "../../../../../context/UserContext";
@@ -81,12 +80,7 @@ export default function StaffPage() {
 		return staff.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
 	}, [staff, searchTerm]);
 
-	if (pending)
-		return (
-			<LoadingWrapper>
-				<FontAwesomeIcon icon={faSpinner} spin />
-			</LoadingWrapper>
-		);
+	if (pending) return <SkeletonProfileLayout />;
 	if (error) return <ErrorNotice />;
 
 	return (

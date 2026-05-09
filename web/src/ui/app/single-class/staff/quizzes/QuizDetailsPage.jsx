@@ -2,13 +2,14 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useParams, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrash, faEdit, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faEdit } from "@fortawesome/free-solid-svg-icons";
 import QuizzesService from "../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../lib/analytics";
 import StudentService from "../../../../../services/student.service";
 import StudentContext from "../../../../../context/StudentContext";
 import Button from "../../../../common/input/Button";
 import Modal from "../../../../common/prompts/Modal";
+import { BaseSkeleton, ProfileListBody, ProfileListHeader, ProfileListItem, ProfileListItemContent, SkeletonAvatar, SkeletonLine } from "../../../../common/skeleton/Skeleton";
 
 const Container = styled.div`
 	padding: 40px 60px;
@@ -98,7 +99,6 @@ const ViewButton = styled(Button)`
 	font-size: 13px;
 
 	&:nth-of-type(1) {
-	
 		background-color: var(--color-primary);
 	}
 `;
@@ -166,13 +166,16 @@ export default function QuizDetailsPage() {
 				];
 
 				if (!students || students.length === 0) {
-					promises.push(studentService.getStudents().then(data => {
-						setStudents(data);
-						return data;
-					}));
+					promises.push(
+						studentService.getStudents().then((data) => {
+							setStudents(data);
+							return data;
+						}),
+					);
 				}
 
-				const [quizData, submissionsData, avgData] = await Promise.all(promises);
+				const [quizData, submissionsData, avgData] =
+					await Promise.all(promises);
 
 				setQuiz(quizData);
 				setSubmissions(submissionsData);
@@ -198,21 +201,67 @@ export default function QuizDetailsPage() {
 	const formatDate = (dateStr) => {
 		if (!dateStr) return "";
 		const date = new Date(dateStr);
-		return date.toLocaleString("en-US", {
-			day: "numeric",
-			month: "numeric",
-			year: "numeric",
-			hour: "numeric",
-			minute: "numeric",
-			hour12: true,
-		}).replace(",", "");
+		return date
+			.toLocaleString("en-US", {
+				day: "numeric",
+				month: "numeric",
+				year: "numeric",
+				hour: "numeric",
+				minute: "numeric",
+				hour12: true,
+			})
+			.replace(",", "");
 	};
 
 	if (loading) {
 		return (
-			<LoadingOverlay>
-				<FontAwesomeIcon icon={faSpinner} spin size="3x" />
-			</LoadingOverlay>
+			<ProfileListBody padding="40px 60px" width="100%">
+				<ProfileListItem mb="10px">
+					<ProfileListItemContent width="65%">
+						<SkeletonLine
+							width="15%"
+							height="32px"
+							rounded
+							mb="0"
+						/>
+					</ProfileListItemContent>
+					<BaseSkeleton
+						width="150px"
+						height="34px"
+						mb="0"
+						m="0 5px"
+					/>
+					<BaseSkeleton
+						width="150px"
+						height="34px"
+						mb="0"
+						m="0 5px"
+					/>
+					<BaseSkeleton
+						width="32px"
+						height="32px"
+						mb="0"
+						m="0 5px"
+					/>
+				</ProfileListItem>
+				<SkeletonLine width="30%" height="20px" rounded mb="7px" />
+				<SkeletonLine width="40%" height="24px" rounded mb="0" />
+				<ProfileListItem mb="10px">
+					<BaseSkeleton
+							maxWidth="350px"
+							height="144px"
+							mb="0"
+							m="40px 0"
+					/>
+					<BaseSkeleton
+							maxWidth="350px"
+							height="144px"
+							mb="0"
+							m="40px 20px"
+					/>
+				</ProfileListItem>
+				
+			</ProfileListBody>
 		);
 	}
 
@@ -224,10 +273,12 @@ export default function QuizDetailsPage() {
 				<QuizInfo>
 					<Title>{quiz.title}</Title>
 					<Subtitle>
-						{quiz.questions?.length || 0} Questions / {quiz.total_points} Points
+						{quiz.questions?.length || 0} Questions /{" "}
+						{quiz.total_points} Points
 					</Subtitle>
 					<DatesText>
-						From {formatDate(quiz.starts_at)} to {formatDate(quiz.ends_at)}
+						From {formatDate(quiz.starts_at)} to{" "}
+						{formatDate(quiz.ends_at)}
 					</DatesText>
 				</QuizInfo>
 				<ActionButtons>
@@ -255,13 +306,15 @@ export default function QuizDetailsPage() {
 				<Card>
 					<CardTitle>Total Submissions</CardTitle>
 					<CardValue>
-						{submissions.length}<span>/{students?.length || 0}</span>
+						{submissions.length}
+						<span>/{students?.length || 0}</span>
 					</CardValue>
 				</Card>
 				<Card>
 					<CardTitle>Average Score</CardTitle>
 					<CardValue>
-						{Math.round(averageScore)}<span>/{quiz.total_points}</span>
+						{Math.round(averageScore)}
+						<span>/{quiz.total_points}</span>
 					</CardValue>
 				</Card>
 			</SummaryCards>
@@ -270,7 +323,10 @@ export default function QuizDetailsPage() {
 				<Modal onDismiss={() => setShowDeleteModal(false)}>
 					<ModalContent>
 						<h2>Delete Quiz</h2>
-						<p>Are you sure you want to delete this quiz? This action cannot be undone.</p>
+						<p>
+							Are you sure you want to delete this quiz? This
+							action cannot be undone.
+						</p>
 						<ModalButtons>
 							<Button
 								onClick={() => setShowDeleteModal(false)}
@@ -280,7 +336,9 @@ export default function QuizDetailsPage() {
 							</Button>
 							<Button
 								onClick={handleDelete}
-								style={{ backgroundColor: "var(--color-primary)" }}
+								style={{
+									backgroundColor: "var(--color-primary)",
+								}}
 							>
 								Delete
 							</Button>

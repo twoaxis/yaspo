@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import AssignmentService from "../../../../../services/assignment.service";
 import Button from "../../../../common/input/Button";
+import { SkeletonPage } from "../../../../common/skeleton/Skeleton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import jsPDF from "jspdf";
@@ -72,7 +73,6 @@ const EmptyState = styled.div`
 	border-radius: 8px;
 `;
 
-
 export default function AssignmentSubmissions() {
 	const { id } = useParams();
 	const navigate = useNavigate();
@@ -84,12 +84,14 @@ export default function AssignmentSubmissions() {
 	useEffect(() => {
 		const fetchSubmissions = async () => {
 			try {
-				const data = await assignmentService.getAssignmentSubmissions(id);
+				const data =
+					await assignmentService.getAssignmentSubmissions(id);
 				setSubmissions(data);
 
 				// Fetch assignment details to get max_grade
-				const assignmentsData = await assignmentService.getAssignments();
-				const assignment = assignmentsData.find(a => a.id === id);
+				const assignmentsData =
+					await assignmentService.getAssignments();
+				const assignment = assignmentsData.find((a) => a.id === id);
 				if (assignment) {
 					setAssignmentMaxGrade(assignment.max_grade);
 				}
@@ -111,13 +113,16 @@ export default function AssignmentSubmissions() {
 				return;
 			}
 			await assignmentService.gradeAssignment(id, submissionId, grade);
-			setSubmissions(submissions.map(s => s.id === submissionId ? { ...s, grade } : s));
+			setSubmissions(
+				submissions.map((s) =>
+					s.id === submissionId ? { ...s, grade } : s,
+				),
+			);
 		} catch (err) {
 			console.error(err);
 			alert("Failed to update grade.");
 		}
 	};
-
 
 	const handleViewFile = async (submissionId) => {
 		try {
@@ -126,7 +131,10 @@ export default function AssignmentSubmissions() {
 				alert("Please allow popups for this site.");
 				return;
 			}
-			const url = await assignmentService.getSubmissionFile(id, submissionId);
+			const url = await assignmentService.getSubmissionFile(
+				id,
+				submissionId,
+			);
 			newWindow.location.href = url;
 		} catch (err) {
 			console.error(err);
@@ -139,10 +147,10 @@ export default function AssignmentSubmissions() {
 		const tableColumn = ["Student Name", "Submitted At"];
 		const tableRows = [];
 
-		submissions.forEach(submission => {
+		submissions.forEach((submission) => {
 			const submissionData = [
 				submission.studentName,
-				new Date(submission.submittedAt).toLocaleString()
+				new Date(submission.submittedAt).toLocaleString(),
 			];
 			tableRows.push(submissionData);
 		});
@@ -158,7 +166,12 @@ export default function AssignmentSubmissions() {
 		doc.save(`Assignment_${id}_Submissions.pdf`);
 	};
 
-	if (loading) return <Wrapper>Loading...</Wrapper>;
+	if (loading)
+		return (
+			<Wrapper>
+				<SkeletonPage lines={4} />
+			</Wrapper>
+		);
 	if (error) return <Wrapper>{error}</Wrapper>;
 
 	return (
@@ -168,8 +181,21 @@ export default function AssignmentSubmissions() {
 					&larr; Back to Assignment
 				</BackButton>
 				<Title>Submissions</Title>
-				<Button size="small" onClick={handleDownloadPDF} style={{ width: "auto", padding: "0 15px", backgroundColor: "white", color: "#666", border: "1px solid #838383" }}>
-					<FontAwesomeIcon icon={faDownload} style={{ marginRight: "8px" }} />
+				<Button
+					size="small"
+					onClick={handleDownloadPDF}
+					style={{
+						width: "auto",
+						padding: "0 15px",
+						backgroundColor: "white",
+						color: "#666",
+						border: "1px solid #838383",
+					}}
+				>
+					<FontAwesomeIcon
+						icon={faDownload}
+						style={{ marginRight: "8px" }}
+					/>
 					Download PDF
 				</Button>
 			</Header>
@@ -180,21 +206,20 @@ export default function AssignmentSubmissions() {
 				<Table>
 					<thead>
 						<tr>
-
 							<Th>Student Name</Th>
 							<Th>Submitted At</Th>
 							<Th>Grade</Th>
 							<Th>Actions</Th>
-
 						</tr>
 					</thead>
 					<tbody>
 						{submissions.map((submission) => (
 							<tr key={submission.id}>
-
 								<Td>{submission.studentName}</Td>
 								<Td>
-									{new Date(submission.submittedAt).toLocaleString()}
+									{new Date(
+										submission.submittedAt,
+									).toLocaleString()}
 								</Td>
 								<Td>
 									<input
@@ -204,26 +229,53 @@ export default function AssignmentSubmissions() {
 										defaultValue={submission.grade ?? ""}
 										onBlur={(e) => {
 											if (e.target.value !== "") {
-                                                const newGrade = parseInt(e.target.value, 10);
-                                                if (assignmentMaxGrade !== null && newGrade > assignmentMaxGrade) {
-                                                    alert(`Grade cannot be greater than ${assignmentMaxGrade}`);
-                                                    e.target.value = submission.grade ?? "";
-                                                    return;
-                                                }
-												handleGradeUpdate(submission.id, newGrade);
+												const newGrade = parseInt(
+													e.target.value,
+													10,
+												);
+												if (
+													assignmentMaxGrade !==
+														null &&
+													newGrade >
+														assignmentMaxGrade
+												) {
+													alert(
+														`Grade cannot be greater than ${assignmentMaxGrade}`,
+													);
+													e.target.value =
+														submission.grade ?? "";
+													return;
+												}
+												handleGradeUpdate(
+													submission.id,
+													newGrade,
+												);
 											}
 										}}
-										style={{ width: "60px", padding: "5px", border: "1px solid #ccc", borderRadius: "4px" }}
+										style={{
+											width: "60px",
+											padding: "5px",
+											border: "1px solid #ccc",
+											borderRadius: "4px",
+										}}
 									/>
-									{assignmentMaxGrade !== null && <span style={{ marginLeft: "5px" }}>/ {assignmentMaxGrade}</span>}
+									{assignmentMaxGrade !== null && (
+										<span style={{ marginLeft: "5px" }}>
+											/ {assignmentMaxGrade}
+										</span>
+									)}
 								</Td>
 								<Td>
-
 									<Button
 										size="small"
-										onClick={() => handleViewFile(submission.id)}
+										onClick={() =>
+											handleViewFile(submission.id)
+										}
 									>
-										<FontAwesomeIcon icon={faDownload} style={{ marginRight: "8px" }} />
+										<FontAwesomeIcon
+											icon={faDownload}
+											style={{ marginRight: "8px" }}
+										/>
 										View File
 									</Button>
 								</Td>

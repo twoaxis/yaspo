@@ -3,8 +3,9 @@ import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import AssignmentService from "../../../../../../../services/assignment.service";
 import EmptyState from "../../../../../../common/notice/EmptyState";
+import { SkeletonTable } from "../../../../../../common/skeleton/Skeleton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faClipboard, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { faClipboard } from "@fortawesome/free-solid-svg-icons";
 
 const assignmentService = new AssignmentService();
 
@@ -91,12 +92,7 @@ export default function AssignmentsPage() {
 
             <Table style={{ border: !loading && assignments.length > 0 ? "1px solid black" : "none" }}>
                 {loading && (
-                    <FontAwesomeIcon
-                        icon={faSpinner}
-                        spin
-                        size="3x"
-                        style={{ margin: "40px auto", display: "block" }}
-                    />
+                    <SkeletonTable rows={5} />
                 )}
                 {!loading && assignments.length === 0 && (
                     <EmptyState message="No assignments" icon={faClipboard} />

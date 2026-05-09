@@ -149,7 +149,8 @@ export default function CreateQuizPage() {
 	const [publish, setpublish] = useState(false);
 	const [questions, setQuestions] = useState([]);
 
-	const isDirty = quizName || startsAt || endsAt || Duration || questions.length > 0;
+	const isDirty =
+		quizName || startsAt || endsAt || Duration || questions.length > 0;
 
 	useEffect(() => {
 		const handleBeforeUnload = (e) => {
@@ -159,7 +160,8 @@ export default function CreateQuizPage() {
 			}
 		};
 		window.addEventListener("beforeunload", handleBeforeUnload);
-		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+		return () =>
+			window.removeEventListener("beforeunload", handleBeforeUnload);
 	}, [isDirty]);
 
 	const handleAddQuestion = () => {
@@ -181,11 +183,11 @@ export default function CreateQuizPage() {
 			prev.map((q) =>
 				q.id === questionId
 					? {
-						...q,
-						options: q.options.map((opt) =>
-							opt.id === optionId ? { ...opt, value } : opt,
-						),
-					}
+							...q,
+							options: q.options.map((opt) =>
+								opt.id === optionId ? { ...opt, value } : opt,
+							),
+						}
 					: q,
 			),
 		);
@@ -210,15 +212,15 @@ export default function CreateQuizPage() {
 			prev.map((question) =>
 				question.id === questionId
 					? {
-						...question,
-						options: question.options.filter(
-							(opt) => opt.id !== optionId,
-						),
-						correctOptionId:
-							question.correctOptionId === optionId
-								? null
-								: question.correctOptionId,
-					}
+							...question,
+							options: question.options.filter(
+								(opt) => opt.id !== optionId,
+							),
+							correctOptionId:
+								question.correctOptionId === optionId
+									? null
+									: question.correctOptionId,
+						}
 					: question,
 			),
 		);
@@ -289,15 +291,18 @@ export default function CreateQuizPage() {
 					title: q.text,
 					correct_answer: q.correctOptionId
 						? q.options.findIndex(
-							(opt) => opt.id === q.correctOptionId,
-						)
+								(opt) => opt.id === q.correctOptionId,
+							)
 						: null,
 					points: 1,
 					answers: q.options.map((opt) => opt.value),
 				})),
 			};
 			await quizService.createQuiz(payload);
-			trackEvent("create_quiz", { title: quizName, question_count: questions.length });
+			trackEvent("create_quiz", {
+				title: quizName,
+				question_count: questions.length,
+			});
 			setQuestions([]);
 			setDuration("");
 			setQuizName("");

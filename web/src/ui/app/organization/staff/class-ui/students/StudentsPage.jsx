@@ -4,7 +4,6 @@ import {
 	faAdd,
 	faSearch,
 	faTrashAlt,
-	faSpinner,
 	faFileImport,
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
@@ -22,6 +21,13 @@ import { faUser } from "@fortawesome/free-regular-svg-icons";
 import usePermission from "../../../../../../hooks/usePermission";
 import UserContext from "../../../../../../context/UserContext";
 import { Navigate } from "react-router-dom";
+import {
+	SkeletonCard,
+	SkeletonTable,
+	SkeletonPage,
+	SkeletonOverlay,
+	SkeletonStudents,
+} from "../../../../../common/skeleton/Skeleton.jsx";
 
 export default function StudentsPage() {
 	const { user } = useContext(UserContext);
@@ -74,18 +80,15 @@ export default function StudentsPage() {
 		}
 	};
 
-		const filteredStudents = useMemo(() => {
+	const filteredStudents = useMemo(() => {
 		if (!students) return undefined;
 		const lowercasedTerm = searchTerm.toLowerCase();
-		return students.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
+		return students.filter((s) =>
+			s.name.toLowerCase().includes(lowercasedTerm),
+		);
 	}, [students, searchTerm]);
 
-	if (pending)
-		return (
-			<LoadingWrapper>
-				<FontAwesomeIcon icon={faSpinner} spin />
-			</LoadingWrapper>
-		);
+	if (pending) return <SkeletonStudents count={4} />;
 	if (error) return <ErrorNotice />;
 
 	return (
@@ -96,10 +99,16 @@ export default function StudentsPage() {
 						<h2>Students ({students?.length || 0})</h2>
 						{hasPermission("MANAGE_STUDENTS") && (
 							<ButtonsContainer>
-								<AddButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel">
+								<AddButton
+									onClick={() => setShowBulkModal(true)}
+									title="Import CSV/Excel"
+								>
 									<FontAwesomeIcon icon={faFileImport} />
 								</AddButton>
-								<AddButton onClick={() => setShowModal(true)} title="Add Student">
+								<AddButton
+									onClick={() => setShowModal(true)}
+									title="Add Student"
+								>
 									<FontAwesomeIcon icon={faAdd} />
 								</AddButton>
 							</ButtonsContainer>
@@ -166,18 +175,24 @@ export default function StudentsPage() {
 						{hasPermission("MANAGE_STUDENTS") && (
 							<ActionButtonsGroup>
 								{user?.tenant?.type === "ORGANIZATION" && (
-								<AssignBtn
-									onClick={() => setShowAssignModal(true)}
-									disabled={!hasPermission("MANAGE_STUDENTS")}
+									<AssignBtn
+										onClick={() => setShowAssignModal(true)}
+										disabled={
+											!hasPermission("MANAGE_STUDENTS")
+										}
+									>
+										Assign Classes
+									</AssignBtn>
+								)}
+								<UpdateBtn
+									onClick={() => setShowUpdateModal(true)}
 								>
-									Assign Classes
-								</AssignBtn>
-							)}
-								<UpdateBtn onClick={() => setShowUpdateModal(true)}>
 									Update Info
 								</UpdateBtn>
 								<ResetBtn
-									onClick={() => setShowResetPasswordModal(true)}
+									onClick={() =>
+										setShowResetPasswordModal(true)
+									}
 								>
 									Reset Password
 								</ResetBtn>
@@ -193,7 +208,9 @@ export default function StudentsPage() {
 				<StudentModal onDismiss={() => setShowModal(false)} />
 			)}
 			{showBulkModal && (
-				<BulkImportStudentsModal onDismiss={() => setShowBulkModal(false)} />
+				<BulkImportStudentsModal
+					onDismiss={() => setShowBulkModal(false)}
+				/>
 			)}
 			{showUpdateModal && (
 				<UpdateStudentModal
@@ -321,7 +338,7 @@ const StudentItem = styled.div`
 
 	&:hover {
 		background-color: ${({ active }) =>
-		active ? "var(--color-primary)" : "#f5f5f5"};
+			active ? "var(--color-primary)" : "#f5f5f5"};
 		color: ${({ active }) => (active ? "var(--color-background)" : "#222")};
 	}
 	span {

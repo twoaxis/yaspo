@@ -5,7 +5,6 @@ import {
 	faEllipsisVertical,
 	faPlus,
 	faTrashAlt,
-	faSpinner,
 	faFileImport,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -24,6 +23,12 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import BulkImportGradesModal from "../../../../common/bulk-import/BulkImportGradesModal";
+import {
+	SkeletonCard,
+	SkeletonTable,
+	SkeletonPage,
+	SkeletonOverlay,
+} from "../../../../../common/skeleton/Skeleton.jsx";
 
 export const Container = styled.div`
 	height: 100vh;
@@ -148,13 +153,6 @@ const VisableButton = styled(Button)`
 	border-radius: 9px;
 	font-size: 13px;
 `;
-const FaSpinner = styled(FontAwesomeIcon)`
-	display: flex;
-	margin: 40px auto;
-	width: 50px;
-	height: 50px;
-`;
-
 export default function StudentGradesPage() {
 	const { id: sheetId } = useParams();
 	const gradeService = new GradesService();
@@ -233,7 +231,10 @@ export default function StudentGradesPage() {
 	const handleDeleteRecord = async (recordId) => {
 		try {
 			await gradeService.deleteGradeRecord(sheetId, recordId);
-			trackEvent("delete_grade_record", { sheet_id: sheetId, record_id: recordId });
+			trackEvent("delete_grade_record", {
+				sheet_id: sheetId,
+				record_id: recordId,
+			});
 			setRecords((prevRecords) =>
 				prevRecords.filter((record) => record.id !== recordId),
 			);
@@ -266,12 +267,11 @@ export default function StudentGradesPage() {
 		const tableColumn = ["Student Name", "Grade"];
 		const tableRows = [];
 
-		records.forEach(record => {
-			const studentName = students?.find(s => s.id === record.student_id)?.name || "Unknown";
-			const recordData = [
-				studentName,
-				record.grade
-			];
+		records.forEach((record) => {
+			const studentName =
+				students?.find((s) => s.id === record.student_id)?.name ||
+				"Unknown";
+			const recordData = [studentName, record.grade];
 			tableRows.push(recordData);
 		});
 
@@ -299,7 +299,16 @@ export default function StudentGradesPage() {
 						<FontAwesomeIcon icon={faTrashAlt} />
 					</DeleteButton>
 
-					<VisableButton onClick={handleDownloadPDF} style={{ width: "auto", padding: "0 15px", backgroundColor: "white", color: "#666", border: "1px solid #838383" }}>
+					<VisableButton
+						onClick={handleDownloadPDF}
+						style={{
+							width: "auto",
+							padding: "0 15px",
+							backgroundColor: "white",
+							color: "#666",
+							border: "1px solid #838383",
+						}}
+					>
 						<FontAwesomeIcon icon={faDownload} />
 						Download PDF
 					</VisableButton>
@@ -313,7 +322,10 @@ export default function StudentGradesPage() {
 							sheetId={sheetId}
 						/>
 					)}
-					<SpecifiedButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel">
+					<SpecifiedButton
+						onClick={() => setShowBulkModal(true)}
+						title="Import CSV/Excel"
+					>
 						<FontAwesomeIcon icon={faFileImport} size={18} />
 					</SpecifiedButton>
 					<SpecifiedButton
@@ -324,7 +336,7 @@ export default function StudentGradesPage() {
 					</SpecifiedButton>
 				</Content>
 			</Content>
-			{loading && <FaSpinner icon={faSpinner} />}
+			{loading && <SkeletonTable rows={6} />}
 			{showBulkModal && (
 				<BulkImportGradesModal
 					onDismiss={() => setShowBulkModal(false)}
