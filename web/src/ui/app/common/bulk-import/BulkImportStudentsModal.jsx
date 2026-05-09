@@ -1,7 +1,7 @@
 import React, { useState, useContext } from "react";
 import styled from "styled-components";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
+import xlsx from "node-xlsx";
 import Modal from "../../../common/prompts/Modal";
 import Button from "../../../common/input/Button";
 import StudentService from "../../../../services/student.service";
@@ -90,18 +90,31 @@ export default function BulkImportStudentsModal({ onDismiss }) {
 		} else if (fileExtension === "xlsx" || fileExtension === "xls") {
 			const reader = new FileReader();
 			reader.onload = (evt) => {
-				const bstr = evt.target.result;
-				const wb = XLSX.read(bstr, { type: "binary" });
-				const wsname = wb.SheetNames[0];
-				const ws = wb.Sheets[wsname];
-				const data = XLSX.utils.sheet_to_json(ws, { defval: "" });
-				if (data.length > 0) {
-					setHeaders(Object.keys(data[0]));
-					setFileData(data);
+				try {
+					const buffer = evt.target.result;
+					const workSheetsFromBuffer = xlsx.parse(buffer);
+					if (workSheetsFromBuffer.length > 0) {
+						const sheet = workSheetsFromBuffer[0];
+						const rows = sheet.data;
+						if (rows.length > 0) {
+							const headers = rows[0];
+							const data = rows.slice(1).map(row => {
+								const obj = {};
+								headers.forEach((header, i) => {
+									obj[header] = row[i] !== undefined ? row[i] : "";
+								});
+								return obj;
+							});
+							setHeaders(headers);
+							setFileData(data);
+						}
+					}
+				} catch (err) {
+					setErrorMsg("Failed to parse Excel file.");
 				}
 			};
 			reader.onerror = () => setErrorMsg("Failed to parse Excel file.");
-			reader.readAsBinaryString(file);
+			reader.readAsArrayBuffer(file);
 		} else {
 			setErrorMsg("Unsupported file type. Please upload a CSV or Excel file.");
 		}
