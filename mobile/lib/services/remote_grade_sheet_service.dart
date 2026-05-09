@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
@@ -90,7 +88,9 @@ class RemoteGradeSheetService extends GradeSheetService {
     String classId = 'single',
   ]) async {
     try {
-      var response = await authenticatedDio.get('/classes/$classId/grade-sheets/$gradeSheetId');
+      var response = await authenticatedDio.get(
+        '/classes/$classId/grade-sheets/$gradeSheetId',
+      );
       if (response.statusCode == 200) {
         return (response.data as List)
             .map((e) => GradeSheetRecord.fromJson(e))
@@ -130,11 +130,39 @@ class RemoteGradeSheetService extends GradeSheetService {
       if (e.response?.statusCode == 404) {
         throw NotGradeSheetFound();
       } else {
-        log('Status code: ${e.response?.statusCode}');
         rethrow;
       }
     }
     return GradeSheetRecord.empty();
+  }
+
+  @override
+  Future<List<String>> bulkImportRecords(
+    String gradeSheetId,
+    List<Map<String, dynamic>> recordsList, [
+    String classId = 'single',
+  ]) async {
+    try {
+      var response = await authenticatedDio.post(
+        '/classes/$classId/grade-sheets/$gradeSheetId/records/bulk',
+        data: recordsList,
+      );
+
+      if (response.statusCode == 201) {
+        return (response.data["ids"] as List)
+            .map((id) => id.toString())
+            .toList();
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw NotGradeSheetFound();
+      } else if (e.response?.statusCode == 400) {
+        rethrow;
+      } else {
+        rethrow;
+      }
+    }
+    return [];
   }
 
   @override

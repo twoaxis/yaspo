@@ -33,6 +33,12 @@ abstract class GradeSheetService {
     String classId = 'single',
   ]);
 
+  Future<List<String>> bulkImportRecords(
+    String gradeSheetId,
+    List<Map<String, dynamic>> recordsList, [
+    String classId = 'single',
+  ]);
+
   Future<void> deleteStudentRecord(
     String studentRecordId,
     String gradeSheetId, [

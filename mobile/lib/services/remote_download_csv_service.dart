@@ -21,7 +21,7 @@ class RemoteCsvDownloadService extends DownloadCsvService {
 
       var savedPath = await FlutterFileDialog.saveFile(params: params);
 
-      await GetIt.I<AnalyticsService>().trackEvent('download_excel_sheet');
+      await GetIt.I<AnalyticsService>().trackEvent('download_csv_sheet');
 
       return savedPath != null;
     } on Exception catch (_) {

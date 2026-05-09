@@ -81,6 +81,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
 
   Widget _buildContent() {
     var students = context.watch<StudentCubit>().state;
+    students.sort(
+      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+    );
 
     if (loading && students.isEmpty) {
       return ListView.separated(
@@ -126,7 +129,6 @@ class _StudentsScreenState extends State<StudentsScreen> {
       ),
       child: ListView.separated(
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
         itemCount: students.length,
         separatorBuilder: (context, index) =>
             Divider(color: Theme.of(context).colorScheme.outline, height: 2),

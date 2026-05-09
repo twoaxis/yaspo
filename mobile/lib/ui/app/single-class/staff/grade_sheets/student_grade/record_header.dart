@@ -8,6 +8,7 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/model/grade_sheets/grade_sheet.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/bulk_add_grade_records_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/student_grade/choose_student_screen.dart';
 import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -53,6 +54,24 @@ class RecordHeader extends StatelessWidget {
         const Spacer(),
         IconButton(
           icon: Icon(
+            Icons.upload_file_outlined,
+            size: 30,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BulkImportGradesScreen(
+                  gradeSheetId: gradeSheet.id,
+                  classId: classId,
+                ),
+              ),
+            );
+          },
+        ),
+        IconButton(
+          icon: Icon(
             Icons.add,
             size: 30,
             color: Theme.of(context).colorScheme.onSurface,
@@ -61,11 +80,10 @@ class RecordHeader extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) =>
-                    ChooseStudentScreen(
-                      gradeSheetId: gradeSheet.id,
-                      classId: classId,
-                    ),
+                builder: (_) => ChooseStudentScreen(
+                  gradeSheetId: gradeSheet.id,
+                  classId: classId,
+                ),
               ),
             );
           },
@@ -195,7 +213,9 @@ class RecordHeader extends StatelessWidget {
                   ];
 
                   for (var r in records) {
-                    var student = context.read<StudentCubit>().getStudentById(r.studentId);
+                    var student = context.read<StudentCubit>().getStudentById(
+                      r.studentId,
+                    );
                     rows.add([
                       if (context.mounted)
                         (student?.name ?? "Unknown").toLowerCase(),

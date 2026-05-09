@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/students/bulk_import_students_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/add_student_screen.dart';
 
 class StudentsHeader extends StatelessWidget {
@@ -28,6 +29,19 @@ class StudentsHeader extends StatelessWidget {
           ),
         ),
         const Spacer(),
+        IconButton(
+          icon: Icon(
+            Icons.upload_file_outlined,
+            size: 32,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => BulkImportStudentsScreen()),
+            );
+          },
+        ),
         IconButton(
           icon: Icon(
             Icons.add,

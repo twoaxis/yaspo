@@ -36,7 +36,9 @@ class _GradeSheetsState extends State<GradeSheets> {
     });
 
     try {
-      var sheets = await GetIt.I<GradeSheetService>().getGradeSheets(widget.classId);
+      var sheets = await GetIt.I<GradeSheetService>().getGradeSheets(
+        widget.classId,
+      );
       await GetIt.I<AnalyticsService>().trackEvent(
         'fetch_grade_sheets',
         parameters: {'type': 'staff', 'status': 'success'},

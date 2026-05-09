@@ -57,6 +57,43 @@ class RemoteStudentService extends StudentService {
   }
 
   @override
+  Future<List<String>> bulkImportStudents(
+    List<Map<String, dynamic>> studentsList,
+    bool autoGeneratePasswords,
+    bool? sendInstructions,
+  ) async {
+    List<Map<String, dynamic>> dataList = [];
+    for (Map<String, dynamic> student in studentsList) {
+      Map<String, dynamic> data = {
+        'name': student['name'],
+        'email': student['email'],
+        'autogenerate_password': autoGeneratePasswords,
+      };
+      if (!autoGeneratePasswords) {
+        data['password'] = student['password'];
+        data['send_instructions'] = sendInstructions;
+      }
+      dataList.add(data);
+    }
+    try {
+      var response = await authenticatedDio.post(
+        '/students/bulk',
+        data: dataList,
+      );
+      if (response.statusCode == 200) {
+        return List<String>.from(response.data['student_ids']);
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw EmailAlreadyExist();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return [];
+  }
+
+  @override
   Future<void> deleteStudent(String id) async {
     var response = await authenticatedDio.delete('/students/$id');
 

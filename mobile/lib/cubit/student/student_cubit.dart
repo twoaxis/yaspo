@@ -13,6 +13,10 @@ class StudentCubit extends Cubit<List<Student>> {
     emit([...state, newStudent]);
   }
 
+  void bulkImportStudents(List<Student> newStudents) {
+    emit([...state, ...newStudents]);
+  }
+
   void deleteStudent(String id) {
     emit(state.where((student) => student.id != id).toList());
   }

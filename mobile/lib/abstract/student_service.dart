@@ -12,6 +12,12 @@ abstract class StudentService {
     bool? sendInstructions,
   );
 
+  Future<List<String>> bulkImportStudents(
+    List<Map<String, dynamic>> studentsList,
+    bool autoGeneratePasswords,
+    bool? sendInstructions,
+  );
+
   Future<void> deleteStudent(String id);
 
   Future<void> updateStudentInfo(String id, String name, String email);
