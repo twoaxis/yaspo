@@ -31,7 +31,7 @@ export default function ConfirmModal({
 	return (
 		<Overlay onClick={onClose}>
 			<Card onClick={(e) => e.stopPropagation()}>
-				<CloseWrapper onClick={onClose}>
+				<CloseWrapper role="button" aria-label="Close modal" onClick={onClose}>
 					<FontAwesomeIcon icon={faTimes} />
 				</CloseWrapper>
 
