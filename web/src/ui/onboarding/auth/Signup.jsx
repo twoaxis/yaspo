@@ -130,7 +130,7 @@ export default function Signup() {
 	return (
 		<Container>
 			<LeftSection>
-				{error && <ErrorNotice para={error}></ErrorNotice>}
+				{error && <ErrorNotice>{error}</ErrorNotice>}
 				<Logo src="/logo-word.svg" />
 
 				<Form onSubmit={handleSubmit}>
