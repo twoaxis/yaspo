@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
 import { useContext, useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import AnnouncementService from "../../../../../../services/announcement.service";
 import UserContext from "../../../../../../context/UserContext";
 import { trackEvent } from "../../../../../../lib/analytics";
@@ -45,6 +46,7 @@ const SendButton = styled(Button)`
 `;
 
 export default function AnnouncementCreateModal({ addAnnouncement }) {
+	const { classId } = useParams();
 	const announcementService = new AnnouncementService();
 	const { user } = useContext(UserContext);
 
@@ -65,7 +67,7 @@ export default function AnnouncementCreateModal({ addAnnouncement }) {
 
 		try {
 			const created =
-				await announcementService.createAnnouncement(content);
+				await announcementService.createAnnouncement(content, classId);
 
 			addAnnouncement({
 				id: created.id,

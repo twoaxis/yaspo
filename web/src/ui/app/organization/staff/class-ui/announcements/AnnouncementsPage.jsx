@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import AnnouncementCard from "./AnnouncementCard";
+import { useParams } from "react-router-dom";
 import AnnouncementService from "../../../../../../services/announcement.service";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faBullhorn } from "@fortawesome/free-solid-svg-icons";
@@ -49,6 +50,9 @@ const AddButton = styled("button")`
 	display: grid;
 	place-items: center;
 	cursor: pointer;
+	&:hover {
+		background: #821616;
+	}
 `;
 
 const PostsSection = styled("div")`
@@ -65,6 +69,7 @@ const InvisibleTrigger = styled("div")`
 `;
 
 export default function AnnouncementsPage() {
+	const { classId } = useParams();
 	const announcementService = new AnnouncementService();
 
 	const [pending, setPending] = useState(true);
@@ -77,14 +82,14 @@ export default function AnnouncementsPage() {
 	useEffect(() => {
 		(async () => {
 			try {
-				setAnnouncements(await announcementService.getAnnouncements());
+				setAnnouncements(await announcementService.getAnnouncements(classId));
 			} catch {
 				setError(true);
 			} finally {
 				setPending(false);
 			}
 		})();
-	}, []);
+	}, [classId]);
 
 	const addAnnouncement = (announcement) => {
 		setAnnouncements((prev) => [announcement, ...prev]);

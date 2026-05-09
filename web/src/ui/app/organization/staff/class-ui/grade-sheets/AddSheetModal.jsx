@@ -4,6 +4,7 @@ import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
 import GradesService from "../../../../../../services/grades.service";
 import { trackEvent } from "../../../../../../lib/analytics";
+import { useParams } from "react-router-dom";
 
 const Title = styled.p`
 	margin-bottom: 10px;
@@ -22,6 +23,7 @@ const AddInput = styled.input`
 	margin-top: 10px;
 `;
 export default function AddSheetModal({ onDismiss, onAddSheet }) {
+	const { classId } = useParams();
 	const gradeService = new GradesService();
 	const [sheetName, setSheetName] = useState({ name: "" });
 
@@ -32,8 +34,8 @@ export default function AddSheetModal({ onDismiss, onAddSheet }) {
 		try {
 			await gradeService.addGrade({
 				name: sheetName.name,
-			});
-			const updatedSheets = await gradeService.GetGradeSheets();
+			}, classId);
+			const updatedSheets = await gradeService.GetGradeSheets(classId);
 			trackEvent("create_grade_sheet", { name: sheetName.name });
 			onAddSheet(updatedSheets);
 			onDismiss();

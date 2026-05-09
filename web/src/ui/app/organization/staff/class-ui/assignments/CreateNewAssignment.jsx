@@ -109,7 +109,7 @@ export default function CreateNewAssignment({
 }) {
 	const [openDate, setOpenDate] = useState(false);
 	const navigate = useNavigate();
-	const { id } = useParams();
+	const { id, classId } = useParams();
 	const { assignments, loadAssignments } = useOutletContext();
 	const assignment = assignments.find((a) => a.id === id);
 
@@ -160,12 +160,12 @@ export default function CreateNewAssignment({
 
 			if (mode === "create") {
 				const created =
-					await assignmentService.createAssignment(payload);
+					await assignmentService.createAssignment(payload, classId);
 				trackEvent("create_assignment", { title });
 				await loadAssignments();
 				navigate(`../${created.id}/finish`, { replace: true });
 			} else {
-				await assignmentService.updateAssignment(id, payload);
+				await assignmentService.updateAssignment(id, payload, classId);
 				trackEvent("update_assignment", { title });
 				await loadAssignments();
 				navigate("/staff/assignments");
@@ -281,7 +281,6 @@ export default function CreateNewAssignment({
 					<span>Visible to Students</span>
 				</Checkbox>
 			</Form>
-
 			<Actions>
 				<button
 					className="cancel"

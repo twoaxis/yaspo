@@ -71,7 +71,7 @@ const EditButton = styled(Button)`
 `;
 
 export default function AssignmentDetails() {
-	const { id } = useParams();
+	const { id, classId } = useParams();
 	const navigate = useNavigate();
 	const { assignments, loadAssignments, pendingDelete, setPendingDelete } =
 		useOutletContext();
@@ -94,7 +94,7 @@ export default function AssignmentDetails() {
 		if (pendingDelete) return;
 		setPendingDelete(true);
 		try {
-			await assignmentService.deleteAssignment(id);
+			await assignmentService.deleteAssignment(id, classId);
 			trackEvent("delete_assignment", { assignment_id: id });
 			await loadAssignments();
 			navigate("/staff/assignments");

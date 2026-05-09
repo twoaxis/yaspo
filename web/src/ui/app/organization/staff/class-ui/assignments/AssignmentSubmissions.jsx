@@ -74,7 +74,7 @@ const EmptyState = styled.div`
 `;
 
 export default function AssignmentSubmissions() {
-	const { id } = useParams();
+	const { id, classId } = useParams();
 	const navigate = useNavigate();
 	const [submissions, setSubmissions] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -85,12 +85,12 @@ export default function AssignmentSubmissions() {
 		const fetchSubmissions = async () => {
 			try {
 				const data =
-					await assignmentService.getAssignmentSubmissions(id);
+					await assignmentService.getAssignmentSubmissions(id, classId);
 				setSubmissions(data);
 
 				// Fetch assignment details to get max_grade
 				const assignmentsData =
-					await assignmentService.getAssignments();
+					await assignmentService.getAssignments(classId);
 				const assignment = assignmentsData.find((a) => a.id === id);
 				if (assignment) {
 					setAssignmentMaxGrade(assignment.max_grade);
@@ -104,7 +104,7 @@ export default function AssignmentSubmissions() {
 		};
 
 		fetchSubmissions();
-	}, [id]);
+	}, [id, classId]);
 
 	const handleGradeUpdate = async (submissionId, grade) => {
 		try {
@@ -112,7 +112,7 @@ export default function AssignmentSubmissions() {
 				alert(`Grade cannot be greater than ${assignmentMaxGrade}`);
 				return;
 			}
-			await assignmentService.gradeAssignment(id, submissionId, grade);
+			await assignmentService.gradeAssignment(id, submissionId, grade, classId);
 			setSubmissions(
 				submissions.map((s) =>
 					s.id === submissionId ? { ...s, grade } : s,
@@ -134,6 +134,7 @@ export default function AssignmentSubmissions() {
 			const url = await assignmentService.getSubmissionFile(
 				id,
 				submissionId,
+				classId
 			);
 			newWindow.location.href = url;
 		} catch (err) {

@@ -3,7 +3,7 @@ import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
 import { faPlus, faTable } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import GradesService from "../../../../../../services/grades.service";
 import { useEffect, useState } from "react";
 import AddSheetModal from "./AddSheetModal";
@@ -59,6 +59,7 @@ const SpecifiedButton = styled("button")`
 `;
 export default function GradeSheets() {
 	const navigate = useNavigate();
+	const { classId } = useParams();
 	const [sheets, setSheets] = useState([]);
 	const [openAddSheetModal, setOpenAddSheetModal] = useState(false);
 	const [loading, setloading] = useState(true);
@@ -67,14 +68,14 @@ export default function GradeSheets() {
 	useEffect(() => {
 		(async () => {
 			try {
-				const data = await gradeService.GetGradeSheets();
+				const data = await gradeService.GetGradeSheets(classId);
 				setSheets(data);
 				setloading(false);
 			} catch (error) {
 				console.error("Failed to fetch grade sheets:", error);
 			}
 		})();
-	}, []);
+	}, [classId]);
 
 	return (
 		<>

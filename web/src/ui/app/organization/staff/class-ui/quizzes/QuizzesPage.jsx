@@ -3,7 +3,7 @@ import { faFile, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import { useEffect, useState } from "react";
 import { SkeletonList } from "../../../../../common/skeleton/Skeleton.jsx";
@@ -51,6 +51,7 @@ const SpecifiedButton = styled(Button)`
 `;
 export default function Quizzes() {
 	const navigate = useNavigate();
+	const { classId } = useParams();
 	const [quizzes, setQuizzes] = useState([]);
 	const [loading, setloading] = useState(true);
 	const quizzesService = new QuizzesService();
@@ -58,14 +59,14 @@ export default function Quizzes() {
 	useEffect(() => {
 		(async () => {
 			try {
-				const data = await quizzesService.getQuizzes();
+				const data = await quizzesService.getQuizzes(classId);
 				setQuizzes(data);
 				setloading(false);
 			} catch (error) {
 				console.error("Failed to fetch quizzes:", error);
 			}
 		})();
-	}, []);
+	}, [classId]);
 	return (
 		<>
 			<Container>
