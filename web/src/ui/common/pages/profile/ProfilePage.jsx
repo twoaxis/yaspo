@@ -158,10 +158,10 @@ export default function ProfilePage() {
 									value={newName}
 									onChange={(e) => setNewName(e.target.value)}
 								/>
-								<EditButton onClick={handleSave}>
+								<EditButton aria-label="Save name" onClick={handleSave}>
 									<FontAwesomeIcon icon={faCheck} />
 								</EditButton>
-								<EditButton onClick={() => {
+								<EditButton aria-label="Cancel editing" onClick={() => {
 									setIsEditing(false);
 									setNewName(user.name);
 								}}>
@@ -172,7 +172,7 @@ export default function ProfilePage() {
 							<>
 								<Name>{user.name}</Name>
 								{hasPermission("MANAGE_SELF_PROFILE") && (
-									<EditButton onClick={() => {
+									<EditButton aria-label="Edit name" onClick={() => {
 										setNewName(user.name);
 										setIsEditing(true);
 									}}>
