@@ -3,7 +3,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
 	faSearch,
-	faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+	faTrashAlt
+} from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StaffService from "../../../../../../services/staff.service";
 import { trackEvent } from "../../../../../../lib/analytics";
@@ -76,7 +77,7 @@ export default function StaffPage() {
 		}
 	};
 
-		const filteredStaff = useMemo(() => {
+	const filteredStaff = useMemo(() => {
 		if (!staff) return undefined;
 		const lowercasedTerm = searchTerm.toLowerCase();
 		return staff.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
@@ -85,10 +86,10 @@ export default function StaffPage() {
 	if (pending)
 		return (
 			<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "15px" }}>
-			{Array.from({ length: 4 }).map((_, index) => (
-				<SkeletonCard key={index} height="110px" />
-			))}
-		</div>
+				{Array.from({ length: 4 }).map((_, index) => (
+					<SkeletonCard key={index} height="110px" />
+				))}
+			</div>
 		);
 	if (error) return <ErrorNotice />;
 
@@ -176,7 +177,7 @@ export default function StaffPage() {
 							{user?.tenant?.type === "ORGANIZATION" && (
 								<AssignBtn
 									onClick={() => setShowAssignModal(true)}
-									disabled={isSelf || !hasPermission("MANAGE_STAFF") || !selectedStaff?.permissions?.includes("EDUCATOR")}
+									disabled={!hasPermission("MANAGE_STAFF") || !selectedStaff?.permissions?.includes("EDUCATOR")}
 								>
 									Assign Classes
 								</AssignBtn>
@@ -344,7 +345,7 @@ const StaffItem = styled.div`
 
 	&:hover {
 		background-color: ${({ active }) =>
-			active ? "var(--color-primary)" : "#f5f5f5"};
+		active ? "var(--color-primary)" : "#f5f5f5"};
 		color: ${({ active }) => (active ? "var(--color-background)" : "#222")};
 	}
 	span {
