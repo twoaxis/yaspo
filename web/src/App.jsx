@@ -24,6 +24,7 @@ import OrgAssignmentDetails from "./ui/app/organization/staff/class-ui/assignmen
 import FinishAssignment from "./ui/app/single-class/staff/assignments/FinishAssignment";
 import OrgFinishAssignment from "./ui/app/organization/staff/class-ui/assignments/FinishAssignment";
 import StudentsPage from "./ui/app/single-class/staff/students/StudentsPage";
+import OrgStudentsPage from "./ui/app/organization/staff/class-ui/students/StudentsPage";
 import Settings from "./ui/app/single-class/staff/settings/SettingsPage";
 import OrgSettings from "./ui/app/organization/staff/class-ui/settings/SettingsPage";
 import NotFoundPage from "./ui/common/pages/notfound/NotFoundPage";
@@ -47,6 +48,7 @@ import AnnouncementStudent from "./ui/app/single-class/student/common/announceme
 import OrgAnnouncementStudent from "./ui/app/organization/student/class-ui/common/announcements/AnnouncementsPage";
 import StudentLayout from "./ui/app/single-class/student/common/layout/StudentLayout";
 import StaffPage from "./ui/app/single-class/staff/staff/StaffPage";
+import OrgStaffPage from "./ui/app/organization/staff/class-ui/staff/StaffPage";
 import StudentGradesPage from "./ui/app/single-class/staff/grade-sheets/StudentGradesPage";
 import OrgStudentGradesPage from "./ui/app/organization/staff/class-ui/grade-sheets/StudentGradesPage";
 import ProfilePage from "./ui/common/pages/profile/ProfilePage";
@@ -155,15 +157,15 @@ export default function App() {
 						},
 						{
 							path: "students",
-							element: <StudentsPage />,
+							element: <OrgStudentsPage />,
 						},
 						{
 							path: "staff",
-							element: <StaffPage />,
+							element: <OrgStaffPage />,
 						},
 						{
 							path: "settings",
-							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
+							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><OrgSettings /></RequirePermission>,
 						},
 						{
 							path: "profile",
