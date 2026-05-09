@@ -1,3 +1,5 @@
+import 'dart:developer';
+import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
@@ -39,10 +41,10 @@ class RemoteGradeSheetService extends GradeSheetService {
 
   @override
   Future<GradeSheet> addGradeSheet(
-    String name,
-    bool visible, [
-    String classId = 'single',
-  ]) async {
+      String name,
+      bool visible, [
+        String classId = 'single',
+      ]) async {
     String cacheKey = '${_cacheKey}_$classId';
     var data = {"name": name, "visible": visible};
 
@@ -99,9 +101,9 @@ class RemoteGradeSheetService extends GradeSheetService {
 
   @override
   Future<void> deleteGradeSheet(
-    String gradeSheetId, [
-    String classId = 'single',
-  ]) async {
+      String gradeSheetId, [
+        String classId = 'single',
+      ]) async {
     String cacheKey = '${_cacheKey}_$classId';
 
     if (!await _connectivity.hasInternet()) {
@@ -151,10 +153,10 @@ class RemoteGradeSheetService extends GradeSheetService {
 
   @override
   Future<void> updateGradeSheetVisibility(
-    String gradeSheetId,
-    bool visible, [
-    String classId = 'single',
-  ]) async {
+      String gradeSheetId,
+      bool visible, [
+        String classId = 'single',
+      ]) async {
     String cacheKey = '${_cacheKey}_$classId';
 
     if (!await _connectivity.hasInternet()) {
@@ -216,9 +218,9 @@ class RemoteGradeSheetService extends GradeSheetService {
 
   @override
   Future<List<GradeSheetRecord>> getRecords(
-    String gradeSheetId, [
-    String classId = 'single',
-  ]) async {
+      String gradeSheetId, [
+        String classId = 'single',
+      ]) async {
     String recordsCacheKey = '${_cacheKey}_${classId}_${gradeSheetId}_records';
     try {
       var response = await authenticatedDio.get(
@@ -246,11 +248,11 @@ class RemoteGradeSheetService extends GradeSheetService {
 
   @override
   Future<GradeSheetRecord> addStudentRecord(
-    String studentId,
-    String gradeSheetId,
-    String grade, [
-    String classId = 'single',
-  ]) async {
+      String studentId,
+      String gradeSheetId,
+      String grade, [
+        String classId = 'single',
+      ]) async {
     var data = {"student_id": studentId, "grade": grade};
     try {
       var response = await authenticatedDio.put(
@@ -277,6 +279,7 @@ class RemoteGradeSheetService extends GradeSheetService {
       if (e.response?.statusCode == 404) {
         throw NotGradeSheetFound();
       } else {
+        log('Status code: ${e.response?.statusCode}');
         rethrow;
       }
     }
@@ -284,40 +287,11 @@ class RemoteGradeSheetService extends GradeSheetService {
   }
 
   @override
-  Future<List<String>> bulkImportRecords(
-    String gradeSheetId,
-    List<Map<String, dynamic>> recordsList, [
-    String classId = 'single',
-  ]) async {
-    try {
-      var response = await authenticatedDio.post(
-        '/classes/$classId/grade-sheets/$gradeSheetId/records/bulk',
-        data: recordsList,
-      );
-
-      if (response.statusCode == 201) {
-        return (response.data["ids"] as List)
-            .map((id) => id.toString())
-            .toList();
-      }
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 404) {
-        throw NotGradeSheetFound();
-      } else if (e.response?.statusCode == 400) {
-        rethrow;
-      } else {
-        rethrow;
-      }
-    }
-    return [];
-  }
-
-  @override
   Future<void> deleteStudentRecord(
-    String gradeSheetId,
-    String studentRecordId, [
-    String classId = 'single',
-  ]) async {
+      String gradeSheetId,
+      String studentRecordId, [
+        String classId = 'single',
+      ]) async {
     String recordsCacheKey = '${_cacheKey}_${classId}_${gradeSheetId}_records';
     try {
       var response = await authenticatedDio.delete(
@@ -343,11 +317,11 @@ class RemoteGradeSheetService extends GradeSheetService {
 
   @override
   Future<void> updateStudentRecord(
-    String studentRecordId,
-    String gradeSheetId,
-    String grade, [
-    String classId = 'single',
-  ]) async {
+      String studentRecordId,
+      String gradeSheetId,
+      String grade, [
+        String classId = 'single',
+      ]) async {
     String recordsCacheKey = '${_cacheKey}_${classId}_${gradeSheetId}_records';
     try {
       var response = await authenticatedDio.patch(
@@ -375,5 +349,34 @@ class RemoteGradeSheetService extends GradeSheetService {
         rethrow;
       }
     }
+  }
+
+  @override
+  Future<List<String>> bulkImportRecords(
+      String gradeSheetId,
+      List<Map<String, dynamic>> recordsList, [
+        String classId = 'single',
+      ]) async {
+    try {
+      var response = await authenticatedDio.post(
+        '/classes/$classId/grade-sheets/$gradeSheetId/records/bulk',
+        data: recordsList,
+      );
+
+      if (response.statusCode == 201) {
+        return (response.data["ids"] as List)
+            .map((id) => id.toString())
+            .toList();
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw NotGradeSheetFound();
+      } else if (e.response?.statusCode == 400) {
+        rethrow;
+      } else {
+        rethrow;
+      }
+    }
+    return [];
   }
 }

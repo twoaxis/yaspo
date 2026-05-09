@@ -83,9 +83,7 @@ void main() async {
   GetIt.I.registerSingleton<UserService>(RemoteUserService());
   GetIt.I.registerSingleton<QuizService>(RemoteQuizService());
   GetIt.I.registerSingleton<AnalyticsService>(RemoteAnalyticsService());
-  GetIt.I.registerSingleton<CredentialManagerService>(
-    LocalCredentialManagerService(),
-  );
+  GetIt.I.registerSingleton<CredentialManagerService>(LocalCredentialManagerService());
   GetIt.I.registerSingleton<ClassService>(RemoteClassService());
   GetIt.I.registerSingleton<OfflineSyncService>(RemoteOfflineSyncService());
 
@@ -130,37 +128,39 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> refreshUserToken() async {
-    var refreshToken = await GetIt.I<TokenStorageService>().getRefreshToken();
-    if (refreshToken == null) {
-      setState(() {
-        isLoading = false;
-      });
+    var tokenStorage = GetIt.I<TokenStorageService>();
+    var authService = GetIt.I<AuthService>();
 
+    var refreshToken = await tokenStorage.getRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
       return;
     }
 
     try {
-      var response = await GetIt.I<AuthService>().refresh(refreshToken);
+      var response = await authService.refresh(refreshToken);
 
-      await GetIt.I<TokenStorageService>().setTokens(
-        response.accessToken,
-        response.refreshToken,
-      );
+      if (response.accessToken.isNotEmpty) {
+        String newRefreshToken = response.refreshToken.isNotEmpty ? response.refreshToken : refreshToken;
 
-      if (mounted) {
-        context.read<UserCubit>().setUserModel(
-          TokenUtil.decodeToken(response.accessToken),
-        );
+        await tokenStorage.setTokens(response.accessToken, newRefreshToken);
+
+        var newUser = TokenUtil.decodeToken(response.accessToken);
+        if (mounted) {
+          context.read<UserCubit>().setUserModel(newUser);
+        }
       }
-    } on InvalidCredentialException {
-      await GetIt.I<TokenStorageService>().clearTokens();
-
-      if (mounted) context.read<UserCubit>().setUserModel(null);
-    } catch (_) {
+    }  catch (_) {
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
