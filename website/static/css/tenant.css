@@ -21,7 +21,7 @@ header div#start div#screenshot img{
     margin-left: 100px;
 }
 div#small-tool{
-    margin-top: -200px;
+    margin-top: -150px;
 }
 div#small-tool div:nth-of-type(1){
 	background: linear-gradient(to bottom, #a72222, rgb(94, 25, 25));
@@ -76,5 +76,8 @@ div#organization div:nth-of-type(1) p{
 div#organization div:nth-of-type(2){
     margin-top: 100px;
     margin-left: 100px;
+}
+img.in-transition:nth-of-type(1) {
+	margin-top: 50px;
 }
 
