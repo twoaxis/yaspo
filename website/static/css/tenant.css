@@ -1,0 +1,80 @@
+@import url("master.css");
+header div#intro {
+	text-align: center;
+	margin-top: 120px;
+}
+header div#start{
+    display: flex;
+    margin-left: 100px;
+    margin-top:150px ;
+    justify-content: center;
+}
+header div#start div#text {
+    width: 416px;
+}
+header div#start div#text .nav-button{
+    margin-top: 10px;
+}
+header div#start div#screenshot img{
+    width: 900px;
+    margin-top: -90px;
+    margin-left: 100px;
+}
+div#small-tool{
+    margin-top: -200px;
+}
+div#small-tool div:nth-of-type(1){
+	background: linear-gradient(to bottom, #a72222, rgb(94, 25, 25));
+	color: white;
+    height: 400px;
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+div#small-tool h1{
+    font-size: 64px;
+}
+div#small-tool p{
+    font-size: 24px;
+    width: 1000px;
+    text-align: center;
+}
+div#class{
+    display: flex;
+    justify-content: center;
+}
+div#class div:nth-of-type(1){
+    margin-top: 200px;
+}
+div#class div:nth-of-type(1) h1{
+    font-size: 40px;
+}
+div#class div:nth-of-type(1) p{
+    font-size: 20px;
+    width: 600px;
+}
+div#class div:nth-of-type(2){
+    margin-top: 100px;
+    margin-left: 100px;
+}
+div#organization{
+    display: flex;
+    justify-content: center;
+    margin-bottom: 150px;
+}
+div#organization div:nth-of-type(1){
+    margin-top: 200px;
+}
+div#organization div:nth-of-type(1) h1{
+    font-size: 40px;
+}
+div#organization div:nth-of-type(1) p{
+    font-size: 20px;
+    width: 600px;
+}
+div#organization div:nth-of-type(2){
+    margin-top: 100px;
+    margin-left: 100px;
+}
+
