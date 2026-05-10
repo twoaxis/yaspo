@@ -184,7 +184,7 @@ export default function BillingTab() {
 		try {
 			const data = await tenantService.getBillingInfo();
 			setBilling(data);
-			setSelectedPlan(data.plan);
+			setSelectedPlan(data?.plan || "");
 		} catch (err) {
 			setError("Failed to load billing information.");
 		} finally {
@@ -243,8 +243,9 @@ export default function BillingTab() {
 	};
 
 	if (loading) return <p>Loading billing info...</p>;
+	if (!billing) return error ? <ErrorNotice style={{marginBottom: '20px', width: '100%'}}>{error}</ErrorNotice> : null;
 
-	const availablePlans = user.tenant.type === "ORGANIZATION" ? ORGANIZATION_PLANS : SINGLE_CLASS_PLANS;
+	const availablePlans = user?.tenant?.type === "ORGANIZATION" ? ORGANIZATION_PLANS : SINGLE_CLASS_PLANS;
 
 	return (
 		<>
@@ -309,7 +310,7 @@ export default function BillingTab() {
 				<Modal onDismiss={() => setShowPlanModal(false)} width={600}>
 					<SectionTitle>Change Subscription Plan</SectionTitle>
 					<p style={{fontSize: '14px', color: '#666', marginBottom: '15px'}}>
-						Select a new plan for your {user.tenant.type === 'ORGANIZATION' ? 'organization' : 'class'}.
+						Select a new plan for your {user?.tenant?.type === 'ORGANIZATION' ? 'organization' : 'class'}.
 					</p>
 					<PlanGrid>
 						{availablePlans.map(p => (
@@ -384,7 +385,7 @@ export default function BillingTab() {
 				<Modal onDismiss={() => setShowCancelModal(false)} width={450}>
 					<SectionTitle style={{color: '#a72222'}}><FontAwesomeIcon icon={faExclamationTriangle} /> Cancel Subscription</SectionTitle>
 					<p style={{fontSize: '15px', lineHeight: '1.5', margin: '15px 0'}}>
-						Are you sure you want to cancel your subscription? Your {user.tenant.type === 'ORGANIZATION' ? 'organization' : 'class'} will remain active until <strong>{new Date(billing.nextBillingDate).toLocaleDateString()}</strong>.
+						Are you sure you want to cancel your subscription? Your {user?.tenant?.type === 'ORGANIZATION' ? 'organization' : 'class'} will remain active until <strong>{new Date(billing.nextBillingDate).toLocaleDateString()}</strong>.
 					</p>
 					<div style={{marginTop: '25px', display: 'flex', justifyContent: 'flex-end', gap: '10px'}}>
 						<Button style={{background: '#ccc', color: '#000'}} onClick={() => setShowCancelModal(false)}>Keep Subscription</Button>
