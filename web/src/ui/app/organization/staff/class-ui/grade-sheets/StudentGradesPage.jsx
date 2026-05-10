@@ -154,7 +154,7 @@ const VisableButton = styled(Button)`
 	font-size: 13px;
 `;
 export default function StudentGradesPage() {
-	const { id: sheetId } = useParams();
+	const { studentId: sheetId, classId } = useParams();
 	const gradeService = new GradesService();
 	const studentservice = new StudentService();
 	const [records, setRecords] = useState([]);
@@ -196,10 +196,10 @@ export default function StudentGradesPage() {
 	useEffect(() => {
 		(async () => {
 			try {
-				const response = await gradeService.getGradeRecord(sheetId);
+				const response = await gradeService.getGradeRecord(sheetId, classId);
 				setRecords(response);
 				setloading(false);
-				const sheetData = await gradeService.GetGradeSheets();
+				const sheetData = await gradeService.GetGradeSheets(classId);
 				const currentSheet = sheetData.find(
 					(sheet) => sheet.id === sheetId,
 				);
@@ -219,7 +219,7 @@ export default function StudentGradesPage() {
 	}, [sheetId]);
 	const handledeleteGrade = async (sheetId) => {
 		try {
-			await gradeService.deleteGrade(sheetId);
+		await gradeService.deleteGrade(sheetId, classId);
 			navigate(-1);
 		} catch (error) {
 			console.error(
@@ -230,7 +230,7 @@ export default function StudentGradesPage() {
 	};
 	const handleDeleteRecord = async (recordId) => {
 		try {
-			await gradeService.deleteGradeRecord(sheetId, recordId);
+			await gradeService.deleteGradeRecord(sheetId, recordId, classId);
 			trackEvent("delete_grade_record", {
 				sheet_id: sheetId,
 				record_id: recordId,
@@ -248,7 +248,7 @@ export default function StudentGradesPage() {
 	const handleDeleteSheet = async () => {
 		try {
 			setPendingDelete(true);
-			await gradeService.deleteGrade(sheetId);
+			await gradeService.deleteGrade(sheetId, classId);
 			trackEvent("delete_grade_sheet", { sheet_id: sheetId });
 			setShowAlert(false);
 			navigate(-1);

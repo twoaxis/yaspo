@@ -1,15 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import AssignmentService from "../../../../../../services/assignment.service";
+import GradesService from "../../../../../../services/grades.service";
+import StudentService from "../../../../../../services/student.service";
+import StudentContext from "../../../../../../context/StudentContext";
 import Button from "../../../../../common/input/Button";
 import { SkeletonPage } from "../../../../../common/skeleton/Skeleton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import { faDownload, faTableList } from "@fortawesome/free-solid-svg-icons";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 const assignmentService = new AssignmentService();
+const gradesService = new GradesService();
+const studentService = new StudentService();
 
 const Wrapper = styled.div`
 	padding: 40px 60px;
@@ -73,13 +78,44 @@ const EmptyState = styled.div`
 	border-radius: 8px;
 `;
 
+const ExportButton = styled(Button)`
+	width: auto;
+	padding: 0 15px;
+	background-color: white;
+	color: #333;
+	border: 1px solid #838383;
+	display: flex;
+	align-items: center;
+	margin-left: 8px;
+
+	&:hover {
+		background-color: #f5f5f5;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+`;
+
+const ExportFeedback = styled.p`
+	font-size: 13px;
+	color: ${({ success }) => (success ? "#2e7d32" : "#d32f2f")};
+	margin: 0 0 0 8px;
+	white-space: nowrap;
+`;
+
 export default function AssignmentSubmissions() {
 	const { id, classId } = useParams();
 	const navigate = useNavigate();
+	const { students, setStudents } = useContext(StudentContext);
 	const [submissions, setSubmissions] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 	const [assignmentMaxGrade, setAssignmentMaxGrade] = useState(null);
+	const [assignmentTitle, setAssignmentTitle] = useState("");
+	const [exporting, setExporting] = useState(false);
+	const [exportFeedback, setExportFeedback] = useState(null);
 
 	useEffect(() => {
 		const fetchSubmissions = async () => {
@@ -88,12 +124,12 @@ export default function AssignmentSubmissions() {
 					await assignmentService.getAssignmentSubmissions(id, classId);
 				setSubmissions(data);
 
-				// Fetch assignment details to get max_grade
 				const assignmentsData =
 					await assignmentService.getAssignments(classId);
 				const assignment = assignmentsData.find((a) => a.id === id);
 				if (assignment) {
 					setAssignmentMaxGrade(assignment.max_grade);
+					setAssignmentTitle(assignment.title || "");
 				}
 			} catch (err) {
 				console.error(err);
@@ -143,6 +179,90 @@ export default function AssignmentSubmissions() {
 		}
 	};
 
+	const handleExportToGradeSheet = async () => {
+		const gradedSubmissions = submissions.filter(
+			(s) => s.grade !== null && s.grade !== undefined && s.grade !== "",
+		);
+
+		if (gradedSubmissions.length === 0) {
+			setExportFeedback({
+				message: "No graded submissions to export.",
+				success: false,
+			});
+			return;
+		}
+
+		setExporting(true);
+		setExportFeedback(null);
+
+		try {
+			let studentList = students;
+			if (!studentList || studentList.length === 0) {
+				studentList = await studentService.getStudents();
+				setStudents(studentList);
+			}
+
+			const unmatched = [];
+			const records = gradedSubmissions.reduce((acc, s) => {
+				const match = studentList.find(
+					(st) => st.name.toLowerCase() === (s.studentName || "").toLowerCase(),
+				);
+				if (match) {
+					acc.push({ student_id: match.id, grade: String(s.grade) });
+				} else {
+					unmatched.push(s.studentName || "Unknown");
+				}
+				return acc;
+			}, []);
+
+			if (records.length === 0) {
+				setExportFeedback({
+					message: "No student names could be matched. Export cancelled.",
+					success: false,
+				});
+				return;
+			}
+
+			const sheetName = assignmentTitle || `Assignment ${id}`;
+
+			const existingSheets = await gradesService.GetGradeSheets(classId);
+			const alreadyExported = existingSheets.some((s) => s.name === sheetName);
+
+			if (alreadyExported) {
+				setExportFeedback({
+					message: `A grade sheet named "${sheetName}" already exists.`,
+					success: false,
+				});
+				return;
+			}
+
+			await gradesService.addGrade({ name: sheetName }, classId);
+
+			const sheets = await gradesService.GetGradeSheets(classId);
+			const newSheet = sheets
+				.filter((s) => s.name === sheetName)
+				.sort((a, b) => ((b.created_at || b.id) > (a.created_at || a.id) ? 1 : -1))[0];
+
+			if (!newSheet) throw new Error("Could not find newly created sheet.");
+
+			await gradesService.bulkAddGradeRecords(newSheet.id, records, classId);
+
+			const suffix = unmatched.length > 0 ? ` (${unmatched.length} skipped)` : "";
+			setExportFeedback({
+				message: `✓ Exported ${records.length} grade(s) to "${sheetName}"${suffix}`,
+				success: true,
+			});
+		} catch (err) {
+			console.error("Export to grade sheet failed:", err);
+			setExportFeedback({
+				message: `Export failed: ${err?.response?.data?.message || err.message || "Please try again."}`,
+				success: false,
+			});
+		} finally {
+			setExporting(false);
+		}
+	};
+
 	const handleDownloadPDF = () => {
 		const doc = new jsPDF();
 		const tableColumn = ["Student Name", "Submitted At"];
@@ -182,23 +302,29 @@ export default function AssignmentSubmissions() {
 					&larr; Back to Assignment
 				</BackButton>
 				<Title>Submissions</Title>
-				<Button
+				<ExportButton
 					size="small"
 					onClick={handleDownloadPDF}
-					style={{
-						width: "auto",
-						padding: "0 15px",
-						backgroundColor: "white",
-						color: "#666",
-						border: "1px solid #838383",
-					}}
 				>
-					<FontAwesomeIcon
-						icon={faDownload}
-						style={{ marginRight: "8px" }}
-					/>
+					<FontAwesomeIcon icon={faDownload} />
 					Download PDF
-				</Button>
+				</ExportButton>
+
+				<ExportButton
+					size="small"
+					onClick={handleExportToGradeSheet}
+					disabled={exporting || submissions.length === 0}
+					title="Creates a new grade sheet"
+				>
+					<FontAwesomeIcon icon={faTableList} />
+					{exporting ? "Exporting..." : "Export to Grade Sheet"}
+				</ExportButton>
+
+				{exportFeedback && (
+					<ExportFeedback success={exportFeedback.success}>
+						{exportFeedback.message}
+					</ExportFeedback>
+				)}
 			</Header>
 
 			{submissions.length === 0 ? (
