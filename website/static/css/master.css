@@ -14,12 +14,13 @@ header nav div.list {
     flex: 1;
     display: flex;
 }
-header nav div.list h1 {
+header nav div.list div.header a {
     font-size:36px ;
     font-style: italic;
     font-family: Knewave;
     color: #A72222;
     letter-spacing: 1px;
+    text-decoration: none;
 }
 header nav div.list div#links {
     display: flex;
@@ -60,6 +61,93 @@ img.out-transition {
 	width: 100%;
 }
 
+
+div#latest-news {
+	margin: 0 auto;
+	width: 1200px;
+}
+div#latest-news div#news{
+	display: flex;
+	justify-content: center;
+}
+div#news div+div{
+	margin-left: 50px;
+}
+div#news div {
+	box-shadow: 0 4px 5px rgba(0,0,0,0.25);
+	border-radius: 10px;
+	flex: 1;
+	padding-bottom: 20px;
+}
+div#news img{
+	border-radius: 10px 10px 0 0;
+	width: 100%;
+}
+div#news h1 {
+	font-size:30px;
+	margin:20px;
+}
+div#news a{
+	color: #a72222;
+	text-decoration: none;
+	margin-left: 20px;
+} 
+div#table h1{
+	font-size:50px ;
+	margin-top: 150px;
+	text-align: center;
+}
+div#table table{
+	display: flex;
+	justify-content: center;
+	margin-top: 50px;
+}
+div#table table th{
+	font-size:36px ;
+    font-style: italic;
+    font-family: Knewave;
+    color: #A72222;
+    letter-spacing: 1px;
+}
+
+div#table table th,table td{
+	padding: 10px 20px; 
+	border-bottom: 1px solid #ddd;
+} 
+div#table table td:first-child{
+	width: 500px;
+	font-size: 20px;
+	font-weight: bold;
+}
+table .true {
+	text-align: center;
+	font-size: 20px;
+} 
+#teach{
+	background: linear-gradient(to bottom, #a72222, rgb(94, 25, 25));
+	color: white;
+	margin-top: -10px;
+	padding: 100px 0;
+	text-align: center;
+}
+img.in-transition:nth-of-type(1) {
+	margin-top: -150px;
+}
+#teach h1{
+	color: white;
+	width:350px;
+	margin: 0 auto;
+}
+#teach button{
+	background-color: white;
+    color: black;
+    width:127px;
+    height: 45px; 
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+	margin-top: 20px;
+}
 div#footer h1{
 	font-size:36px ;
     font-style: italic;
