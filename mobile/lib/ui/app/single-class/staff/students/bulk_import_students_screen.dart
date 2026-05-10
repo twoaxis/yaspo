@@ -37,7 +37,7 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
   bool _loading = false;
 
   Future<void> _pickCsvFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
+    FilePickerResult? result = await FilePicker.pickFiles(
       allowMultiple: false,
       type: FileType.custom,
       allowedExtensions: ['csv', 'xls', 'xlsx'],
@@ -55,10 +55,8 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
       if (file.lengthSync() > 0) {
         if (extension == '.csv') {
           Stream<List<int>> input = File(filePath!).openRead();
-          fields = await input
-              .transform(utf8.decoder)
-              .transform(const CsvToListConverter())
-              .toList();
+          var csvString = await input.transform(utf8.decoder).join();
+          fields = csv.decode(csvString);
         } else if (extension == '.xls' || extension == '.xlsx') {
           var bytes = file.readAsBytesSync();
           var excel = Excel.decodeBytes(bytes);
@@ -160,10 +158,10 @@ class _BulkImportStudentsScreenState extends State<BulkImportStudentsScreen> {
 
       List<String> newStudentsIds = await GetIt.I<StudentService>()
           .bulkImportStudents(
-            organizedStudentsList,
-            autoGeneratePassword,
-            sendInstructions,
-          );
+        organizedStudentsList,
+        autoGeneratePassword,
+        sendInstructions,
+      );
 
       List<Student> newStudentsList = [];
       for (int i = 0; i < newStudentsIds.length; i++) {
