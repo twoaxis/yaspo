@@ -1,4 +1,5 @@
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
+import 'package:yaspo_mobile/model/assignment/assignment_submission.dart';
 
 abstract class AssignmentService {
   Future<List<Assignment>> getAssignment([String classId = 'single']);
@@ -25,6 +26,10 @@ abstract class AssignmentService {
     int size,
     String mimeType,
     void Function(int, int) onProgress, [
+    String classId = 'single',
+  ]);
+  Future<List<AssignmentSubmission>> getAssignmentSubmissions(
+    String assignmentId, [
     String classId = 'single',
   ]);
 }

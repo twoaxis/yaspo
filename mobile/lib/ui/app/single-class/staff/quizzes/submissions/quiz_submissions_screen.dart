@@ -3,8 +3,10 @@ import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
+import 'package:yaspo_mobile/abstract/grade_sheet_service.dart';
 import 'package:yaspo_mobile/model/quiz/submission.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/submissions/submission_details_screen.dart';
+import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class QuizSubmissionsScreen extends StatefulWidget {
@@ -32,6 +34,98 @@ class _QuizSubmissionsScreenState extends State<QuizSubmissionsScreen> {
   void initState() {
     super.initState();
     _fetchSubmissions();
+  }
+
+  Future<void> _exportToGradeSheet() async {
+    TextEditingController controller = TextEditingController();
+
+    var confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Export to Grade Sheet'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Enter a name for the new grade sheet:'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Grade Sheet Name',
+              ),
+              autofocus: true,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Export'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    var name = controller.text.trim();
+    if (name.isEmpty) return;
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const Center(child: CircularProgressIndicator()),
+      );
+
+      var newSheet = await GetIt.I<GradeSheetService>().addGradeSheet(
+        name,
+        false,
+        widget.classId,
+      );
+
+      var records = submissions.map((sub) => {
+        'student_id': sub.studentId,
+        'grade': sub.totalScore,
+      }).toList();
+
+      if (records.isNotEmpty) {
+        await GetIt.I<GradeSheetService>().bulkImportRecords(
+          newSheet.id,
+          records,
+          widget.classId,
+        );
+      }
+
+      if (!mounted) return;
+      Navigator.pop(context); // close progress dialog
+
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.check_circle_outline,
+        iconColor: Theme.of(context).colorScheme.primary,
+        text: 'Successfully exported to grade sheet',
+        onComplete: (_) {},
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context); // close progress dialog
+      showTimedModalNotice(
+        context: context,
+        duration: const Duration(seconds: 3),
+        icon: Icons.error_outline,
+        iconColor: Theme.of(context).colorScheme.error,
+        text: 'Failed to export',
+        onComplete: (_) {},
+      );
+    }
   }
 
   Future<void> _fetchSubmissions() async {
@@ -100,6 +194,11 @@ class _QuizSubmissionsScreenState extends State<QuizSubmissionsScreen> {
                         ),
                       ),
                     ),
+                    IconButton(
+                      onPressed: _exportToGradeSheet,
+                      icon: const Icon(Icons.file_upload_outlined),
+                      tooltip: 'Export to Grade Sheet',
+                    )
                   ],
                 ),
               ),

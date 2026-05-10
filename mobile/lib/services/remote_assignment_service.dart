@@ -4,6 +4,7 @@ import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/exceptions/assignment_exception.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
+import 'package:yaspo_mobile/model/assignment/assignment_submission.dart';
 
 class RemoteAssignmentService extends AssignmentService {
   @override
@@ -132,5 +133,20 @@ class RemoteAssignmentService extends AssignmentService {
     if (confirmResponse.statusCode != 200) {
       throw Exception('Failed to confirm submission');
     }
+  }
+
+  @override
+  Future<List<AssignmentSubmission>> getAssignmentSubmissions(
+    String assignmentId, [
+    String classId = 'single',
+  ]) async {
+    var response = await authenticatedDio.get(
+      "/classes/$classId/assignments/$assignmentId/submissions",
+    );
+    if (response.statusCode == 200) {
+      List<dynamic> data = response.data;
+      return data.map((e) => AssignmentSubmission.fromJson(e)).toList();
+    }
+    return [];
   }
 }

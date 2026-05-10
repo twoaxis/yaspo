@@ -13,6 +13,7 @@ import 'package:yaspo_mobile/ui/common/notice/show_alert_dialog.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/common/options/option_tile.dart';
 import 'package:yaspo_mobile/ui/common/options/options_item.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/assignments/submissions/assignment_submissions_screen.dart';
 
 class AssignmentWidget extends StatelessWidget {
   const AssignmentWidget({
@@ -59,10 +60,23 @@ class AssignmentWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     var statusText = _calculateStatus();
     var statusColor = _getStatusColor(context);
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AssignmentSubmissionsScreen(
+              assignmentId: assignment.id,
+              assignmentTitle: assignment.title,
+              classId: classId,
+            ),
+          ),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
           color: Theme.of(context).colorScheme.outline,
           width: 1,
         ),
@@ -176,6 +190,6 @@ class AssignmentWidget extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
