@@ -17,6 +17,11 @@ class ClassService {
         return response.data;
     }
 
+    async updateClass(id, name) {
+        const response = await authenticatedAxios.put(`/classes/${id}`, { name });
+        return response.data;
+    }
+
     async deleteClass(id) {
         const response = await authenticatedAxios.delete(`/classes/${id}`);
         return response.data;

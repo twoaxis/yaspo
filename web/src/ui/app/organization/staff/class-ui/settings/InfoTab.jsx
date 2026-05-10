@@ -1,12 +1,10 @@
 import SuccessNotice from "../../../../../common/notice/Success";
 import Modal from "../../../../../common/prompts/Modal";
-import { WrongPasswordError } from "../../../../../../errors/tenant.errors";
-import UserContext from "../../../../../../context/UserContext";
 import Button from "../../../../../common/input/Button";
-import TenantService from "../../../../../../services/tenant.service";
+import ClassService from "../../../../../../services/class.service";
 import { trackEvent } from "../../../../../../lib/analytics";
-import { useNavigate } from "react-router-dom";
-import { useContext,useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
 import styled from "styled-components";
 import ErrorNotice from "../../../../../common/notice/Error";
 
@@ -49,14 +47,6 @@ const InputErrorNotice = styled(ErrorNotice)`
 	width: 300px;
 	margin-top: 5px;
 `;
-const PasswordInput = styled.input`
-	width: 100%;
-	padding: 10px;
-	margin-top: 10px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 14px;
-`;
 
 const ModalErrorNotice = styled(ErrorNotice)`
 	width: 100%;
@@ -80,87 +70,83 @@ const DeleteButton = styled(Button)`
 	width: 100%;
 	height: 40px;
 `;
+
 export default function InfoTab() {
-	const { user, setUser } = useContext(UserContext);
-	const [className, setClassName] = useState(user?.tenant?.name || "");
+	const { classId } = useParams();
+	const navigate = useNavigate();
+	const classService = new ClassService();
+
+	const [className, setClassName] = useState("");
+	const [initialClassName, setInitialClassName] = useState("");
 	const [showModal, setShowModal] = useState(false);
-	const [password, setPassword] = useState("");
 	const [infoError, setInfoError] = useState("");
 	const [infoSuccess, setInfoSuccess] = useState("");
 	const [deleteError, setDeleteError] = useState("");
-	const [pending , setPending]=useState(false);
-	const tenantService = new TenantService();
-	const navigate = useNavigate();
+	const [pending, setPending] = useState(false);
+
+	useEffect(() => {
+		const fetchClass = async () => {
+			try {
+				const classes = await classService.getClasses();
+				const currentClass = classes.find((c) => c.id === classId);
+				if (currentClass) {
+					setClassName(currentClass.name);
+					setInitialClassName(currentClass.name);
+				}
+			} catch (error) {
+				console.error("Failed to fetch class info", error);
+			}
+		};
+		fetchClass();
+	}, [classId]);
 
 	const handleSaveChanges = async () => {
 		setInfoError("");
 		setInfoSuccess("");
-	setPending(true);
+		setPending(true);
 
 		if (!className.trim()) {
 			setInfoError("Class name is required.");
+			setPending(false);
 			return;
 		}
 
 		try {
-			await tenantService.updateClassName(className);
+			await classService.updateClass(classId, className);
 			trackEvent("update_class_name", { name: className });
 			setInfoSuccess("Class name updated successfully");
-			setUser({
-				...user,
-				tenant: {
-					...user.tenant,
-					name: className,
-				},
-			});
+			setInitialClassName(className);
 		} catch (error) {
-			setInfoError(error.message || "Something went wrong.");
-		}finally{
-		setPending(false);
-	}
+			setInfoError(error.response?.data?.message || error.message || "Something went wrong.");
+		} finally {
+			setPending(false);
+		}
 	};
 
-	const handleDeleteTenant = async () => {
+	const handleDeleteClass = async () => {
 		setDeleteError("");
-
-		if (!password.trim()) {
-			setDeleteError("Password is required");
-			return;
-		}
-
-		if (password.length < 6) {
-			setDeleteError("Password must be at least 6 characters");
-			return;
-		}
+		setPending(true);
 
 		try {
-			await tenantService.deleteTenant(password);
-			trackEvent("delete_tenant");
-
-			setPassword("");
+			await classService.deleteClass(classId);
+			trackEvent("delete_class", { classId });
 			setShowModal(false);
-
-			setUser(null);
-			localStorage.removeItem("access_token");
-			localStorage.removeItem("refresh_token");
-			navigate("/auth/signup");
+			navigate("/staff/classes");
 		} catch (error) {
-			if (error instanceof WrongPasswordError) {
-				setDeleteError("Incorrect password");
-			} else {
-				setDeleteError("Something went wrong");
-			}
+			setDeleteError(error.response?.data?.message || "Something went wrong.");
+		} finally {
+			setPending(false);
 		}
 	};
 
 	return (
 		<>
-			<Title> Class Info</Title>
+			<Title>Class Info</Title>
 			<FormGroup>
 				<Label>Class Name:</Label>
 				<Input
 					type="text"
-					defaultValue={className}
+					value={className}
 					onChange={(e) => setClassName(e.target.value)}
 					placeholder="Math 2025"
 				/>
@@ -173,32 +159,30 @@ export default function InfoTab() {
 				)}
 			</FormGroup>
 
-				<Button
-			onClick={handleSaveChanges}
-			disabled={className.trim()===user?.tenant?.name || pending}>Save Changes</Button>
+			<Button
+				onClick={handleSaveChanges}
+				disabled={className.trim() === initialClassName || pending || !className.trim()}
+			>
+				Save Changes
+			</Button>
 
-				<DeleteText onClick={() => setShowModal(true)}>
-					Delete class permanently.
-				</DeleteText>
+			<DeleteText onClick={() => setShowModal(true)}>
+				Delete class permanently.
+			</DeleteText>
 
 			{showModal && (
 				<Modal onDismiss={() => setShowModal(false)} width={500}>
-					<ModalTitle>Permanently delete '{className}'?</ModalTitle>
+					<ModalTitle>Permanently delete '{initialClassName}'?</ModalTitle>
 
 					<ModalText>
-						All assignments, quizzes, grade sheets and accounts will be deleted.
+						All assignments, quizzes, grade sheets and students associated with this class will be removed.
 						This action cannot be undone.
 					</ModalText>
 
-					<PasswordInput
-						type="password"
-						placeholder="Your password"
-						value={password}
-						onChange={(e) => setPassword(e.target.value)}
-					/>
-
 					<CenteredButton>
-						<DeleteButton onClick={handleDeleteTenant}>Delete</DeleteButton>
+						<DeleteButton onClick={handleDeleteClass} disabled={pending}>
+							{pending ? "Deleting..." : "Delete Class"}
+						</DeleteButton>
 					</CenteredButton>
 
 					{deleteError && <ModalErrorNotice>{deleteError}</ModalErrorNotice>}
