@@ -126,7 +126,7 @@ class _GradeSheetsState extends State<GradeSheets> {
       itemBuilder: (context, index) {
         var sheet = gradeSheets[index];
         return SheetItemWidget(
-          text: sheet.name,
+          sheet: sheet,
           onTap: () {
             Navigator.push(
               context,

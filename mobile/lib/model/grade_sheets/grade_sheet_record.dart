@@ -17,6 +17,14 @@ class GradeSheetRecord {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'student_id': studentId,
+      'grade': grade,
+    };
+  }
+
   factory GradeSheetRecord.empty() {
     return GradeSheetRecord(studentId: "", grade: "grade", id: "");
   }

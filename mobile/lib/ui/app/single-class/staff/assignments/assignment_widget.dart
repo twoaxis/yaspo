@@ -92,86 +92,100 @@ class AssignmentWidget extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            BlocBuilder<UserCubit, User?>(
-              builder: (context, user) {
-                if (user == null) return const SizedBox.shrink();
-                if (!user.permissions.contains(Permission.EDUCATOR)) {
-                  return const SizedBox.shrink();
-                }
-                return OptionsItem(
-                  iconKey: Key('${assignment.id}-options'),
-                  options: [
-                    OptionTile(
-                      optionKey: Key('${assignment.id}-delete'),
-                      label: 'Delete Assignment',
-                      icon: Icons.delete,
-                      onTap: () async {
-                        var confirm = await showCustomDialog(
-                          context: context,
-                          title:
-                              'Are you sure you want to delete this assignment?',
-                          message: 'This action cannot be undone.',
-                          confirmText: 'Delete',
-                        );
-                        if (confirm == null || !confirm.$1) return;
-                        try {
-                          await GetIt.I<AssignmentService>().deleteAssignment(
-                            assignment.id,
-                            classId,
-                          );
-                          onDelete();
-                          await GetIt.I<AnalyticsService>().trackEvent(
-                            'delete_assignment',
-                            parameters: {'status': 'success'},
-                          );
-                          if (context.mounted) {
-                            showTimedModalNotice(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                BlocBuilder<UserCubit, User?>(
+                  builder: (context, user) {
+                    if (user == null) return const SizedBox.shrink();
+                    if (!user.permissions.contains(Permission.EDUCATOR)) {
+                      return const SizedBox.shrink();
+                    }
+                    return OptionsItem(
+                      iconKey: Key('${assignment.id}-options'),
+                      options: [
+                        OptionTile(
+                          optionKey: Key('${assignment.id}-delete'),
+                          label: 'Delete Assignment',
+                          icon: Icons.delete,
+                          onTap: () async {
+                            var confirm = await showCustomDialog(
                               context: context,
-                              duration: const Duration(seconds: 3),
-                              icon: Icons.check_circle_outline,
-                              iconColor: Theme.of(context).colorScheme.tertiary,
-                              text: 'Assignment deleted successfully',
-                              onComplete: (_) {},
+                              title:
+                                  'Are you sure you want to delete this assignment?',
+                              message: 'This action cannot be undone.',
+                              confirmText: 'Delete',
                             );
-                          }
-                        } catch (_) {
-                          await GetIt.I<AnalyticsService>().trackEvent(
-                            'delete_assignment',
-                            parameters: {'status': 'failed'},
-                          );
-                          if (context.mounted) {
-                            showTimedModalNotice(
-                              context: context,
-                              duration: const Duration(seconds: 3),
-                              icon: Icons.error_outline_outlined,
-                              iconColor: Theme.of(context).colorScheme.primary,
-                              text: 'Failed to delete assignment',
-                              onComplete: (_) {},
+                            if (confirm == null || !confirm.$1) return;
+                            try {
+                              await GetIt.I<AssignmentService>().deleteAssignment(
+                                assignment.id,
+                                classId,
+                              );
+                              onDelete();
+                              await GetIt.I<AnalyticsService>().trackEvent(
+                                'delete_assignment',
+                                parameters: {'status': 'success'},
+                              );
+                              if (context.mounted) {
+                                showTimedModalNotice(
+                                  context: context,
+                                  duration: const Duration(seconds: 3),
+                                  icon: Icons.check_circle_outline,
+                                  iconColor: Theme.of(context).colorScheme.tertiary,
+                                  text: 'Assignment deleted successfully',
+                                  onComplete: (_) {},
+                                );
+                              }
+                            } catch (_) {
+                              await GetIt.I<AnalyticsService>().trackEvent(
+                                'delete_assignment',
+                                parameters: {'status': 'failed'},
+                              );
+                              if (context.mounted) {
+                                showTimedModalNotice(
+                                  context: context,
+                                  duration: const Duration(seconds: 3),
+                                  icon: Icons.error_outline_outlined,
+                                  iconColor: Theme.of(context).colorScheme.primary,
+                                  text: 'Failed to delete assignment',
+                                  onComplete: (_) {},
+                                );
+                              }
+                            }
+                          },
+                        ),
+                        OptionTile(
+                          optionKey: Key("${assignment.id}-update"),
+                          label: 'Update Assignment',
+                          icon: Icons.edit_outlined,
+                          onTap: () async {
+                            var updateAssignment = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    UpdateAssignmentScreen(assignments: assignment, classId: classId),
+                              ),
                             );
-                          }
-                        }
-                      },
+                            if (updateAssignment != null && context.mounted) {
+                              onUpdate(updateAssignment);
+                            }
+                          },
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                if (assignment.isPending)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12.0),
+                    child: Icon(
+                      Icons.schedule_rounded,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
-                    OptionTile(
-                      optionKey: Key("${assignment.id}-update"),
-                      label: 'Update Assignment',
-                      icon: Icons.edit_outlined,
-                      onTap: () async {
-                        var updateAssignment = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                UpdateAssignmentScreen(assignments: assignment, classId: classId),
-                          ),
-                        );
-                        if (updateAssignment != null && context.mounted) {
-                          onUpdate(updateAssignment);
-                        }
-                      },
-                    ),
-                  ],
-                );
-              },
+                  ),
+              ],
             ),
           ],
         ),

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/assignment_service.dart';
 import 'package:yaspo_mobile/exceptions/assignment_exception.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/model/assignment/assignment.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -190,24 +191,27 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
           onComplete: (_) {},
         );
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         await GetIt.I<AnalyticsService>().trackEvent(
           'update_assignment',
           parameters: {'status': 'failed', 'error': 'unknown_error'},
         );
         if (!mounted) return;
+        String msg = 'Failed to update assignment';
+        if (e is OfflineException) msg = e.message;
+
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),
           icon: Icons.error_outline_outlined,
           iconColor: Theme.of(context).colorScheme.primary,
-          text: 'Failed to update assignment',
+          text: msg,
           onComplete: (_) {},
         );
       }
     } finally {
-      setState(() => isSubmitting = false);
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 

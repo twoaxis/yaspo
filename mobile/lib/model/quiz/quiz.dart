@@ -11,6 +11,7 @@ class Quiz {
   final DateTime? endsAt;
   final int? timeLimitInMinutes;
   final List<Question>? questions;
+  final bool isPending;
 
   Quiz({
     required this.id,
@@ -23,6 +24,7 @@ class Quiz {
     this.endsAt,
     this.timeLimitInMinutes,
     this.questions,
+    this.isPending = false,
   });
 
   factory Quiz.fromJson(Map<String, dynamic> json) {
@@ -47,6 +49,23 @@ class Quiz {
       questions: (json['questions'] as List<dynamic>?)
           ?.map((e) => Question.fromJson(e))
           .toList(),
+      isPending: json['isPending'] ?? false,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'total_points': totalPoints,
+      'is_published': isPublished,
+      'questions_count': questionsCount,
+      'has_taken': hasTaken,
+      'starts_at': startsAt?.toIso8601String(),
+      'ends_at': endsAt?.toIso8601String(),
+      'time_limit_in_minutes': timeLimitInMinutes,
+      'questions': questions?.map((e) => e.toJson()).toList(),
+      'isPending': isPending,
+    };
   }
 }

@@ -86,14 +86,15 @@ class RemoteAuthService extends AuthService {
       if (response.statusCode == 200) {
         return AuthResponse.fromJson(response.data);
       }
+      throw Exception('Failed to refresh token: ${response.statusCode}');
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
         throw InvalidCredentialException();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
-    return AuthResponse.empty();
   }
 
   @override

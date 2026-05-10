@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/abstract/offline_sync_service.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/announcement_service.dart';
 import 'package:yaspo_mobile/model/announcement/announcement.dart';
@@ -20,11 +22,21 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
   bool loading = false;
   bool error = false;
   List<Announcement> announcements = [];
+  StreamSubscription? _syncSub;
 
   @override
   void initState() {
     super.initState();
     fetchAnnouncements();
+    _syncSub = GetIt.I<OfflineSyncService>().onSyncComplete.listen((_) {
+      if (mounted) fetchAnnouncements();
+    });
+  }
+
+  @override
+  void dispose() {
+    _syncSub?.cancel();
+    super.dispose();
   }
 
   Future<void> fetchAnnouncements() async {

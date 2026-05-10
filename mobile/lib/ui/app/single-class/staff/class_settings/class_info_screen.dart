@@ -92,7 +92,7 @@ class _ClassInfoScreenState extends State<ClassInfoScreen> {
         );
       }
     } finally {
-      setState(() => isSubmitting = false);
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 

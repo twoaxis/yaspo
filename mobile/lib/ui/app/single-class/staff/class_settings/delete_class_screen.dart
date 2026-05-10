@@ -94,7 +94,7 @@ class _DeleteClassScreenState extends State<DeleteClassScreen> {
         );
       }
     } finally {
-      setState(() => isSubmitting = false);
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 

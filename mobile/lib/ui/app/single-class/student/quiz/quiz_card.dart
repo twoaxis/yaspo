@@ -35,12 +35,9 @@ class _QuizCardState extends State<QuizCard> {
     super.dispose();
   }
 
-  bool get _isStarted =>
-      widget.quiz.startsAt == null || _now.isAfter(widget.quiz.startsAt!);
-  bool get _isEnded =>
-      widget.quiz.endsAt != null && _now.isAfter(widget.quiz.endsAt!);
-  bool get _canTake =>
-      _isStarted && !_isEnded && !(widget.quiz.hasTaken ?? false);
+  bool get _isStarted => widget.quiz.startsAt == null || _now.isAfter(widget.quiz.startsAt!);
+  bool get _isEnded => widget.quiz.endsAt != null && _now.isAfter(widget.quiz.endsAt!);
+  bool get _canTake => _isStarted && !_isEnded && !(widget.quiz.hasTaken ?? false);
 
   String _getStatusText() {
     if (widget.quiz.hasTaken ?? false) {
@@ -104,9 +101,7 @@ class _QuizCardState extends State<QuizCard> {
           ),
           color: _canTake || (widget.quiz.hasTaken ?? false)
               ? null
-              : Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              : Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         ),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -128,19 +123,11 @@ class _QuizCardState extends State<QuizCard> {
                 if (widget.quiz.hasTaken ?? false)
                   const Icon(Icons.check_circle, color: Colors.green)
                 else if (_canTake)
-                  Icon(
-                    Icons.play_circle_outline,
-                    color: Theme.of(context).colorScheme.primary,
-                  )
+                  Icon(Icons.play_circle_outline, color: Theme.of(context).colorScheme.primary)
                 else if (!_isStarted)
                   const Icon(Icons.timer_outlined, color: Colors.orange)
                 else
-                  Icon(
-                    Icons.lock_outline,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
+                  Icon(Icons.lock_outline, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
               ],
             ),
             const SizedBox(height: 8),
@@ -161,9 +148,7 @@ class _QuizCardState extends State<QuizCard> {
                   '${widget.quiz.questionsCount ?? 0} Questions',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
               ],

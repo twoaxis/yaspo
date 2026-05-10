@@ -26,6 +26,8 @@ import '../../../../mocks/auth.mocks.dart';
 import '../../../../mocks/credential_manager.mocks.dart';
 import '../../../../mocks/notification.mocks.dart';
 import '../../../../mocks/students.mocks.dart';
+import '../../../../mocks/manual_offline_sync_mock.dart';
+import 'package:yaspo_mobile/abstract/offline_sync_service.dart';
 
 void main() {
   late MockAuthService mockAuthService;
@@ -110,6 +112,7 @@ void main() {
     GetIt.I.registerSingleton<StudentService>(mockStudentService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
     GetIt.I.registerSingleton<CredentialManagerService>(mockCredentialManagerService);
+    GetIt.I.registerSingleton<OfflineSyncService>(MockOfflineSyncService());
 
     await setupWidget(tester);
 
@@ -151,6 +154,7 @@ void main() {
     GetIt.I.registerSingleton<NotificationService>(mockNotificationService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
     GetIt.I.registerSingleton<CredentialManagerService>(mockCredentialManagerService);
+    GetIt.I.registerSingleton<OfflineSyncService>(MockOfflineSyncService());
 
     await setupWidget(tester);
 

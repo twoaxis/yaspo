@@ -5,6 +5,7 @@ import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/exceptions/network_exception.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
@@ -79,7 +80,7 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
         text: "Password reset successfully",
         onComplete: (_) => Navigator.pop(context),
       );
-    } catch (_) {
+    } catch (e) {
       if (widget.student != null) {
         GetIt.I<AnalyticsService>().trackEvent(
           'reset_password',
@@ -91,15 +92,19 @@ class _ResetPasswordScreenUIState extends State<ResetPasswordScreen> {
           parameters: {'type': 'staff', 'status': 'failed'},
         );
       }
-      if (!mounted) return;
-      showTimedModalNotice(
-        context: context,
-        duration: const Duration(seconds: 3),
-        icon: Icons.error_outline_outlined,
-        iconColor: Theme.of(context).colorScheme.primary,
-        text: "An error has occurred",
-        onComplete: (_) {},
-      );
+      if (mounted) {
+        String msg = "An error has occurred";
+        if (e is OfflineException) msg = e.message;
+
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: msg,
+          onComplete: (_) {},
+        );
+      }
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }

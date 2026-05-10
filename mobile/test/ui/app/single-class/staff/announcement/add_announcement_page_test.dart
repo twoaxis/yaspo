@@ -14,8 +14,11 @@ import 'package:yaspo_mobile/model/tenant/tenant.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/announcements/add_announcement_screen.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
-import '../../../mocks/analytics.mocks.dart';
-import '../../../mocks/announcement.mocks.dart';
+
+import '../../../../../mocks/analytics.mocks.dart';
+import '../../../../../mocks/announcement.mocks.dart';
+import '../../../../../mocks/manual_offline_sync_mock.dart';
+import 'package:yaspo_mobile/abstract/offline_sync_service.dart';
 
 void main() {
   late MockAnnouncementService mockAnnouncementService;
@@ -73,6 +76,7 @@ void main() {
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
+    GetIt.I.registerSingleton<OfflineSyncService>(MockOfflineSyncService());
 
     await setupWidget(tester);
     await tester.pumpAndSettle();
@@ -107,6 +111,7 @@ void main() {
 
     GetIt.I.registerSingleton<AnnouncementService>(mockAnnouncementService);
     GetIt.I.registerSingleton<AnalyticsService>(mockAnalyticsService);
+    GetIt.I.registerSingleton<OfflineSyncService>(MockOfflineSyncService());
 
     await setupWidget(tester);
     await tester.pumpAndSettle();

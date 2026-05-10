@@ -194,9 +194,7 @@ $e''', forceExit: true);
             context: context,
             builder: (context) => AlertDialog(
               title: const Text('Discard Quiz?'),
-              content: const Text(
-                'Leaving now will not submit your answers. Are you sure?',
-              ),
+              content: const Text('Leaving now will not submit your answers. Are you sure?'),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),

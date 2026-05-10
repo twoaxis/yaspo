@@ -1,3 +1,4 @@
+import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
 import 'package:yaspo_mobile/core/authenticated_dio.dart';
@@ -5,16 +6,28 @@ import 'package:yaspo_mobile/exceptions/staff_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
 import 'package:yaspo_mobile/model/class/class_model.dart';
 import 'package:yaspo_mobile/model/student/student.dart';
+import 'package:yaspo_mobile/abstract/local_cache_service.dart';
 
 class RemoteStudentService extends StudentService {
+  final LocalCacheBaseService _cache = GetIt.I<LocalCacheBaseService>();
+  final String _cacheKey = 'students';
+
   @override
   Future<List<Student>> getStudents() async {
-    var response = await authenticatedDio.get("/students");
-    if (response.statusCode == 200) {
-      List<Student> students = (response.data as List)
-          .map((e) => Student.fromJson(e))
-          .toList();
-      return students;
+    try {
+      var response = await authenticatedDio.get("/students");
+      if (response.statusCode == 200) {
+        List<dynamic> data = response.data;
+        await _cache.cacheData(_cacheKey, data);
+        return data.map((e) => Student.fromJson(e)).toList();
+      }
+    } catch (_) {
+      var cachedData = await _cache.getCachedData(_cacheKey);
+      if (cachedData != null) {
+        return (cachedData as List)
+            .map((e) => Student.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      }
     }
     return [];
   }
@@ -36,20 +49,29 @@ class RemoteStudentService extends StudentService {
       data['password'] = password;
       data["send_instructions"] = sendInstructions;
     }
+
     try {
       var response = await authenticatedDio.put('/students', data: data);
       if (response.statusCode == 200) {
-        return Student(
+        var newStudent = Student(
           id: response.data["student_id"],
           name: name,
           email: email,
           createdAt: DateTime.now().toIso8601String(),
         );
+
+        var cachedData = await _cache.getCachedData(_cacheKey);
+        List<dynamic> list = cachedData != null ? List.from(cachedData) : [];
+        list.add(newStudent.toJson());
+        await _cache.cacheData(_cacheKey, list);
+
+        return newStudent;
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
@@ -98,6 +120,12 @@ class RemoteStudentService extends StudentService {
     var response = await authenticatedDio.delete('/students/$id');
 
     if (response.statusCode == 200) {
+      var cachedData = await _cache.getCachedData(_cacheKey);
+      if (cachedData != null) {
+        List<dynamic> list = List.from(cachedData);
+        list.removeWhere((e) => e['id'] == id);
+        await _cache.cacheData(_cacheKey, list);
+      }
     } else {
       throw Exception('Failed to delete student');
     }
@@ -106,15 +134,29 @@ class RemoteStudentService extends StudentService {
   @override
   Future<void> updateStudentInfo(String id, String name, String email) async {
     Map<String, dynamic> data = {'name': name, 'email': email};
+
     try {
       var response = await authenticatedDio.patch('/students/$id', data: data);
       if (response.statusCode == 200) {
+        var cachedData = await _cache.getCachedData(_cacheKey);
+        if (cachedData != null) {
+          List<dynamic> list = List.from(cachedData);
+          int index = list.indexWhere((e) => e['id'] == id);
+          if (index != -1) {
+            var item = Map<String, dynamic>.from(list[index]);
+            item['name'] = name;
+            item['email'] = email;
+            list[index] = item;
+            await _cache.cacheData(_cacheKey, list);
+          }
+        }
         return;
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
@@ -151,12 +193,18 @@ class RemoteStudentService extends StudentService {
 
   @override
   Future<Student> getStudentById(String id) async {
+    String cacheKey = '${_cacheKey}_$id';
     try {
       var response = await authenticatedDio.get('/students/$id');
       if (response.statusCode == 200) {
+        await _cache.cacheData(cacheKey, response.data);
         return Student.fromJson(response.data);
       }
     } on DioException catch (e) {
+      var cachedData = await _cache.getCachedData(cacheKey);
+      if (cachedData != null) {
+        return Student.fromJson(Map<String, dynamic>.from(cachedData));
+      }
       if (e.response?.statusCode == 404) {
         throw UserNotFoundException();
       }
@@ -168,15 +216,21 @@ class RemoteStudentService extends StudentService {
 
   @override
   Future<List<ClassModel>> getStudentClasses(String studentId) async {
+    String cacheKey = 'student_${studentId}_classes';
     try {
       var response = await authenticatedDio.get('/students/$studentId/classes');
       if (response.statusCode == 200) {
-        return (response.data as List)
-            .map((e) => ClassModel.fromJson(e))
+        List<dynamic> data = response.data;
+        await _cache.cacheData(cacheKey, data);
+        return data.map((e) => ClassModel.fromJson(e)).toList();
+      }
+    } catch (_) {
+      var cachedData = await _cache.getCachedData(cacheKey);
+      if (cachedData != null) {
+        return (cachedData as List)
+            .map((e) => ClassModel.fromJson(Map<String, dynamic>.from(e)))
             .toList();
       }
-    } catch (e) {
-      rethrow;
     }
     return [];
   }
@@ -192,6 +246,8 @@ class RemoteStudentService extends StudentService {
         data: {'classIds': classIds},
       );
       if (response.statusCode == 200) {
+        // Clear classes cache
+        await _cache.clearCache('student_${studentId}_classes');
         return;
       }
     } catch (e) {

@@ -53,6 +53,10 @@ class StaffWidget extends StatelessWidget {
                 ),
               ),
             ),
+            Icon(
+              Icons.chevron_right,
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+            ),
           ],
         ),
       ),

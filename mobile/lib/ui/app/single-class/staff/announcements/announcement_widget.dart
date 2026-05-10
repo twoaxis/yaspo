@@ -74,76 +74,90 @@ class AnnouncementWidget extends StatelessWidget {
                     ],
                   ),
                 ),
-                BlocBuilder<UserCubit, User?>(
-                  builder: (BuildContext context, User? user) {
-                    if (user == null) {
-                      return const SizedBox.shrink();
-                    }
-                    if (user.permissions.contains(Permission.EDUCATOR)) {
-                      return OptionsItem(
-                        iconKey: Key("${announcement.id}-options"),
-                        options: [
-                          OptionTile(
-                            optionKey: Key("${announcement.id}-delete"),
-                            label: 'Delete Announcement',
-                            icon: Icons.delete,
-                            onTap: () async {
-                              var confirm = await showCustomDialog(
-                                context: context,
-                                title:
-                                    "Are you sure you want to delete this announcement?",
-                                message: "This action cannot be undone.",
-                                confirmText: "Delete",
-                              );
-                              if (confirm == null || !confirm.$1) return;
-                              try {
-                                await GetIt.I<AnnouncementService>()
-                                    .deleteAnnouncement(
-                                  announcement.id,
-                                  classId,
-                                );
-                                await GetIt.I<AnalyticsService>().trackEvent(
-                                  'delete_announcements',
-                                  parameters: {'status': 'success'},
-                                );
-                                onDelete();
-                                if (context.mounted) {
-                                  showTimedModalNotice(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    BlocBuilder<UserCubit, User?>(
+                      builder: (BuildContext context, User? user) {
+                        if (user == null) {
+                          return const SizedBox.shrink();
+                        }
+                        if (user.permissions.contains(Permission.EDUCATOR)) {
+                          return OptionsItem(
+                            iconKey: Key("${announcement.id}-options"),
+                            options: [
+                              OptionTile(
+                                optionKey: Key("${announcement.id}-delete"),
+                                label: 'Delete Announcement',
+                                icon: Icons.delete,
+                                onTap: () async {
+                                  var confirm = await showCustomDialog(
                                     context: context,
-                                    duration: const Duration(seconds: 3),
-                                    icon: Icons.check_circle_outline,
-                                    iconColor: Theme.of(
-                                      context,
-                                    ).colorScheme.tertiary,
-                                    text: "Announcement deleted successfully",
-                                    onComplete: (_) {},
+                                    title:
+                                        "Are you sure you want to delete this announcement?",
+                                    message: "This action cannot be undone.",
+                                    confirmText: "Delete",
                                   );
-                                }
-                              } catch (e) {
-                                await GetIt.I<AnalyticsService>().trackEvent(
-                                  'delete_announcements',
-                                  parameters: {'status': 'failed'},
-                                );
-                                if (context.mounted) {
-                                  showTimedModalNotice(
-                                    context: context,
-                                    duration: const Duration(seconds: 3),
-                                    icon: Icons.error_outline_outlined,
-                                    iconColor: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                    text: "Failed to delete announcement",
-                                    onComplete: (_) {},
-                                  );
-                                }
-                              }
-                            },
-                          ),
-                        ],
-                      );
-                    }
-                    return SizedBox();
-                  },
+                                  if (confirm == null || !confirm.$1) return;
+                                  try {
+                                    await GetIt.I<AnnouncementService>()
+                                        .deleteAnnouncement(
+                                          announcement.id,
+                                          classId,
+                                        );
+                                    await GetIt.I<AnalyticsService>().trackEvent(
+                                      'delete_announcements',
+                                      parameters: {'status': 'success'},
+                                    );
+                                    onDelete();
+                                    if (context.mounted) {
+                                      showTimedModalNotice(
+                                        context: context,
+                                        duration: const Duration(seconds: 3),
+                                        icon: Icons.check_circle_outline,
+                                        iconColor: Theme.of(
+                                          context,
+                                        ).colorScheme.tertiary,
+                                        text: "Announcement deleted successfully",
+                                        onComplete: (_) {},
+                                      );
+                                    }
+                                  } catch (e) {
+                                    await GetIt.I<AnalyticsService>().trackEvent(
+                                      'delete_announcements',
+                                      parameters: {'status': 'failed'},
+                                    );
+                                    if (context.mounted) {
+                                      showTimedModalNotice(
+                                        context: context,
+                                        duration: const Duration(seconds: 3),
+                                        icon: Icons.error_outline_outlined,
+                                        iconColor: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        text: "Failed to delete announcement",
+                                        onComplete: (_) {},
+                                      );
+                                    }
+                                  }
+                                },
+                              ),
+                            ],
+                          );
+                        }
+                        return SizedBox();
+                      },
+                    ),
+                    if (announcement.isPending)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 12.0),
+                        child: Icon(
+                          Icons.schedule_rounded,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),
