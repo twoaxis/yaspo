@@ -122,380 +122,376 @@ export default function App() {
 
 	const RootLayout = () => <><PageViewTracker /><Outlet /></>;
 
-	const [router, setRouter] = useState(null);
-
-	useEffect(() => {
-		setRouter(createBrowserRouter([
-			{
-				element: <RootLayout />,
-				children: [
+	const router = useMemo(() => createBrowserRouter([
 		{
-			path: "/",
-			element: <Navigate to={Redirect()} />,
-		},
-		{
-			path: "/staff",
-			element:
-				user && user.type === "STAFF" ? (
-					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (
-						user.tenant.type === "ORGANIZATION" ? <Outlet /> : <StaffLayout />
-					)
-				) : (
-					<Navigate to="/auth/login" />
-				),
-			children: user?.tenant?.type === "ORGANIZATION" ? [
+			element: <RootLayout />,
+			children: [
 				{
-					element: <OrganizationStaffLayout />,
-					children: [
-						{
-							index: true,
-							element: <OrganizationStaffIndex />,
-						},
-						{
-							path: "classes",
-							element: <ClassesPage />
-						},
-						{
-							path: "students",
-							element: <OrgStudentsPage />,
-						},
-						{
-							path: "staff",
-							element: <OrgStaffPage />,
-						},
-						{
-							path: "settings",
-							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><OrgSettings /></RequirePermission>,
-						},
-						{
-							path: "profile",
-							element: <ProfilePage />,
-						},
-					]
+					path: "/",
+					element: <Navigate to={Redirect()} />,
 				},
 				{
-					path: "classes/:classId",
-					element: <ClassStaffLayout />,
-					children: [
+					path: "/staff",
+					element:
+						user && user.type === "STAFF" ? (
+							Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (
+								user.tenant.type === "ORGANIZATION" ? <Outlet /> : <StaffLayout />
+							)
+						) : (
+							<Navigate to="/auth/login" />
+						),
+					children: user?.tenant?.type === "ORGANIZATION" ? [
 						{
-							index: true,
-							element: <Navigate to="announcements" replace />
-						},
-						{
-							path: "announcements",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgAnnouncements /></RequirePermission>,
-						},
-						{
-							path: "quizzes",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizzes /></RequirePermission>,
-						},
-						{
-							path: "quizzes/create",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgCreateQuizPage /></RequirePermission>,
-						},
-						{
-							path: "quizzes/:id",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizDetailsPage /></RequirePermission>,
-						},
-						{
-							path: "quizzes/:id/edit",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgEditQuizPage /></RequirePermission>,
-						},
-						{
-							path: "quizzes/:id/submissions",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizSubmissionsPage /></RequirePermission>,
-						},
-						{
-							path: "quizzes/:id/questions",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizQuestionsViewPage /></RequirePermission>,
-						},
-						{
-							path: "gradesheets",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgGradeSheets /></RequirePermission>,
-						},
-						{
-							path: "gradesheets/:studentId",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgStudentGradesPage /></RequirePermission>,
-						},
-						{
-							path: "assignments",
-							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgAssignmentsLayout /></RequirePermission>,
+							element: <OrganizationStaffLayout />,
 							children: [
 								{
 									index: true,
-									element: <OrgAssignmentsDisplay />,
+									element: <OrganizationStaffIndex />,
 								},
 								{
-									path: "new",
-									element: <OrgCreateNewAssignment />,
+									path: "classes",
+									element: <ClassesPage />
 								},
 								{
-									path: ":id",
-									element: <OrgAssignmentDetails />,
+									path: "students",
+									element: <OrgStudentsPage />,
 								},
 								{
-									path: ":id/edit",
-									element: <OrgCreateNewAssignment mode="update" />,
+									path: "staff",
+									element: <OrgStaffPage />,
 								},
 								{
-									path: ":id/finish",
-									element: <OrgFinishAssignment />,
+									path: "settings",
+									element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><OrgSettings /></RequirePermission>,
 								},
 								{
-									path: ":id/submissions",
-									element: <OrgAssignmentSubmissions />,
+									path: "profile",
+									element: <ProfilePage />,
 								},
-							],
+							]
 						},
 						{
-							path: "settings",
-							element: <RequirePermission permissions={["MANAGE_CLASSES"]}><OrgSettings /></RequirePermission>,
+							path: "classes/:classId",
+							element: <ClassStaffLayout />,
+							children: [
+								{
+									index: true,
+									element: <Navigate to="announcements" replace />
+								},
+								{
+									path: "announcements",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgAnnouncements /></RequirePermission>,
+								},
+								{
+									path: "quizzes",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizzes /></RequirePermission>,
+								},
+								{
+									path: "quizzes/create",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgCreateQuizPage /></RequirePermission>,
+								},
+								{
+									path: "quizzes/:id",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizDetailsPage /></RequirePermission>,
+								},
+								{
+									path: "quizzes/:id/edit",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgEditQuizPage /></RequirePermission>,
+								},
+								{
+									path: "quizzes/:id/submissions",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizSubmissionsPage /></RequirePermission>,
+								},
+								{
+									path: "quizzes/:id/questions",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgQuizQuestionsViewPage /></RequirePermission>,
+								},
+								{
+									path: "gradesheets",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgGradeSheets /></RequirePermission>,
+								},
+								{
+									path: "gradesheets/:id",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgStudentGradesPage /></RequirePermission>,
+								},
+								{
+									path: "assignments",
+									element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><OrgAssignmentsLayout /></RequirePermission>,
+									children: [
+										{
+											index: true,
+											element: <OrgAssignmentsDisplay />,
+										},
+										{
+											path: "new",
+											element: <OrgCreateNewAssignment />,
+										},
+										{
+											path: ":id",
+											element: <OrgAssignmentDetails />,
+										},
+										{
+											path: ":id/edit",
+											element: <OrgCreateNewAssignment mode="update" />,
+										},
+										{
+											path: ":id/finish",
+											element: <OrgFinishAssignment />,
+										},
+										{
+											path: ":id/submissions",
+											element: <OrgAssignmentSubmissions />,
+										},
+									],
+								},
+								{
+									path: "settings",
+									element: <RequirePermission permissions={["MANAGE_CLASSES"]}><OrgSettings /></RequirePermission>,
+								},
+							]
 						},
-					]
-				},
-				{
-					path: "*",
-					element: <NotFoundPage />,
-				},
-			] : [
-				{
-					index: true,
-					element: <StaffIndex />,
-				},
-				{
-					path: "announcements",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Announcements /></RequirePermission>,
-				},
-				{
-					path: "quizzes",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Quizzes /></RequirePermission>,
-				},
-				{
-					path: "quizzes/create",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><CreateQuizPage /></RequirePermission>,
-				},
-				{
-					path: "quizzes/:id",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizDetailsPage /></RequirePermission>,
-				},
-				{
-					path: "quizzes/:id/edit",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><EditQuizPage /></RequirePermission>,
-				},
-				{
-					path: "quizzes/:id/submissions",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizSubmissionsPage /></RequirePermission>,
-				},
-				{
-					path: "quizzes/:id/questions",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizQuestionsViewPage /></RequirePermission>,
-				},
-
-				{
-					path: "gradesheets",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><GradeSheets /></RequirePermission>,
-				},
-				{
-					path: "profile",
-					element: <ProfilePage />,
-				},
-				{
-					path: "gradesheets/:id",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><StudentGradesPage /></RequirePermission>,
-				},
-				{
-					path: "assignments",
-					element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><AssignmentsLayout /></RequirePermission>,
-					children: [
+						{
+							path: "*",
+							element: <NotFoundPage />,
+						},
+					] : [
 						{
 							index: true,
-							element: <AssignmentsDisplay />,
+							element: <StaffIndex />,
 						},
 						{
-							path: "new",
-							element: <CreateNewAssignment />,
+							path: "announcements",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Announcements /></RequirePermission>,
 						},
 						{
-							path: ":id",
-							element: <AssignmentDetails />,
+							path: "quizzes",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><Quizzes /></RequirePermission>,
 						},
 						{
-							path: ":id/edit",
-							element: <CreateNewAssignment mode="update" />,
+							path: "quizzes/create",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><CreateQuizPage /></RequirePermission>,
 						},
 						{
-							path: ":id/finish",
-							element: <FinishAssignment />,
+							path: "quizzes/:id",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizDetailsPage /></RequirePermission>,
 						},
 						{
-							path: ":id/submissions",
-							element: <AssignmentSubmissions />,
+							path: "quizzes/:id/edit",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><EditQuizPage /></RequirePermission>,
 						},
-					],
-				},
+						{
+							path: "quizzes/:id/submissions",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizSubmissionsPage /></RequirePermission>,
+						},
+						{
+							path: "quizzes/:id/questions",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><QuizQuestionsViewPage /></RequirePermission>,
+						},
 
-				{
-					path: "students",
-					element: <StudentsPage />,
-				},
-				{
-					path: "staff",
-					element: <StaffPage />,
-				},
-				{
-					path: "settings",
-					element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
-				},
-				{
-					path: "*",
-					element: <NotFoundPage />,
-				},
-			],
-		},
-		{
-			path: "/student",
-			element:
-				user && user.type === "STUDENT" ? (
-					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (
-						user.tenant.type === "ORGANIZATION" ? <Outlet /> : <StudentLayout />
-					)
-				) : (
-					user?.tenant?.type === "ORGANIZATION" ? <Navigate to="/staff/classes" /> : <Navigate to="/staff/announcements" />
-				),
-			children: user?.tenant?.type === "ORGANIZATION" ? [
-				{
-					element: <OrganizationStudentLayout />,
-					children: [
 						{
-							index: true,
-							element: <Navigate to="/student/classes" />,
-						},
-						{
-							path: "classes",
-							element: <StudentClassesPage />
+							path: "gradesheets",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><GradeSheets /></RequirePermission>,
 						},
 						{
 							path: "profile",
 							element: <ProfilePage />,
 						},
-					]
-				},
-				{
-					path: "classes/:classId",
-					element: <ClassStudentLayout />,
-					children: [
 						{
-							index: true,
-							element: <Navigate to="announcements" replace />
-						},
-						{
-							path: "announcements",
-							element: <OrgAnnouncementStudent />,
-						},
-						{
-							path: "grades",
-							element: <OrgGradesPage />,
-						},
-						{
-							path: "quizzes",
-							element: <OrgStudentQuizzesPage />,
-						},
-						{
-							path: "quizzes/:id/result",
-							element: <OrgQuizResultPage />,
+							path: "gradesheets/:id",
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><StudentGradesPage /></RequirePermission>,
 						},
 						{
 							path: "assignments",
-							element: <OrgAssignmentsPage />,
+							element: <RequirePermission permissions={["EDUCATOR"]} redirectPath="/staff"><AssignmentsLayout /></RequirePermission>,
+							children: [
+								{
+									index: true,
+									element: <AssignmentsDisplay />,
+								},
+								{
+									path: "new",
+									element: <CreateNewAssignment />,
+								},
+								{
+									path: ":id",
+									element: <AssignmentDetails />,
+								},
+								{
+									path: ":id/edit",
+									element: <CreateNewAssignment mode="update" />,
+								},
+								{
+									path: ":id/finish",
+									element: <FinishAssignment />,
+								},
+								{
+									path: ":id/submissions",
+									element: <AssignmentSubmissions />,
+								},
+							],
+						},
+
+						{
+							path: "students",
+							element: <StudentsPage />,
+						},
+						{
+							path: "staff",
+							element: <StaffPage />,
+						},
+						{
+							path: "settings",
+							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
+						},
+						{
+							path: "*",
+							element: <NotFoundPage />,
+						},
+					],
+				},
+				{
+					path: "/student",
+					element:
+						user && user.type === "STUDENT" ? (
+							Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (
+								user.tenant.type === "ORGANIZATION" ? <Outlet /> : <StudentLayout />
+							)
+						) : (
+							user?.tenant?.type === "ORGANIZATION" ? <Navigate to="/staff/classes" /> : <Navigate to="/staff/announcements" />
+						),
+					children: user?.tenant?.type === "ORGANIZATION" ? [
+						{
+							element: <OrganizationStudentLayout />,
+							children: [
+								{
+									index: true,
+									element: <Navigate to="/student/classes" />,
+								},
+								{
+									path: "classes",
+									element: <StudentClassesPage />
+								},
+								{
+									path: "profile",
+									element: <ProfilePage />,
+								},
+							]
+						},
+						{
+							path: "classes/:classId",
+							element: <ClassStudentLayout />,
+							children: [
+								{
+									index: true,
+									element: <Navigate to="announcements" replace />
+								},
+								{
+									path: "announcements",
+									element: <OrgAnnouncementStudent />,
+								},
+								{
+									path: "grades",
+									element: <OrgGradesPage />,
+								},
+								{
+									path: "quizzes",
+									element: <OrgStudentQuizzesPage />,
+								},
+								{
+									path: "quizzes/:id/result",
+									element: <OrgQuizResultPage />,
+								},
+								{
+									path: "assignments",
+									element: <OrgAssignmentsPage />,
+								},
+								{
+									path: "assignments/:id",
+									element: <OrgAssignmentDetailsPage />,
+								},
+							]
+						},
+						{
+							path: "*",
+							element: <NotFoundPage />,
+						},
+					] : [
+						{
+							index: true,
+							element: <Navigate to="/student/announcements" />,
+						},
+						{
+							path: "announcements",
+							element: <AnnouncementStudent />,
+						},
+						{
+							path: "profile",
+							element: <ProfilePage />,
+						},
+						{
+							path: "grades",
+							element: <GradesPage />,
+
+						},
+						{
+							path: "quizzes",
+							element: <StudentQuizzesPage />,
+						},
+						{
+							path: "quizzes/:id/result",
+							element: <QuizResultPage />,
+						},
+						{
+							path: "assignments",
+							element: <AssignmentsPage />,
 						},
 						{
 							path: "assignments/:id",
-							element: <OrgAssignmentDetailsPage />,
+							element: <AssignmentDetailsPage />,
 						},
-					]
+					],
+				},
+				{
+					path: user?.tenant?.type === "ORGANIZATION" ? "/student/classes/:classId/quizzes/:id/take" : "/student/quizzes/:id/take",
+					element:
+						user && user.type === "STUDENT" ? (
+							Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (user.tenant.type === "ORGANIZATION" ? <OrgQuizSessionPage /> : <QuizSessionPage />)
+						) : (
+							<Navigate to="/auth/login" />
+						),
+				},
+				{
+					path: "/auth",
+					children: [
+						{
+							index: true,
+							element: user ? (
+								<Navigate to="/" />
+							) : (
+								<Navigate to="/auth/login" />
+							),
+						},
+						{
+							path: "/auth/login",
+							element: user ? <Navigate to="/" /> : <Login />,
+						},
+						{
+							path: "/auth/signup",
+							element: user ? <Navigate to="/" /> : <Signup />,
+						},
+					],
+				},
+				{
+					path: "/onboarding",
+					element: <OnboardingFlow />,
 				},
 				{
 					path: "*",
 					element: <NotFoundPage />,
 				},
-			] : [
-				{
-					index: true,
-					element: <Navigate to="/student/announcements" />,
-				},
-				{
-					path: "announcements",
-					element: <AnnouncementStudent />,
-				},
-				{
-					path: "profile",
-					element: <ProfilePage />,
-				},
-				{
-					path: "grades",
-					element: <GradesPage />,
-
-				},
-				{
-					path: "quizzes",
-					element: <StudentQuizzesPage />,
-				},
-				{
-					path: "quizzes/:id/result",
-					element: <QuizResultPage />,
-				},
-				{
-					path: "assignments",
-					element: <AssignmentsPage />,
-				},
-				{
-					path: "assignments/:id",
-					element: <AssignmentDetailsPage />,
-				},
 			],
 		},
-		{
-			path: user?.tenant?.type === "ORGANIZATION" ? "/student/classes/:classId/quizzes/:id/take" : "/student/quizzes/:id/take",
-			element:
-				user && user.type === "STUDENT" ? (
-					Object.keys(user.tenant).length === 0 ? <Navigate to="/onboarding/" /> : (user.tenant.type === "ORGANIZATION" ? <OrgQuizSessionPage /> : <QuizSessionPage />)
-				) : (
-					<Navigate to="/auth/login" />
-				),
-		},
-		{
-			path: "/auth",
-			children: [
-				{
-					index: true,
-					element: user ? (
-						<Navigate to="/" />
-					) : (
-						<Navigate to="/auth/login" />
-					),
-				},
-				{
-					path: "/auth/login",
-					element: user ? <Navigate to="/" /> : <Login />,
-				},
-				{
-					path: "/auth/signup",
-					element: user ? <Navigate to="/" /> : <Signup />,
-				},
-			],
-		},
-		{
-			path: "/onboarding",
-			element: <OnboardingFlow />,
-		},
-		{
-			path: "*",
-			element: <NotFoundPage />,
-		},
-		],
-		},
-	]));
-	}, [user]);
+	]), [user]);
 
 	if (loading || !router) {
 		return (
