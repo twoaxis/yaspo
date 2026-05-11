@@ -121,11 +121,11 @@ export default function CreateNewAssignment({
 	const [date, setDate] = useState(
 		assignment?.due_date
 			? {
-					fullDate: new Date(assignment.due_date),
-					date: new Date(assignment.due_date).toLocaleDateString(
-						"en-US",
-					),
-				}
+				fullDate: new Date(assignment.due_date),
+				date: new Date(assignment.due_date).toLocaleDateString(
+					"en-US",
+				),
+			}
 			: null,
 	);
 	const [visible, setVisible] = useState(assignment?.visible ?? false);
@@ -168,7 +168,7 @@ export default function CreateNewAssignment({
 				await assignmentService.updateAssignment(id, payload, classId);
 				trackEvent("update_assignment", { title });
 				await loadAssignments();
-				navigate("/staff/assignments");
+				navigate("../");
 			}
 		} catch (err) {
 			console.error(err);
