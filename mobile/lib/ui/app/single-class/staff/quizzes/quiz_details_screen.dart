@@ -196,6 +196,7 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                                     MaterialPageRoute(
                                       builder: (_) => QuizSubmissionsScreen(
                                         quizId: quiz.id,
+                                        classId: widget.classId,
                                       ),
                                     ),
                                   );
@@ -220,6 +221,7 @@ class _QuizDetailsScreenState extends State<QuizDetailsScreen> {
                                                 builder: (_) =>
                                                     CreateEditQuizScreen(
                                                       quiz: quiz,
+                                                      classId: widget.classId,
                                                     ),
                                               ),
                                             );
