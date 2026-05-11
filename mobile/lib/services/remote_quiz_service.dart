@@ -90,8 +90,8 @@ class RemoteQuizService implements QuizService {
     var data = {
       'title': title,
       'is_published': isPublished,
-      'starts_at': startsAt.toIso8601String(),
-      'ends_at': endsAt.toIso8601String(),
+      'starts_at': startsAt.toUtc().toIso8601String(),
+      'ends_at': endsAt.toUtc().toIso8601String(),
       'time_limit_in_minutes': timeLimitInMinutes,
       'questions': questions.map((e) => e.toJson()).toList(),
     };
@@ -124,8 +124,8 @@ class RemoteQuizService implements QuizService {
     var data = {
       'title': title,
       'is_published': isPublished,
-      'starts_at': startsAt.toIso8601String(),
-      'ends_at': endsAt.toIso8601String(),
+      'starts_at': startsAt.toUtc().toIso8601String(),
+      'ends_at': endsAt.toUtc().toIso8601String(),
       'time_limit_in_minutes': timeLimitInMinutes,
       'questions': questions.map((e) => e.toJson()).toList(),
     };
