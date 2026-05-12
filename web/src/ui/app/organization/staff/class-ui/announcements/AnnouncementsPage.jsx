@@ -114,6 +114,7 @@ export default function AnnouncementsPage() {
 					<AddButton
 						type="button"
 						onClick={() => setOpenCreateModal(true)}
+						aria-label="Create a new announcement"
 					>
 						<FontAwesomeIcon icon={faPlus} />
 					</AddButton>

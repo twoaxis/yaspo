@@ -88,10 +88,10 @@ export default function StudentsPage() {
 						<h2>Students ({students?.length || 0})</h2>
 						{hasPermission("MANAGE_STUDENTS") && (
 							<ButtonsContainer>
-								<AddButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel">
+								<AddButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel" aria-label="Import CSV or Excel file">
 									<FontAwesomeIcon icon={faFileImport} />
 								</AddButton>
-								<AddButton onClick={() => setShowModal(true)} title="Add Student">
+								<AddButton onClick={() => setShowModal(true)} title="Add Student" aria-label="Add a new student">
 									<FontAwesomeIcon icon={faAdd} />
 								</AddButton>
 							</ButtonsContainer>
@@ -166,7 +166,7 @@ export default function StudentsPage() {
 								>
 									Reset Password
 								</ResetBtn>
-								<DeleteBtn onClick={() => setShowAlert(true)}>
+								<DeleteBtn onClick={() => setShowAlert(true)} aria-label="Delete student">
 									<FontAwesomeIcon icon={faTrashAlt} />
 								</DeleteBtn>
 							</ActionButtonsGroup>

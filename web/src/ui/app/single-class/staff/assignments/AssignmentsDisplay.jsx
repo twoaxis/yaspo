@@ -70,7 +70,7 @@ export default function AssignmentsDisplay() {
 			<TitleRow>
 				<Title>Assignments</Title>
 
-				<AddButton onClick={() => navigate("new")}>
+				<AddButton onClick={() => navigate("new")} aria-label="Create a new assignment">
 					<FontAwesomeIcon icon={faPlus} />
 				</AddButton>
 			</TitleRow>
