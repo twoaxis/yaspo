@@ -85,17 +85,17 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();
 		var plan = planStr.ToLower() switch
 		{
-			"basic" => SubscriptionPlan.BASIC,
-			"pro" => SubscriptionPlan.PRO,
-			"premium" => SubscriptionPlan.PREMIUM,
+			"starter" => SubscriptionPlan.STARTER,
+			"growth" => SubscriptionPlan.GROWTH,
+			"enterprise" => SubscriptionPlan.ENTERPRISE,
 			_ => throw new InvalidTenantException("Invalid plan selected.")
 		};
 
 		var amount = plan switch
 		{
-			SubscriptionPlan.BASIC => 9.99,
-			SubscriptionPlan.PRO => 19.99,
-			SubscriptionPlan.PREMIUM => 49.99,
+			SubscriptionPlan.STARTER => 49.99,
+			SubscriptionPlan.GROWTH => 99.99,
+			SubscriptionPlan.ENTERPRISE => 249.99,
 			_ => 0
 		};
 

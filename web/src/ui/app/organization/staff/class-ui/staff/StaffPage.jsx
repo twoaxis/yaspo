@@ -11,7 +11,7 @@ import StaffService from "../../../../../../services/staff.service";
 import { trackEvent } from "../../../../../../lib/analytics";
 
 import StaffModal from "./StaffModal";
-import BulkImportStaffModal from "../../../../../common/bulk-import/BulkImportStaffModal";
+import BulkImportStaffModal from "../../../../common/bulk-import/BulkImportStaffModal";
 import UpdateStaffModal from "./UpdateStaffModal";
 import ResetPasswordStaffModal from "./ResetPasswordStaffModal";
 import ErrorNotice from "../../../../../common/notice/Error";
