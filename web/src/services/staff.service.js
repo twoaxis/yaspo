@@ -11,10 +11,19 @@ class StaffService {
 		try {
 			await authenticatedAxios.put("/staff", data);
 		} catch (err) {
-			if (err.response) {
-				if (err.response.status === 409) {
-					throw new EmailAlreadyExistsError();
-				}
+			if (err.response && err.response.status === 409) {
+				throw new EmailAlreadyExistsError();
+			}
+			throw err;
+		}
+	}
+
+	async bulkAddStaff(data) {
+		try {
+			await authenticatedAxios.post("/staff/bulk", data);
+		} catch (err) {
+			if (err.response && err.response.status === 409) {
+				throw new EmailAlreadyExistsError();
 			}
 			throw err;
 		}

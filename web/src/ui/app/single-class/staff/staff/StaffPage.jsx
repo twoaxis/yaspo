@@ -3,12 +3,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faAdd,
 	faSearch,
-	faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+	faTrashAlt,
+	faFileImport } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import StaffService from "../../../../../services/staff.service";
 import { trackEvent } from "../../../../../lib/analytics";
 
 import StaffModal from "./StaffModal";
+import BulkImportStaffModal from "../../../common/bulk-import/BulkImportStaffModal";
 import UpdateStaffModal from "./UpdateStaffModal";
 import ResetPasswordStaffModal from "./ResetPasswordStaffModal";
 import ErrorNotice from "../../../../common/notice/Error";
@@ -34,6 +36,7 @@ export default function StaffPage() {
 	const [showModal, setShowModal] = useState(false);
 	const [showUpdateModal, setShowUpdateModal] = useState(false);
 	const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+	const [showBulkModal, setShowBulkModal] = useState(false);
 		const [error, setError] = useState(false);
 	const [pending, setPending] = useState(true);
 	const [showAlert, setShowAlert] = useState(false);
@@ -90,9 +93,14 @@ export default function StaffPage() {
 					<TitleContainer>
 						<h2>Staff ({staff?.length || 0})</h2>
 						{hasPermission("MANAGE_STAFF") && (
-							<AddButton onClick={() => setShowModal(true)}>
-								<FontAwesomeIcon icon={faAdd} />
-							</AddButton>
+							<HeaderActions>
+								<AddButton onClick={() => setShowModal(true)} title="Add Staff">
+									<FontAwesomeIcon icon={faAdd} />
+								</AddButton>
+								<AddButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel">
+									<FontAwesomeIcon icon={faFileImport} />
+								</AddButton>
+							</HeaderActions>
 						)}
 					</TitleContainer>
 
@@ -201,6 +209,15 @@ export default function StaffPage() {
 					}}
 				/>
 			)}
+			{showBulkModal && (
+				<BulkImportStaffModal
+					onDismiss={() => setShowBulkModal(false)}
+					onStaffAdded={() => {
+						setShowBulkModal(false);
+						loadStaff();
+					}}
+				/>
+			)}
 			{showUpdateModal && (
 				<UpdateStaffModal
 					onDismiss={() => setShowUpdateModal(false)}
@@ -280,6 +297,11 @@ const AddButton = styled.button`
 	&:hover {
 		background-color: #821616;
 	}
+`;
+
+const HeaderActions = styled.div`
+	display: flex;
+	gap: 10px;
 `;
 
 const SearchWrapper = styled.div`

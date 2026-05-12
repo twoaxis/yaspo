@@ -13,6 +13,8 @@ abstract class StaffService {
     bool? sendInstructions, {
     List<Permission>? permissions,
   });
+  
+  Future<List<String>> bulkImportStaff(List<Map<String, dynamic>> staffMembers);
 
   Future<void> deleteStaff(String id);
 

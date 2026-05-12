@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/add_staff_screen.dart';
+import 'package:yaspo_mobile/ui/app/organization/staff/staff/bulk_import_staff_screen.dart';
 
 class StaffHeader extends StatelessWidget {
   const StaffHeader({super.key, required this.addStaff});
@@ -39,6 +40,23 @@ class StaffHeader extends StatelessWidget {
 
             if (newStaff != null) {
               addStaff(newStaff);
+            }
+          },
+        ),
+        IconButton(
+          icon: Icon(
+            Icons.upload_file_outlined,
+            size: 28,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          onPressed: () async {
+            var imported = await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const BulkImportStaffScreen()),
+            );
+
+            if (imported == true) {
+              addStaff(null);
             }
           },
         ),

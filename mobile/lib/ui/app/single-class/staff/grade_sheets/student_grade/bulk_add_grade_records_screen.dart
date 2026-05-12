@@ -37,6 +37,7 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
   List<String> headers = [];
 
   String? selectedIdHeader;
+  String? selectedNameHeader;
   String? selectedGradeHeader;
   bool _loading = false;
 
@@ -101,13 +102,14 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
   }
 
   Future<void> bulkImportRecords() async {
-    if (selectedIdHeader == null || selectedGradeHeader == null) {
+    if ((selectedIdHeader == null && selectedNameHeader == null) ||
+        selectedGradeHeader == null) {
       showTimedModalNotice(
         context: context,
         duration: const Duration(seconds: 3),
         icon: Icons.error_outline_outlined,
         iconColor: Theme.of(context).colorScheme.primary,
-        text: 'Please select both Student ID and Grade columns.',
+        text: 'Please select Student ID or Name, and Grade column.',
         onComplete: (_) {},
       );
       return;
@@ -118,14 +120,15 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
     });
 
     try {
-      int idIndex = headers.indexOf(selectedIdHeader!);
+      int idIndex =
+          selectedIdHeader != null ? headers.indexOf(selectedIdHeader!) : -1;
+      int nameIndex = selectedNameHeader != null
+          ? headers.indexOf(selectedNameHeader!)
+          : -1;
       int gradeIndex = headers.indexOf(selectedGradeHeader!);
 
-      var validStudentIds = context
-          .read<StudentCubit>()
-          .state
-          .map((s) => s.id)
-          .toSet();
+      var students = context.read<StudentCubit>().state;
+      var validStudentIds = students.map((s) => s.id).toSet();
 
       var existingRecords = context
           .read<GradeSheetRecordCubit>()
@@ -138,26 +141,30 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
       for (int i = 1; i < fileData.length; i++) {
         var row = fileData[i];
 
-        if (row.isEmpty || row.length <= idIndex || row.length <= gradeIndex) {
-          continue;
+        String currentId = "";
+
+        if (idIndex != -1 && row.length > idIndex) {
+          currentId = row[idIndex].toString().trim();
         }
 
-        String currentId = row[idIndex].toString().trim();
+        if (currentId.isEmpty && nameIndex != -1 && row.length > nameIndex) {
+          String rowName = row[nameIndex].toString().trim().toLowerCase();
+          var match = students.where((s) => s.name.toLowerCase() == rowName);
+          if (match.length == 1) {
+            currentId = match.first.id;
+          }
+        }
 
-        if (!validStudentIds.contains(currentId)) {
+        if (currentId.isEmpty || !validStudentIds.contains(currentId)) {
           showTimedModalNotice(
             context: context,
             duration: const Duration(seconds: 3),
             icon: Icons.error_outline_outlined,
             iconColor: Theme.of(context).colorScheme.primary,
-            text: 'One or more student IDs do not exist in this class.',
+            text: 'Student not found: ${row.length > nameIndex ? row[nameIndex] : row[idIndex]}',
             onComplete: (_) {},
           );
           setState(() => _loading = false);
-          await GetIt.I<AnalyticsService>().trackEvent(
-            'bulk_import_student_record',
-            parameters: {'status': 'failed', 'error': 'id_doesn\'t_exist'},
-          );
           return;
         }
 
@@ -346,6 +353,15 @@ class _BulkImportGradesScreenState extends State<BulkImportGradesScreen> {
             onSelected: (value) {
               setState(() {
                 selectedIdHeader = value;
+              });
+            },
+          ),
+          buildDropdownMenu(
+            label: 'Student Name Column',
+            currentValue: selectedNameHeader,
+            onSelected: (value) {
+              setState(() {
+                selectedNameHeader = value;
               });
             },
           ),
