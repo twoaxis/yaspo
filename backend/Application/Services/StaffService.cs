@@ -113,10 +113,86 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         {
             _emailProvider.SendEmail(email, "Access", $"You've been added to {tenantName} as a staff. Here's your password: {userPassword}");
         }
-
         return uuid;
-
     }
+	public async Task<List<string>> AddStaffs(string tenantName, string tenantId, TenantType tenantType, List<AddStaffRequestDTO> staffMembers)
+	{
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		foreach (var staff in staffMembers)
+		{
+			var existingStaff = await _userRepository.GetUserByEmail(staff.Email);
+			if (existingStaff != null)
+			{
+				throw new UserExistsException();
+			}
+
+			if (!staff.AutogeneratePassword && string.IsNullOrEmpty(staff.Password))
+			{
+				throw new InvalidCredentialsException();
+			}
+
+			if (staff.Permissions != null)
+			{
+				foreach (var p in staff.Permissions)
+				{
+					if (!Enum.TryParse<PermissionType>(p, true, out _))
+						throw new InvalidPermissionException();
+				}
+			}
+		}
+
+		var uuids = new List<string>();
+
+		foreach (var staff in staffMembers)
+		{
+			string userPassword;
+
+			if (staff.AutogeneratePassword)
+			{
+				userPassword = GenerateRandomPassword();
+			}
+			else
+			{
+				userPassword = staff.Password;
+			}
+
+			var uuid = Guid.NewGuid().ToString();
+			var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
+
+			List<Permission> permissions = [];
+
+			if (staff.Permissions != null)
+			{
+				foreach (var p in staff.Permissions)
+				{
+					Enum.TryParse<PermissionType>(p, true, out var parsed);
+
+					permissions.Add(new Permission
+					{
+						Type = parsed,
+						UserId = uuid
+					});
+				}
+			}
+
+			await _userRepository.CreateUser(uuid, staff.Name, staff.Email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow, permissions);
+
+			if (tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
+			{
+				await _userRepository.AddUserToClass(uuid, classes[0].Id);
+			}
+
+			if (staff.AutogeneratePassword || staff.SendInstructions)
+			{
+				_emailProvider.SendEmail(staff.Email, "Access", $"You've been added to {tenantName} as a staff. Here's your password: {userPassword}");
+			}
+
+			uuids.Add(uuid);
+		}
+
+		return uuids;
+	}
 
 	public async Task AssignClasses(string tenantId, string staffId, IEnumerable<string> classIds)
 	{

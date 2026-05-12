@@ -93,6 +93,38 @@ public class StaffController(StaffService staffService) : ControllerBase
 			return BadRequest();
 		}
     }
+	[HttpPost("bulk")]
+	[Authorize(Policy = "RequireManageStaff")]
+	public async Task<IActionResult> AddStaffs([FromBody] List<AddStaffRequestDTO> request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		try
+		{
+			var ids = await _staffService.AddStaffs(tenant!.Name, tenant!.Id, tenant!.Type, request);
+			return Ok(new
+			{
+				ids,
+			});
+		}
+		catch (UserExistsException)
+		{
+			return Conflict();
+		}
+		catch (InvalidCredentialsException)
+		{
+			return BadRequest();
+		}
+		catch (InvalidPermissionException)
+		{
+			return BadRequest();
+		}
+	}
 
 	[HttpPost("{id}/classes")]
 	[Authorize(Policy = "RequireManageStaff")]

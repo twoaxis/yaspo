@@ -58,7 +58,11 @@ class _StaffScreenState extends State<StaffScreen> {
     }
   }
 
-  void _addStaff(Staff staff) {
+  void _addStaff(Staff? staff) {
+    if (staff == null) {
+      fetchStaff();
+      return;
+    }
     setState(() {
       staffs.insert(0, staff);
     });

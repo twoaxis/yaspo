@@ -63,6 +63,25 @@ class RemoteStaffService extends StaffService {
   }
 
   @override
+  Future<List<String>> bulkImportStaff(
+      List<Map<String, dynamic>> staffMembers) async {
+    try {
+      var response =
+          await authenticatedDio.post('/staff/bulk', data: staffMembers);
+      if (response.statusCode == 200) {
+        return List<String>.from(response.data['ids']);
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        throw EmailAlreadyExist();
+      }
+    } catch (e) {
+      rethrow;
+    }
+    return [];
+  }
+
+  @override
   Future<void> deleteStaff(String id) async {
     var response = await authenticatedDio.delete('/staff/$id');
     if (response.statusCode == 200) {
