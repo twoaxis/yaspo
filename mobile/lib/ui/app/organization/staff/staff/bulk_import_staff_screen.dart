@@ -8,9 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/enums/permission.dart';
-import 'package:yaspo_mobile/exceptions/staff_exception.dart';
 import 'package:yaspo_mobile/exceptions/student_exception.dart';
-import 'package:yaspo_mobile/model/staff/staff.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -183,7 +181,7 @@ class _BulkImportStaffScreenState extends State<BulkImportStaffScreen> {
         organizedStaffList.add(staffData);
       }
 
-      List<String> newStaffIds = await GetIt.I<StaffService>()
+      await GetIt.I<StaffService>()
           .bulkImportStaff(organizedStaffList);
 
       if (!mounted) return;
