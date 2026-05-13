@@ -112,6 +112,7 @@ export default function AnnouncementsPage() {
 					<Title>Announcements</Title>
 
 					<AddButton
+						aria-label="Add announcement"
 						type="button"
 						onClick={() => setOpenCreateModal(true)}
 					>
