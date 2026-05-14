@@ -52,15 +52,15 @@ const InfoSec = styled.div`
 
 export default function Settings() {
 	const { hasPermission } = usePermission();
-	const canManageTenant = hasPermission("MANAGE_TENANT");
-	const [activeTab, setActiveTab] = useState(canManageTenant ? "Info" : "");
+	const canManageClasses = hasPermission("MANAGE_CLASSES");
+	const [activeTab, setActiveTab] = useState(canManageClasses ? "Info" : "");
 
 	return (
 		<PageContainer>
 			<Title>Class Settings</Title>
 			<Container>
 				<Tabs>
-					{canManageTenant && (
+					{canManageClasses && (
 						<Tab
 							active={activeTab === "Info"}
 							onClick={() => setActiveTab("Info")}
@@ -71,7 +71,7 @@ export default function Settings() {
 
 				</Tabs>
 				<InfoSec>
-					{activeTab === "Info" && canManageTenant && <InfoTab></InfoTab>}
+					{activeTab === "Info" && canManageClasses && <InfoTab></InfoTab>}
 				</InfoSec>
 			</Container>
 		</PageContainer>

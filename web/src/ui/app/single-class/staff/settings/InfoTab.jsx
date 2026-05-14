@@ -82,6 +82,7 @@ const DeleteButton = styled(Button)`
 `;
 export default function InfoTab() {
 	const { user, setUser } = useContext(UserContext);
+	const isOrg = user?.tenant?.type === "ORGANIZATION";
 	const [className, setClassName] = useState(user?.tenant?.name || "");
 	const [showModal, setShowModal] = useState(false);
 	const [password, setPassword] = useState("");
@@ -104,8 +105,8 @@ export default function InfoTab() {
 
 		try {
 			await tenantService.updateClassName(className);
-			trackEvent("update_class_name", { name: className });
-			setInfoSuccess("Class name updated successfully");
+			trackEvent("update_tenant_name", { name: className });
+			setInfoSuccess(`${isOrg ? "Organization" : "Class"} name updated successfully`);
 			setUser({
 				...user,
 				tenant: {
@@ -155,9 +156,9 @@ export default function InfoTab() {
 
 	return (
 		<>
-			<Title> Class Info</Title>
+			<Title> {isOrg ? "Organization Info" : "Class Info"}</Title>
 			<FormGroup>
-				<Label>Class Name:</Label>
+				<Label>{isOrg ? "Organization Name:" : "Class Name:"}</Label>
 				<Input
 					type="text"
 					defaultValue={className}
@@ -178,7 +179,7 @@ export default function InfoTab() {
 			disabled={className.trim()===user?.tenant?.name || pending}>Save Changes</Button>
 
 				<DeleteText onClick={() => setShowModal(true)}>
-					Delete class permanently.
+					Delete {isOrg ? "organization" : "class"} permanently.
 				</DeleteText>
 
 			{showModal && (
@@ -186,7 +187,7 @@ export default function InfoTab() {
 					<ModalTitle>Permanently delete '{className}'?</ModalTitle>
 
 					<ModalText>
-						All assignments, quizzes, grade sheets and accounts will be deleted.
+						All {isOrg && "classes, "}assignments, quizzes, grade sheets and accounts will be deleted.
 						This action cannot be undone.
 					</ModalText>
 
