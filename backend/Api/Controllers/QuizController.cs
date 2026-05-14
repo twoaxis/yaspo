@@ -12,8 +12,7 @@ namespace Api.Controllers;
 
 [Route("classes/{classId}/quizzes")]
 [ApiController]
-[ServiceFilter(typeof(Filters.TenantFilter))]
-[ServiceFilter(typeof(ClassMembershipFilter))]
+[ServiceFilter(typeof(TenantFilter))]
 public class QuizController(QuizService quizService) : ControllerBase
 {
     private readonly QuizService _quizService = quizService;
@@ -27,16 +26,9 @@ public class QuizController(QuizService quizService) : ControllerBase
 
         Enum.TryParse(User.FindFirst("type")!.Value, out UserType userType);
 
-		try
-		{
-			var quizzes = await _quizService.GetAllQuizzes(tenant!, classId, userType, userId);
+		var quizzes = await _quizService.GetAllQuizzes(tenant!, classId, userType, userId);
 
-			return Ok(quizzes);
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
+		return Ok(quizzes);
 
 	}
 
@@ -45,17 +37,14 @@ public class QuizController(QuizService quizService) : ControllerBase
 	public async Task<IActionResult> GetQuizById([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 
 		try
 		{
-			var quiz = await _quizService.GetQuizById(tenant!, classId, id);
+			var quiz = await _quizService.GetQuizById(tenant!, classId, id, userId);
 			return Ok(quiz);
 		}
 		catch (QuizNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -94,10 +83,6 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             return BadRequest();
         }
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
     }
 
     [HttpPatch("{id}")]
@@ -109,9 +94,10 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             return BadRequest(ModelState);
         }
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
         try
         {
-            await _quizService.UpdateQuiz(tenant!, classId, id, request);
+            await _quizService.UpdateQuiz(tenant!, classId, id, request, userId);
             return Ok();
         }
         catch (UnauthorizedAccessException)
@@ -130,10 +116,6 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             return BadRequest();
         }
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
     }
 
 	[HttpPost("{id}/start")]
@@ -151,10 +133,6 @@ public class QuizController(QuizService quizService) : ControllerBase
 			var response = await _quizService.StartQuiz(tenant!, classId, studentId, id);
 			return Ok(response);
 		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
 		catch (InvalidOperationException e)
 		{
 			Console.WriteLine(e);
@@ -165,10 +143,6 @@ public class QuizController(QuizService quizService) : ControllerBase
 			return Forbid();
 		}
 		catch (QuizNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -191,20 +165,12 @@ public class QuizController(QuizService quizService) : ControllerBase
 			var result = await _quizService.SubmitQuiz(tenant!, classId, studentId, id, request.Answers);
 			return Ok(result);
 		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
 		catch (InvalidOperationException e)
 		{
 			Console.WriteLine(e);
 			return Forbid();
 		}
 		catch (QuizNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -226,14 +192,6 @@ public class QuizController(QuizService quizService) : ControllerBase
         {
             return NotFound();
         }
-        catch (InvalidTenantException)
-        {
-            return NotFound();
-        }
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
     }
 
 	[HttpDelete("{id}")]
@@ -241,25 +199,18 @@ public class QuizController(QuizService quizService) : ControllerBase
     public async Task<IActionResult> DeleteQuiz([FromRoute] string classId, [FromRoute] string id)
     {
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 
 		try
         {
        
-            await _quizService.DeleteQuiz(tenant!, classId, id);
+            await _quizService.DeleteQuiz(tenant!, classId, id, userId);
             return Ok();
         }
         catch (QuizNotFoundException)
         {
             return NotFound();
         }
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
 
 
 	}
@@ -269,20 +220,13 @@ public class QuizController(QuizService quizService) : ControllerBase
 	public async Task<IActionResult> GetQuizSubmissions([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 		try
 		{
-			var submissions = await _quizService.GetSubmissionsForQuiz(tenant!, classId, id);
+			var submissions = await _quizService.GetSubmissionsForQuiz(tenant!, classId, id, userId);
 			return Ok(submissions);
 		}
 		catch (QuizNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -293,20 +237,13 @@ public class QuizController(QuizService quizService) : ControllerBase
 	public async Task<IActionResult> GetSubmissionDetails([FromRoute] string classId, [FromRoute] string id, [FromRoute] string submissionId)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 		try
 		{
-			var submission = await _quizService.GetSubmissionDetails(tenant!, classId, id, submissionId);
+			var submission = await _quizService.GetSubmissionDetails(tenant!, classId, id, submissionId, userId);
 			return Ok(submission);
 		}
 		catch (QuizNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -317,20 +254,13 @@ public class QuizController(QuizService quizService) : ControllerBase
 	public async Task<IActionResult> GetQuizAverageScore([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 		try
 		{
-			var averageScore = await _quizService.GetQuizAverageScore(tenant!, classId, id);
+			var averageScore = await _quizService.GetQuizAverageScore(tenant!, classId, id, userId);
 			return Ok(new { averageScore });
 		}
 		catch (QuizNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}

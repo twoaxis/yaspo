@@ -1,12 +1,10 @@
-﻿using Application.DTOs.Announcements;
+using Application.DTOs.Announcements;
 using Application.DTOs.Tenant;
 using Application.Services;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Api.Filters;
 
 namespace Api.Controllers;
@@ -14,7 +12,6 @@ namespace Api.Controllers;
 [Route("classes/{classId}/announcements")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
-[ServiceFilter(typeof(ClassMembershipFilter))]
 public class AnnouncementController(AnnouncementService announcementService) : ControllerBase
 {
 	public readonly AnnouncementService _announcementService = announcementService;
@@ -22,7 +19,7 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	[HttpPut] 
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")] 
-	public async Task<IActionResult> CreateSingleClassAnnouncement([FromRoute] string classId, [FromBody] CreateAnnouncementDTO request)
+	public async Task<IActionResult> CreateAnnouncement([FromRoute] string classId, [FromBody] CreateAnnouncementDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
@@ -31,38 +28,24 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 			return BadRequest(ModelState);
 		}
 
-		try
-		{
-			var id = await _announcementService.CreateSingleClassAnnouncement(tenant!, classId, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
+		var id = await _announcementService.CreateAnnouncement(tenant!, classId, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
 
-			return StatusCode(StatusCodes.Status201Created, new {
-				id
-			});
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
+		return StatusCode(StatusCodes.Status201Created, new {
+			id
+		});
 	}
 
 	[HttpGet]
 	[Authorize(Policy = "RequireStudentOrEducator")]
-	public async Task<IActionResult> GetSingleClassAnnouncements([FromRoute] string classId)
+	public async Task<IActionResult> GetAnnouncements([FromRoute] string classId)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		try
-		{
-			var announcements = await _announcementService.GetSingleClassAnnouncements(tenant!, classId);
+		var announcements = await _announcementService.GetAnnouncements(tenant!, classId, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
-			return Ok(announcements);
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
+		return Ok(announcements);
 	}
-
+		
 	[HttpDelete("{id}")]
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
@@ -72,15 +55,11 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 
 		try
 		{
-			await _announcementService.DeleteSingleClassAnnouncement(tenant!, classId, id);
+			await _announcementService.DeleteAnnouncement(tenant!, classId, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return NoContent();
 		}
 		catch(AnnouncementNotFoundException)
-		{
-			return NotFound();
-		}
-		catch(InvalidClassException)
 		{
 			return NotFound();
 		}

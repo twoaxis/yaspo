@@ -1,3 +1,4 @@
+using Application.DTOs.Tenant;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -64,7 +65,7 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 			"ACTIVE", 
 			DateTime.UtcNow.AddMonths(1), 
 			"Visa", 
-			cardNumber.Substring(cardNumber.Length - 4), 
+			cardNumber[^4..], 
 			expiry, 
 			holderName
 		);
@@ -108,14 +109,14 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 			"ACTIVE", 
 			DateTime.UtcNow.AddMonths(1), 
 			"Visa", 
-			cardNumber.Substring(cardNumber.Length - 4), 
+			cardNumber[^4..], 
 			expiry, 
 			holderName
 		);
 
 		await _userRepository.SetUserTenant(userId, tenantId);
 
-		await SendReceipt(user.Email, plan.ToString(), amount, cardNumber.Substring(cardNumber.Length - 4));
+		await SendReceipt(user.Email, plan.ToString(), amount, cardNumber[^4..]);
 	}
 
 	public async Task DeleteTenant(string userId, string tenantId, string password)
@@ -126,50 +127,23 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
 			throw new InvalidCredentialsException();
 
+		await _userRepository.DeleteUser(userId);
 
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		foreach (var c in classes)
-		{
-			await _userRepository.RemoveUserFromClass(userId, c.Id);
-		}
+		await _tenantRepository.DeleteTenant(tenant.Id);
 
-
+	}
+	public async Task UpdateTenant(TokenTenantDTO tenant, string name)
+	{
+		await _tenantRepository.SetTenantName(tenant.Id, name);
 		if (tenant.Type == TenantType.SINGLE_CLASS)
 		{
-			await DeleteSingleClass(tenant);
+			await _classRepository.UpdateClassNameByTenantId(tenant.Id, name);
 		}
-		else if (tenant.Type == TenantType.ORGANIZATION)
-		{
-			await DeleteOrganization(tenant);
-		}
-	}
-	public async Task UpdateTenant(string tenantId, string name)
-	{
-		await _tenantRepository.SetTenantName(tenantId, name);
-		await _classRepository.UpdateClassesNameByTenantId(tenantId, name);
 	}
 
 	public async Task<Tenant?> GetTenantById(string tenantId)
 	{
 		return await _tenantRepository.GetTenantById(tenantId);
-	}
-
-	private async Task DeleteSingleClass(Tenant tenant)
-	{
-		await _classRepository.DeleteClassesByTenantId(tenant.Id);
-		await _userRepository.DeleteUsersByTenantId(tenant.Id);
-		await _tenantRepository.DeleteTenant(tenant.Id);
-
-		// TODO: Delete all resources for tenant.
-	}
-
-	private async Task DeleteOrganization(Tenant tenant)
-	{
-		await _classRepository.DeleteClassesByTenantId(tenant.Id);
-		await _userRepository.DeleteUsersByTenantId(tenant.Id);
-		await _tenantRepository.DeleteTenant(tenant.Id);
-
-		// TODO: Delete all resources for tenant.
 	}
 	
 }

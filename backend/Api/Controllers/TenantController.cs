@@ -126,7 +126,7 @@ public class TenantController(TenantService tenantService, BillingService billin
 
 		try
 		{
-			await _tenantService.UpdateTenant(tenant!.Id, request.Name);
+			await _tenantService.UpdateTenant(tenant!, request.Name);
 
 			return Ok();
 		}

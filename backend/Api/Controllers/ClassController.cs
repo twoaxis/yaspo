@@ -1,6 +1,7 @@
 using Application.DTOs.Class;
 using Application.DTOs.Tenant;
 using Application.Services;
+using Api.Filters;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,7 @@ namespace Api.Controllers;
 
 [Route("classes")]
 [ApiController]
-[ServiceFilter(typeof(Filters.TenantFilter))]
+[ServiceFilter(typeof(TenantFilter))]
 public class ClassController(ClassService classService) : ControllerBase
 {
 	private readonly ClassService _classService = classService;
@@ -30,15 +31,8 @@ public class ClassController(ClassService classService) : ControllerBase
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		try
-		{
-			var c = await _classService.GetClassById(id, tenant!.Id);
-			return Ok(c);
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
+		var c = await _classService.GetClassById(id, tenant!.Id);
+		return Ok(c);
 	}
 
 	[HttpPost]
@@ -52,15 +46,8 @@ public class ClassController(ClassService classService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
-		try
-		{
-			var id = await _classService.CreateClass(tenant!.Id, request.Name);
-			return Ok(new { id });
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
-		}
+		var id = await _classService.CreateClass(tenant!.Id, request.Name);
+		return Ok(new { id });
 	}
 
 	[HttpPut("{id}")]
@@ -74,19 +61,8 @@ public class ClassController(ClassService classService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
-		try
-		{
-			await _classService.UpdateClass(id, tenant!.Id, request.Name);
-			return Ok();
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
-		}
+		await _classService.UpdateClass(id, tenant!.Id, request.Name);
+		return Ok();
 	}
 
 	[HttpDelete("{id}")]
@@ -95,18 +71,7 @@ public class ClassController(ClassService classService) : ControllerBase
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		try
-		{
-			await _classService.DeleteClass(id, tenant!.Id);
-			return Ok();
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
-		}
+		await _classService.DeleteClass(id, tenant!.Id);
+		return Ok();
 	}
 }

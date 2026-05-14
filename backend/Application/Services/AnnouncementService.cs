@@ -1,23 +1,22 @@
 ﻿
 using Application.DTOs.Announcements;
-using Domain.Interfaces;
-using Domain.Exceptions;
 using Application.DTOs.Tenant;
+using Domain.Entities;
+using Domain.Exceptions;
+using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class AnnouncementService(IAnnouncementRepository announcementRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider) : BaseClassService(classRepository)
+public class AnnouncementService(IAnnouncementRepository announcementRepository, IUserRepository userRepository, IClassRepository classRepository, IFcmTokenRepository fcmRepository, INotificationProvider notificationProvider) : BaseClassService(classRepository, userRepository)
 {
 	private readonly IAnnouncementRepository _announcementRepository = announcementRepository;
-
 	private readonly IFcmTokenRepository _fcmRepository = fcmRepository;
 	private readonly INotificationProvider _notificationProvider = notificationProvider;
 
-	public async Task<string> CreateSingleClassAnnouncement(TokenTenantDTO tenant, string classId, string content, string authorId, string authorName)
+	public async Task<string> CreateAnnouncement(TokenTenantDTO tenant, string classId,  string content, string authorId, string authorName)
 	{
 		var uuid = Guid.NewGuid().ToString();
-		var resolvedClassId = await ResolveClassId(tenant, classId);
-	
+		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, authorId);
 
 		await _announcementRepository.CreateAnnouncement(uuid, resolvedClassId, content, authorId, DateTime.UtcNow);
 
@@ -29,9 +28,9 @@ public class AnnouncementService(IAnnouncementRepository announcementRepository,
 		return uuid;
 	}
 
-	public async Task<List<AnnouncementDTO>> GetSingleClassAnnouncements(TokenTenantDTO tenant, string classId)
+	public async Task<List<AnnouncementDTO>> GetAnnouncements(TokenTenantDTO tenant, string classId, string authorId)
 	{
-		var resolvedClassId = await ResolveClassId(tenant, classId);
+		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, authorId);
 		var announcements = await _announcementRepository.GetAnnouncementsByClassId(resolvedClassId);
 
 		List<AnnouncementDTO> list = [];
@@ -50,9 +49,9 @@ public class AnnouncementService(IAnnouncementRepository announcementRepository,
 		return list;
 	}
 
-	public async Task DeleteSingleClassAnnouncement(TokenTenantDTO tenant, string classId, string announcementId)
+	public async Task DeleteAnnouncement(TokenTenantDTO tenant, string classId, string announcementId, string userId)
 	{
-		var resolvedClassId = await ResolveClassId(tenant, classId);
+		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
 		var announcement  = await _announcementRepository.GetAnnouncementById(announcementId) ?? throw new AnnouncementNotFoundException();
 		
 		if(announcement.ClassId != resolvedClassId)

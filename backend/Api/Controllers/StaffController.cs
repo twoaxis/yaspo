@@ -1,7 +1,7 @@
 using Application.DTOs.Class;
 ﻿using Application.DTOs.Staff;
 using Application.DTOs.Tenant;
-using Application.DTOs.User;
+using Api.Filters;
 using Application.Services;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -12,7 +12,7 @@ namespace Api.Controllers;
 
 [Route("staff")]
 [ApiController]
-[ServiceFilter(typeof(Filters.TenantFilter))]
+[ServiceFilter(typeof(TenantFilter))]
 public class StaffController(StaffService staffService) : ControllerBase
 {
     private readonly StaffService _staffService = staffService;
@@ -52,10 +52,6 @@ public class StaffController(StaffService staffService) : ControllerBase
 		catch (UserNotFoundException)
 		{
 			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{
@@ -109,19 +105,11 @@ public class StaffController(StaffService staffService) : ControllerBase
 		{
 			return NotFound();
 		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
-		}
 		catch (InvalidUserTypeException)
 		{
 			return Forbid();
 		}
 		catch (InvalidPermissionException)
-		{
-			return BadRequest();
-		}
-		catch (InvalidClassException)
 		{
 			return BadRequest();
 		}
@@ -146,10 +134,6 @@ public class StaffController(StaffService staffService) : ControllerBase
         catch (UserNotFoundException)
         {
             return NotFound();
-        }
-        catch (InvalidTenantException)
-        {
-            return Forbid();
         }
         catch (UserExistsException)
         {
@@ -181,10 +165,6 @@ public class StaffController(StaffService staffService) : ControllerBase
         {
             return NotFound();
         }
-        catch (InvalidTenantException)
-        {
-            return Forbid();
-        }
         catch (InvalidCredentialsException)
         {
             return BadRequest();
@@ -208,10 +188,6 @@ public class StaffController(StaffService staffService) : ControllerBase
         catch (UserNotFoundException)
         {
             return NotFound();
-        }
-        catch (InvalidTenantException)
-        {
-            return Forbid();
         }
         catch (InvalidUserTypeException)
         {
@@ -239,10 +215,6 @@ public class StaffController(StaffService staffService) : ControllerBase
 		catch (UserNotFoundException)
 		{
 			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{

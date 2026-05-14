@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Assignment;
+using Application.DTOs.Assignment;
 using Application.DTOs.Tenant;
 using Application.Services;
 using Api.Filters;
@@ -13,7 +13,6 @@ namespace Api.Controllers;
 [Route("classes/{classId}/assignments")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
-[ServiceFilter(typeof(ClassMembershipFilter))]
 public class AssignmentController(AssignmentService assignmentService) : ControllerBase
 {
     public readonly AssignmentService _assignmentService = assignmentService;
@@ -24,16 +23,9 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     {
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 
-		try
-		{
-			var assignments = await _assignmentService.GetSingleClassAssignments(tenant!, classId, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+		var assignments = await _assignmentService.GetAssignments(tenant!, classId, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
-			return Ok(assignments);
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
+		return Ok(assignments);
 	}
 
 	[HttpGet("{id}")]
@@ -45,19 +37,11 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		
 		try
 		{
-			var assignment = await _assignmentService.GetSingleClassAssignment(tenant!, classId, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), userId);
+			var assignment = await _assignmentService.GetAssignment(tenant!, classId, id, Enum.Parse<UserType>(User.FindFirst("type")?.Value!), userId);
 
 			return Ok(assignment);
 		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
 		catch (AssignmentNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -68,20 +52,13 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 	public async Task<IActionResult> GetAssignmentSubmissions([FromRoute] string classId, [FromRoute] string id)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 		try
 		{
-			var submissions = await _assignmentService.GetAssignmentSubmissions(tenant!, classId, id);
+			var submissions = await _assignmentService.GetAssignmentSubmissions(tenant!, classId, id, userId);
 			return Ok(submissions);
 		}
 		catch (AssignmentNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -103,10 +80,6 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             var id = await _assignmentService.CreateAssignment(tenant!, classId, request.Title, request.Description, request.MaxGrade, request.DueDate, userId, request.IsVisible);
             return StatusCode(StatusCodes.Status201Created, new { id });
         }
-        catch (InvalidClassException)
-        {
-            return NotFound();
-        }
 		catch (InvalidAssignmentException)
 		{
 			return BadRequest();
@@ -122,23 +95,16 @@ public class AssignmentController(AssignmentService assignmentService) : Control
             return BadRequest(ModelState);
         }
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         try
         {
-            await _assignmentService.UpdateAssignment(tenant!, classId, id, request.Title, request.Description, request.DueDate, request.MaxGrade, request.IsVisible);
+            await _assignmentService.UpdateAssignment(tenant!, classId, id, request.Title, request.Description, request.DueDate, request.MaxGrade, request.IsVisible, userId);
             return Ok();
         }
         catch (AssignmentNotFoundException)
         {
             return NotFound();
         }
-        catch (InvalidTenantException)
-        {
-            return NotFound();
-        }
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
 		catch (InvalidAssignmentException)
 		{
 			return BadRequest();
@@ -149,23 +115,16 @@ public class AssignmentController(AssignmentService assignmentService) : Control
     public async Task<IActionResult> DeleteAssignment([FromRoute] string classId, [FromRoute] string id)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         try
         {
-            await _assignmentService.DeleteAssignment(tenant!, classId, id);
+            await _assignmentService.DeleteAssignment(tenant!, classId, id, userId);
             return NoContent();
         }
         catch (AssignmentNotFoundException)
         {
             return NotFound();
         }
-        catch (InvalidTenantException)
-        {
-            return NotFound();
-        }
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
     }
 
 
@@ -187,14 +146,6 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 			return NotFound();
 		}
 		catch (AssignmentSubmissionNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -224,24 +175,17 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		{
 			return NotFound();
 		}
-        catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
 	}
 	[HttpPost("{id}/submissions/{submissionId}/grade")]
 	[Authorize(Policy = "RequireEducator")]
 	public async Task<IActionResult> GradeSubmission([FromRoute] string classId, [FromRoute] string id, [FromRoute] string submissionId, [FromBody] GradeSubmissionRequestDTO request)
 	{
 		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
 		try
 		{
-			await _assignmentService.GradeSubmission(tenant!, classId, id, submissionId, request.Grade);
+			await _assignmentService.GradeSubmission(tenant!, classId, id, submissionId, request.Grade, userId);
 			return Ok();
 		}
 		catch (AssignmentNotFoundException)
@@ -255,14 +199,6 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 		catch (InvalidGradeException)
 		{
 			return BadRequest(new { message = "Invalid grade." });
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
 		}
 	}
 
@@ -287,14 +223,6 @@ public class AssignmentController(AssignmentService assignmentService) : Control
 			return Forbid();
 		}
 		catch (AssignmentNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}

@@ -1,5 +1,6 @@
 using Amazon.S3;
 using Api.Authorization;
+using Api.Middleware;
 using Api.Filters;
 using Application.Services;
 using Data;
@@ -93,7 +94,6 @@ builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
 });
 
 builder.Services.AddScoped<TenantFilter>();
-builder.Services.AddScoped<ClassMembershipFilter>();
 
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
 builder.Services.AddSingleton<IAmazonS3>(sp => new AmazonS3Client(
@@ -176,6 +176,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseCors("AllowAll");
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 

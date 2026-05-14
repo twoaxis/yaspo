@@ -16,11 +16,11 @@ public class ClassService(
 	public async Task<List<ClassDTO>> GetClasses(string tenantId)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		return classes.Select(c => new ClassDTO
+		return [.. classes.Select(c => new ClassDTO
 		{
 			Id = c.Id,
 			Name = c.Name
-		}).ToList();
+		})];
 	}
 
 	public async Task<ClassDTO> GetClassById(string id, string tenantId)
@@ -56,7 +56,7 @@ public class ClassService(
 			throw new InvalidTenantException();
 		}
 
-		var classEntity = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
+		var _classEntity = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
 
 		await _classRepository.UpdateClass(id, tenantId, name);
 	}
@@ -70,7 +70,7 @@ public class ClassService(
 			throw new InvalidTenantException();
 		}
 
-		var classEntity = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
+		var _classEntity = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
 
 		await _classRepository.DeleteClass(id, tenantId);
 	}
