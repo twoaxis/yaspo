@@ -261,7 +261,7 @@ export default function ClassesPage() {
 			<Header>
 				<Title>Classes</Title>
 				{canManageClasses && (
-					<AddButton onClick={() => setShowAddModal(true)}>
+					<AddButton onClick={() => setShowAddModal(true)} aria-label="Add a new class">
 						<FontAwesomeIcon icon={faPlus} />
 					</AddButton>
 				)}
@@ -292,6 +292,8 @@ export default function ClassesPage() {
 										e.stopPropagation();
 										setClassToDelete(c);
 									}}
+									aria-label={`Delete class ${c.name}`}
+									role="button"
 								/>
 							)}
 						</div>
