@@ -295,6 +295,7 @@ export default function StudentGradesPage() {
 					<DeleteButton
 						onClick={() => setShowAlert(true)}
 						disabled={pendingDelete}
+						aria-label="Delete grade sheet"
 					>
 						<FontAwesomeIcon icon={faTrashAlt} />
 					</DeleteButton>

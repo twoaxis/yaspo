@@ -72,7 +72,7 @@ export default function Quizzes() {
 			<Container>
 				<Content>
 					<Title>Quizzes</Title>
-					<SpecifiedButton onClick={() => navigate(`create`)}>
+					<SpecifiedButton onClick={() => navigate(`create`)} aria-label="Create new quiz">
 						<FontAwesomeIcon icon={faPlus} size={18} />
 					</SpecifiedButton>
 				</Content>
