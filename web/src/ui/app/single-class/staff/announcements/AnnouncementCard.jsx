@@ -173,7 +173,7 @@ export default function AnnouncementCard({
 					</Details>
 				</Left>
 
-				<Optionss type="button" onClick={() => setShowOptions()}>
+				<Optionss type="button" aria-label="More options" onClick={() => setShowOptions()}>
 					<FontAwesomeIcon icon={faEllipsisV} />
 				</Optionss>
 
