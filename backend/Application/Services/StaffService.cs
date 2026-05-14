@@ -94,6 +94,9 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 				if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
 					throw new InvalidPermissionException();
 
+				if (tenantType == TenantType.SINGLE_CLASS && parsed == PermissionType.MANAGE_CLASSES)
+					throw new InvalidPermissionException();
+
 				Permissions.Add(new Permission
 				{
 					Type = parsed,
@@ -181,6 +184,9 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
             foreach (var p in permissions)
             {
                 if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
+                    throw new InvalidPermissionException();
+
+                if (existingStaff.Tenant!.Type == TenantType.SINGLE_CLASS && parsed == PermissionType.MANAGE_CLASSES)
                     throw new InvalidPermissionException();
 
                 Permissions.Add(new Permission

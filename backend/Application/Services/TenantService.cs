@@ -45,7 +45,7 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 			"basic" => SubscriptionPlan.BASIC,
 			"pro" => SubscriptionPlan.PRO,
 			"premium" => SubscriptionPlan.PREMIUM,
-			_ => throw new InvalidTenantException("Invalid plan selected.")
+			_ => throw new InvalidTenantException()
 		};
 
 		var amount = plan switch
@@ -89,7 +89,7 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 			"basic" => SubscriptionPlan.BASIC,
 			"pro" => SubscriptionPlan.PRO,
 			"premium" => SubscriptionPlan.PREMIUM,
-			_ => throw new InvalidTenantException("Invalid plan selected.")
+			_ => throw new InvalidTenantException()
 		};
 
 		var amount = plan switch
