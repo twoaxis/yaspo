@@ -76,7 +76,7 @@ public class BillingService(ITenantRepository tenantRepository, IUserRepository 
                 "basic" => SubscriptionPlan.BASIC,
                 "pro" => SubscriptionPlan.PRO,
                 "premium" => SubscriptionPlan.PREMIUM,
-                _ => throw new InvalidTenantException("Invalid plan selected for Single Class.")
+                _ => throw new InvalidTenantException()
             };
             amount = newPlan switch
             {
@@ -93,7 +93,7 @@ public class BillingService(ITenantRepository tenantRepository, IUserRepository 
                 "starter" => SubscriptionPlan.STARTER,
                 "growth" => SubscriptionPlan.GROWTH,
                 "enterprise" => SubscriptionPlan.ENTERPRISE,
-                _ => throw new InvalidTenantException("Invalid plan selected for Organization.")
+                _ => throw new InvalidTenantException()
             };
             amount = newPlan switch
             {

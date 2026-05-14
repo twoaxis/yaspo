@@ -27,7 +27,7 @@ public class ClassRepository(AppDbContext appDbContext) : IClassRepository
 		return await _context.Classes.Where(c => c.TenantId == tenantId).ToListAsync();
 	}
 
-	public async Task UpdateClassesNameByTenantId(string tenantId, string name)
+	public async Task UpdateClassNameByTenantId(string tenantId, string name)
 	{
 		await _context.Classes
 			.Where(u => u.TenantId == tenantId)

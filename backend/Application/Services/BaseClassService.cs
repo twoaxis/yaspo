@@ -5,11 +5,12 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public abstract class BaseClassService(IClassRepository classRepository)
+public abstract class BaseClassService(IClassRepository classRepository, IUserRepository userRepository)
 {
     protected readonly IClassRepository _classRepository = classRepository;
+	protected readonly IUserRepository _userRepository = userRepository;
 
-    protected async Task<string> ResolveClassId(TokenTenantDTO tenant, string classId)
+	protected async Task<string> ResolveClassId(TokenTenantDTO tenant, string classId)
     {
         var classes = await _classRepository.GetAllClassesByTenantId(tenant.Id);
 
@@ -29,4 +30,22 @@ public abstract class BaseClassService(IClassRepository classRepository)
 
         return classId;
     }
+
+	protected async Task<string> ResolveClassIdForUser(TokenTenantDTO tenant, string classId, string userId)
+	{
+		var resolvedClassId = await ResolveClassId(tenant, classId);
+		var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();
+
+		if(user.Tenant == null || user.Tenant.Id != tenant.Id)
+		{
+			throw new InvalidTenantException();
+		}
+
+		if(!user.Classes.Any(c => c.Id == resolvedClassId))
+		{
+			throw new InvalidClassException();
+		}
+
+		return resolvedClassId;
+	}
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Domain.Entities;
 
 namespace Data;
@@ -39,7 +39,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
 			action.Property(u => u.TenantId).HasColumnName("tenant");
 			action.Property(u => u.CreatedAt).HasColumnName("created_at").HasDefaultValue(new DateTime(2026, 1, 1));
-			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(u => u.TenantId);
+			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(u => u.TenantId).OnDelete(DeleteBehavior.Cascade);
 			action.HasMany(u => u.Classes).WithMany(c => c.Users).UsingEntity<Dictionary<string, object>>(
 				"user_classes", j => j
 				  .HasOne<Class>()
@@ -74,7 +74,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(r => r.Token).HasColumnName("token").IsRequired();
 			action.Property(r => r.ExpiresAt).HasColumnName("expires_at").IsRequired().HasDefaultValueSql("CURRENT_TIMESTAMP");
 			action.Property(r => r.UserId).HasColumnName("user");
-			action.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId);
+			action.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<Class>(action =>
@@ -84,7 +84,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Id).HasColumnName("id");
 			action.Property(u => u.Name).HasColumnName("name");
 			action.Property(u => u.TenantId).HasColumnName("tenant");
-			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(r => r.TenantId);
+			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<Permission>(action =>
@@ -93,7 +93,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.HasKey(p => p.Id);
 			action.Property(p => p.Type).HasColumnName("type").HasConversion<string>();
 			action.Property(p => p.UserId).HasColumnName("user_id");
-			action.HasOne(p => p.User).WithMany(u => u.Permissions).HasForeignKey(p => p.UserId);
+			action.HasOne(p => p.User).WithMany(u => u.Permissions).HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<Announcement>(action =>
@@ -104,8 +104,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(a => a.Content).HasColumnName("content").IsRequired();
 			action.Property(a => a.ClassId).HasColumnName("class_id").IsRequired();
 			action.Property(a => a.AuthorId).HasColumnName("author_id").IsRequired();
-			action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId);
-			action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId);
+			action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId).OnDelete(DeleteBehavior.Cascade);
+			action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<GradeSheet>(action =>
@@ -117,8 +117,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(s => s.Name).HasColumnName("name").IsRequired();
 			action.Property(s => s.ClassId).HasColumnName("class_id").IsRequired();
 			action.Property(s => s.CreatedAt).HasColumnName("created_at").IsRequired();
-			action.HasOne(s => s.Class).WithMany().HasForeignKey(s => s.ClassId);
-			action.HasMany(s => s.Grades).WithOne(g => g.GradeSheet).HasForeignKey(g => g.GradeSheetId);
+			action.HasOne(s => s.Class).WithMany().HasForeignKey(s => s.ClassId).OnDelete(DeleteBehavior.Cascade);
+			action.HasMany(s => s.Grades).WithOne(g => g.GradeSheet).HasForeignKey(g => g.GradeSheetId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<GradeRecord>(action =>
@@ -129,7 +129,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(g => g.GradeSheetId).HasColumnName("grade_sheet_id").IsRequired();
 			action.Property(g => g.StudentId).HasColumnName("student_id").IsRequired();
 			action.Property(g => g.Grade).HasColumnName("grade").IsRequired();
-			action.HasOne(g => g.GradeSheet).WithMany(g => g.Grades).HasForeignKey(g => g.GradeSheetId);
+			action.HasOne(g => g.GradeSheet).WithMany(g => g.Grades).HasForeignKey(g => g.GradeSheetId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<Assignment>(action =>
@@ -144,9 +144,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
 			action.Property(a => a.MaxGrade).HasColumnName("max_grade").IsRequired();
 			action.Property(a => a.IsVisible).HasColumnName("visible").IsRequired();
-			action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId);
+			action.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId).OnDelete(DeleteBehavior.Cascade);
 			action.Property(a => a.AuthorId).HasColumnName("author_id").IsRequired();
-			action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId);
+			action.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId).OnDelete(DeleteBehavior.Cascade);
 		});
 		modelBuilder.Entity<AssignmentSubmission>(action =>
 		{
@@ -159,8 +159,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(a => a.AssignmentId).HasColumnName("assignment_id").IsRequired();
 			action.Property(a => a.UserId).HasColumnName("user_id").IsRequired();
 			action.Property(a => a.Grade).HasColumnName("grade").IsRequired(false).HasDefaultValue(null);
-			action.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId);
-			action.HasOne(a => a.Assignment).WithMany().HasForeignKey(a => a.AssignmentId);
+			action.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+			action.HasOne(a => a.Assignment).WithMany().HasForeignKey(a => a.AssignmentId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<FcmToken>(action =>
@@ -169,7 +169,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.HasKey(f => f.Token);
 			action.Property(f => f.Token).HasColumnName("token").IsRequired();
 			action.Property(f => f.UserId).HasColumnName("user_id").IsRequired();
-			action.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId);
+			action.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<Quiz>(action =>
@@ -186,7 +186,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(q => q.EndsAt).HasColumnName("ends_at").IsRequired();
 			action.Ignore(q => q.TotalPoints);
 			action.Property(q => q.ClassId).HasColumnName("class_id").IsRequired();
-			action.HasOne(q => q.Class).WithMany().HasForeignKey(q => q.ClassId);
+			action.HasOne(q => q.Class).WithMany().HasForeignKey(q => q.ClassId).OnDelete(DeleteBehavior.Cascade);
 			action.HasMany(q => q.Questions).WithOne(qn => qn.Quiz).HasForeignKey(qn => qn.QuizId).OnDelete(DeleteBehavior.Cascade);
 		});
 
@@ -199,8 +199,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(qs => qs.UserId).HasColumnName("user_id").IsRequired();
 			action.Property(qs => qs.StartTime).HasColumnName("start_time").IsRequired();
 			action.Property(qs => qs.EndTime).HasColumnName("end_time").IsRequired();
-			action.HasOne(qs => qs.User).WithMany().HasForeignKey(qs => qs.UserId);
-			action.HasOne(qs => qs.Quiz).WithMany().HasForeignKey(qs => qs.QuizId);
+			action.HasOne(qs => qs.User).WithMany().HasForeignKey(qs => qs.UserId).OnDelete(DeleteBehavior.Cascade);
+			action.HasOne(qs => qs.Quiz).WithMany().HasForeignKey(qs => qs.QuizId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 
@@ -214,8 +214,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(q => q.QuizId).HasColumnName("quiz_id").IsRequired();
 			action.Property(q => q.Points).HasColumnName("points").IsRequired();
 			action.Property(q => q.CorrectAnswerIndex).HasColumnName("correct_answer_index").IsRequired();
-			action.HasOne(q => q.Quiz).WithMany(qz => qz.Questions).HasForeignKey(q => q.QuizId);
-			action.HasMany(q => q.Answers).WithOne(a => a.Question).HasForeignKey(a => a.QuestionId);
+			action.HasOne(q => q.Quiz).WithMany(qz => qz.Questions).HasForeignKey(q => q.QuizId).OnDelete(DeleteBehavior.Cascade);
+			action.HasMany(q => q.Answers).WithOne(a => a.Question).HasForeignKey(a => a.QuestionId).OnDelete(DeleteBehavior.Cascade);
 
 		});
 
@@ -239,9 +239,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(qs => qs.UserId).HasColumnName("user_id").IsRequired();
 			action.Property(qs => qs.SubmittedAt).HasColumnName("submitted_at").IsRequired();
 			action.Property(qs => qs.TotalScore).HasColumnName("total_score").IsRequired();
-			action.HasOne(qs => qs.User).WithMany().HasForeignKey(qs => qs.UserId);
-			action.HasOne(qs => qs.Quiz).WithMany().HasForeignKey(qs => qs.QuizId);
-			action.HasMany(qs => qs.Answers).WithOne(a => a.QuizSubmission).HasForeignKey(a => a.QuizSubmissionId);
+			action.HasOne(qs => qs.User).WithMany().HasForeignKey(qs => qs.UserId).OnDelete(DeleteBehavior.Cascade);
+			action.HasOne(qs => qs.Quiz).WithMany().HasForeignKey(qs => qs.QuizId).OnDelete(DeleteBehavior.Cascade);
+			action.HasMany(qs => qs.Answers).WithOne(a => a.QuizSubmission).HasForeignKey(a => a.QuizSubmissionId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<QuizSubmissionAnswer>(action =>
@@ -252,8 +252,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(qsa => qsa.QuizSubmissionId).HasColumnName("quiz_submission_id").IsRequired();
 			action.Property(qsa => qsa.QuestionId).HasColumnName("question_id").IsRequired();
 			action.Property(qsa => qsa.SelectedAnswerIndex).HasColumnName("selected_answer_index").IsRequired();
-			action.HasOne(qsa => qsa.QuizSubmission).WithMany(qs => qs.Answers).HasForeignKey(qsa => qsa.QuizSubmissionId);
-			action.HasOne(qsa => qsa.Question).WithMany().HasForeignKey(qsa => qsa.QuestionId);
+			action.HasOne(qsa => qsa.QuizSubmission).WithMany(qs => qs.Answers).HasForeignKey(qsa => qsa.QuizSubmissionId).OnDelete(DeleteBehavior.Cascade);
+			action.HasOne(qsa => qsa.Question).WithMany().HasForeignKey(qsa => qsa.QuestionId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<PasswordResetToken>(action =>
@@ -264,7 +264,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(t => t.Code).HasColumnName("code").IsRequired();
 			action.Property(t => t.ExpiredAt).HasColumnName("expired_at").IsRequired();
 			action.Property(t => t.UserId).HasColumnName("user_id").IsRequired();
-			action.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId);
+			action.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
 		});
 	}
 }

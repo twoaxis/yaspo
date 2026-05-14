@@ -28,10 +28,6 @@ public class UserController(UserService userService) : ControllerBase
 
             return Ok(user);
         }
-        catch(InvalidTenantException)
-        {
-            return NotFound();
-        }
         catch (UserNotFoundException)
         {
             return NotFound();
@@ -48,10 +44,6 @@ public class UserController(UserService userService) : ControllerBase
 		{
 			await _userService.UpdateName(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, request.Name);
 			return Ok();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
 		}
 		catch (UserNotFoundException)
 		{
@@ -81,10 +73,6 @@ public class UserController(UserService userService) : ControllerBase
 			}
 
 			return Ok(classes);
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
 		}
 		catch (UserNotFoundException)
 		{

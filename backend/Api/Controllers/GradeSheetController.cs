@@ -13,7 +13,6 @@ namespace Api.Controllers;
 [Route("classes/{classId}/grade-sheets")]
 [ApiController]
 [ServiceFilter(typeof(TenantFilter))]
-[ServiceFilter(typeof(ClassMembershipFilter))]
 public class GradeSheetController(GradeSheetService gradeSheetService) : ControllerBase
 {
 	public readonly GradeSheetService _gradeSheetService = gradeSheetService;
@@ -26,16 +25,9 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		var userType = Enum.Parse<UserType>(User.FindFirst("type")?.Value!);
 		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-		try
-		{
-			var gradeSheets = await _gradeSheetService.GetSingleClassGradeSheets(tenant!, classId, userType, userId!);
+		var gradeSheets = await _gradeSheetService.GetGradeSheets(tenant!, classId, userType, userId!);
 
-			return Ok(gradeSheets);
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
+		return Ok(gradeSheets);
 	}
 
 	[HttpGet("{id}/grade")]
@@ -58,14 +50,6 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		{
 			return NotFound();
 		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
 	}
 
 	[HttpGet("{id}")]
@@ -77,19 +61,11 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			var gradeSheets = await _gradeSheetService.GetGradeSheetRecords(tenant!, classId, id);
+			var gradeSheets = await _gradeSheetService.GetGradeSheetRecords(tenant!, classId, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return Ok(gradeSheets);
 		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
 		catch (GradeSheetNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -107,18 +83,11 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 			return BadRequest(ModelState);
 		}
 
-		try
-		{
-			var id = await _gradeSheetService.CreateSingleClassGradeSheet(request.Name, tenant!, classId, request.IsVisible);
+		var id = await _gradeSheetService.CreateGradeSheet(request.Name, tenant!, classId, request.IsVisible, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
-			return StatusCode(StatusCodes.Status201Created, new {
-				id
-			});
-		}
-		catch (InvalidClassException)
-		{
-			return NotFound();
-		}
+		return StatusCode(StatusCodes.Status201Created, new {
+			id
+		});
 	}
 
 	[HttpPut("{id}/records")]
@@ -135,16 +104,12 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			var recordId = await _gradeSheetService.AddSingleClassStudentGrade(tenant!, classId, id, request.StudentId, request.Grade);
+			var recordId = await _gradeSheetService.AddStudentGrade(tenant!, classId, id, request.StudentId, request.Grade, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return StatusCode(StatusCodes.Status201Created, new
 			{
 				id = recordId
 			});
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
 		}
 		catch (GradeSheetNotFoundException)
 		{
@@ -152,13 +117,9 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		}
 		catch (InvalidUserTypeException)
 		{
-			return NotFound();
+			return BadRequest();
 		}
 		catch (UserNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -179,16 +140,12 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			var recordIds = await _gradeSheetService.AddSingleClassStudentGrades(tenant!, classId, id, request);
+			var recordIds = await _gradeSheetService.AddStudentGrades(tenant!, classId, id, request, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return StatusCode(StatusCodes.Status201Created, new
 			{
 				ids = recordIds
 			});
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
 		}
 		catch (GradeSheetNotFoundException)
 		{
@@ -196,13 +153,9 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 		}
 		catch (InvalidUserTypeException)
 		{
-			return NotFound();
+			return BadRequest();
 		}
 		catch (UserNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -223,27 +176,15 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.DeleteStudentRecord(tenant!, classId, sheetId, recordId);
+			await _gradeSheetService.DeleteStudentRecord(tenant!, classId, sheetId, recordId, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return NoContent();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
 		}
 		catch (GradeSheetNotFoundException)
 		{
 			return NotFound();
 		}
-		catch (GradeRecordNotFoundException)
-		{
-			return NotFound();
-		}
 		catch (InvalidGradeSheetException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -264,13 +205,9 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.UpdateStudentRecord(tenant!, classId, sheetId, recordId, setStudentGradeDTO.Grade);
+			await _gradeSheetService.UpdateStudentRecord(tenant!, classId, sheetId, recordId, setStudentGradeDTO.Grade, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return Ok();
-		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
 		}
 		catch (GradeSheetNotFoundException)
 		{
@@ -281,10 +218,6 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 			return NotFound();
 		}
 		catch (InvalidGradeSheetException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -306,19 +239,11 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.DeleteSingleClassGradeSheet(tenant!, classId, id);
+			await _gradeSheetService.DeleteGradeSheet(tenant!, classId, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return NoContent();
 		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
 		catch (GradeSheetNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}
@@ -338,19 +263,11 @@ public class GradeSheetController(GradeSheetService gradeSheetService) : Control
 
 		try
 		{
-			await _gradeSheetService.SetSingleClassGradeSheetVisibility(tenant!, classId, id, request.IsVisible);
+			await _gradeSheetService.SetGradeSheetVisibility(tenant!, classId, id, request.IsVisible, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return Ok();
 		}
-		catch (InvalidTenantException)
-		{
-			return NotFound();
-		}
 		catch (GradeSheetNotFoundException)
-		{
-			return NotFound();
-		}
-		catch (InvalidClassException)
 		{
 			return NotFound();
 		}

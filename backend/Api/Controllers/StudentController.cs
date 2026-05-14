@@ -1,15 +1,12 @@
-﻿using Api.Filters;
+using Api.Filters;
 using Application.DTOs.Class;
 using Application.DTOs.Student;
 using Application.DTOs.Tenant;
-using Application.DTOs.User;
 using Application.Services;
 using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace Api.Controllers;
 
@@ -55,10 +52,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 		catch (UserNotFoundException)
 		{
 			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{
@@ -142,17 +135,9 @@ public class StudentController(StudentService studentService) : ControllerBase
 		{
 			return NotFound();
 		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
-		}
 		catch (InvalidUserTypeException)
 		{
 			return Forbid();
-		}
-		catch (InvalidClassException)
-		{
-			return BadRequest();
 		}
 	}
 
@@ -177,10 +162,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 		catch (UserNotFoundException)
 		{
 			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{
@@ -213,10 +194,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 		{
 			return NotFound();
 		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
-		}
 		catch (InvalidUserTypeException)
 		{
 			return Forbid();
@@ -248,10 +225,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 		{
 			return NotFound();
 		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
-		}
 		catch (InvalidUserTypeException)
 		{
 			return Forbid();
@@ -278,10 +251,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 		catch (UserNotFoundException)
 		{
 			return NotFound();
-		}
-		catch (InvalidTenantException)
-		{
-			return Forbid();
 		}
 		catch (InvalidUserTypeException)
 		{
