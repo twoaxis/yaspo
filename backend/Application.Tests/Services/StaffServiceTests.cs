@@ -184,7 +184,8 @@ public class StaffServiceTests
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
             TenantId = "tenant-123",
-            Permissions = new List<Permission>()
+            Permissions = new List<Permission>(),
+            Tenant = new Tenant("tenant-123", "Test Tenant", TenantType.SINGLE_CLASS)
         };
 
         _mockUserRepository.Setup(repo => repo.GetUserById(existingStaff.Id)).ReturnsAsync(existingStaff);
@@ -230,7 +231,8 @@ public class StaffServiceTests
             Password = "oldhashedpassword",
             Type = UserType.STAFF,
             TenantId = "tenant-123",
-            Permissions = new List<Permission>()
+            Permissions = new List<Permission>(),
+            Tenant = new Tenant("tenant-123", "Test Tenant", TenantType.SINGLE_CLASS)
         };
 
         _mockUserRepository.Setup(repo => repo.GetUserById(existingStaff.Id)).ReturnsAsync(existingStaff);

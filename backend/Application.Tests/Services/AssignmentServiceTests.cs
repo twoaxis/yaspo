@@ -15,6 +15,7 @@ public class AssignmentServiceTests
     private readonly Mock<IClassRepository> _mockClassRepository = new();
     private readonly Mock<IFcmTokenRepository> _mockFcmRepository = new();
     private readonly Mock<INotificationProvider> _mockNotificationProvider = new();
+    private readonly Mock<IUserRepository> _mockUserRepository = new();
     private readonly Mock<IS3Storage> _mockS3Storage = new();
 
     private readonly AssignmentService _assignmentService;
@@ -25,25 +26,34 @@ public class AssignmentServiceTests
             _mockAssignmentRepository.Object,
             _mockClassRepository.Object,
             _mockFcmRepository.Object,
+            _mockUserRepository.Object,
             _mockNotificationProvider.Object,
             _mockS3Storage.Object
         );
     }
 
     [Fact]
-    public async Task GetSingleClassAssignments_ShouldThrowIfInvalidClass()
+    public async Task GetAssignments_ShouldThrowIfInvalidClass()
     {
         string tenantId = "tenant";
         string classId = "class";
         string otherClassId = "otherClass";
+        string userId = "user";
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.ORGANIZATION),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
 
-        await Assert.ThrowsAsync<InvalidClassException>(() => _assignmentService.GetSingleClassAssignments(new TokenTenantDTO { Id = tenantId, Type = TenantType.ORGANIZATION }, otherClassId, UserType.STUDENT, "user"));
+        await Assert.ThrowsAsync<InvalidClassException>(() => _assignmentService.GetAssignments(new TokenTenantDTO { Id = tenantId, Type = TenantType.ORGANIZATION }, otherClassId, UserType.STUDENT, userId));
     }
 
     [Fact]
-    public async Task GetSingleClassAssignments_ShouldReturnAssignments()
+    public async Task GetAssignments_ShouldReturnAssignments()
     {
         string tenantId = "tenant";
         string classId = "class";
@@ -57,64 +67,95 @@ public class AssignmentServiceTests
             }
         };
 
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
+
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignmentsByClassId(classId)).ReturnsAsync(assignments);
         _mockAssignmentRepository.Setup(r => r.GetSubmissionByUserId(It.IsAny<string>(), userId)).ReturnsAsync((AssignmentSubmission?)null);
 
-        var result = await _assignmentService.GetSingleClassAssignments(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", UserType.STUDENT, userId);
+        var result = await _assignmentService.GetAssignments(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", UserType.STUDENT, userId);
 
         Assert.Single(result);
         Assert.Equal("Title", result[0].Title);
     }
 
     [Fact]
-    public async Task GetSingleClassAssignment_ShouldReturnAssignment()
+    public async Task GetAssignment_ShouldReturnAssignment()
     {
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string userId = "user";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true)
         {
             Id = assignmentId,
             Author = new User("author", "Author Name", "email", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
         };
 
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
+
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        var result = await _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, "user");
+        var result = await _assignmentService.GetAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, userId);
 
         Assert.NotNull(result);
         Assert.Equal("Title", result.Title);
     }
 
     [Fact]
-    public async Task GetSingleClassAssignment_ShouldThrowIfNotFound()
+    public async Task GetAssignment_ShouldThrowIfNotFound()
     {
         string tenantId = "tenant";
         string assignmentId = "assignment";
+        string userId = "user";
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class("class", "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class("class", "Class Name", tenantId)]);
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync((Assignment?)null);
 
-        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, "user"));
+        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.GetAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, userId));
     }
 
     [Fact]
-    public async Task GetSingleClassAssignment_ShouldThrowIfTenantMismatch()
+    public async Task GetAssignment_ShouldThrowIfTenantMismatch()
     {
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string userId = "user";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), "otherClass", "author", true) { Id = assignmentId };
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.GetSingleClassAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, "user"));
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.GetAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, UserType.STAFF, userId));
     }
 
     [Fact]
@@ -123,6 +164,13 @@ public class AssignmentServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string userId = "user";
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
@@ -140,13 +188,21 @@ public class AssignmentServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string userId = "user";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        await _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "New Title", "New Desc", DateTime.UtcNow.AddDays(2), 50, false);
+        await _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "New Title", "New Desc", DateTime.UtcNow.AddDays(2), 50, false, userId);
 
         _mockAssignmentRepository.Verify(r => r.UpdateAssignment(assignmentId, "New Title", "New Desc", It.IsAny<DateTime>(), 50, false), Times.Once);
     }
@@ -156,10 +212,11 @@ public class AssignmentServiceTests
     {
         string tenantId = "tenant";
         string assignmentId = "assignment";
+        string userId = "user";
 
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync((Assignment?)null);
 
-        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "Title", "Desc", DateTime.UtcNow, 100, true));
+        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "Title", "Desc", DateTime.UtcNow, 100, true, userId));
     }
 
     [Fact]
@@ -168,13 +225,21 @@ public class AssignmentServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string userId = "user";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), "otherClass", "author", true) { Id = assignmentId };
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "Title", "Desc", DateTime.UtcNow.AddDays(1), 100, true));
+        await Assert.ThrowsAsync<InvalidTenantException>(() => _assignmentService.UpdateAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "Title", "Desc", DateTime.UtcNow.AddDays(1), 100, true, userId));
     }
 
     [Fact]
@@ -183,13 +248,21 @@ public class AssignmentServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string userId = "user";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        await _assignmentService.DeleteAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId);
+        await _assignmentService.DeleteAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, userId);
 
         _mockAssignmentRepository.Verify(r => r.DeleteAssignment(assignmentId), Times.Once);
     }
@@ -199,10 +272,11 @@ public class AssignmentServiceTests
     {
         string tenantId = "tenant";
         string assignmentId = "assignment";
+        string userId = "user";
 
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync((Assignment?)null);
 
-        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.DeleteAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId));
+        await Assert.ThrowsAsync<AssignmentNotFoundException>(() => _assignmentService.DeleteAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, userId));
     }
 
     [Fact]
@@ -213,6 +287,13 @@ public class AssignmentServiceTests
         string assignmentId = "assignment";
         string studentId = "student";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+
+        var testUser = new User(studentId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(studentId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
@@ -251,13 +332,21 @@ public class AssignmentServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string studentId = "student";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(-1), classId, "author", true) { Id = assignmentId };
+
+        var testUser = new User(studentId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(studentId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
 
-        await Assert.ThrowsAsync<AssignmentDueDatePassedException>(() => _assignmentService.SubmitAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "student", 100, "application/pdf"));
+        await Assert.ThrowsAsync<AssignmentDueDatePassedException>(() => _assignmentService.SubmitAssignment(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, studentId, 100, "application/pdf"));
     }
 
     [Fact]
@@ -272,6 +361,13 @@ public class AssignmentServiceTests
 
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
         var submission = new AssignmentSubmission(submissionId, fileHash, DateTime.UtcNow, AssignmentSubmissionFileStatus.PENDING, studentId, assignmentId, null);
+
+        var testUser = new User(studentId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(studentId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
@@ -290,14 +386,22 @@ public class AssignmentServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string studentId = "student";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+
+        var testUser = new User(studentId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(studentId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
-        _mockAssignmentRepository.Setup(r => r.GetSubmissionByUserId(assignmentId, "student")).ReturnsAsync((AssignmentSubmission?)null);
+        _mockAssignmentRepository.Setup(r => r.GetSubmissionByUserId(assignmentId, studentId)).ReturnsAsync((AssignmentSubmission?)null);
 
-        await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.ConfirmSubmission(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "student"));
+        await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.ConfirmSubmission(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, studentId));
     }
 
     [Fact]
@@ -312,6 +416,13 @@ public class AssignmentServiceTests
 
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
         var submission = new AssignmentSubmission(submissionId, fileHash, DateTime.UtcNow, AssignmentSubmissionFileStatus.PENDING, studentId, assignmentId, null);
+
+        var testUser = new User(studentId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(studentId)).ReturnsAsync(testUser);
 
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
@@ -334,6 +445,13 @@ public class AssignmentServiceTests
 
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
         var submission = new AssignmentSubmission(submissionId, fileHash, DateTime.UtcNow, AssignmentSubmissionFileStatus.SUBMITTED, userId, assignmentId, null);
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
@@ -360,6 +478,13 @@ public class AssignmentServiceTests
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
         var submission = new AssignmentSubmission(submissionId, fileHash, DateTime.UtcNow, AssignmentSubmissionFileStatus.SUBMITTED, userId, assignmentId, null);
 
+        var testUser = new User(staffId, "Staff", "test@test.com", "pass", UserType.STAFF, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(staffId)).ReturnsAsync(testUser);
+
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
@@ -384,14 +509,22 @@ public class AssignmentServiceTests
         string tenantId = "tenant";
         string classId = "class";
         string assignmentId = "assignment";
+        string userId = "user";
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetSubmissionById(assignmentId, "submission")).ReturnsAsync((AssignmentSubmission?)null);
 
-        await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.GetSubmissionFile(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "submission", "user", UserType.STUDENT));
+        await Assert.ThrowsAsync<AssignmentSubmissionNotFoundException>(() => _assignmentService.GetSubmissionFile(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", assignmentId, "submission", userId, UserType.STUDENT));
     }
 
     [Fact]
@@ -406,6 +539,13 @@ public class AssignmentServiceTests
 
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
         var submission = new AssignmentSubmission(submissionId, "hash", DateTime.UtcNow, AssignmentSubmissionFileStatus.SUBMITTED, userId, assignmentId, null);
+
+        var testUser = new User(otherStudentId, "Other", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(otherStudentId)).ReturnsAsync(testUser);
 
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
@@ -426,6 +566,13 @@ public class AssignmentServiceTests
 
         var assignment = new Assignment("Title", "Desc", DateTime.UtcNow, 100, DateTime.UtcNow.AddDays(1), classId, "author", true) { Id = assignmentId };
         var submission = new AssignmentSubmission(submissionId, "hash", DateTime.UtcNow, AssignmentSubmissionFileStatus.PENDING, userId, assignmentId, null);
+
+        var testUser = new User(userId, "User", "test@test.com", "pass", UserType.STUDENT, tenantId, DateTime.UtcNow, [])
+        {
+            Tenant = new Tenant(tenantId, "Tenant", TenantType.SINGLE_CLASS),
+            Classes = new List<Class> { new Class(classId, "Class Name", tenantId) }
+        };
+        _mockUserRepository.Setup(r => r.GetUserById(userId)).ReturnsAsync(testUser);
 
         _mockAssignmentRepository.Setup(r => r.GetAssignment(assignmentId)).ReturnsAsync(assignment);
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);

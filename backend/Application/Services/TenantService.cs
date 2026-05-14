@@ -76,7 +76,7 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		await _userRepository.SetUserTenant(userId, tenantId);
 		await _userRepository.AddUserToClass(userId, classId);
 
-		await SendReceipt(user.Email, plan.ToString(), amount, cardNumber.Substring(cardNumber.Length - 4));
+		await SendReceipt(user.Email, plan.ToString(), amount, cardNumber[^4..]);
 	}
 
 	public async Task CreateOrganizationTenant(string userId, string name, string planStr, string cardNumber, string expiry, string cvv, string holderName)
@@ -86,17 +86,17 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();
 		var plan = planStr.ToLower() switch
 		{
-			"basic" => SubscriptionPlan.BASIC,
-			"pro" => SubscriptionPlan.PRO,
-			"premium" => SubscriptionPlan.PREMIUM,
+			"starter" => SubscriptionPlan.STARTER,
+			"growth" => SubscriptionPlan.GROWTH,
+			"enterprise" => SubscriptionPlan.ENTERPRISE,
 			_ => throw new InvalidTenantException()
 		};
 
 		var amount = plan switch
 		{
-			SubscriptionPlan.BASIC => 9.99,
-			SubscriptionPlan.PRO => 19.99,
-			SubscriptionPlan.PREMIUM => 49.99,
+			SubscriptionPlan.STARTER => 99.99,
+			SubscriptionPlan.GROWTH => 199.99,
+			SubscriptionPlan.ENTERPRISE => 499.99,
 			_ => 0
 		};
 
@@ -127,8 +127,17 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
 			throw new InvalidCredentialsException();
 
-		await _userRepository.DeleteUser(userId);
+		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		if (tenant.Type == TenantType.ORGANIZATION)
+		{
+			foreach (var c in classes)
+			{
+				await _userRepository.RemoveUserFromClass(userId, c.Id);
+			}
+		}
 
+		await _classRepository.DeleteClassesByTenantId(tenantId);
+		await _userRepository.DeleteUsersByTenantId(tenantId);
 		await _tenantRepository.DeleteTenant(tenant.Id);
 
 	}
@@ -145,5 +154,4 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 	{
 		return await _tenantRepository.GetTenantById(tenantId);
 	}
-	
 }
