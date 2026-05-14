@@ -296,7 +296,7 @@ export default function QuizDetailsPage() {
 							<FontAwesomeIcon icon={faEdit} /> Edit
 						</ViewButton>
 					)}
-					<DeleteButton onClick={() => setShowDeleteModal(true)}>
+					<DeleteButton onClick={() => setShowDeleteModal(true)} aria-label="Delete quiz">
 						<FontAwesomeIcon icon={faTrash} />
 					</DeleteButton>
 				</ActionButtons>

@@ -82,7 +82,7 @@ export default function GradeSheets() {
 			<Container>
 				<Content>
 					<Title>Grade Sheets</Title>
-					<SpecifiedButton onClick={() => setOpenAddSheetModal(true)}>
+					<SpecifiedButton onClick={() => setOpenAddSheetModal(true)} aria-label="Add Grade Sheet">
 						<FontAwesomeIcon icon={faPlus} size={18} />
 					</SpecifiedButton>
 					{openAddSheetModal && (
