@@ -61,6 +61,7 @@ public class StaffController(StaffService staffService) : ControllerBase
 
 	[HttpPut]
 	[Authorize(Policy = "RequireStaff")]
+	[Authorize(Policy = "RequireManageStaff")]
 	public async Task<IActionResult> AddStaff([FromBody] AddStaffRequestDTO request)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
