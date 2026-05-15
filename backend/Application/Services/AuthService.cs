@@ -148,24 +148,45 @@ public class AuthService(
 
 	public async Task VerifyPasswordReset(string email, string otp)
 	{
-		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
+		try
+		{
+			var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
-		var token = await _passwordResetTokenRepository.GetLatestByUserId(user.Id) ?? throw new InvalidTokenException();
+			var token = await _passwordResetTokenRepository.GetLatestByUserId(user.Id) ?? throw new InvalidTokenException();
 
-		if (token.ExpiredAt <= DateTime.UtcNow)
-			throw new InvalidCredentialsException();
+			if (token.ExpiredAt <= DateTime.UtcNow)
+				throw new InvalidCredentialsException();
 
-		if (token.Code != otp)
-			throw new InvalidTokenException();
+			if (token.Code != otp)
+				throw new InvalidTokenException();
+		}
+		catch (Exception ex) when (
+			ex is UserNotFoundException ||
+			ex is InvalidTokenException ||
+			ex is InvalidCredentialsException)
+		{
+			throw new ResetPasswordVerifyException();
+		}
 	}
 
 	public async Task SubmitPasswordReset(string email, string otp, string newPassword)
 	{
-		await VerifyPasswordReset(email, otp);
+		try
+		{
+			await VerifyPasswordReset(email, otp);
 
-		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
+			var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
 
-		var hashed = BCrypt.Net.BCrypt.HashPassword(newPassword);
-		await _userRepository.SetUserPassword(user.Id, hashed);
+			var hashed = BCrypt.Net.BCrypt.HashPassword(newPassword);
+			await _userRepository.SetUserPassword(user.Id, hashed);
+		}
+		catch (ResetPasswordVerifyException)
+		{
+			throw new SubmitNewPasswordException();
+		}
+		catch (UserNotFoundException)
+		{
+			throw new SubmitNewPasswordException();
+		}
 	}
 }
