@@ -1,0 +1,4 @@
+## $(date +%Y-%m-%d) - [Privilege Escalation] Missing Authorization Policy on AddStaff
+**Vulnerability:** The `AddStaff` endpoint in `StaffController.cs` was only protected by `RequireStaff`, meaning any staff member could create a new staff account with arbitrary permissions (e.g. `MANAGE_STAFF`, `MANAGE_TENANT`).
+**Learning:** In this ASP.NET Core application, applying multiple `[Authorize]` attributes requires the caller to satisfy all specified policies (logical AND). It's crucial to verify that administrative actions (like `AddStaff`) have the corresponding `RequireManage*` policy in addition to the base role policy.
+**Prevention:** Always verify that endpoints modifying sensitive data or creating privileged users have strict authorization policies like `RequireManageStaff` applied alongside `RequireStaff`.
