@@ -109,6 +109,8 @@ const ChooseButton = styled(Button)`
 
 export default function ChoosePlan({ type, setPlan, onBack }) {
 
+	const isOrg = type === "ORGANIZATION";
+
 	return (
 		<Main>
 			<Header>
@@ -116,53 +118,109 @@ export default function ChoosePlan({ type, setPlan, onBack }) {
 					<FontAwesomeIcon icon={faArrowLeft} />
 				</BackArrow>
 			</Header>
-			<Title>Choose your {type === "ORGANIZATION" ? "Organization" : "Single-Class"} plan.</Title>
+			<Title>Choose your {isOrg ? "Organization" : "Single-Class"} plan.</Title>
 			<CardContainer>
-				<Card>
-					<div style={{ padding: "15px" }}>
-						<PlanName>Basic</PlanName>
-						<PriceWrapper>
-							<Price>$9.99</Price>
-							<span>/month</span>
-						</PriceWrapper>
-						<Features>
-							<li>3 staff members (educators).</li>
-							<li>30 students.</li>
-						</Features>
-					</div>
-					<ChooseButton onClick={() => setPlan("basic")}>Choose</ChooseButton>
-				</Card>
+				{isOrg ? (
+					<>
+						<Card>
+							<div style={{ padding: "15px" }}>
+								<PlanName>Starter</PlanName>
+								<PriceWrapper>
+									<Price>$99.99</Price>
+									<span>/month</span>
+								</PriceWrapper>
+								<Features>
+									<li>150 staff members (educators).</li>
+									<li>1000 students.</li>
+									<li>Unlimited Classes.</li>
+								</Features>
+							</div>
+							<ChooseButton onClick={() => setPlan("starter")}>Choose</ChooseButton>
+						</Card>
 
-				<Card>
-					<div style={{ padding: "15px" }}>
-						<PlanName>Pro</PlanName>
-						<PriceWrapper>
-							<Price>$19.99</Price>
-							<span>/month</span>
-						</PriceWrapper>
-						<Features>
-							<li>10 staff members (admin & educators).</li>
-							<li>Add up to 100 students.</li>
-						</Features>
-					</div>
-					<ChooseButton onClick={() => setPlan("pro")}>Choose</ChooseButton>
-				</Card>
+						<Card>
+							<div style={{ padding: "15px" }}>
+								<PlanName>Growth</PlanName>
+								<PriceWrapper>
+									<Price>$199.99</Price>
+									<span>/month</span>
+								</PriceWrapper>
+								<Features>
+									<li>300 staff members.</li>
+									<li>3000 students.</li>
+									<li>Unlimited Classes.</li>
+									<li>AI assistant teacher.</li>
+								</Features>
+							</div>
+							<ChooseButton onClick={() => setPlan("growth")}>Choose</ChooseButton>
+						</Card>
 
-				<Card>
-					<div style={{ padding: "15px" }}>
-						<PlanName>Premium</PlanName>
-						<PriceWrapper>
-							<Price>$49.99</Price>
-							<span>/month</span>
-						</PriceWrapper>
-						<Features>
-							<li>20 staff members (admin & educators).</li>
-							<li>Add up to 300 students.</li>
-						</Features>
-					</div>
-					<ChooseButton onClick={() => setPlan("premium")}>Choose</ChooseButton>
-				</Card>
+						<Card>
+							<div style={{ padding: "15px" }}>
+								<PlanName>Enterprise</PlanName>
+								<PriceWrapper>
+									<Price>$499.99</Price>
+									<span>/month</span>
+								</PriceWrapper>
+								<Features>
+									<li>More than 3000 students.</li>
+									<li>Custom plans and pricing.</li>
+									<li>Special support.</li>
+								</Features>
+							</div>
+							<ChooseButton onClick={() => setPlan("enterprise")}>Choose</ChooseButton>
+						</Card>
+					</>
+				) : (
+					<>
+						<Card>
+							<div style={{ padding: "15px" }}>
+								<PlanName>Basic</PlanName>
+								<PriceWrapper>
+									<Price>$9.99</Price>
+									<span>/month</span>
+								</PriceWrapper>
+								<Features>
+									<li>3 staff members (educators).</li>
+									<li>30 students.</li>
+								</Features>
+							</div>
+							<ChooseButton onClick={() => setPlan("basic")}>Choose</ChooseButton>
+						</Card>
+
+						<Card>
+							<div style={{ padding: "15px" }}>
+								<PlanName>Pro</PlanName>
+								<PriceWrapper>
+									<Price>$19.99</Price>
+									<span>/month</span>
+								</PriceWrapper>
+								<Features>
+									<li>10 staff members (admin & educators).</li>
+									<li>Add up to 100 students.</li>
+								</Features>
+							</div>
+							<ChooseButton onClick={() => setPlan("pro")}>Choose</ChooseButton>
+						</Card>
+
+						<Card>
+							<div style={{ padding: "15px" }}>
+								<PlanName>Premium</PlanName>
+								<PriceWrapper>
+									<Price>$49.99</Price>
+									<span>/month</span>
+								</PriceWrapper>
+								<Features>
+									<li>20 staff members (admin & educators).</li>
+									<li>Add up to 300 students.</li>
+								</Features>
+							</div>
+							<ChooseButton onClick={() => setPlan("premium")}>Choose</ChooseButton>
+						</Card>
+					</>
+				)}
 			</CardContainer>
 		</Main>
 	);
 }
+
