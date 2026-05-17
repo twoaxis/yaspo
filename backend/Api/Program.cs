@@ -110,7 +110,11 @@ builder.Services.AddScoped<IS3Storage>(provider =>
 
 builder.Services.AddCors(options =>
 {
-	options.AddPolicy("AllowAll", corsPolicyBuilder => corsPolicyBuilder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+	options.AddPolicy("DefaultCorsPolicy", corsPolicyBuilder =>
+		corsPolicyBuilder.WithOrigins("https://yaspo.twoaxis.org", "https://staging.yaspo.twoaxis.org", "http://localhost:5173")
+						 .AllowAnyMethod()
+						 .AllowAnyHeader()
+						 .AllowCredentials());
 });
 
 builder.Services.AddAuthentication("JwtBearer")
@@ -175,7 +179,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseCors("AllowAll");
+app.UseCors("DefaultCorsPolicy");
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
