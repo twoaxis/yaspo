@@ -97,9 +97,9 @@ public class BillingService(ITenantRepository tenantRepository, IUserRepository 
             };
             amount = newPlan switch
             {
-                SubscriptionPlan.STARTER => 49.99,
-                SubscriptionPlan.GROWTH => 99.99,
-                SubscriptionPlan.ENTERPRISE => 249.99,
+                SubscriptionPlan.STARTER => 99.99,
+                SubscriptionPlan.GROWTH => 199.99,
+                SubscriptionPlan.ENTERPRISE => 499.99,
                 _ => 0
             };
         }

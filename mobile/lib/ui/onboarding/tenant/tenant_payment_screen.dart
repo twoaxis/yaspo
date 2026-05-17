@@ -84,13 +84,13 @@ class _TenantPaymentScreenState extends State<TenantPaymentScreen> {
       if (widget.isOrganization) {
         await GetIt.I<TenantService>().createOrganization(
           widget.tenantName,
-          widget.tenantPlan,
+          widget.tenantPlan.toLowerCase(),
           payment,
         );
       } else {
         await GetIt.I<TenantService>().createTenant(
           widget.tenantName,
-          widget.tenantPlan,
+          widget.tenantPlan.toLowerCase(),
           payment,
         );
       }

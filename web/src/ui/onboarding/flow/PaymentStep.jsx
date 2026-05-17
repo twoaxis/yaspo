@@ -124,9 +124,9 @@ const planPrices = {
 	basic: 9.99,
 	pro: 19.99,
 	premium: 49.99,
-	starter: 99,
-	growth: 249,
-	enterprise: 499
+	starter: 99.99,
+	growth: 199.99,
+	enterprise: 499.99
 };
 
 export default function PaymentStep({ type, plan, submit, onBack, apiError }) {
