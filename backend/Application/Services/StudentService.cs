@@ -272,9 +272,23 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 	public static string GenerateRandomPassword(int length = 12)
 	{
 		const string chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*";
-		var bytes = new byte[length];
-		RandomNumberGenerator.Fill(bytes);
-		return new string([.. bytes.Select(b => chars[b % chars.Length])]);
+		var password = new char[length];
+		var buffer = new byte[1];
+		int maxValidByte = 256 - (256 % chars.Length);
+
+		for (int i = 0; i < length; i++)
+		{
+			byte b;
+			do
+			{
+				RandomNumberGenerator.Fill(buffer);
+				b = buffer[0];
+			} while (b >= maxValidByte);
+
+			password[i] = chars[b % chars.Length];
+		}
+
+		return new string(password);
 	}
 
 }
