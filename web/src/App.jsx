@@ -79,6 +79,12 @@ import AssignmentDetailsPage from "./ui/app/single-class/student/common/assignme
 import OrgAssignmentDetailsPage from "./ui/app/organization/student/class-ui/common/assignments/AssignmentDetailsPage";
 import AssignmentSubmissions from "./ui/app/single-class/staff/assignments/AssignmentSubmissions";
 import OrgAssignmentSubmissions from "./ui/app/organization/staff/class-ui/assignments/AssignmentSubmissions";
+import StaffMeetingsPage from "./ui/app/single-class/staff/meetings/MeetingsPage";
+import OrgStaffMeetingsPage from "./ui/app/organization/staff/class-ui/meetings/MeetingsPage";
+import StudentMeetingsPage from "./ui/app/single-class/student/common/meetings/MeetingsPage";
+import OrgStudentMeetingsPage from "./ui/app/organization/student/class-ui/common/meetings/MeetingsPage";
+import { MeetingProvider } from "./context/MeetingContext";
+import PopoutMeetingRoom from "./ui/app/single-class/staff/meetings/PopoutMeetingRoom";
 
 export default function App() {
 
@@ -129,6 +135,10 @@ export default function App() {
 				{
 					path: "/",
 					element: <Navigate to={Redirect()} />,
+				},
+				{
+					path: "/meetings/popout",
+					element: <PopoutMeetingRoom />
 				},
 				{
 					path: "/staff",
@@ -245,6 +255,10 @@ export default function App() {
 									],
 								},
 								{
+									path: "meetings",
+									element: <OrgStaffMeetingsPage isEducator={true} />,
+								},
+								{
 									path: "settings",
 									element: <RequirePermission permissions={["MANAGE_CLASSES"]}><OrgClassSettings /></RequirePermission>,
 								},
@@ -340,6 +354,10 @@ export default function App() {
 							element: <StaffPage />,
 						},
 						{
+							path: "meetings",
+							element: <StaffMeetingsPage isEducator={true} />,
+						},
+						{
 							path: "settings",
 							element: <RequirePermission permissions={["MANAGE_TENANT", "MANAGE_BILLING"]}><Settings /></RequirePermission>,
 						},
@@ -409,6 +427,10 @@ export default function App() {
 									path: "assignments/:id",
 									element: <OrgAssignmentDetailsPage />,
 								},
+								{
+									path: "meetings",
+									element: <OrgStudentMeetingsPage />,
+								},
 							]
 						},
 						{
@@ -448,6 +470,10 @@ export default function App() {
 						{
 							path: "assignments/:id",
 							element: <AssignmentDetailsPage />,
+						},
+						{
+							path: "meetings",
+							element: <StudentMeetingsPage />,
 						},
 					],
 				},
@@ -502,7 +528,9 @@ export default function App() {
 	return (
 		<UserContext.Provider value={{ user, setUser }}>
 			<StudentContext.Provider value={{ students, setStudents }}>
-				<RouterProvider router={router} />
+				<MeetingProvider>
+					<RouterProvider router={router} />
+				</MeetingProvider>
 			</StudentContext.Provider>
 		</UserContext.Provider>
 	);

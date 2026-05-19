@@ -2,7 +2,7 @@ import Sidebar from '../../../../../common/sidebar/Sidebar';
 import { Navigate, Outlet } from 'react-router-dom';
 import styled from 'styled-components';
 import UserContext from '../../../../../../context/UserContext';
-import { faBars, faFile, faGear, faMessage, faPeopleGroup, faShield, faSquareCheck } from '@fortawesome/free-solid-svg-icons';
+import { faBars, faFile, faGear, faMessage, faPeopleGroup, faShield, faSquareCheck, faVideo } from '@fortawesome/free-solid-svg-icons';
 import { useEffect } from 'react';
 
 const AdminPages = styled("div")`
@@ -21,6 +21,11 @@ const navItems = [
 		label: "Announcements",
 		icon: faMessage,
 		permissions: ["EDUCATOR"]
+	},
+	{
+		route: "/staff/meetings",
+		label: "Meetings",
+		icon: faVideo,
 	},
 	{
 		route: "/staff/quizzes",
