@@ -2,7 +2,7 @@ import Sidebar from "../../../../../common/sidebar/Sidebar";
 import { Outlet } from "react-router-dom";
 import styled from "styled-components";
 import UserContext from "../../../../../../context/UserContext";
-import { faBars, faFile, faMessage, faSquareCheck } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faFile, faMessage, faSquareCheck, faVideo } from "@fortawesome/free-solid-svg-icons";
 import { useEffect } from "react";
 
 const StudentPages = styled("div")`
@@ -19,6 +19,11 @@ const navItems = [
 		route: "/student/announcements",
 		label: "Announcements",
 		icon: faMessage,
+	},
+	{
+		route: "/student/meetings",
+		label: "Meetings",
+		icon: faVideo,
 	},
 	{
 		route: "/student/quizzes",

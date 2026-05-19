@@ -2,7 +2,7 @@ import Sidebar from "../../../../../common/sidebar/Sidebar";
 import { Outlet, useParams } from "react-router-dom";
 import styled from "styled-components";
 import UserContext from "../../../../../../context/UserContext";
-import { faBars, faFile, faMessage, faSquareCheck } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faFile, faMessage, faSquareCheck, faVideo } from "@fortawesome/free-solid-svg-icons";
 import { useEffect } from "react";
 
 const StudentPages = styled("div")`
@@ -28,6 +28,11 @@ export default function ClassStudentLayout() {
 			route: `/student/classes/${classId}/announcements`,
 			label: "Announcements",
 			icon: faMessage,
+		},
+		{
+			route: `/student/classes/${classId}/meetings`,
+			label: "Meetings",
+			icon: faVideo,
 		},
 		{
 			route: `/student/classes/${classId}/quizzes`,
