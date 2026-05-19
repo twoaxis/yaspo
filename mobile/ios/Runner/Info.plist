@@ -45,5 +45,16 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>YASPO needs access to your microphone for meeting calls.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>YASPO needs access to your camera for meeting video calls.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>YASPO uses Bluetooth to support audio devices during calls.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>voip</string>
+	</array>
 </dict>
 </plist>
