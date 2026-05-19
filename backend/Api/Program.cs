@@ -58,6 +58,7 @@ builder.Services.AddScoped<QuizService>();
 builder.Services.AddScoped<AssignmentService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ClassService>();
+builder.Services.AddScoped<MeetingService>();
 builder.Services.AddScoped<BillingService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -69,6 +70,7 @@ builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepo
 builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
 builder.Services.AddScoped<IAssignmentRepository, AssignmentRepository>();
 builder.Services.AddScoped<IFcmTokenRepository, FcmTokenRepository>();
+builder.Services.AddScoped<IMeetingRepository, MeetingRepository>();
 builder.Services.AddScoped<IQuizRepository, QuizRepository>();
 
 builder.Services.AddScoped<IUserJwtProvider, UserJwtProvider>(sp =>

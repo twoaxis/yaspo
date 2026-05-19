@@ -23,6 +23,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Question> Questions => Set<Question>();
     public DbSet<Answer> Answers => Set<Answer>();
 	public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+	public DbSet<Meeting> Meetings => Set<Meeting>();
+	public DbSet<MeetingChatMessage> MeetingChatMessages => Set<MeetingChatMessage>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -265,6 +267,32 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(t => t.ExpiredAt).HasColumnName("expired_at").IsRequired();
 			action.Property(t => t.UserId).HasColumnName("user_id").IsRequired();
 			action.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+		});
+
+		modelBuilder.Entity<Meeting>(action => 
+		{
+			action.ToTable("meetings");
+			action.HasKey(m => m.Id);
+			action.Property(m => m.Id).HasColumnName("id").IsRequired();
+			action.Property(m => m.Name).HasColumnName("name").IsRequired();
+			action.Property(m => m.RoomId).HasColumnName("room_id").IsRequired();
+			action.Property(m => m.Time).HasColumnName("time").IsRequired();
+			action.Property(m => m.Status).HasColumnName("status").IsRequired().HasConversion<string>();
+			action.Property(m => m.ClassId).HasColumnName("class_id").IsRequired();
+			action.HasOne(m => m.Class).WithMany().HasForeignKey(m => m.ClassId).OnDelete(DeleteBehavior.Cascade);
+		});
+
+		modelBuilder.Entity<MeetingChatMessage>(action =>
+		{
+			action.ToTable("meeting_chat_messages");
+			action.HasKey(m => m.Id);
+			action.Property(m => m.Id).HasColumnName("id").IsRequired();
+			action.Property(m => m.MeetingId).HasColumnName("meeting_id").IsRequired();
+			action.Property(m => m.SenderId).HasColumnName("sender_id").IsRequired();
+			action.Property(m => m.SenderName).HasColumnName("sender_name").IsRequired();
+			action.Property(m => m.Message).HasColumnName("message").IsRequired();
+			action.Property(m => m.SentAt).HasColumnName("sent_at").IsRequired();
+			action.HasOne(m => m.Meeting).WithMany().HasForeignKey(m => m.MeetingId).OnDelete(DeleteBehavior.Cascade);
 		});
 	}
 }
