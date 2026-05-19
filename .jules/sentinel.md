@@ -6,3 +6,7 @@
 **Vulnerability:** The `AddStaff` endpoint in `StaffController.cs` was only protected by the `RequireStaff` policy, allowing any staff member to create new staff accounts.
 **Learning:** When creating endpoints that handle sensitive or administrative actions, ensure that specific, granular authorization policies (e.g., `RequireManageStaff`) are applied alongside general authentication/authorization checks.
 **Prevention:** Always verify that endpoint-level authorization attributes match the required permission level for the action being performed.
+## 2026-05-19 - [Missing Authentication on User Profile Endpoint]
+**Vulnerability:** The `GetUserProfile` endpoint (`[HttpGet("{id}")]`) in `backend/Api/Controllers/UserController.cs` lacked an `[Authorize]` attribute, potentially exposing user profiles to unauthenticated callers who could spoof a valid tenant payload.
+**Learning:** Endpoints that utilize custom filters like `[ServiceFilter(typeof(TenantFilter))]` for contextual validation do not automatically enforce standard framework authentication. They must be explicitly secured with `[Authorize]` unless intentionally public.
+**Prevention:** Always verify that endpoints intended for authenticated users carry explicit `[Authorize]` attributes, regardless of other custom authorization or context-loading filters in the request pipeline.

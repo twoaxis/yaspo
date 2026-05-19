@@ -18,6 +18,7 @@ public class UserController(UserService userService) : ControllerBase
     public readonly UserService _userService = userService;
 
     [HttpGet("{id}")]
+    [Authorize]
     public async Task<ActionResult> GetUserProfile([FromRoute] string id)
     {
         var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
