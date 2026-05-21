@@ -17,6 +17,7 @@ import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
+import 'package:yaspo_mobile/cubit/meeting/meeting_cubit.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
@@ -41,6 +42,7 @@ void main() {
         providers: [
           BlocProvider(create: (_) => UserCubit()),
           BlocProvider(create: (_) => StudentCubit()),
+          BlocProvider(create: (_) => MeetingCubit()),
         ],
         child: const MaterialApp(home: LoginScreen()),
       ),

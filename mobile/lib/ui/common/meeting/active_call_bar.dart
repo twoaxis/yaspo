@@ -20,8 +20,7 @@ class _ActiveCallBarState extends State<ActiveCallBar>
   void initState() {
     super.initState();
     _dot = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1400))
-      ..repeat(reverse: true);
+        vsync: this, duration: const Duration(milliseconds: 1400));
     _dotAnim = Tween<double>(begin: 1.0, end: 0.3).animate(_dot);
   }
 
@@ -35,6 +34,16 @@ class _ActiveCallBarState extends State<ActiveCallBar>
   Widget build(BuildContext context) {
     return BlocBuilder<MeetingCubit, MeetingState>(
       builder: (context, state) {
+        if (state.isActive && state.meeting != null) {
+          if (!_dot.isAnimating) {
+            _dot.repeat(reverse: true);
+          }
+        } else {
+          if (_dot.isAnimating) {
+            _dot.stop();
+          }
+        }
+
         if (!state.isActive || state.meeting == null) return const SizedBox.shrink();
 
         return GestureDetector(
