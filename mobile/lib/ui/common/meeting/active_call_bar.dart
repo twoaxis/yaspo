@@ -52,7 +52,7 @@ class _ActiveCallBarState extends State<ActiveCallBar>
                 // Animated dot
                 AnimatedBuilder(
                   animation: _dotAnim,
-                  builder: (_, __) => Opacity(
+                  builder: (_, child) => Opacity(
                     opacity: _dotAnim.value,
                     child: Container(
                       width: 8,
@@ -93,8 +93,8 @@ class _ActiveCallBarState extends State<ActiveCallBar>
                 _BarIconBtn(
                   icon: state.micOn ? Icons.mic : Icons.mic_off,
                   onTap: () async {
-                    final cubit = context.read<MeetingCubit>();
-                    final newMic = !state.micOn;
+                    var cubit = context.read<MeetingCubit>();
+                    var newMic = !state.micOn;
                     cubit.setMicOn(newMic);
                     await MeetingForegroundServiceBridge.updateMicState(newMic);
                   },

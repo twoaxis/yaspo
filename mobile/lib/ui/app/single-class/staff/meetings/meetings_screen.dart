@@ -44,7 +44,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       _error = false;
     });
     try {
-      final data = await _meetingService.getMeetings(widget.classId);
+      var data = await _meetingService.getMeetings(widget.classId);
       if (mounted) setState(() => _meetings = data);
     } catch (_) {
       if (mounted) setState(() => _error = true);
@@ -54,20 +54,20 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
   }
 
   Future<bool> _requestPermissions() async {
-    final results = await [
+    var results = await [
       ph.Permission.camera,
       ph.Permission.microphone,
       ph.Permission.notification,
     ].request();
 
-    final cameraGranted = results[ph.Permission.camera] == ph.PermissionStatus.granted;
-    final micGranted = results[ph.Permission.microphone] == ph.PermissionStatus.granted;
+    var cameraGranted = results[ph.Permission.camera] == ph.PermissionStatus.granted;
+    var micGranted = results[ph.Permission.microphone] == ph.PermissionStatus.granted;
 
     return cameraGranted && micGranted;
   }
 
-  Future<void> _startMeeting(BuildContext context, bool isEducator) async {
-    final hasPerms = await _requestPermissions();
+  Future<void> _startMeeting(bool isEducator) async {
+    var hasPerms = await _requestPermissions();
     if (!hasPerms) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -77,8 +77,9 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       return;
     }
 
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
+    var controller = TextEditingController();
+    if (!mounted) return;
+    var name = await showDialog<String>(
       context: context,
       builder: (ctx) => _CreateMeetingDialog(controller: controller),
     );
@@ -86,14 +87,14 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
 
     setState(() => _creating = true);
     try {
-      final data = await _meetingService.startMeeting(name.trim(), widget.classId);
-      final meeting = data['meeting'] as Meeting;
-      final token = data['token'] as String;
+      var data = await _meetingService.startMeeting(name.trim(), widget.classId);
+      var meeting = data['meeting'] as Meeting;
+      var token = data['token'] as String;
       if (!mounted) return;
       setState(() {
         _meetings = [meeting, ..._meetings];
       });
-      _enterRoom(context, token: token, meeting: meeting, isEducator: isEducator);
+      _enterRoom(token: token, meeting: meeting, isEducator: isEducator);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -105,8 +106,8 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
     }
   }
 
-  Future<void> _joinMeeting(BuildContext context, Meeting meeting, bool isEducator) async {
-    final hasPerms = await _requestPermissions();
+  Future<void> _joinMeeting(Meeting meeting, bool isEducator) async {
+    var hasPerms = await _requestPermissions();
     if (!hasPerms) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -117,9 +118,9 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
     }
 
     try {
-      final token = await _meetingService.joinMeeting(meeting.id, widget.classId);
+      var token = await _meetingService.joinMeeting(meeting.id, widget.classId);
       if (!mounted) return;
-      _enterRoom(context, token: token, meeting: meeting, isEducator: isEducator);
+      _enterRoom(token: token, meeting: meeting, isEducator: isEducator);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -130,7 +131,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
     }
   }
 
-  void _enterRoom(BuildContext context, {
+  void _enterRoom({
     required String token,
     required Meeting meeting,
     required bool isEducator,
@@ -169,7 +170,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       body: SafeArea(
         child: BlocBuilder<UserCubit, User?>(
           builder: (context, user) {
-            final isEducator = user?.permissions.contains(Permission.EDUCATOR) ?? false;
+            var isEducator = user?.permissions.contains(Permission.EDUCATOR) ?? false;
             return Column(
               children: [
                 _buildHeader(context, isEducator),
@@ -226,14 +227,14 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
           ),
           if (isEducator)
             _creating
-                ? const SizedBox(
+                 ? const SizedBox(
                     width: 40,
                     height: 40,
                     child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
                   )
                 : IconButton(
                     icon: Icon(Icons.add, color: Theme.of(context).colorScheme.primary, size: 28),
-                    onPressed: () => _startMeeting(context, isEducator),
+                    onPressed: () => _startMeeting(isEducator),
                   ),
         ],
       ),
@@ -270,8 +271,8 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       });
     }
 
-    final active = _meetings.where((m) => m.isActive).toList();
-    final past = _meetings.where((m) => !m.isActive).toList();
+    var active = _meetings.where((m) => m.isActive).toList();
+    var past = _meetings.where((m) => !m.isActive).toList();
 
     if (_meetings.isEmpty) {
       return LayoutBuilder(builder: (ctx, constraints) {
@@ -310,7 +311,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
           const SizedBox(height: 8),
           ...active.map((m) => _ActiveMeetingBanner(
             meeting: m,
-            onJoin: () => _joinMeeting(context, m, isEducator),
+            onJoin: () => _joinMeeting(m, isEducator),
           )),
           const SizedBox(height: 24),
         ],
@@ -372,7 +373,7 @@ class _ActiveMeetingBannerState extends State<_ActiveMeetingBanner>
   }
 
   String _formatTime(String dateStr) {
-    final d = DateTime.tryParse(dateStr);
+    var d = DateTime.tryParse(dateStr);
     if (d == null) return '';
     return '${d.month}/${d.day} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
   }
@@ -391,7 +392,7 @@ class _ActiveMeetingBannerState extends State<_ActiveMeetingBanner>
         children: [
           AnimatedBuilder(
             animation: _dotAnim,
-            builder: (_, __) => Opacity(
+            builder: (_, child) => Opacity(
               opacity: _dotAnim.value,
               child: Container(
                 width: 10,
@@ -449,7 +450,7 @@ class _PastMeetingCard extends StatelessWidget {
   final Meeting meeting;
 
   String _formatTime(String dateStr) {
-    final d = DateTime.tryParse(dateStr);
+    var d = DateTime.tryParse(dateStr);
     if (d == null) return '';
     return '${d.month}/${d.day} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
   }

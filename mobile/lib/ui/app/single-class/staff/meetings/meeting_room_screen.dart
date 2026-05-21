@@ -85,10 +85,12 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   }
 
   Future<void> _connect() async {
-    final room = Room();
+    var room = Room(
+      roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+    );
     _room = room;
 
-    final listener = room.createListener();
+    var listener = room.createListener();
     listener
       ..on<ParticipantConnectedEvent>((_) => _refreshParticipants())
       ..on<ParticipantDisconnectedEvent>((_) => _refreshParticipants())
@@ -101,8 +103,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
       ..on<DataReceivedEvent>((e) => _onDataReceived(e));
 
     try {
-      await room.connect(_livekitUrl, widget.token,
-          roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true));
+      await room.connect(_livekitUrl, widget.token);
       if (!mounted) return;
       setState(() => _connected = true);
       _refreshParticipants();
@@ -125,7 +126,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
 
   void _onTrackSubscribed(TrackSubscribedEvent e) {
     if (!mounted) return;
-    final identity = e.participant.identity;
+    var identity = e.participant.identity;
     setState(() {
       if (e.track is VideoTrack) {
         _remoteVideoTracks[identity] = e.track as VideoTrack;
@@ -137,7 +138,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
 
   void _onTrackUnsubscribed(TrackUnsubscribedEvent e) {
     if (!mounted) return;
-    final identity = e.participant.identity;
+    var identity = e.participant.identity;
     setState(() {
       if (e.track is VideoTrack) _remoteVideoTracks.remove(identity);
       if (e.track is AudioTrack) _remoteAudioTracks.remove(identity);
@@ -146,8 +147,8 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
 
   void _onTrackMuted(dynamic e, bool muted) {
     if (!mounted) return;
-    final pub = e.publication as TrackPublication?;
-    final participant = e.participant as Participant?;
+    var pub = e.publication as TrackPublication?;
+    var participant = e.participant as Participant?;
     if (pub?.kind == TrackType.AUDIO && participant != null) {
       setState(() => _remoteMicMuted[participant.identity] = muted);
     }
@@ -170,23 +171,27 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   void _onDataReceived(DataReceivedEvent e) {
     if (!mounted) return;
     try {
-      final json = jsonDecode(utf8.decode(e.data)) as Map<String, dynamic>;
+      var json = jsonDecode(utf8.decode(e.data)) as Map<String, dynamic>;
       if (json['type'] == 'chat') {
-        final msg = MeetingChatMessage.fromJson(json);
+        var msg = MeetingChatMessage.fromJson(json);
         setState(() => _chatMessages.add(msg));
         _scrollChatToBottom();
       }
-    } catch (_) {}
+    } catch (err, stack) {
+      debugPrint('Error parsing received data: $err\n$stack');
+    }
   }
 
   Future<void> _loadChatHistory() async {
     try {
-      final msgs = await _meetingService.getChatMessages(widget.meeting.id, widget.classId);
+      var msgs = await _meetingService.getChatMessages(widget.meeting.id, widget.classId);
       if (mounted) {
         setState(() => _chatMessages = msgs);
         _scrollChatToBottom();
       }
-    } catch (_) {}
+    } catch (err, stack) {
+      debugPrint('Error loading chat history: $err\n$stack');
+    }
   }
 
   void _scrollChatToBottom() {
@@ -203,7 +208,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
 
   Future<void> _toggleMic() async {
     if (_room?.localParticipant == null) return;
-    final enabled = !_micOn;
+    var enabled = !_micOn;
     await _room!.localParticipant!.setMicrophoneEnabled(enabled);
     if (!mounted) return;
     setState(() => _micOn = enabled);
@@ -213,7 +218,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
 
   Future<void> _toggleCam() async {
     if (_room?.localParticipant == null) return;
-    final enabled = !_camOn;
+    var enabled = !_camOn;
     await _room!.localParticipant!.setCameraEnabled(enabled);
     if (!mounted) return;
     setState(() => _camOn = enabled);
@@ -223,6 +228,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   Future<void> _handleLeave() async {
     await _room?.disconnect();
     MeetingForegroundServiceBridge.stop();
+    if (!mounted) return;
     context.read<MeetingCubit>().endCall();
     try {
       await _meetingService.leaveMeeting(widget.meeting.id, widget.classId);
@@ -233,6 +239,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   Future<void> _handleEnd() async {
     await _room?.disconnect();
     MeetingForegroundServiceBridge.stop();
+    if (!mounted) return;
     context.read<MeetingCubit>().endCall();
     try {
       await _meetingService.endMeeting(widget.meeting.id, widget.classId);
@@ -242,13 +249,13 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   }
 
   Future<void> _sendChat() async {
-    final text = _chatController.text.trim();
-    if (text.isEmpty || _sendingChat || _room == null) return;
+    var text = _chatController.text.trim();
+    if (text.isEmpty || _sendingChat || _room == null || _room!.localParticipant == null) return;
     _chatController.clear();
     setState(() => _sendingChat = true);
     try {
-      final msg = await _meetingService.sendChatMessage(widget.meeting.id, text, widget.classId);
-      final data = utf8.encode(jsonEncode({
+      var msg = await _meetingService.sendChatMessage(widget.meeting.id, text, widget.classId);
+      var data = utf8.encode(jsonEncode({
         'type': 'chat',
         'id': msg.id,
         'meetingId': msg.meetingId,
@@ -262,14 +269,16 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
         setState(() => _chatMessages.add(msg));
         _scrollChatToBottom();
       }
-    } catch (_) {} finally {
+    } catch (err, stack) {
+      debugPrint('Error sending chat message: $err\n$stack');
+    } finally {
       if (mounted) setState(() => _sendingChat = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    var primary = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -299,7 +308,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   }
 
   Widget _buildTopBar(BuildContext context) {
-    final count = _remoteParticipants.length + 1;
+    var count = _remoteParticipants.length + 1;
     return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -371,13 +380,13 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   );
 
   Widget _buildTabBar(Color primary) {
-    final tabs = [('Video', Icons.videocam_outlined), ('People', Icons.people_outline), ('Chat', Icons.chat_bubble_outline)];
+    var tabs = [('Video', Icons.videocam_outlined), ('People', Icons.people_outline), ('Chat', Icons.chat_bubble_outline)];
     return Container(
       height: 44,
       color: Theme.of(context).colorScheme.surfaceContainer,
       child: Row(
         children: List.generate(tabs.length, (i) {
-          final active = _activeTab == i;
+          var active = _activeTab == i;
           return Expanded(
             child: GestureDetector(
               onTap: () => setState(() => _activeTab = i),
@@ -411,22 +420,22 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   }
 
   Widget _buildVideoGrid() {
-    final tiles = <Widget>[
+    var tiles = <Widget>[
       _VideoTile(
         label: '${_room?.localParticipant?.name ?? 'You'} (You)',
-        videoTrack: (_camOn) ? _localVideoTrack : null,
+        videoTrack: _camOn ? _localVideoTrack : null,
         isMuted: !_micOn,
         isLocal: true,
       ),
       ..._remoteParticipants.map((p) => _VideoTile(
-        label: p.name ?? p.identity,
+        label: p.name.isNotEmpty ? p.name : p.identity,
         videoTrack: _remoteVideoTracks[p.identity],
         isMuted: _remoteMicMuted[p.identity] ?? false,
       )),
     ];
 
     // Render remote audio tracks
-    final audioWidgets = _remoteAudioTracks.values.map((t) => _AudioTrackWidget(track: t)).toList();
+    var audioWidgets = _remoteAudioTracks.values.map((t) => _AudioTrackWidget(track: t)).toList();
 
     return Stack(
       children: [
@@ -447,17 +456,17 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   }
 
   Widget _buildParticipantsList() {
-    final all = [
+    var all = [
       {'name': _room?.localParticipant?.name ?? 'You', 'isMe': true, 'isMuted': !_micOn},
-      ..._remoteParticipants.map((p) => {'name': p.name ?? p.identity, 'isMe': false, 'isMuted': _remoteMicMuted[p.identity] ?? false}),
+      ..._remoteParticipants.map((p) => {'name': p.name.isNotEmpty ? p.name : p.identity, 'isMe': false, 'isMuted': _remoteMicMuted[p.identity] ?? false}),
     ];
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: all.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, index) => const Divider(height: 1),
       itemBuilder: (_, i) {
-        final p = all[i];
-        final muted = p['isMuted'] as bool;
+        var p = all[i];
+        var muted = p['isMuted'] as bool;
         return ListTile(
           leading: CircleAvatar(
             backgroundColor: Theme.of(context).colorScheme.primaryContainer,
@@ -476,7 +485,7 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   }
 
   Widget _buildChat() {
-    final myId = _room?.localParticipant?.identity ?? '';
+    var myId = _room?.localParticipant?.identity ?? '';
     return Column(
       children: [
         Expanded(
@@ -485,8 +494,8 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
             padding: const EdgeInsets.all(12),
             itemCount: _chatMessages.length,
             itemBuilder: (_, i) {
-              final msg = _chatMessages[i];
-              final isMe = msg.senderId == myId;
+              var msg = _chatMessages[i];
+              var isMe = msg.senderId == myId;
               return Align(
                 alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                 child: Container(

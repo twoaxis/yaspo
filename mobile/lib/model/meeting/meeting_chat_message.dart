@@ -17,12 +17,12 @@ class MeetingChatMessage {
 
   factory MeetingChatMessage.fromJson(Map<String, dynamic> json) {
     return MeetingChatMessage(
-      id: json['id'] as int,
-      meetingId: json['meetingId'] as int,
-      senderId: json['senderId'] as String,
-      senderName: json['senderName'] as String,
-      message: json['message'] as String,
-      sentAt: json['sentAt'] as String,
+      id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      meetingId: json['meetingId'] is int ? json['meetingId'] as int : int.tryParse(json['meetingId']?.toString() ?? '') ?? 0,
+      senderId: json['senderId']?.toString() ?? '',
+      senderName: json['senderName']?.toString() ?? '',
+      message: json['message']?.toString() ?? '',
+      sentAt: json['sentAt']?.toString() ?? '',
     );
   }
 }

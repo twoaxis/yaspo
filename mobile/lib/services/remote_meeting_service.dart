@@ -6,9 +6,9 @@ import 'package:yaspo_mobile/model/meeting/meeting_chat_message.dart';
 class RemoteMeetingService extends MeetingService {
   @override
   Future<List<Meeting>> getMeetings([String classId = 'single']) async {
-    final response = await authenticatedDio.get('/classes/$classId/meetings');
+    var response = await authenticatedDio.get('/classes/$classId/meetings');
     if (response.statusCode == 200) {
-      final List<dynamic> data = response.data;
+      var data = response.data as List<dynamic>;
       return data.map((e) => Meeting.fromJson(e)).toList();
     }
     return [];
@@ -19,12 +19,12 @@ class RemoteMeetingService extends MeetingService {
     String name, [
     String classId = 'single',
   ]) async {
-    final response = await authenticatedDio.post(
+    var response = await authenticatedDio.post(
       '/classes/$classId/meetings',
       data: {'name': name},
     );
     if (response.statusCode == 200 || response.statusCode == 201) {
-      final data = response.data as Map<String, dynamic>;
+      var data = response.data as Map<String, dynamic>;
       return {
         'meeting': Meeting.fromJson(data['meeting'] as Map<String, dynamic>),
         'token': data['token'] as String,
@@ -35,7 +35,7 @@ class RemoteMeetingService extends MeetingService {
 
   @override
   Future<String> joinMeeting(int meetingId, [String classId = 'single']) async {
-    final response = await authenticatedDio.post(
+    var response = await authenticatedDio.post(
       '/classes/$classId/meetings/$meetingId/join',
     );
     if (response.statusCode == 200) {
@@ -59,11 +59,11 @@ class RemoteMeetingService extends MeetingService {
     int meetingId, [
     String classId = 'single',
   ]) async {
-    final response = await authenticatedDio.get(
+    var response = await authenticatedDio.get(
       '/classes/$classId/meetings/$meetingId/chat',
     );
     if (response.statusCode == 200) {
-      final List<dynamic> data = response.data;
+      var data = response.data as List<dynamic>;
       return data.map((e) => MeetingChatMessage.fromJson(e)).toList();
     }
     return [];
@@ -75,7 +75,7 @@ class RemoteMeetingService extends MeetingService {
     String message, [
     String classId = 'single',
   ]) async {
-    final response = await authenticatedDio.post(
+    var response = await authenticatedDio.post(
       '/classes/$classId/meetings/$meetingId/chat',
       data: {'message': message},
     );
