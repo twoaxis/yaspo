@@ -7,6 +7,7 @@ namespace Api.Middleware;
 public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
 {
     private readonly RequestDelegate _next = next;
+    private readonly ILogger<ExceptionMiddleware> _logger = logger;
 
 	public async Task InvokeAsync(HttpContext context)
     {
@@ -32,6 +33,11 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
 			case InvalidClassException:
                 code = HttpStatusCode.NotFound;
                 break;
+        }
+
+        if (code == HttpStatusCode.InternalServerError)
+        {
+            _logger.LogError(exception, "An unhandled exception occurred.");
         }
 
         context.Response.ContentType = "application/json";

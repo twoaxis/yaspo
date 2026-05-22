@@ -1,4 +1,4 @@
-## YYYY-MM-DD - [Missing Authorization on UserProfile Endpoint]
-**Vulnerability:** The `GetUserProfile` endpoint in `backend/Api/Controllers/UserController.cs` was missing the `[Authorize]` attribute, allowing unauthenticated enumeration of user profiles (including sensitive emails) by brute-forcing UUIDs.
-**Learning:** Even if an endpoint uses a `TenantFilter` (which parses headers), it does not enforce authentication. Controllers without class-level `[Authorize]` must explicitly define it on sensitive endpoints to prevent unauthenticated access.
-**Prevention:** Always verify that endpoints returning Personally Identifiable Information (PII) enforce proper authentication and authorization. Ensure `[Authorize]` is applied either at the class level or to each specific sensitive route.
+## $(date +%Y-%m-%d) - [Log Unhandled Exceptions]
+**Vulnerability:** Unhandled exceptions (`HttpStatusCode.InternalServerError`) were not being logged on the server.
+**Learning:** Returning a generic 500 error to the client prevents stack trace leakage, but failing to log the exception on the server creates a blind spot. Attackers could trigger errors that go unnoticed, and operators lack visibility into critical application failures.
+**Prevention:** Always log the exception details (with `ILogger.LogError`) before returning a sanitized 500 response in generic exception handling middleware.
