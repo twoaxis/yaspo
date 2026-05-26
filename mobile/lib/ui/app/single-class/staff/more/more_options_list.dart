@@ -6,6 +6,7 @@ import 'package:yaspo_mobile/enums/tenant_type.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/class_settings/class_settings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/grade_sheets/grade_sheets_screen.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/meetings/meetings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/more/row_item.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/quizzes/quizzes_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/staff_screen.dart';
@@ -47,6 +48,12 @@ class MoreOptionsList extends StatelessWidget {
         "title": "Class Settings",
         "permission": Permission.MANAGE_TENANT,
         "page": ClassSettingsScreen(classId: classId),
+      },
+      {
+        "icon": Icons.video_call,
+        "title": "Meetings",
+        "permission": null,
+        "page": MeetingsScreen(classId: classId),
       },
     ];
 

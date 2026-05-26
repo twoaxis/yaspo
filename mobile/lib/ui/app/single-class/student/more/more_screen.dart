@@ -7,6 +7,7 @@ import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/model/user/user.dart';
+import 'package:yaspo_mobile/ui/app/single-class/staff/meetings/meetings_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/grade_sheets/student_grade_sheets_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/profile/profile_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/student/quiz/student_quiz_screen.dart';
@@ -188,6 +189,22 @@ class MoreScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (_) => StudentGradeSheetsScreen(classId: classId),
+                          ),
+                        );
+                      },
+                    ),
+                    Divider(
+                      color: Theme.of(context).colorScheme.outline,
+                      height: 2,
+                    ),
+                    RowItem(
+                      icon: Icons.video_call,
+                      title: 'Meetings',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MeetingsScreen(classId: classId),
                           ),
                         );
                       },

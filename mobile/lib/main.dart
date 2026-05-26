@@ -24,6 +24,9 @@ import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_cubit.dart';
 import 'package:yaspo_mobile/cubit/grade_sheet/grade_sheet_record_cubit.dart';
 import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/cubit/meeting/meeting_cubit.dart';
+import 'package:yaspo_mobile/abstract/meeting_service.dart';
+import 'package:yaspo_mobile/services/remote_meeting_service.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/firebase_options.dart';
@@ -80,6 +83,7 @@ void main() async {
     LocalCredentialManagerService(),
   );
   GetIt.I.registerSingleton<ClassService>(RemoteClassService());
+  GetIt.I.registerSingleton<MeetingService>(RemoteMeetingService());
 
   await GetIt.I<CredentialManagerService>().init();
 
@@ -99,6 +103,7 @@ void main() async {
         BlocProvider(create: (context) => GradeSheetCubit()),
         BlocProvider(create: (context) => GradeSheetRecordCubit()),
         BlocProvider(create: (context) => AssignedClassCubit()),
+        BlocProvider(create: (context) => MeetingCubit()),
       ],
       child: const MyApp(),
     ),
