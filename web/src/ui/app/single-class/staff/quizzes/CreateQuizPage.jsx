@@ -139,6 +139,16 @@ const Checkbox = styled.input`
 	margin-inline: 5px;
 	accent-color: var(--color-primary);
 `;
+const AIGenerationDiv = styled.div`
+	width: 90%;
+	background-color: #e0f7fa;
+	margin: 10px;
+	padding: 20px;
+	border-radius: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+`;
 export default function CreateQuizPage() {
 	const navigate = useNavigate();
 	const quizService = new QuizzesService();
@@ -148,6 +158,9 @@ export default function CreateQuizPage() {
 	const [Duration, setDuration] = useState("");
 	const [publish, setpublish] = useState(false);
 	const [questions, setQuestions] = useState([]);
+	const [showAIPrompt, setShowAIPrompt] = useState(false);
+	const [aiPrompt, setAiPrompt] = useState("");
+	const [isGenerating, setIsGenerating] = useState(false);
 
 	const isDirty =
 		quizName || startsAt || endsAt || Duration || questions.length > 0;
@@ -173,6 +186,34 @@ export default function CreateQuizPage() {
 		};
 		setQuestions((prev) => [...prev, newQuestion]);
 	};
+
+	const handleAIGenerate = async () => {
+		if (!aiPrompt.trim()) return;
+		setIsGenerating(true);
+		try {
+			const generatedQuestions = await quizService.generateQuestions(aiPrompt);
+			const formattedQuestions = generatedQuestions.map(q => {
+				const mappedOptions = q.answers.map(a => ({ id: Date.now() + Math.random(), value: a.text }));
+				return {
+					id: Date.now() + Math.random(),
+					text: q.title,
+					options: mappedOptions,
+					correctOptionId: mappedOptions[q.correct_answer_index]?.id || null
+				};
+			});
+
+			setQuestions(prev => [...prev, ...formattedQuestions]);
+			setAiPrompt("");
+			setShowAIPrompt(false);
+		} catch (error) {
+			console.error(error);
+			const errorMsg = error.response?.data?.error || "Failed to generate questions. Please make sure the Gemini API key is configured.";
+			alert(errorMsg);
+		} finally {
+			setIsGenerating(false);
+		}
+	};
+
 	const handleQuestionChange = (id, value) => {
 		setQuestions((prev) =>
 			prev.map((q) => (q.id === id ? { ...q, text: value } : q)),
@@ -391,6 +432,33 @@ export default function CreateQuizPage() {
 						<FaPlus icon={faPlus} />
 						<p>Add Question</p>
 					</QuestionButton>
+
+					{!showAIPrompt && (
+						<QuestionButton type="button" onClick={() => setShowAIPrompt(true)} style={{ marginTop: '10px', height: '100px', padding: '20px', borderColor: '#00796b', color: '#00796b' }}>
+							<p>✨ Auto-Generate with AI</p>
+						</QuestionButton>
+					)}
+
+					{showAIPrompt && (
+						<AIGenerationDiv>
+							<Title>Generate Questions with AI</Title>
+							<InputField
+								type="text"
+								placeholder="E.g., Create 3 multiple choice questions about the solar system"
+								value={aiPrompt}
+								onChange={(e) => setAiPrompt(e.target.value)}
+								disabled={isGenerating}
+							/>
+							<div style={{ display: 'flex', gap: '10px' }}>
+								<Button type="button" onClick={handleAIGenerate} disabled={isGenerating || !aiPrompt.trim()}>
+									{isGenerating ? "Generating..." : "Generate"}
+								</Button>
+								<Button type="button" onClick={() => setShowAIPrompt(false)} disabled={isGenerating} style={{ backgroundColor: '#ccc', color: 'black' }}>
+									Cancel
+								</Button>
+							</div>
+						</AIGenerationDiv>
+					)}
 				</QuestionContent>
 
 				<Dates>

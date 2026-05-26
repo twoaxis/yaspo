@@ -58,6 +58,13 @@ class QuizzesService {
 		const response = await authenticatedAxios.get(`/classes/${classId}/quizzes/${id}/score`);
 		return response.data;
 	}
+
+	async generateQuestions(prompt, classId = getDefaultClassId()) {
+		const response = await authenticatedAxios.post(`/classes/${classId}/quizzes/generate-questions`, {
+			prompt
+		});
+		return response.data;
+	}
 }
 
 export default QuizzesService;
