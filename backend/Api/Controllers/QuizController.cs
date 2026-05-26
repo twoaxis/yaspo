@@ -158,4 +158,17 @@ public class QuizController(QuizService quizService) : ControllerBase
 		var averageScore = await _quizService.GetQuizAverageScore(tenant!, classId, id, userId);
 		return Ok(new { averageScore });
 	}
+
+	[HttpPost("generate-questions")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GenerateQuestions([FromRoute] string classId, [FromBody] GenerateQuestionsDto request)
+	{
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		var questions = await _quizService.GenerateQuestionsAsync(request);
+		return Ok(questions);
+	}
 }

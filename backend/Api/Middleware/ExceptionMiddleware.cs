@@ -20,23 +20,33 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         }
     }
 
-    private Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         var code = HttpStatusCode.InternalServerError;
+        var message = "An unexpected error occurred.";
 
         switch (exception)
         {
             case InvalidTenantException:
 				code = HttpStatusCode.Forbidden;
+				message = exception.Message;
 				break;
 			case InvalidClassException:
                 code = HttpStatusCode.NotFound;
+				message = exception.Message;
+                break;
+            case AIServiceUnavailableException:
+                code = HttpStatusCode.ServiceUnavailable;
+                message = exception.Message;
                 break;
         }
+
+        logger.LogError(exception, "An exception occurred: {Message}", exception.Message);
 
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = (int)code;
 
-        return Task.CompletedTask;
+        var result = JsonSerializer.Serialize(new { error = message });
+        await context.Response.WriteAsync(result);
     }
 }

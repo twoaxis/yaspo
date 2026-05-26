@@ -95,6 +95,13 @@ builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
 	return new DiscordWebhookProvider(url!);
 });
 
+builder.Services.AddScoped<IAIProvider, GeminiProvider>(sp =>
+{
+	var config = sp.GetRequiredService<IConfiguration>();
+	var apiKey = config["Gemini:ApiKey"];
+	return new GeminiProvider(apiKey ?? "");
+});
+
 builder.Services.AddScoped<TenantFilter>();
 
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
