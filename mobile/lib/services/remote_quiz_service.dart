@@ -224,4 +224,25 @@ class RemoteQuizService implements QuizService {
       rethrow;
     }
   }
+
+  @override
+  Future<List<Question>> generateQuestions(
+    String prompt, [
+    String classId = 'single',
+  ]) async {
+    try {
+      var response = await authenticatedDio.post(
+        '/classes/$classId/quizzes/generate-questions',
+        data: {'prompt': prompt},
+      );
+      if (response.statusCode == 200) {
+        return (response.data as List)
+            .map((e) => Question.fromJson(e))
+            .toList();
+      }
+      return [];
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

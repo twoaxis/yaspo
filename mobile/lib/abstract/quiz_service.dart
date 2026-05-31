@@ -43,6 +43,10 @@ abstract class QuizService {
     String classId = 'single',
   ]);
   Future<QuizResult> getScore(String quizId, [String classId = 'single']);
+  Future<List<Question>> generateQuestions(
+    String prompt, [
+    String classId = 'single',
+  ]);
 }
 
 class QuizResult {

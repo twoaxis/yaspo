@@ -27,8 +27,11 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
   final timeLimitController = TextEditingController();
   final startsAtController = TextEditingController();
   final endsAtController = TextEditingController();
+  final aiPromptController = TextEditingController();
 
   DateTime? startsAt;
+  bool showAIPrompt = false;
+  bool isGenerating = false;
   DateTime? endsAt;
   bool isPublished = false;
 
@@ -44,8 +47,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
       _fetchQuizDetails();
     } else {
       // Defaults
-      startsAt = DateTime.now();
-      endsAt = DateTime.now().add(const Duration(hours: 1));
+      startsAt = DateTime.now().add(const Duration(minutes: 5));
+      endsAt = DateTime.now().add(const Duration(hours: 1, minutes: 5));
       _updateDateControllers();
     }
   }
@@ -103,6 +106,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
     timeLimitController.dispose();
     startsAtController.dispose();
     endsAtController.dispose();
+    aiPromptController.dispose();
     super.dispose();
   }
 
@@ -166,6 +170,48 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
     }
   }
 
+  Future<void> _generateAIQuestions() async {
+    var prompt = aiPromptController.text.trim();
+    if (prompt.isEmpty) return;
+
+    setState(() => isGenerating = true);
+    try {
+      var generated = await GetIt.I<QuizService>().generateQuestions(
+        prompt,
+        widget.classId,
+      );
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'generate_questions_ai',
+        parameters: {'status': 'success', 'count': generated.length},
+      );
+      if (mounted) {
+        setState(() {
+          questions.addAll(generated);
+          aiPromptController.clear();
+          showAIPrompt = false;
+          isGenerating = false;
+        });
+      }
+    } catch (e) {
+      await GetIt.I<AnalyticsService>().trackEvent(
+        'generate_questions_ai',
+        parameters: {'status': 'failed'},
+      );
+      if (mounted) {
+        setState(() => isGenerating = false);
+        String msg = 'Failed to generate questions. Make sure the Gemini API key is configured.';
+        showTimedModalNotice(
+          context: context,
+          duration: const Duration(seconds: 3),
+          icon: Icons.error_outline_outlined,
+          iconColor: Theme.of(context).colorScheme.primary,
+          text: msg,
+          onComplete: (_) {},
+        );
+      }
+    }
+  }
+
   Future<void> _submit() async {
     if (!formKey.currentState!.validate()) return;
     if (startsAt == null || endsAt == null) {
@@ -177,6 +223,12 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
     if (endsAt!.isBefore(startsAt!)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('End date must be after start date')),
+      );
+      return;
+    }
+    if (widget.quiz == null && startsAt!.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Start date must be in the future')),
       );
       return;
     }
@@ -235,6 +287,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
         'add_or_update_quiz',
         parameters: {'status': 'failed'},
       );
+      print(e);
       if (mounted) {
         String msg = 'Failed to save quiz';
         if (e is QuizUpdateFailed) msg = e.message;
@@ -339,8 +392,12 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         keyboardType: TextInputType.number,
                         validator: (val) {
                           if (val!.trim().isEmpty) return 'Required';
-                          if (int.tryParse(val) == null) {
+                          int? parsed = int.tryParse(val);
+                          if (parsed == null) {
                             return 'Must be a number';
+                          }
+                          if (parsed <= 0) {
+                            return 'Must be > 0';
                           }
                           return null;
                         },
@@ -385,6 +442,121 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 8),
+                      if (!showAIPrompt)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(50),
+                              side: BorderSide(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            icon: const Icon(Icons.auto_awesome),
+                            label: const Text('Auto-Generate with AI'),
+                            onPressed: () {
+                              setState(() {
+                                showAIPrompt = true;
+                              });
+                            },
+                          ),
+                        )
+                      else
+                        Card(
+                          elevation: 0,
+                          color: Theme.of(context).colorScheme.primary.withAlpha(12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: BorderSide(
+                              color: Theme.of(context).colorScheme.primary.withAlpha(50),
+                            ),
+                          ),
+                          margin: const EdgeInsets.only(bottom: 16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.auto_awesome,
+                                      color: Theme.of(context).colorScheme.primary,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Generate Questions with AI',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(context).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                ThemedInputField(
+                                  labelText: 'Prompt',
+                                  hintText: 'E.g., Create 3 multiple choice questions about the solar system',
+                                  controller: aiPromptController,
+                                  keyboardType: TextInputType.multiline,
+                                  textInputAction: TextInputAction.done,
+                                  readonly: isGenerating,
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Theme.of(context).colorScheme.primary,
+                                          foregroundColor: Theme.of(context).colorScheme.surface,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        onPressed: isGenerating ? null : _generateAIQuestions,
+                                        child: isGenerating
+                                            ? const SizedBox(
+                                                height: 20,
+                                                width: 20,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                                ),
+                                              )
+                                            : const Text('Generate'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        style: OutlinedButton.styleFrom(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        onPressed: isGenerating
+                                            ? null
+                                            : () {
+                                                setState(() {
+                                                  showAIPrompt = false;
+                                                });
+                                              },
+                                        child: const Text('Cancel'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: 8),
                       ListView.separated(
                         shrinkWrap: true,
