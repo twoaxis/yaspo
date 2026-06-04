@@ -15,6 +15,12 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 		await _context.SaveChangesAsync();
 	}
 
+	public async Task AddStudentRecords(IEnumerable<GradeRecord> records)
+	{
+		await _context.GradeRecords.AddRangeAsync(records);
+		await _context.SaveChangesAsync();
+	}
+
 	public async Task CreateGradeSheet(string id, string name, string classId, bool isVisible)
 	{
 		_context.GradeSheets.Add(new GradeSheet(id, name, isVisible, classId, DateTime.UtcNow, []));
