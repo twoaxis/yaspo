@@ -14,5 +14,6 @@ public interface IGradeSheetRepository
 	Task DeleteStudentRecord(string id);
 	Task UpdateStudentRecord(string id, string grade);
 	Task AddStudentRecord(string id, string gradeSheetId, string studentId, string grade);
+	Task AddStudentRecords(IEnumerable<GradeRecord> records);
 	Task<List<GradeSheet>> GetVisibleGradeSheetsWithRecordForStudent(string classId, string studentId);
 }

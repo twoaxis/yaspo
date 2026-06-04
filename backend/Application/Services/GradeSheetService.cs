@@ -1,5 +1,6 @@
 using Application.DTOs.GradeSheets;
 using Domain.Enums;
+using Domain.Entities;
 using Domain.Exceptions;
 using Domain.Interfaces;
 using Application.DTOs.Tenant;
@@ -178,18 +179,25 @@ public class GradeSheetService(IGradeSheetRepository gradeSheetRepository, IUser
 		var studentIdsToNotify = new List<string>();
 		var uuids = new List<string>();
 
+		var studentIds = records.Select(r => r.StudentId).Distinct().ToList();
+		var students = await _userRepository.GetUsersByIds(studentIds);
+		var studentDict = students.ToDictionary(s => s.Id);
+		var gradeRecordsToAdd = new List<GradeRecord>();
+
 		foreach (var record in records)
 		{
-			var student = await _userRepository.GetUserById(record.StudentId) ?? throw new UserNotFoundException();
+			if (!studentDict.TryGetValue(record.StudentId, out var student)) throw new UserNotFoundException();
 
 			if (student.TenantId != tenant.Id) throw new InvalidTenantException();
 			else if (student.Type != UserType.STUDENT) throw new InvalidUserTypeException();
 
 			var uuid = Guid.NewGuid().ToString();
-			await _gradeSheetRepository.AddStudentRecord(uuid, gradeSheetId, record.StudentId, record.Grade);
+			gradeRecordsToAdd.Add(new GradeRecord(uuid, gradeSheetId, record.StudentId, record.Grade));
 			uuids.Add(uuid);
 			studentIdsToNotify.Add(record.StudentId);
 		}
+
+		if (gradeRecordsToAdd.Count > 0) await _gradeSheetRepository.AddStudentRecords(gradeRecordsToAdd);
 
 		if (sheet.IsVisible && studentIdsToNotify.Count > 0)
 		{

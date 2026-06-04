@@ -11,6 +11,7 @@ public interface IUserRepository
     Task<User?> GetUserByEmail(string email);
 	Task<List<User>> GetAllStudentsByTenantId(string tenantId);
 	Task<List<User>> GetAllStaffByTenantId(string tenantId);
+	Task<List<User>> GetUsersByIds(IEnumerable<string> ids);
 	Task<User?> GetUserById(string id);
     Task SetUserTenant(string userId, string tenantId);
     Task SetUserName(string userId, string name);

@@ -56,6 +56,13 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 					.Include(u => u.Classes)
 					.FirstOrDefaultAsync(u => u.Id == id);
 	}
+	public async Task<List<User>> GetUsersByIds(IEnumerable<string> ids)
+	{
+		return await _context.Users
+					.Include(u => u.Permissions)
+					.Include(u => u.Tenant)
+					.Where(u => ids.Contains(u.Id)).ToListAsync();
+	}
 	public async Task SetUserTenant(string userId, string? tenantId)
 	{
 		await _context.Users
