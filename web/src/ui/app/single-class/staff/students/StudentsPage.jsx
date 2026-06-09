@@ -20,6 +20,7 @@ import { faUser } from "@fortawesome/free-regular-svg-icons";
 import usePermission from "../../../../../hooks/usePermission";
 import UserContext from "../../../../../context/UserContext";
 import { Navigate } from "react-router-dom";
+import { hasReachedStudentLimit } from "../../../../../util/plan.util";
 
 export default function StudentsPage() {
 	const { user } = useContext(UserContext);
@@ -77,6 +78,8 @@ export default function StudentsPage() {
 		return students.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
 	}, [students, searchTerm]);
 
+	const isLimitReached = hasReachedStudentLimit(user?.tenant?.plan, students?.length || 0);
+
 	if (pending) return <SkeletonProfileLayout />;
 	if (error) return <ErrorNotice />;
 
@@ -88,10 +91,10 @@ export default function StudentsPage() {
 						<h2>Students ({students?.length || 0})</h2>
 						{hasPermission("MANAGE_STUDENTS") && (
 							<ButtonsContainer>
-								<AddButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel" aria-label="Import CSV or Excel file">
+								<AddButton onClick={() => setShowBulkModal(true)} title="Import CSV/Excel" aria-label="Import CSV or Excel file" disabled={isLimitReached} style={{ opacity: isLimitReached ? 0.5 : 1, cursor: isLimitReached ? 'not-allowed' : 'pointer' }}>
 									<FontAwesomeIcon icon={faFileImport} />
 								</AddButton>
-								<AddButton onClick={() => setShowModal(true)} title="Add Student" aria-label="Add a new student">
+								<AddButton onClick={() => setShowModal(true)} title="Add Student" aria-label="Add a new student" disabled={isLimitReached} style={{ opacity: isLimitReached ? 0.5 : 1, cursor: isLimitReached ? 'not-allowed' : 'pointer' }}>
 									<FontAwesomeIcon icon={faAdd} />
 								</AddButton>
 							</ButtonsContainer>
@@ -255,8 +258,11 @@ const AddButton = styled.button`
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	&:hover {
+	&:hover:not(:disabled) {
 		background-color: #821616;
+	}
+	&:disabled {
+		background-color: #a31d1d;
 	}
 `;
 

@@ -8,12 +8,13 @@ using System.Security.Cryptography;
 
 namespace Application.Services;
 
-public class StudentService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IEmailProvider emailProvider)
+public class StudentService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IEmailProvider emailProvider, IPlanEnforcementService planEnforcementService)
 {
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 	private readonly IClassRepository _classRepository = classRepository;
 	private readonly IEmailProvider _emailProvider = emailProvider;
+	private readonly IPlanEnforcementService _planEnforcementService = planEnforcementService;
 
 	public async Task<List<StudentDTO>> GetStudents(string tenantId)
 	{
@@ -55,6 +56,8 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 	{
 		var existingStudent = await _userRepository.GetUserByEmail(email);
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		await _planEnforcementService.CheckStudentLimitAsync(tenantId);
 
 		if (existingStudent != null)
 		{
@@ -98,6 +101,7 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 	public async Task<List<string>> AddStudents(string tenantName, string tenantId, TenantType tenantType, List<AddStudentRequestDTO> students)
 	{
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		await _planEnforcementService.CheckStudentLimitAsync(tenantId, students.Count);
 
 		foreach (var student in students)
 		{

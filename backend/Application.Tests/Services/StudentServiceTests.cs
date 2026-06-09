@@ -24,7 +24,8 @@ public class StudentServiceTests
 			_mockUserRepository.Object,
 			_mockRefreshTokenRepository.Object,
 			_mockClassRepository.Object,
-			_mockEmailProvider.Object
+			_mockEmailProvider.Object,
+			new Mock<IPlanEnforcementService>().Object
 		);
 	}
 

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/model/tenant/tenant.dart';
@@ -20,10 +21,36 @@ class User {
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
+    var rawTenant = json['tenant'];
+    Map<String, dynamic>? tenantMap;
+    if (rawTenant != null && rawTenant.toString() != "{}" && rawTenant.toString().isNotEmpty) {
+      if (rawTenant is String) {
+        try {
+          tenantMap = jsonDecode(rawTenant);
+        } catch (e) {
+          tenantMap = null;
+        }
+      } else if (rawTenant is Map) {
+        tenantMap = Map<String, dynamic>.from(rawTenant);
+      }
+    }
+
+    var rawPermissions = json['permissions'];
+    List<dynamic>? permissionsList;
+    if (rawPermissions != null) {
+      if (rawPermissions is String) {
+        try {
+          permissionsList = jsonDecode(rawPermissions);
+        } catch (e) {
+          permissionsList = null;
+        }
+      } else if (rawPermissions is List) {
+        permissionsList = rawPermissions;
+      }
+    }
+
     return User(
-      tenant: (json['tenant'] == null || json['tenant'].toString() == "{}")
-          ? null
-          : Tenant.fromJson(json['tenant']),
+      tenant: tenantMap == null ? null : Tenant.fromJson(tenantMap),
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       id: json['sub'] ?? '',
@@ -31,17 +58,12 @@ class User {
         (e) => e.name.toUpperCase() == json['type'].toString().toUpperCase(),
         orElse: () => UserType.STUDENT,
       ),
-      permissions:
-          (json['permissions'] as List<dynamic>?)
-              ?.map((p) {
-                var pStr = p.toString().toUpperCase();
-                return Permission.values
-                    .where((e) => e.name.toUpperCase() == pStr)
-                    .firstOrNull;
-              })
-              .whereType<Permission>()
-              .toList() ??
-          [],
+      permissions: permissionsList?.map((p) {
+        var pStr = p.toString().toUpperCase();
+        return Permission.values
+            .where((e) => e.name.toUpperCase() == pStr)
+            .firstOrNull;
+      }).whereType<Permission>().toList() ?? [],
     );
   }
 

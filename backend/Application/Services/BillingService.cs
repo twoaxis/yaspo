@@ -93,16 +93,19 @@ public class BillingService(ITenantRepository tenantRepository, IUserRepository 
                 "starter" => SubscriptionPlan.STARTER,
                 "growth" => SubscriptionPlan.GROWTH,
                 "enterprise" => SubscriptionPlan.ENTERPRISE,
-                _ => throw new InvalidTenantException()
-            };
-            amount = newPlan switch
-            {
-                SubscriptionPlan.STARTER => 99.99,
-                SubscriptionPlan.GROWTH => 199.99,
-                SubscriptionPlan.ENTERPRISE => 499.99,
-                _ => 0
+                "custom" => SubscriptionPlan.CUSTOM,
+                _ => throw new InvalidOperationException()
             };
         }
+
+        amount = newPlan switch
+        {
+            SubscriptionPlan.STARTER => 99.99,
+            SubscriptionPlan.GROWTH => 199.99,
+            SubscriptionPlan.ENTERPRISE => 499.99,
+            SubscriptionPlan.CUSTOM => 0.0,
+            _ => throw new InvalidOperationException()
+        };
 
         await _tenantRepository.UpdateSubscription(tenantId, newPlan, "ACTIVE", DateTime.UtcNow.AddMonths(1));
 

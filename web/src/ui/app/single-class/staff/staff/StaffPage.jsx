@@ -18,6 +18,7 @@ import { faUser } from "@fortawesome/free-regular-svg-icons";
 import UserContext from "../../../../../context/UserContext";
 import usePermission from "../../../../../hooks/usePermission";
 import { Navigate } from "react-router-dom";
+import { hasReachedStaffLimit } from "../../../../../util/plan.util";
 
 export default function StaffPage() {
 	const { hasPermission } = usePermission();
@@ -80,6 +81,8 @@ export default function StaffPage() {
 		return staff.filter((s) => s.name.toLowerCase().includes(lowercasedTerm));
 	}, [staff, searchTerm]);
 
+	const isLimitReached = hasReachedStaffLimit(user?.tenant?.plan, staff?.length || 0);
+
 	if (pending) return <SkeletonProfileLayout />;
 	if (error) return <ErrorNotice />;
 
@@ -90,7 +93,7 @@ export default function StaffPage() {
 					<TitleContainer>
 						<h2>Staff ({staff?.length || 0})</h2>
 						{hasPermission("MANAGE_STAFF") && (
-							<AddButton onClick={() => setShowModal(true)} aria-label="Add a new staff member">
+							<AddButton onClick={() => setShowModal(true)} aria-label="Add a new staff member" disabled={isLimitReached} style={{ opacity: isLimitReached ? 0.5 : 1, cursor: isLimitReached ? 'not-allowed' : 'pointer' }}>
 								<FontAwesomeIcon icon={faAdd} />
 							</AddButton>
 						)}
@@ -278,8 +281,11 @@ const AddButton = styled.button`
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	&:hover {
+	&:hover:not(:disabled) {
 		background-color: #821616;
+	}
+	&:disabled {
+		background-color: #a31d1d;
 	}
 `;
 

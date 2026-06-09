@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/staff/add_staff_screen.dart';
 
 class StaffHeader extends StatelessWidget {
-  const StaffHeader({super.key, required this.addStaff});
+  const StaffHeader({super.key, required this.addStaff, required this.limitReached});
   final Function addStaff;
+  final bool limitReached;
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +30,9 @@ class StaffHeader extends StatelessWidget {
           icon: Icon(
             Icons.add,
             size: 30,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: limitReached ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5) : Theme.of(context).colorScheme.onSurface,
           ),
-          onPressed: () async {
+          onPressed: limitReached ? null : () async {
             var newStaff = await Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const AddStaffScreen()),

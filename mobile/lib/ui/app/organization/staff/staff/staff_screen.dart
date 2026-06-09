@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/util/plan_util.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/model/staff/staff.dart';
@@ -74,13 +77,16 @@ class _StaffScreenState extends State<StaffScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var user = context.watch<UserCubit>().state;
+    var limitReached = PlanUtil.hasReachedStaffLimit(user?.tenant?.plan, staffs.length);
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: fullscreenSpacing),
           child: Column(
             children: [
-              StaffHeader(addStaff: _addStaff),
+              StaffHeader(addStaff: _addStaff, limitReached: limitReached),
               const SizedBox(height: 16),
               Expanded(
                 child: RefreshIndicator(

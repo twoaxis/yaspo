@@ -10,5 +10,8 @@ public enum SubscriptionPlan
     // Organization Plans
     STARTER,
     GROWTH,
-    ENTERPRISE
+    ENTERPRISE,
+
+    // Other Plans
+    CUSTOM
 }

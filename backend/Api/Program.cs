@@ -48,6 +48,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(conn, ServerVersion.AutoDetect(conn)));
 
+builder.Configuration.AddJsonFile("plans.config.json", optional: false, reloadOnChange: true);
+builder.Services.Configure<Domain.Entities.BillingConfig>(builder.Configuration);
+
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<StudentService>();
@@ -60,6 +63,8 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ClassService>();
 builder.Services.AddScoped<MeetingService>();
 builder.Services.AddScoped<BillingService>();
+
+builder.Services.AddScoped<IPlanEnforcementService, PlanEnforcementService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();

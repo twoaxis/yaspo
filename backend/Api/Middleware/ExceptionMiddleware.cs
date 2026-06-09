@@ -31,6 +31,10 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
 				code = HttpStatusCode.Forbidden;
 				message = exception.Message;
 				break;
+			case PlanLimitReachedException:
+				code = HttpStatusCode.Forbidden;
+				message = exception.Message;
+				break;
 			case InvalidClassException:
                 code = HttpStatusCode.NotFound;
 				message = exception.Message;

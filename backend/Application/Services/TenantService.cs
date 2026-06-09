@@ -89,7 +89,8 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 			"starter" => SubscriptionPlan.STARTER,
 			"growth" => SubscriptionPlan.GROWTH,
 			"enterprise" => SubscriptionPlan.ENTERPRISE,
-			_ => throw new InvalidTenantException()
+			"custom" => SubscriptionPlan.CUSTOM,
+			_ => throw new InvalidOperationException()
 		};
 
 		var amount = plan switch
@@ -97,7 +98,8 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 			SubscriptionPlan.STARTER => 99.99,
 			SubscriptionPlan.GROWTH => 199.99,
 			SubscriptionPlan.ENTERPRISE => 499.99,
-			_ => 0
+			SubscriptionPlan.CUSTOM => 0.0,
+			_ => throw new InvalidOperationException()
 		};
 
 		var tenantId = Guid.NewGuid().ToString();

@@ -1,4 +1,4 @@
-﻿
+
 
 
 using Domain.Entities;
@@ -22,7 +22,8 @@ public class UserJwtProvider(string secret) : IUserJwtProvider
 		{
 			id = tenant.Id,
 			name = tenant.Name,
-			type = tenant.Type.ToString()
+			type = tenant.Type.ToString(),
+			plan = tenant.Plan?.ToString()
 		}) : JsonSerializer.Serialize(new { });
 
 		var claims = new List<Claim>
