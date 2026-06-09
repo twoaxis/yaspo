@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yaspo_mobile/cubit/student/student_cubit.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/students/bulk_import_students_screen.dart';
 import 'package:yaspo_mobile/ui/app/single-class/staff/students/add_student_screen.dart';
+import 'package:yaspo_mobile/util/plan_util.dart';
 
 class StudentsHeader extends StatelessWidget {
   const StudentsHeader({super.key, this.classId = 'single'});
@@ -8,6 +12,10 @@ class StudentsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var user = context.watch<UserCubit>().state;
+    var studentsCount = context.watch<StudentCubit>().state.length;
+    var limitReached = PlanUtil.hasReachedStudentLimit(user?.tenant?.plan, studentsCount);
+
     return Row(
       children: [
         IconButton(
@@ -33,9 +41,9 @@ class StudentsHeader extends StatelessWidget {
           icon: Icon(
             Icons.upload_file_outlined,
             size: 32,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: limitReached ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5) : Theme.of(context).colorScheme.onSurface,
           ),
-          onPressed: () {
+          onPressed: limitReached ? null : () {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => BulkImportStudentsScreen()),
@@ -46,9 +54,9 @@ class StudentsHeader extends StatelessWidget {
           icon: Icon(
             Icons.add,
             size: 32,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: limitReached ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5) : Theme.of(context).colorScheme.onSurface,
           ),
-          onPressed: () {
+          onPressed: limitReached ? null : () {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => AddStudentScreen()),

@@ -7,12 +7,13 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository)
+public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IPlanEnforcementService planEnforcementService)
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IEmailProvider _emailProvider = emailProvider;
     private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 	private readonly IClassRepository _classRepository = classRepository;
+	private readonly IPlanEnforcementService _planEnforcementService = planEnforcementService;
 
 	public async Task<List<StaffDTO>> GetStaff(string tenantId)
 	{
@@ -64,6 +65,8 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
 		var existingStaff = await _userRepository.GetUserByEmail(email);
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+
+		await _planEnforcementService.CheckStaffLimitAsync(tenantId);
 
 		if(existingStaff != null)
 			 throw new UserExistsException(); // my fault 

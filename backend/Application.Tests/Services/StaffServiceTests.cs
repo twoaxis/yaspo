@@ -22,7 +22,7 @@ public class StaffServiceTests
 
     public StaffServiceTests()
     {
-        _staffService = new StaffService(_mockUserRepository.Object, _mockEmailProvider.Object, _mockRefreshTokenRepository.Object, _mockClassRepository.Object);
+        _staffService = new StaffService(_mockUserRepository.Object, _mockEmailProvider.Object, _mockRefreshTokenRepository.Object, _mockClassRepository.Object, new Mock<IPlanEnforcementService>().Object);
     }
 
 	[Fact]

@@ -44,6 +44,11 @@ authenticatedAxios.interceptors.response.use(response => response, async (error)
 
 	const originalRequest = error.config;
 
+	if (error.response?.status === 403 && typeof error.response?.data?.error === 'string' && (error.response.data.error.includes("PLAN_LIMIT_REACHED") || error.response.data.error.includes("AI_QUIZ_NOT_ALLOWED"))) {
+		alert(error.response.data.error);
+		return Promise.reject(error);
+	}
+
 	if (error.response?.status === 401 && !originalRequest._retry) {
 
 		if (isRefreshing) {

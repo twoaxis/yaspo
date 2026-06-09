@@ -13,10 +13,11 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class QuizService(IQuizRepository quizRepository, IClassRepository classRepository, IUserRepository userRepository, IAIProvider aiProvider) : BaseClassService(classRepository, userRepository)
+public class QuizService(IQuizRepository quizRepository, IClassRepository classRepository, IUserRepository userRepository, IAIProvider aiProvider, IPlanEnforcementService planEnforcementService) : BaseClassService(classRepository, userRepository)
 {
     private readonly IQuizRepository _quizRepository = quizRepository;
     private readonly IAIProvider _aiProvider = aiProvider;
+    private readonly IPlanEnforcementService _planEnforcementService = planEnforcementService;
 
     public async Task<ICollection<QuizResponseDto>> GetAllQuizzes(TokenTenantDTO tenant, string classId, UserType userType, string userId)
     {
@@ -416,8 +417,9 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 		return submissions.Average(s => s.TotalScore);
 	}
 	
-    public async Task<List<QuestionDto>> GenerateQuestionsAsync(GenerateQuestionsDto request)
+    public async Task<List<QuestionDto>> GenerateQuestionsAsync(GenerateQuestionsDto request, string tenantId)
     {
+        await _planEnforcementService.CheckAIQuizFeatureAsync(tenantId);
         var questions = await _aiProvider.GenerateQuizQuestionsAsync(request.Prompt);
         return questions.Select(q => new QuestionDto
         {

@@ -1,0 +1,39 @@
+{
+  "BillingPlans": {
+    "BASIC": {
+      "MaxStaff": 3,
+      "MaxStudents": 30,
+      "AllowAIQuiz": false
+    },
+    "PRO": {
+      "MaxStaff": 10,
+      "MaxStudents": 100,
+      "AllowAIQuiz": false
+    },
+    "PREMIUM": {
+      "MaxStaff": 20,
+      "MaxStudents": 300,
+      "AllowAIQuiz": true
+    },
+    "STARTER": {
+      "MaxStaff": 150,
+      "MaxStudents": 1000,
+      "AllowAIQuiz": true
+    },
+    "GROWTH": {
+      "MaxStaff": 300,
+      "MaxStudents": 3000,
+      "AllowAIQuiz": true
+    },
+    "ENTERPRISE": {
+      "MaxStaff": -1,
+      "MaxStudents": -1,
+      "AllowAIQuiz": true
+    },
+    "CUSTOM": {
+      "MaxStaff": -1,
+      "MaxStudents": -1,
+      "AllowAIQuiz": true
+    }
+  }
+}

@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/core/api_url.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
+import 'package:flutter/material.dart';
+import 'package:yaspo_mobile/helpers/global_navigator_key.dart';
 
 final authenticatedDio = Dio(
   BaseOptions(baseUrl: baseUrl, headers: {'Content-Type': 'application/json'}),
@@ -41,6 +43,17 @@ void setupAuthenticatedDio() {
       },
       onError: (err, handler) async {
         var originalRequest = err.requestOptions;
+
+        if (err.response?.statusCode == 403 && err.response?.data != null && err.response?.data['error'] != null) {
+          String errorMsg = err.response!.data['error'];
+          if (errorMsg.contains('PLAN_LIMIT_REACHED') || errorMsg.contains('AI_QUIZ_NOT_ALLOWED')) {
+            var context = navigatorKey.currentContext;
+            if (context != null) {
+               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMsg)));
+            }
+            return handler.reject(err);
+          }
+        }
 
         if (err.response?.statusCode == 401 &&
             originalRequest.extra['retry'] != true) {

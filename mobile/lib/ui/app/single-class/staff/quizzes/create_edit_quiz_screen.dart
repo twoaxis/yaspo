@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/util/plan_util.dart';
 import 'package:intl/intl.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
@@ -287,7 +290,6 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
         'add_or_update_quiz',
         parameters: {'status': 'failed'},
       );
-      print(e);
       if (mounted) {
         String msg = 'Failed to save quiz';
         if (e is QuizUpdateFailed) msg = e.message;
@@ -443,9 +445,10 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      if (!showAIPrompt)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                      if (PlanUtil.isAIQuizAllowed(context.watch<UserCubit>().state?.tenant?.plan))
+                        if (!showAIPrompt)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
                           child: OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size.fromHeight(50),

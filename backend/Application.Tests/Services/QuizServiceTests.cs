@@ -18,7 +18,7 @@ public class QuizServiceTests
 
     public QuizServiceTests()
     {
-        _quizService = new QuizService(_mockQuizRepository.Object, _mockClassRepository.Object, _mockUserRepository.Object, null);
+        _quizService = new QuizService(_mockQuizRepository.Object, _mockClassRepository.Object, _mockUserRepository.Object, null, new Mock<IPlanEnforcementService>().Object);
     }
 
     [Fact]

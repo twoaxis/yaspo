@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import styled from "styled-components";
 import Button from "../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -7,6 +7,8 @@ import QuizzesService from "../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../lib/analytics";
 import { useParams, useNavigate } from "react-router-dom";
 import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../common/skeleton/Skeleton.jsx";
+import UserContext from "../../../../../context/UserContext";
+import { isAIQuizAllowed } from "../../../../../util/plan.util";
 
 const Form = styled.form`
 	width: 100%;
@@ -163,6 +165,7 @@ const LoadingOverlay = styled.div`
 export default function EditQuizPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
+	const { user } = useContext(UserContext);
 	const quizService = new QuizzesService();
 
 	const [loading, setLoading] = useState(true);
@@ -509,13 +512,13 @@ export default function EditQuizPage() {
 						<p>Add Question</p>
 					</QuestionButton>
 
-					{!showAIPrompt && (
+					{isAIQuizAllowed(user?.tenant?.plan) && !showAIPrompt && (
 						<QuestionButton type="button" onClick={() => setShowAIPrompt(true)} style={{ marginTop: '10px', height: '100px', padding: '20px', borderColor: '#00796b', color: '#00796b' }}>
 							<p>✨ Auto-Generate with AI</p>
 						</QuestionButton>
 					)}
 
-					{showAIPrompt && (
+					{isAIQuizAllowed(user?.tenant?.plan) && showAIPrompt && (
 						<AIGenerationDiv>
 							<Title>Generate Questions with AI</Title>
 							<InputField

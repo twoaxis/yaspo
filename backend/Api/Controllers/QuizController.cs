@@ -168,7 +168,8 @@ public class QuizController(QuizService quizService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
-		var questions = await _quizService.GenerateQuestionsAsync(request);
+		var tenantId = User.FindFirstValue("tenant");
+		var questions = await _quizService.GenerateQuestionsAsync(request, tenantId!);
 		return Ok(questions);
 	}
 }
