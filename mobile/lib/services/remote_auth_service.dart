@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
 import 'package:yaspo_mobile/core/api_url.dart';
+import 'package:yaspo_mobile/core/authenticated_dio.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/model/auth/auth_response_model.dart';
 
@@ -63,8 +64,8 @@ class RemoteAuthService extends AuthService {
   @override
   Future<void> logout(String refreshToken, String fcmToken) async {
     try {
-      await Dio().post(
-        '$baseUrl/auth/logout',
+      await authenticatedDio.post(
+        '/auth/logout',
         data: {'refresh_token': refreshToken, 'fcm_token': fcmToken},
       );
     } on DioException catch (e) {
