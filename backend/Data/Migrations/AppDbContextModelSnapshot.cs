@@ -419,6 +419,10 @@ namespace Data.Migrations
                         .HasColumnType("int")
                         .HasColumnName("correct_answer_index");
 
+                    b.Property<string>("ModelAnswer")
+                        .HasColumnType("longtext")
+                        .HasColumnName("model_answer");
+
                     b.Property<int>("Points")
                         .HasColumnType("int")
                         .HasColumnName("points");
@@ -433,6 +437,11 @@ namespace Data.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("title");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("type");
+
                     b.HasKey("Id");
 
                     b.HasIndex("QuizId");
@@ -445,6 +454,11 @@ namespace Data.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("varchar(255)")
                         .HasColumnName("id");
+
+                    b.Property<string>("AiGradingMode")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("ai_grading_mode");
 
                     b.Property<string>("ClassId")
                         .IsRequired()
@@ -560,6 +574,14 @@ namespace Data.Migrations
                         .HasColumnType("varchar(255)")
                         .HasColumnName("id");
 
+                    b.Property<int?>("AiSuggestedScore")
+                        .HasColumnType("int")
+                        .HasColumnName("ai_suggested_score");
+
+                    b.Property<bool>("IsGraded")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_graded");
+
                     b.Property<string>("QuestionId")
                         .IsRequired()
                         .HasColumnType("varchar(255)")
@@ -570,9 +592,17 @@ namespace Data.Migrations
                         .HasColumnType("varchar(255)")
                         .HasColumnName("quiz_submission_id");
 
-                    b.Property<int>("SelectedAnswerIndex")
+                    b.Property<int>("Score")
+                        .HasColumnType("int")
+                        .HasColumnName("score");
+
+                    b.Property<int?>("SelectedAnswerIndex")
                         .HasColumnType("int")
                         .HasColumnName("selected_answer_index");
+
+                    b.Property<string>("WrittenAnswer")
+                        .HasColumnType("longtext")
+                        .HasColumnName("written_answer");
 
                     b.HasKey("Id");
 

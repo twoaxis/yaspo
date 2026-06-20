@@ -174,6 +174,7 @@ export default function EditQuizPage() {
 	const [endsAt, setEndsAt] = useState("");
 	const [Duration, setDuration] = useState("");
 	const [publish, setpublish] = useState(false);
+	const [aiGradingMode, setAiGradingMode] = useState("None");
 	const [questions, setQuestions] = useState([]);
 	const [originalData, setOriginalData] = useState(null);
 	const [showAIPrompt, setShowAIPrompt] = useState(false);
@@ -232,6 +233,8 @@ export default function EditQuizPage() {
 				const formattedQuestions = data.questions.map((q) => ({
 					id: q.id,
 					text: q.title,
+					type: q.type === 1 ? "Written" : "MultipleChoice", // Assuming 0 is MultipleChoice, 1 is Written based on enum
+					modelAnswer: q.model_answer || "",
 					options: q.answers.map((ans, idx) => ({
 						id: ans.id,
 						value: ans.text,
@@ -242,6 +245,7 @@ export default function EditQuizPage() {
 
 				setStartsAt(formattedStartsAt);
 				setEndsAt(formattedEndsAt);
+				setAiGradingMode(data.ai_grading_mode === 1 ? "Auto" : data.ai_grading_mode === 2 ? "ReviewFirst" : "None");
 				setQuestions(formattedQuestions);
 
 				setOriginalData({
@@ -264,10 +268,24 @@ export default function EditQuizPage() {
 		const newQuestion = {
 			id: Date.now(),
 			text: "",
+			type: "MultipleChoice",
+			modelAnswer: "",
 			options: [],
 			correctOptionId: null,
 			points: 1 };
 		setQuestions((prev) => [...prev, newQuestion]);
+	};
+
+	const handleQuestionTypeChange = (id, type) => {
+		setQuestions((prev) =>
+			prev.map((q) => (q.id === id ? { ...q, type, options: [], correctOptionId: null } : q)),
+		);
+	};
+
+	const handleModelAnswerChange = (id, value) => {
+		setQuestions((prev) =>
+			prev.map((q) => (q.id === id ? { ...q, modelAnswer: value } : q)),
+		);
 	};
 
 	const handleAIGenerate = async () => {
@@ -280,6 +298,8 @@ export default function EditQuizPage() {
 				return {
 					id: Date.now() + Math.random(),
 					text: q.title,
+					type: q.type === 1 ? "Written" : "MultipleChoice",
+					modelAnswer: q.model_answer || "",
 					options: mappedOptions,
 					correctOptionId: mappedOptions[q.correct_answer_index]?.id || null,
 					points: q.points || 1
@@ -374,14 +394,16 @@ export default function EditQuizPage() {
 			const q = questions[i];
 			const qNum = i + 1;
 			if (!q.text.trim()) return `Question ${qNum} text is required`;
-			if (q.options.length < 2)
-				return `Question ${qNum} must have at least 2 options`;
-			if (q.correctOptionId === null)
-				return `Question ${qNum} must have a correct answer selected`;
+			if (q.type === "MultipleChoice" || !q.type) {
+				if (q.options.length < 2)
+					return `Question ${qNum} must have at least 2 options`;
+				if (q.correctOptionId === null)
+					return `Question ${qNum} must have a correct answer selected`;
 
-			for (let j = 0; j < q.options.length; j++) {
-				if (!q.options[j].value.trim())
-					return `Option ${j + 1} in Question ${qNum} is missing text`;
+				for (let j = 0; j < q.options.length; j++) {
+					if (!q.options[j].value.trim())
+						return `Option ${j + 1} in Question ${qNum} is missing text`;
+				}
 			}
 		}
 		return null;
@@ -409,15 +431,18 @@ export default function EditQuizPage() {
 				starts_at: toServerDate(startsAt),
 				ends_at: toServerDate(endsAt),
 				time_limit_in_minutes: Number(Duration),
+				ai_grading_mode: aiGradingMode === "None" ? 0 : aiGradingMode === "Auto" ? 1 : 2,
 				questions: questions.map((q) => ({
 					title: q.text,
-					correct_answer: q.correctOptionId
+					type: q.type === "MultipleChoice" ? 0 : 1,
+					model_answer: q.modelAnswer,
+					correct_answer: q.type === "MultipleChoice" && q.correctOptionId
 						? q.options.findIndex(
 								(opt) => opt.id === q.correctOptionId,
 							)
-						: null,
+						: 0,
 					points: q.points || 1,
-					answers: q.options.map((opt) => opt.value) })) };
+					answers: q.type === "MultipleChoice" ? q.options.map((opt) => opt.value) : ["placeholder", "placeholder"] })) };
 			await quizService.updateQuiz(id, payload);
 			trackEvent("update_quiz", { quiz_id: id, title: quizName });
 			navigate(`/staff/quizzes/${id}`);
@@ -456,54 +481,87 @@ export default function EditQuizPage() {
 								}
 							/>
 
-							{q.options.length === 0 && (
-								<Title>No options yet</Title>
+							<div style={{ marginTop: '10px', marginBottom: '10px' }}>
+								<label style={{ marginRight: '10px' }}>
+									<input
+										type="radio"
+										name={`type-${q.id}`}
+										checked={q.type === "MultipleChoice" || !q.type}
+										onChange={() => handleQuestionTypeChange(q.id, "MultipleChoice")}
+									/> Multiple Choice
+								</label>
+								<label>
+									<input
+										type="radio"
+										name={`type-${q.id}`}
+										checked={q.type === "Written"}
+										onChange={() => handleQuestionTypeChange(q.id, "Written")}
+									/> Written
+								</label>
+							</div>
+
+							{q.type === "Written" && (
+								<InputField
+									type="text"
+									placeholder="Model Answer (Optional)"
+									value={q.modelAnswer || ""}
+									onChange={(e) => handleModelAnswerChange(q.id, e.target.value)}
+									style={{ marginTop: '10px' }}
+								/>
 							)}
 
-							{q.options.map((opt, indx) => (
-								<OptionRow key={opt.id}>
-									<CheckBoxInput
-										type="radio"
-										name={`correct-${q.id}`}
-										checked={q.correctOptionId === opt.id}
-										onChange={() =>
-											handleCorrectAnswer(q.id, opt.id)
-										}
-									/>
+							{(q.type === "MultipleChoice" || !q.type) && (
+								<>
+									{q.options.length === 0 && (
+										<Title>No options yet</Title>
+									)}
 
-									<InputOption
-										type="text"
-										placeholder={`Option ${indx + 1}`}
-										value={opt.value}
-										onChange={(e) =>
-											handleOptionChange(
-												q.id,
-												opt.id,
-												e.target.value,
-											)
-										}
-									/>
+									{q.options.map((opt, indx) => (
+										<OptionRow key={opt.id}>
+											<CheckBoxInput
+												type="radio"
+												name={`correct-${q.id}`}
+												checked={q.correctOptionId === opt.id}
+												onChange={() =>
+													handleCorrectAnswer(q.id, opt.id)
+												}
+											/>
 
-									<CancellationButton
-										type="button"
-										onClick={() =>
-											handleDeleteOption(q.id, opt.id)
-										}
-									>
-										x
-									</CancellationButton>
-								</OptionRow>
-							))}
+											<InputOption
+												type="text"
+												placeholder={`Option ${indx + 1}`}
+												value={opt.value}
+												onChange={(e) =>
+													handleOptionChange(
+														q.id,
+														opt.id,
+														e.target.value,
+													)
+												}
+											/>
 
-							<OptionDiv>
-								<OptionButton
-									type="button"
-									onClick={() => handleAddOption(q.id)}
-								>
-									<FontAwesomeIcon icon={faPlus} />
-								</OptionButton>
-								<p>Add option</p>
-							</OptionDiv>
+											<CancellationButton
+												type="button"
+												onClick={() =>
+													handleDeleteOption(q.id, opt.id)
+												}
+											>
+												x
+											</CancellationButton>
+										</OptionRow>
+									))}
+
+									<OptionDiv>
+										<OptionButton
+											type="button"
+											onClick={() => handleAddOption(q.id)}
+										>
+											<FontAwesomeIcon icon={faPlus} />
+										</OptionButton>
+										<p>Add option</p>
+									</OptionDiv>
+								</>
+							)}
 						</QuestionDiv>
 					))}
 
@@ -579,6 +637,21 @@ export default function EditQuizPage() {
 						placeholder="Enter Time"
 						onChange={(e) => setDuration(e.target.value)}
 					/>
+					{isAIQuizAllowed(user?.tenant?.plan) && (
+						<div style={{ marginTop: '10px' }}>
+							<Label htmlFor="aiGradingMode">AI Grading Mode (Written Questions):</Label>
+							<select
+								id="aiGradingMode"
+								value={aiGradingMode}
+								onChange={(e) => setAiGradingMode(e.target.value)}
+								style={{ width: '100%', padding: '10px', borderRadius: '5px', border: '1px solid #ccc', marginTop: '5px' }}
+							>
+								<option value="None">None</option>
+								<option value="Auto">Auto-grade</option>
+								<option value="ReviewFirst">Review First</option>
+							</select>
+						</div>
+					)}
 					<CheckDiv>
 						<Checkbox
 							checked={publish}

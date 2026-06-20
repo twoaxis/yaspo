@@ -3,11 +3,11 @@ import styled from "styled-components";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import QuizzesService from "../../../../../../../services/quizzes.service";
-import Button from "../../../../../../common/input/Button";
-import EmptyState from "../../../../../../common/notice/EmptyState";
-import { trackEvent } from "../../../../../../../lib/analytics";
-import { SkeletonQuizResult } from "../../../../../../common/skeleton/Skeleton";
+import QuizzesService from "../../../../../../services/quizzes.service";
+import Button from "../../../../../common/input/Button";
+import EmptyState from "../../../../../common/notice/EmptyState";
+import { trackEvent } from "../../../../../../lib/analytics";
+import { SkeletonQuizResult } from "../../../../../common/skeleton/Skeleton";
 
 const Page = styled("div")`
 	width: 100%;

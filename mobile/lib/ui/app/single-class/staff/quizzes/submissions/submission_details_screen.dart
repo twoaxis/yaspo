@@ -187,23 +187,69 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
     );
   }
 
+  Map<String, TextEditingController> _gradeControllers = {};
+
+  @override
+  void dispose() {
+    for (var controller in _gradeControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _submitGrade(Question question, SubmissionAnswer answer, String newScoreStr) async {
+    int? score = int.tryParse(newScoreStr);
+    if (score == null || score < 0 || score > question.points) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please enter a valid score between 0 and ${question.points}.')),
+      );
+      return;
+    }
+
+    try {
+      await GetIt.I<QuizService>().gradeSubmissionAnswer(
+        widget.quizId,
+        widget.submissionId,
+        question.id!,
+        score,
+        widget.classId,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Grade saved successfully')),
+      );
+      _loadData();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to save grade')),
+      );
+    }
+  }
+
   Widget _buildQuestionResult(
     Question question,
     SubmissionAnswer answer,
     int number,
   ) {
-    bool isCorrect = answer.selectedAnswerIndex == question.correctAnswerIndex;
-    bool isUnanswered = answer.selectedAnswerIndex == -1;
+    bool isWritten = question.type == 1;
+    bool isCorrect = !isWritten && answer.selectedAnswerIndex == question.correctAnswerIndex;
+    bool isUnanswered = isWritten ? (answer.writtenAnswer == null || answer.writtenAnswer!.isEmpty) : answer.selectedAnswerIndex == -1;
+
+    Color borderColor = Theme.of(context).colorScheme.outline;
+    if (!isWritten) {
+      if (!isUnanswered) {
+        borderColor = isCorrect ? Colors.green : Colors.red;
+      }
+    } else {
+      if (answer.isGraded) {
+        borderColor = answer.score == question.points ? Colors.green : (answer.score == 0 ? Colors.red : Colors.orange);
+      }
+    }
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border.all(
-          color: isUnanswered
-              ? Theme.of(context).colorScheme.outline
-              : isCorrect
-              ? Colors.green
-              : Colors.red,
+          color: borderColor,
           width: 2,
         ),
         borderRadius: BorderRadius.circular(8),
@@ -211,66 +257,150 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$number. ${question.title} (${question.points} pts)',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  '$number. ${question.title}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  isWritten ? (answer.isGraded ? '${answer.score} / ${question.points} pts' : 'Pending / ${question.points} pts') : (isCorrect ? '${question.points} / ${question.points} pts' : '0 / ${question.points} pts'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          ...List.generate(question.answers.length, (i) {
-            bool isSelected = i == answer.selectedAnswerIndex;
-            bool isCorrectOption = i == question.correctAnswerIndex;
-
-            Color color = Colors.transparent;
-            if (isSelected) {
-              color = isCorrect
-                  ? Colors.green.withValues(alpha: 0.2)
-                  : Colors.red.withValues(alpha: 0.2);
-            }
-            if (isCorrectOption && !isCorrect && !isUnanswered) {
-              // Highlight correct answer if user was wrong
-              color = Colors.green.withValues(alpha: 0.1);
-            }
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 4),
+          if (isWritten) ...[
+            Text('Student\'s Answer:', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(8),
+              margin: const EdgeInsets.only(top: 4, bottom: 12),
               decoration: BoxDecoration(
-                color: color,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(4),
-                border: isSelected || isCorrectOption
-                    ? Border.all(
-                        color: isCorrectOption ? Colors.green : Colors.red,
-                        width: isSelected ? 2 : 1,
-                      )
-                    : null,
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    isSelected
-                        ? (isCorrect ? Icons.check_circle : Icons.cancel)
-                        : (isCorrectOption
-                              ? Icons.check_circle_outline
-                              : Icons.radio_button_unchecked),
-                    size: 16,
-                    color: isSelected
-                        ? (isCorrect ? Colors.green : Colors.red)
-                        : (isCorrectOption
-                              ? Colors.green
-                              : Theme.of(
-                                  context,
-                                ).colorScheme.onSurface.withValues(alpha: 0.5)),
+              child: Text(answer.writtenAnswer ?? 'No answer provided'),
+            ),
+            if (question.modelAnswer != null && question.modelAnswer!.isNotEmpty) ...[
+              Text('Model Answer:', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(8),
+                margin: const EdgeInsets.only(top: 4, bottom: 12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(question.modelAnswer!, style: const TextStyle(color: Colors.grey)),
+              ),
+            ],
+            if (answer.aiSuggestedScore != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'AI Suggested Score: ${answer.aiSuggestedScore}',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(question.answers[i].text)),
-                ],
+                ),
               ),
-            );
-          }),
+            Row(
+              children: [
+                const Text('Manual Grade: '),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 60,
+                  child: TextField(
+                    controller: _gradeControllers.putIfAbsent(question.id!, () => TextEditingController(text: answer.isGraded ? answer.score.toString() : '')),
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      contentPadding: EdgeInsets.all(8),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('/ ${question.points}'),
+                const SizedBox(width: 12),
+                ElevatedButton(
+                  onPressed: () => _submitGrade(question, answer, _gradeControllers[question.id!]!.text),
+                  child: const Text('Save'),
+                ),
+              ],
+            ),
+          ] else
+            ...List.generate(question.answers.length, (i) {
+              bool isSelected = i == answer.selectedAnswerIndex;
+              bool isCorrectOption = i == question.correctAnswerIndex;
+
+              Color color = Colors.transparent;
+              if (isSelected) {
+                color = isCorrect
+                    ? Colors.green.withValues(alpha: 0.2)
+                    : Colors.red.withValues(alpha: 0.2);
+              }
+              if (isCorrectOption && !isCorrect && !isUnanswered) {
+                // Highlight correct answer if user was wrong
+                color = Colors.green.withValues(alpha: 0.1);
+              }
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(4),
+                  border: isSelected || isCorrectOption
+                      ? Border.all(
+                          color: isCorrectOption ? Colors.green : Colors.red,
+                          width: isSelected ? 2 : 1,
+                        )
+                      : null,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      isSelected
+                          ? (isCorrect ? Icons.check_circle : Icons.cancel)
+                          : (isCorrectOption
+                                ? Icons.check_circle_outline
+                                : Icons.radio_button_unchecked),
+                      size: 16,
+                      color: isSelected
+                          ? (isCorrect ? Colors.green : Colors.red)
+                          : (isCorrectOption
+                                ? Colors.green
+                                : Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withValues(alpha: 0.5)),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(question.answers[i].text)),
+                  ],
+                ),
+              );
+            }),
         ],
       ),
     );

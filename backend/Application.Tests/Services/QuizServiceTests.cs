@@ -171,6 +171,7 @@ public class QuizServiceTests
             It.IsAny<DateTime>(),
             It.IsAny<DateTime>(),
             60,
+            Domain.Enums.AiGradingMode.None,
             classId,
             It.IsAny<ICollection<Question>>()),
             Times.Once);
@@ -239,6 +240,7 @@ public class QuizServiceTests
             It.IsAny<DateTime>(),
             It.IsAny<DateTime>(),
             60,
+            Domain.Enums.AiGradingMode.None,
             It.IsAny<ICollection<Question>>()),
             Times.Once);
     }

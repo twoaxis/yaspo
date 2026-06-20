@@ -65,6 +65,13 @@ class QuizzesService {
 		});
 		return response.data;
 	}
+
+	async gradeSubmissionAnswer(quizId, submissionId, answerId, score, classId = getDefaultClassId()) {
+		const response = await authenticatedAxios.put(`/classes/${classId}/quizzes/${quizId}/submissions/${submissionId}/answers/${answerId}/grade`, {
+			score
+		});
+		return response.data;
+	}
 }
 
 export default QuizzesService;

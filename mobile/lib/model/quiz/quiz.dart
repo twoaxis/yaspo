@@ -10,6 +10,7 @@ class Quiz {
   final DateTime? startsAt;
   final DateTime? endsAt;
   final int? timeLimitInMinutes;
+  final int aiGradingMode;
   final List<Question>? questions;
 
   Quiz({
@@ -22,6 +23,7 @@ class Quiz {
     this.startsAt,
     this.endsAt,
     this.timeLimitInMinutes,
+    this.aiGradingMode = 0,
     this.questions,
   });
 
@@ -44,9 +46,22 @@ class Quiz {
                 ? DateTime.parse(json['end_time'].toString().endsWith('Z') ? json['end_time'] : "${json['end_time']}Z")
                 : null),
       timeLimitInMinutes: json['time_limit_in_minutes'],
+      aiGradingMode: json['ai_grading_mode'] ?? 0,
       questions: (json['questions'] as List<dynamic>?)
           ?.map((e) => Question.fromJson(e))
           .toList(),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'total_points': totalPoints,
+      'is_published': isPublished,
+      'time_limit_in_minutes': timeLimitInMinutes,
+      'ai_grading_mode': aiGradingMode,
+      'questions': questions?.map((q) => q.toJson()).toList(),
+    };
   }
 }

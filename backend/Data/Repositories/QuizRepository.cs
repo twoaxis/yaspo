@@ -8,9 +8,9 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 {
     private readonly AppDbContext _context = appDbContext;
 
-    public async Task CreateQuiz(string id, string title, bool isPublished, string educatorId, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, string classId, ICollection<Question> questions)
+    public async Task CreateQuiz(string id, string title, bool isPublished, string educatorId, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, Domain.Enums.AiGradingMode aiGradingMode, string classId, ICollection<Question> questions)
     {
-        _context.Quizzes.Add(new Quiz( id, title, isPublished, educatorId, DateTime.UtcNow, startsAt, endsAt, TimeLimitInMinutes, classId, questions ));
+        _context.Quizzes.Add(new Quiz( id, title, isPublished, educatorId, DateTime.UtcNow, startsAt, endsAt, TimeLimitInMinutes, aiGradingMode, classId, questions ));
         await _context.SaveChangesAsync();
 
     }
@@ -60,7 +60,7 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 		return quiz;
 	}
 
-	public async Task UpdateQuiz(string id, string title, bool isPublished, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, ICollection<Question> questions)
+	public async Task UpdateQuiz(string id, string title, bool isPublished, DateTime startsAt, DateTime endsAt, int TimeLimitInMinutes, Domain.Enums.AiGradingMode aiGradingMode, ICollection<Question> questions)
     {
        await _context.Quizzes.Where(q => q.Id == id)
         .ExecuteUpdateAsync(q => q
@@ -69,6 +69,7 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
             .SetProperty(q => q.TimeLimitInMinutes, TimeLimitInMinutes)
 			.SetProperty(q => q.StartsAt, startsAt)
 			.SetProperty(q => q.EndsAt, endsAt)
+            .SetProperty(q => q.AiGradingMode, aiGradingMode)
 		);
 
         _context.Questions.RemoveRange(
@@ -133,5 +134,24 @@ public class QuizRepository(AppDbContext appDbContext) : IQuizRepository
 			.Include(qs => qs.Answers)
 			.Include(qs => qs.Quiz)
 			.FirstOrDefaultAsync(qs => qs.Id == submissionId);
+	}
+
+	public async Task UpdateQuizSubmissionAnswerGrade(string answerId, int score, bool isGraded)
+	{
+		await _context.QuizSubmissionAnswers
+			.Where(a => a.Id == answerId)
+			.ExecuteUpdateAsync(a => a
+				.SetProperty(a => a.Score, score)
+				.SetProperty(a => a.IsGraded, isGraded)
+			);
+	}
+
+	public async Task UpdateQuizSubmissionTotalScore(string submissionId, int newTotalScore)
+	{
+		await _context.QuizSubmissions
+			.Where(s => s.Id == submissionId)
+			.ExecuteUpdateAsync(s => s
+				.SetProperty(s => s.TotalScore, newTotalScore)
+			);
 	}
 }

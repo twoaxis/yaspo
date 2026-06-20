@@ -20,6 +20,7 @@ abstract class QuizService {
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
+    int aiGradingMode,
     List<Question> questions, [
     String classId = 'single',
   ]);
@@ -30,7 +31,15 @@ abstract class QuizService {
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
+    int aiGradingMode,
     List<Question> questions, [
+    String classId = 'single',
+  ]);
+  Future<void> gradeSubmissionAnswer(
+    String quizId,
+    String submissionId,
+    String answerId,
+    int score, [
     String classId = 'single',
   ]);
   Future<void> deleteQuiz(String id, [String classId = 'single']);

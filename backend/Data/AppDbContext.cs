@@ -186,6 +186,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(q => q.TimeLimitInMinutes).HasColumnName("time_limit_in_minutes").IsRequired();
 			action.Property(q => q.StartsAt).HasColumnName("starts_at").IsRequired();
 			action.Property(q => q.EndsAt).HasColumnName("ends_at").IsRequired();
+			action.Property(q => q.AiGradingMode).HasColumnName("ai_grading_mode").IsRequired().HasConversion<string>();
 			action.Ignore(q => q.TotalPoints);
 			action.Property(q => q.ClassId).HasColumnName("class_id").IsRequired();
 			action.HasOne(q => q.Class).WithMany().HasForeignKey(q => q.ClassId).OnDelete(DeleteBehavior.Cascade);
@@ -213,6 +214,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.HasKey(q => q.Id);
 			action.Property(q => q.Id).HasColumnName("id").IsRequired();
 			action.Property(q => q.Title).HasColumnName("title").IsRequired();
+			action.Property(q => q.Type).HasColumnName("type").IsRequired().HasConversion<string>();
+			action.Property(q => q.ModelAnswer).HasColumnName("model_answer").IsRequired(false);
 			action.Property(q => q.QuizId).HasColumnName("quiz_id").IsRequired();
 			action.Property(q => q.Points).HasColumnName("points").IsRequired();
 			action.Property(q => q.CorrectAnswerIndex).HasColumnName("correct_answer_index").IsRequired();
@@ -253,7 +256,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(qsa => qsa.Id).HasColumnName("id").IsRequired();
 			action.Property(qsa => qsa.QuizSubmissionId).HasColumnName("quiz_submission_id").IsRequired();
 			action.Property(qsa => qsa.QuestionId).HasColumnName("question_id").IsRequired();
-			action.Property(qsa => qsa.SelectedAnswerIndex).HasColumnName("selected_answer_index").IsRequired();
+			action.Property(qsa => qsa.SelectedAnswerIndex).HasColumnName("selected_answer_index").IsRequired(false);
+			action.Property(qsa => qsa.WrittenAnswer).HasColumnName("written_answer").IsRequired(false);
+			action.Property(qsa => qsa.Score).HasColumnName("score").IsRequired();
+			action.Property(qsa => qsa.AiSuggestedScore).HasColumnName("ai_suggested_score").IsRequired(false);
+			action.Property(qsa => qsa.IsGraded).HasColumnName("is_graded").IsRequired();
 			action.HasOne(qsa => qsa.QuizSubmission).WithMany(qs => qs.Answers).HasForeignKey(qsa => qsa.QuizSubmissionId).OnDelete(DeleteBehavior.Cascade);
 			action.HasOne(qsa => qsa.Question).WithMany().HasForeignKey(qsa => qsa.QuestionId).OnDelete(DeleteBehavior.Cascade);
 		});

@@ -4,7 +4,7 @@ import 'package:yaspo_mobile/model/quiz/quiz.dart';
 class QuizSessionState {
   final Quiz quiz;
   final int currentQuestionIndex;
-  final Map<String, int> answers;
+  final Map<String, dynamic> answers;
   final bool submitting;
   final String? error;
 
@@ -18,7 +18,7 @@ class QuizSessionState {
 
   QuizSessionState copyWith({
     int? currentQuestionIndex,
-    Map<String, int>? answers,
+    Map<String, dynamic>? answers,
     bool? submitting,
     String? error,
   }) {
@@ -58,8 +58,20 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   }
 
   void answerQuestion(String questionId, int answerIndex) {
-    var newAnswers = Map<String, int>.from(state.answers);
-    newAnswers[questionId] = answerIndex;
+    var newAnswers = Map<String, dynamic>.from(state.answers);
+    var existingVal = newAnswers[questionId];
+    var currentAnswer = (existingVal is Map) ? Map<String, dynamic>.from(existingVal) : <String, dynamic>{};
+    currentAnswer['selectedAnswerIndex'] = answerIndex;
+    newAnswers[questionId] = currentAnswer;
+    emit(state.copyWith(answers: newAnswers));
+  }
+
+  void answerWrittenQuestion(String questionId, String text) {
+    var newAnswers = Map<String, dynamic>.from(state.answers);
+    var existingVal = newAnswers[questionId];
+    var currentAnswer = (existingVal is Map) ? Map<String, dynamic>.from(existingVal) : <String, dynamic>{};
+    currentAnswer['writtenAnswer'] = text;
+    newAnswers[questionId] = currentAnswer;
     emit(state.copyWith(answers: newAnswers));
   }
 

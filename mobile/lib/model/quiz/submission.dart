@@ -30,16 +30,28 @@ class Submission {
 class SubmissionAnswer {
   final String questionId;
   final int selectedAnswerIndex;
+  final String? writtenAnswer;
+  final int score;
+  final int? aiSuggestedScore;
+  final bool isGraded;
 
   SubmissionAnswer({
     required this.questionId,
     required this.selectedAnswerIndex,
+    this.writtenAnswer,
+    this.score = 0,
+    this.aiSuggestedScore,
+    this.isGraded = false,
   });
 
   factory SubmissionAnswer.fromJson(Map<String, dynamic> json) {
     return SubmissionAnswer(
-      questionId: json['questionId'],
-      selectedAnswerIndex: json['selectedAnswerIndex'],
+      questionId: json['questionId'] ?? json['question_id'],
+      selectedAnswerIndex: json['selectedAnswerIndex'] ?? json['selected_answer_index'] ?? -1,
+      writtenAnswer: json['writtenAnswer'] ?? json['written_answer'],
+      score: json['score'] ?? 0,
+      aiSuggestedScore: json['aiSuggestedScore'] ?? json['ai_suggested_score'],
+      isGraded: json['isGraded'] ?? json['is_graded'] ?? true, // Defaulting true for backwards compatibility with MCQs
     );
   }
 }

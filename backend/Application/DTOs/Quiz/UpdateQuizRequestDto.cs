@@ -26,6 +26,9 @@ public class UpdateQuizRequestDto
     [Range(1, int.MaxValue)]
     public int TimeLimitInMinutes { get; set; } 
 
+    [JsonPropertyName("ai_grading_mode")]
+    public Domain.Enums.AiGradingMode AiGradingMode { get; set; } = Domain.Enums.AiGradingMode.None;
+
     [MinLength(1)]
     [JsonPropertyName("questions")]
     public List<UpdateQuestionDto> Questions { get; set; } = new();

@@ -7,6 +7,10 @@ public class UpdateQuestionDto
 {
     [JsonPropertyName("title")]
     public string Title { get; set; } = null!;
+    [JsonPropertyName("type")]
+    public Domain.Enums.QuestionType Type { get; set; } = Domain.Enums.QuestionType.MultipleChoice;
+    [JsonPropertyName("model_answer")]
+    public string? ModelAnswer { get; set; }
     [JsonPropertyName("correct_answer")]
     public int CorrectAnswer { get; set; }
     [JsonPropertyName("points")]

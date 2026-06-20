@@ -84,6 +84,7 @@ class RemoteQuizService implements QuizService {
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
+    int aiGradingMode,
     List<Question> questions, [
     String classId = 'single',
   ]) async {
@@ -93,6 +94,7 @@ class RemoteQuizService implements QuizService {
       'starts_at': startsAt.toUtc().toIso8601String(),
       'ends_at': endsAt.toUtc().toIso8601String(),
       'time_limit_in_minutes': timeLimitInMinutes,
+      'ai_grading_mode': aiGradingMode,
       'questions': questions.map((e) => e.toJson()).toList(),
     };
 
@@ -118,6 +120,7 @@ class RemoteQuizService implements QuizService {
     DateTime startsAt,
     DateTime endsAt,
     int timeLimitInMinutes,
+    int aiGradingMode,
     List<Question> questions, [
     String classId = 'single',
   ]) async {
@@ -127,6 +130,7 @@ class RemoteQuizService implements QuizService {
       'starts_at': startsAt.toUtc().toIso8601String(),
       'ends_at': endsAt.toUtc().toIso8601String(),
       'time_limit_in_minutes': timeLimitInMinutes,
+      'ai_grading_mode': aiGradingMode,
       'questions': questions.map((e) => e.toJson()).toList(),
     };
 
@@ -145,6 +149,28 @@ class RemoteQuizService implements QuizService {
       if (e.response?.statusCode == 409) {
         throw QuizUpdateFailed('Quiz cannot be updated');
       }
+      rethrow;
+    }
+  }
+
+  @override
+  @override
+  Future<void> gradeSubmissionAnswer(
+    String quizId,
+    String submissionId,
+    String answerId,
+    int score, [
+    String classId = 'single',
+  ]) async {
+    try {
+      var response = await authenticatedDio.put(
+        '/classes/$classId/quizzes/$quizId/submissions/$submissionId/answers/$answerId/grade',
+        data: {'score': score},
+      );
+      if (response.statusCode != 200) {
+        throw Exception('Failed to grade answer');
+      }
+    } catch (e) {
       rethrow;
     }
   }

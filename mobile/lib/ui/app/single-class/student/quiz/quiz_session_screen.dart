@@ -101,7 +101,11 @@ $e''', forceExit: true);
     _sessionCubit.setSubmitting(true);
     try {
       var answers = _sessionCubit.state.answers.entries
-          .map((e) => {'questionId': e.key, 'selectedAnswerIndex': e.value})
+          .map((e) => {
+                'questionId': e.key,
+                'selectedAnswerIndex': e.value['selectedAnswerIndex'],
+                'writtenAnswer': e.value['writtenAnswer']
+              })
           .toList();
 
       var result = await GetIt.I<QuizService>().submitQuiz(
@@ -270,54 +274,73 @@ $e''', forceExit: true);
                     ),
                     const SizedBox(height: 32),
                     Expanded(
-                      child: ListView.separated(
-                        itemCount: question.answers.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 16),
-                        itemBuilder: (context, index) {
-                          var answer = question.answers[index];
-                          var isSelected = state.answers[question.id] == index;
-                          return InkWell(
-                            onTap: () => _sessionCubit.answerQuestion(
-                              question.id!,
-                              index,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context).colorScheme.outline,
-                                  width: isSelected ? 2 : 1,
+                      child: question.type == 1
+                          ? TextField(
+                              maxLines: 10,
+                              decoration: InputDecoration(
+                                hintText: 'Type your answer here...',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.primary
-                                          .withValues(alpha: 0.1)
-                                    : null,
                               ),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    String.fromCharCode(65 + index),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
+                              controller: TextEditingController(
+                                text: state.answers[question.id]?['writtenAnswer'] ?? '',
+                              )..selection = TextSelection.fromPosition(
+                                  TextPosition(offset: (state.answers[question.id]?['writtenAnswer'] ?? '').length),
+                                ),
+                              onChanged: (text) => _sessionCubit.answerWrittenQuestion(
+                                question.id!,
+                                text,
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: question.answers.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 16),
+                              itemBuilder: (context, index) {
+                                var answer = question.answers[index];
+                                var isSelected = state.answers[question.id]?['selectedAnswerIndex'] == index;
+                                return InkWell(
+                                  onTap: () => _sessionCubit.answerQuestion(
+                                    question.id!,
+                                    index,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Theme.of(context).colorScheme.primary
+                                            : Theme.of(context).colorScheme.outline,
+                                        width: isSelected ? 2 : 1,
+                                      ),
                                       color: isSelected
-                                          ? Theme.of(
-                                              context,
-                                            ).colorScheme.primary
+                                          ? Theme.of(context).colorScheme.primary
+                                                .withValues(alpha: 0.1)
                                           : null,
                                     ),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          String.fromCharCode(65 + index),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: isSelected
+                                                ? Theme.of(
+                                                    context,
+                                                  ).colorScheme.primary
+                                                : null,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(child: Text(answer.text)),
+                                      ],
+                                    ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: Text(answer.text)),
-                                ],
-                              ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
                     ),
                     const SizedBox(height: 24),
                     _buildNavigationButtons(state),

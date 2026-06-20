@@ -1,6 +1,8 @@
 class Question {
   final String? id;
   final String title;
+  final int type;
+  final String? modelAnswer;
   final int correctAnswerIndex;
   final int points;
   final List<Answer> answers;
@@ -8,6 +10,8 @@ class Question {
   Question({
     this.id,
     required this.title,
+    this.type = 0,
+    this.modelAnswer,
     required this.correctAnswerIndex,
     required this.points,
     required this.answers,
@@ -17,6 +21,8 @@ class Question {
     return Question(
       id: json['id'],
       title: json['title'] ?? '',
+      type: json['type'] ?? 0,
+      modelAnswer: json['model_answer'],
       correctAnswerIndex: json['correct_answer_index'] ?? 0,
       points: json['points'] ?? 1,
       answers:
@@ -31,9 +37,11 @@ class Question {
     return {
       if (id != null) 'id': id,
       'title': title,
+      'type': type,
+      if (modelAnswer != null) 'model_answer': modelAnswer,
       'correct_answer': correctAnswerIndex,
       'points': points,
-      'answers': answers.map((e) => e.text).toList(),
+      'answers': type == 0 ? answers.map((e) => e.text).toList() : ["placeholder", "placeholder"],
     };
   }
 }

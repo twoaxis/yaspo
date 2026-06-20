@@ -95,13 +95,15 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 
 		foreach (var q in request.Questions)
 		{
-			if (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count)
+				if (q.Type == QuestionType.MultipleChoice && (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count))
 				throw new OutOfRangeException();
 
 			var question = new Question
 			{
 				Id = Guid.NewGuid().ToString(),
 				Title = q.Title,
+					Type = q.Type,
+					ModelAnswer = q.ModelAnswer,
 				CorrectAnswerIndex = q.CorrectAnswer,
 				Points = q.Points
 			};
@@ -133,7 +135,7 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 			throw new InvalidOperationException();
 		}
 
-		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, resolvedClassId, questions);
+			await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, request.AiGradingMode, resolvedClassId, questions);
 
 		return uuid;
     }
@@ -168,7 +170,7 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 
         foreach (var question in request.Questions)
         {
-			if (question.CorrectAnswer < 0 || question.CorrectAnswer >= question.Answers.Count)
+			if (question.Type == QuestionType.MultipleChoice && (question.CorrectAnswer < 0 || question.CorrectAnswer >= question.Answers.Count))
 			{
 				throw new OutOfRangeException();
 			}
@@ -177,6 +179,8 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
             {
                 Id = Guid.NewGuid().ToString(),
                 Title = question.Title,
+                Type = question.Type,
+                ModelAnswer = question.ModelAnswer,
                 CorrectAnswerIndex = question.CorrectAnswer,
 				Points = question.Points,
 				QuizId = existingQuiz.Id,
@@ -198,7 +202,7 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
             newQuestions.Add(q);
         }
 
-        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newStartsAt, newEndsAt, newTimeLimit, newQuestions);
+        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newStartsAt, newEndsAt, newTimeLimit, request.AiGradingMode, newQuestions);
 
     }
 
@@ -269,23 +273,87 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 		}
 
 		var uuid = Guid.NewGuid().ToString();
-		int totalScore = 0;
 		List<QuizSubmissionAnswer> submissionAnswers = [];
+		var aiGradingRequests = new List<AIGradingRequest>();
 
 		foreach (var answer in answers)
 		{
 			var question = quiz.Questions.FirstOrDefault(q => q.Id == answer.QuestionId);
-			if (question != null && answer.SelectedAnswerIndex == question.CorrectAnswerIndex)
+			if (question == null) continue;
+
+			int score = 0;
+			bool isGraded = true;
+
+
+			if (question.Type == QuestionType.MultipleChoice)
 			{
-				totalScore += question.Points;
+				if (answer.SelectedAnswerIndex == question.CorrectAnswerIndex)
+				{
+					score = question.Points;
+				}
 			}
-			submissionAnswers.Add(new QuizSubmissionAnswer
+			else if (question.Type == QuestionType.Written)
 			{
-				Id = Guid.NewGuid().ToString(),
-				QuestionId = answer.QuestionId,
-				SelectedAnswerIndex = answer.SelectedAnswerIndex
-			});
+				isGraded = false; // Initially false, will update if Auto graded
+
+				if (!string.IsNullOrWhiteSpace(question.ModelAnswer) && (quiz.AiGradingMode == AiGradingMode.Auto || quiz.AiGradingMode == AiGradingMode.ReviewFirst))
+				{
+					aiGradingRequests.Add(new AIGradingRequest
+					{
+						AnswerId = answer.QuestionId, // Using QuestionId as a temporary link
+						QuestionTitle = question.Title,
+						ModelAnswer = question.ModelAnswer,
+						StudentAnswer = answer.WrittenAnswer ?? "",
+						MaxPoints = question.Points
+					});
+				}
+			}
+
+			submissionAnswers.Add(new QuizSubmissionAnswer(
+				Guid.NewGuid().ToString(),
+				uuid,
+				answer.QuestionId,
+				answer.SelectedAnswerIndex,
+				answer.WrittenAnswer,
+				score,
+				isGraded
+			));
 		}
+
+		if (aiGradingRequests.Any())
+		{
+			try
+			{
+				var aiResults = await _aiProvider.EvaluateWrittenAnswersAsync(aiGradingRequests);
+				foreach (var result in aiResults)
+				{
+					var submissionAnswer = submissionAnswers.FirstOrDefault(a => a.QuestionId == result.AnswerId);
+					if (submissionAnswer != null)
+					{
+						submissionAnswer.AiSuggestedScore = result.SuggestedScore;
+						if (quiz.AiGradingMode == AiGradingMode.Auto)
+						{
+							submissionAnswer.Score = result.SuggestedScore;
+							submissionAnswer.IsGraded = true;
+						}
+					}
+				}
+			}
+			catch
+			{
+				// In case AI grading fails, fallback to pending manual review
+				foreach (var req in aiGradingRequests)
+				{
+					var submissionAnswer = submissionAnswers.FirstOrDefault(a => a.QuestionId == req.AnswerId);
+					if (submissionAnswer != null)
+					{
+						submissionAnswer.IsGraded = false;
+					}
+				}
+			}
+		}
+
+		int totalScore = submissionAnswers.Where(a => a.IsGraded).Sum(a => a.Score);
 
 		await _quizRepository.AddQuizSubmission(uuid, quizId, studentId, DateTime.UtcNow, totalScore, submissionAnswers);
 		await _quizRepository.DeleteQuizSession(quizSession.Id);
@@ -392,7 +460,11 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 			Answers = submission.Answers.Select(a => new QuizSubmissionAnswerDto
 			{
 				QuestionId = a.QuestionId,
-				SelectedAnswerIndex = a.SelectedAnswerIndex
+				SelectedAnswerIndex = a.SelectedAnswerIndex ?? -1,
+				WrittenAnswer = a.WrittenAnswer,
+				Score = a.Score,
+				AiSuggestedScore = a.AiSuggestedScore,
+				IsGraded = a.IsGraded
 			}).ToList()
 		};
 	}
@@ -417,6 +489,39 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 		return submissions.Average(s => s.TotalScore);
 	}
 	
+	public async Task GradeSubmissionAnswer(TokenTenantDTO tenant, string classId, string quizId, string submissionId, string answerId, GradeSubmissionAnswerDto request, string userId)
+	{
+		var submission = await _quizRepository.GetSubmissionById(submissionId) ?? throw new QuizNotFoundException();
+		if (submission.QuizId != quizId) throw new QuizNotFoundException();
+
+		var quiz = submission.Quiz ?? await _quizRepository.GetQuizById(submission.QuizId);
+		if (quiz == null) throw new QuizNotFoundException();
+
+		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		if (resolvedClassId != quiz.ClassId) throw new InvalidTenantException();
+
+		var answer = submission.Answers.FirstOrDefault(a => a.QuestionId == answerId);
+		if (answer == null) throw new InvalidOperationException();
+
+		var question = quiz.Questions.FirstOrDefault(q => q.Id == answerId);
+		if (question == null) throw new InvalidOperationException();
+
+		if (request.Score < 0 || request.Score > question.Points)
+		{
+			throw new OutOfRangeException();
+		}
+
+		await _quizRepository.UpdateQuizSubmissionAnswerGrade(answer.Id, request.Score, true);
+
+		// Update the locally tracked entity to ensure the recalculation is accurate
+		answer.Score = request.Score;
+		answer.IsGraded = true;
+
+		// Recalculate total score
+		int newTotalScore = submission.Answers.Where(a => a.IsGraded).Sum(a => a.Score);
+		await _quizRepository.UpdateQuizSubmissionTotalScore(submissionId, newTotalScore);
+	}
+
     public async Task<List<QuestionDto>> GenerateQuestionsAsync(GenerateQuestionsDto request, string tenantId)
     {
         await _planEnforcementService.CheckAIQuizFeatureAsync(tenantId);

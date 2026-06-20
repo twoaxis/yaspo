@@ -14,6 +14,12 @@ public class CreateQuestionDto
     [JsonPropertyName("title")]
     public string Title { get; set; } = null!;
 
+    [JsonPropertyName("type")]
+    public Domain.Enums.QuestionType Type { get; set; } = Domain.Enums.QuestionType.MultipleChoice;
+
+    [JsonPropertyName("model_answer")]
+    public string? ModelAnswer { get; set; }
+
     [Required]
     [JsonPropertyName("correct_answer")]
     public int CorrectAnswer { get; set; }

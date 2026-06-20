@@ -16,8 +16,10 @@ class AddQuestionScreen extends StatefulWidget {
 class _AddQuestionScreenState extends State<AddQuestionScreen> {
   final titleController = TextEditingController();
   final pointsController = TextEditingController();
+  final modelAnswerController = TextEditingController();
   List<TextEditingController> answerControllers = [];
   int selectedAnswerIndex = 0;
+  int questionType = 0; // 0: MultipleChoice, 1: Written
   final formKey = GlobalKey<FormState>();
 
   @override
@@ -26,9 +28,15 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     if (widget.question != null) {
       titleController.text = widget.question!.title;
       pointsController.text = widget.question!.points.toString();
+      questionType = widget.question!.type;
+      modelAnswerController.text = widget.question!.modelAnswer ?? '';
       selectedAnswerIndex = widget.question!.correctAnswerIndex;
       for (var answer in widget.question!.answers) {
         answerControllers.add(TextEditingController(text: answer.text));
+      }
+      if (answerControllers.isEmpty && questionType == 0) {
+        answerControllers.add(TextEditingController());
+        answerControllers.add(TextEditingController());
       }
     } else {
       // Default 2 options
@@ -41,6 +49,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
   void dispose() {
     titleController.dispose();
     pointsController.dispose();
+    modelAnswerController.dispose();
     for (var c in answerControllers) {
       c.dispose();
     }
@@ -70,16 +79,15 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
   void _save() {
     if (!formKey.currentState!.validate()) return;
 
-    // Validate options
-    for (var controller in answerControllers) {
-      if (controller.text.trim().isEmpty) {
-        // Show error or just rely on form validation if field is wrapped
-        // But since list is dynamic, standard form validation might be tricky unless each field is validatable.
-        // I'll add manual check here or rely on ThemedInputField validation if used inside loop.
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('All options must be filled')),
-        );
-        return;
+    // Validate options for MultipleChoice
+    if (questionType == 0) {
+      for (var controller in answerControllers) {
+        if (controller.text.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('All options must be filled')),
+          );
+          return;
+        }
       }
     }
 
@@ -108,16 +116,15 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     // So IDs for answers are likely ignored or not sent in update.
 
     for (int i = 0; i < answerControllers.length; i++) {
-      // We can reuse ID if we are editing and index < original length?
-      // That assumes no insertion/deletion in middle.
-      // Let's just send text.
       newAnswers.add(Answer(text: answerControllers[i].text.trim()));
     }
 
     var question = Question(
       id: widget.question?.id,
       title: titleController.text.trim(),
-      correctAnswerIndex: selectedAnswerIndex,
+      type: questionType,
+      modelAnswer: questionType == 1 ? modelAnswerController.text.trim() : null,
+      correctAnswerIndex: questionType == 0 ? selectedAnswerIndex : 0,
       points: int.tryParse(pointsController.text.trim()) ?? 1,
       answers: newAnswers,
     );
@@ -192,62 +199,90 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                         },
                       ),
                       const SizedBox(height: 24),
-                      Text(
-                        'Options',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: DropdownButtonFormField<int>(
+                          decoration: const InputDecoration(
+                            labelText: 'Question Type',
+                            border: OutlineInputBorder(),
+                          ),
+                          value: questionType,
+                          items: const [
+                            DropdownMenuItem(value: 0, child: Text('Multiple Choice')),
+                            DropdownMenuItem(value: 1, child: Text('Written')),
+                          ],
+                          onChanged: (val) {
+                            setState(() {
+                              questionType = val ?? 0;
+                            });
+                          },
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: answerControllers.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          return Row(
-                            children: [
-                              Radio<int>(
-                                value: index,
-                                // ignore: deprecated_member_use
-                                groupValue: selectedAnswerIndex,
-                                // ignore: deprecated_member_use
-                                onChanged: (val) {
-                                  setState(() {
-                                    selectedAnswerIndex = val!;
-                                  });
-                                },
-                              ),
-                              Expanded(
-                                child: ThemedInputField(
-                                  labelText: 'Option ${index + 1}',
-                                  hintText: 'Enter option',
-                                  controller: answerControllers[index],
-                                  textInputAction: TextInputAction.done,
-                                  validator: (val) =>
-                                      val!.trim().isEmpty ? 'Required' : null,
-                                ),
-                              ),
-                              if (answerControllers.length > 2)
-                                IconButton(
-                                  icon: const Icon(Icons.delete_outline),
-                                  color: Colors.red,
-                                  onPressed: () => _removeOption(index),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton.icon(
-                        onPressed: _addOption,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add Option'),
-                      ),
                       const SizedBox(height: 24),
+                      if (questionType == 1) ...[
+                        ThemedInputField(
+                          labelText: 'Model Answer (Optional - used by AI)',
+                          hintText: 'Provide the ideal answer for AI grading',
+                          controller: modelAnswerController,
+                          keyboardType: TextInputType.multiline,
+                          textInputAction: TextInputAction.newline,
+                        ),
+                      ] else ...[
+                        Text(
+                          'Options',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: answerControllers.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            return Row(
+                              children: [
+                                Radio<int>(
+                                  value: index,
+                                  groupValue: selectedAnswerIndex,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      selectedAnswerIndex = val!;
+                                    });
+                                  },
+                                ),
+                                Expanded(
+                                  child: ThemedInputField(
+                                    labelText: 'Option ${index + 1}',
+                                    hintText: 'Enter option',
+                                    controller: answerControllers[index],
+                                    textInputAction: TextInputAction.done,
+                                    validator: (val) =>
+                                        val!.trim().isEmpty ? 'Required' : null,
+                                  ),
+                                ),
+                                if (answerControllers.length > 2)
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline),
+                                    color: Colors.red,
+                                    onPressed: () => _removeOption(index),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        TextButton.icon(
+                          onPressed: _addOption,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add Option'),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
                     ],
                   ),
                 ),

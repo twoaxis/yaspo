@@ -27,6 +27,9 @@ public class QuizRequestDto
     [Range(1, int.MaxValue)]
     public int TimeLimitInMinutes { get; set; } 
 
+    [JsonPropertyName("ai_grading_mode")]
+    public Domain.Enums.AiGradingMode AiGradingMode { get; set; } = Domain.Enums.AiGradingMode.None;
+
     [Required]
     [MinLength(1)]
     [JsonPropertyName("questions")]

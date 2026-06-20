@@ -214,8 +214,15 @@ export default function QuizSessionPage() {
 					}
 				} else {
 					sessionData = await quizService.startQuiz(quizId);
-                    if (sessionData.start_time) sessionData.startTime = new Date(sessionData.start_time).toISOString();
-                    if (sessionData.end_time) sessionData.endTime = new Date(sessionData.end_time).toISOString();
+					if (sessionData.start_time) sessionData.startTime = new Date(sessionData.start_time).toISOString();
+					if (sessionData.end_time) sessionData.endTime = new Date(sessionData.end_time).toISOString();
+					// Ensure type property defaults to MultipleChoice if missing
+					if (sessionData.questions) {
+						sessionData.questions = sessionData.questions.map(q => ({
+							...q,
+							type: q.type !== undefined ? (q.type === 1 ? "Written" : "MultipleChoice") : (q.answers && q.answers.length > 0 ? "MultipleChoice" : "Written")
+						}));
+					}
 
 					localStorage.setItem(`quiz_session_${quizId}`, JSON.stringify(sessionData));
 				}
@@ -285,7 +292,14 @@ export default function QuizSessionPage() {
 	const handleAnswerSelect = (questionId, answerIndex) => {
 		setAnswers(prev => ({
 			...prev,
-			[questionId]: answerIndex
+			[questionId]: { ...prev[questionId], selectedAnswerIndex: answerIndex }
+		}));
+	};
+
+	const handleWrittenAnswerChange = (questionId, text) => {
+		setAnswers(prev => ({
+			...prev,
+			[questionId]: { ...prev[questionId], writtenAnswer: text }
 		}));
 	};
 
@@ -294,9 +308,10 @@ export default function QuizSessionPage() {
 		setSubmitting(true);
 
 		try {
-			const formattedAnswers = Object.entries(answers).map(([qId, aIndex]) => ({
+			const formattedAnswers = Object.entries(answers).map(([qId, ans]) => ({
 				questionId: qId,
-				selectedAnswerIndex: aIndex
+				selectedAnswerIndex: ans?.selectedAnswerIndex !== undefined ? ans.selectedAnswerIndex : null,
+				writtenAnswer: ans?.writtenAnswer || null
 			}));
 
 			const result = await quizService.submitQuiz(quizId, formattedAnswers);
@@ -346,17 +361,26 @@ export default function QuizSessionPage() {
 					<QuestionMeta>Question {currentQuestionIndex + 1} out of {session.questions.length}</QuestionMeta>
 					<QuestionText>{currentQuestion.title}</QuestionText>
 
-					<OptionsContainer>
-						{currentQuestion.answers.map((answer, idx) => (
-							<OptionButton
-								key={answer.id}
-								selected={answers[currentQuestion.id] === idx}
-								onClick={() => handleAnswerSelect(currentQuestion.id, idx)}
-							>
-								{String.fromCharCode(65 + idx)}. {answer.text}
-							</OptionButton>
-						))}
-					</OptionsContainer>
+					{currentQuestion.type === "Written" ? (
+						<textarea
+							style={{ width: '100%', height: '200px', padding: '15px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '16px', fontFamily: 'inherit', resize: 'vertical', marginBottom: '40px' }}
+							placeholder="Type your answer here..."
+							value={answers[currentQuestion.id]?.writtenAnswer || ""}
+							onChange={(e) => handleWrittenAnswerChange(currentQuestion.id, e.target.value)}
+						/>
+					) : (
+						<OptionsContainer>
+							{currentQuestion.answers.map((answer, idx) => (
+								<OptionButton
+									key={answer.id}
+									selected={answers[currentQuestion.id]?.selectedAnswerIndex === idx}
+									onClick={() => handleAnswerSelect(currentQuestion.id, idx)}
+								>
+									{String.fromCharCode(65 + idx)}. {answer.text}
+								</OptionButton>
+							))}
+						</OptionsContainer>
+					)}
 
 					<NavigationBar>
 						<Button

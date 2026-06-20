@@ -117,6 +117,8 @@ export default function QuizSubmissionsPage() {
 	const quizService = new QuizzesService();
 
 	const [submissions, setSubmissions] = useState([]);
+	const [manualGrades, setManualGrades] = useState({});
+	const [isSavingGrade, setIsSavingGrade] = useState({});
 	const [quiz, setQuiz] = useState(null);
 	const [selectedSubmission, setSelectedSubmission] = useState(null);
 	const [submissionDetails, setSubmissionDetails] = useState(null);
@@ -158,6 +160,43 @@ export default function QuizSubmissionsPage() {
 	const handleSelectSubmission = (sub) => {
 		setSelectedSubmission(sub);
 		fetchSubmissionDetails(sub.id);
+	};
+
+	const handleGradeChange = (answerId, value) => {
+		setManualGrades(prev => ({ ...prev, [answerId]: value }));
+	};
+
+	const submitGrade = async (answerId, maxPoints) => {
+		const score = parseInt(manualGrades[answerId]);
+		if (isNaN(score) || score < 0 || score > maxPoints) {
+			alert(`Please enter a valid score between 0 and ${maxPoints}.`);
+			return;
+		}
+
+		setIsSavingGrade(prev => ({ ...prev, [answerId]: true }));
+		try {
+			await quizService.gradeSubmissionAnswer(id, selectedSubmission.id, answerId, score);
+			alert("Grade saved successfully!");
+			// Refresh details to reflect new grade
+			await fetchSubmissionDetails(selectedSubmission.id);
+
+			// Refresh the submissions list to reflect new total score
+			const subsData = await quizService.getSubmissions(id);
+			setSubmissions(subsData);
+			setSelectedSubmission(subsData.find(s => s.id === selectedSubmission.id));
+
+			// Clear manual grade input as it's now saved
+			setManualGrades(prev => {
+				const next = { ...prev };
+				delete next[answerId];
+				return next;
+			});
+		} catch (error) {
+			console.error("Failed to save grade:", error);
+			alert("Failed to save grade.");
+		} finally {
+			setIsSavingGrade(prev => ({ ...prev, [answerId]: false }));
+		}
 	};
 
 	if (loading) {
@@ -210,6 +249,8 @@ export default function QuizSubmissionsPage() {
 								studentAnswer?.selectedAnswerIndex ===
 								q.correct_answer_index;
 
+							const isWritten = q.type === 1 || q.type === "Written"; // Handling potential enum/string format
+
 							return (
 								<QuestionCard key={q.id}>
 									<QuestionHeader>
@@ -217,12 +258,42 @@ export default function QuizSubmissionsPage() {
 											Question {qIdx + 1}: {q.title}
 										</strong>
 										<ScoreBadge>
-											{isCorrect ? q.points : 0} /{" "}
+											{isWritten ? (studentAnswer?.is_graded ? studentAnswer.score : "Pending") : (isCorrect ? q.points : 0)} /{" "}
 											{q.points} Points
 										</ScoreBadge>
 									</QuestionHeader>
 
-									{q.answers.map((ans, aIdx) => {
+									{isWritten ? (
+										<div>
+											<p><strong>Student's Answer:</strong> {studentAnswer?.written_answer || "No answer provided"}</p>
+											{q.model_answer && (
+												<p style={{ color: '#666' }}><strong>Model Answer:</strong> {q.model_answer}</p>
+											)}
+											{studentAnswer?.ai_suggested_score !== null && studentAnswer?.ai_suggested_score !== undefined && (
+												<p style={{ color: '#00796b' }}><strong>AI Suggested Score:</strong> {studentAnswer.ai_suggested_score}</p>
+											)}
+											<div style={{ marginTop: '15px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+												<label>Manual Grade:</label>
+												<input
+													type="number"
+													min="0"
+													max={q.points}
+													value={manualGrades[q.id] !== undefined ? manualGrades[q.id] : (studentAnswer?.score || "")}
+													onChange={(e) => handleGradeChange(q.id, e.target.value)}
+													style={{ padding: '5px', width: '60px', borderRadius: '4px', border: '1px solid #ccc' }}
+												/>
+												<span>/ {q.points}</span>
+												<button
+													onClick={() => submitGrade(q.id, q.points)}
+													disabled={isSavingGrade[q.id]}
+													style={{ padding: '5px 10px', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+												>
+													{isSavingGrade[q.id] ? "Saving..." : "Save Grade"}
+												</button>
+											</div>
+										</div>
+									) : (
+										q.answers.map((ans, aIdx) => {
 										let statusColor = null;
 										let statusBg = null;
 										let icon = null;
@@ -271,7 +342,7 @@ export default function QuizSubmissionsPage() {
 												<span>{ans.text}</span>
 											</AnswerOption>
 										);
-									})}
+									}))}
 								</QuestionCard>
 							);
 						})}

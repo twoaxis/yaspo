@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Domain.Enums;
 
 namespace Domain.Entities;
 
@@ -17,6 +18,7 @@ public class Quiz
 	public DateTime StartsAt { get; set; } 
 	public DateTime EndsAt { get; set; } 
     public int TimeLimitInMinutes { get; set; } = 0;
+    public AiGradingMode AiGradingMode { get; set; } = AiGradingMode.None;
     public string ClassId { get; set; } = null!;
     public Class Class { get; set; } = null!;
     public ICollection<Question> Questions { get; set; } = [];
@@ -24,7 +26,7 @@ public class Quiz
 	public int TotalPoints => Questions.Sum(q => q.Points);
 	public Quiz() { }
 
-    public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, DateTime startsAt, DateTime endsAt, int timeLimitInMinutes, string classId,ICollection<Question> questions)
+    public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, DateTime startsAt, DateTime endsAt, int timeLimitInMinutes, AiGradingMode aiGradingMode, string classId,ICollection<Question> questions)
     {
         Id = id;
         Title = title;
@@ -34,6 +36,7 @@ public class Quiz
 		StartsAt = startsAt;
 		EndsAt = endsAt;
 		TimeLimitInMinutes = timeLimitInMinutes;
+        AiGradingMode = aiGradingMode;
         ClassId = classId;
         Questions = questions;
     }

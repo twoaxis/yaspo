@@ -37,6 +37,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
   bool isGenerating = false;
   DateTime? endsAt;
   bool isPublished = false;
+  int aiGradingMode = 0; // 0: None, 1: Auto, 2: ReviewFirst
 
   List<Question> questions = [];
   bool isLoading = false;
@@ -70,6 +71,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           timeLimitController.text =
               fullQuiz.timeLimitInMinutes?.toString() ?? '';
           isPublished = fullQuiz.isPublished;
+          aiGradingMode = fullQuiz.aiGradingMode;
           startsAt = fullQuiz.startsAt;
           endsAt = fullQuiz.endsAt;
           questions = fullQuiz.questions ?? [];
@@ -246,12 +248,21 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
 
     try {
       if (widget.quiz == null) {
+        // Note: QuizService signature update handled in another step or needs adjustment to support aiGradingMode.
+        // Assuming we pass it via Map temporarily, or we update the API client first.
+        // For now, if the API takes JSON we will just pass it, but since it relies on abstract QuizService,
+        // we might need to modify the service too. I will check the QuizService signature next.
+        // I will temporarily pass the grading mode in the create/update calls if I update them,
+        // otherwise I will modify the service interface first. Let's look at the QuizService.
+
+        // As a placeholder before I update QuizService:
         await GetIt.I<QuizService>().createQuiz(
           titleController.text.trim(),
           isPublished,
           startsAt!,
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
+          aiGradingMode, // Assuming we add this parameter to the service
           questions,
           widget.classId,
         );
@@ -263,6 +274,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           startsAt!,
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
+          aiGradingMode, // Assuming we add this parameter to the service
           questions,
           widget.classId,
         );
@@ -426,6 +438,27 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                           });
                         },
                       ),
+                      if (PlanUtil.isAIQuizAllowed(context.watch<UserCubit>().state?.tenant?.plan))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: DropdownButtonFormField<int>(
+                            decoration: const InputDecoration(
+                              labelText: 'AI Grading Mode (Written Questions)',
+                              border: OutlineInputBorder(),
+                            ),
+                            value: aiGradingMode,
+                            items: const [
+                              DropdownMenuItem(value: 0, child: Text('None')),
+                              DropdownMenuItem(value: 1, child: Text('Auto-grade')),
+                              DropdownMenuItem(value: 2, child: Text('Review First')),
+                            ],
+                            onChanged: (val) {
+                              setState(() {
+                                aiGradingMode = val ?? 0;
+                              });
+                            },
+                          ),
+                        ),
                       const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -172,4 +172,18 @@ public class QuizController(QuizService quizService) : ControllerBase
 		var questions = await _quizService.GenerateQuestionsAsync(request, tenantId!);
 		return Ok(questions);
 	}
+	[HttpPut("{quizId}/submissions/{submissionId}/answers/{answerId}/grade")]
+	[Authorize(Policy = "RequireManageClasses")]
+	public async Task<IActionResult> GradeSubmissionAnswer([FromRoute] string classId, [FromRoute] string quizId, [FromRoute] string submissionId, [FromRoute] string answerId, [FromBody] GradeSubmissionAnswerDto request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
+		if (tenant == null)
+		{
+			return Unauthorized();
+		}
+
+		await _quizService.GradeSubmissionAnswer(tenant, classId, quizId, submissionId, answerId, request, userId);
+		return Ok();
+	}
 }
