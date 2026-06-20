@@ -51,13 +51,6 @@ class ProfileSkeleton extends StatelessWidget {
             Bone(height: 16, width: 220, horizontalMargin: fullscreenSpacing),
             const SizedBox(height: 8),
             Bone(height: 16, width:180 , horizontalMargin: fullscreenSpacing),
-            // const SizedBox(height: 10),
-            // Bone(
-            //   height: 30,
-            //   width: 80,
-            //   borderRadius: 20,
-            //   horizontalMargin: fullscreenSpacing,
-            // ),
           ],
         ),
       ),
