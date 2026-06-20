@@ -129,15 +129,6 @@ public class TenantService(ITenantRepository tenantRepository, IUserRepository u
 		if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
 			throw new InvalidCredentialsException();
 
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		if (tenant.Type == TenantType.ORGANIZATION)
-		{
-			foreach (var c in classes)
-			{
-				await _userRepository.RemoveUserFromClass(userId, c.Id);
-			}
-		}
-
 		await _classRepository.DeleteClassesByTenantId(tenantId);
 		await _userRepository.DeleteUsersByTenantId(tenantId);
 		await _tenantRepository.DeleteTenant(tenant.Id);

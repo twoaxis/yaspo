@@ -183,9 +183,6 @@ public class TenantServiceTests
 
 		await _tenantService.DeleteTenant(testUuid, testTenantId, "test_password");
 
-		_mockUserRepository.Verify(r => r.RemoveUserFromClass(testUuid, "class_id_1"), Times.Once);
-		_mockUserRepository.Verify(r => r.RemoveUserFromClass(testUuid, "class_id_2"), Times.Once);
-
 		_mockClassRepository.Verify(r => r.DeleteClassesByTenantId(testTenantId), Times.Once);
 		_mockUserRepository.Verify(r => r.DeleteUsersByTenantId(testTenantId), Times.Once);
 		_mockTenantRepository.Verify(r => r.DeleteTenant(testTenantId), Times.Once);
