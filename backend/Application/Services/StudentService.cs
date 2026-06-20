@@ -103,14 +103,16 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 		await _planEnforcementService.CheckStudentLimitAsync(tenantId, students.Count);
 
+		var studentEmails = students.Select(s => s.Email).ToList();
+		var existingStudents = await _userRepository.GetUsersByEmails(studentEmails);
+
+		if (existingStudents.Count > 0)
+		{
+			throw new UserExistsException();
+		}
+
 		foreach (var student in students)
 		{
-			var existingStudent = await _userRepository.GetUserByEmail(student.Email);
-			if (existingStudent != null)
-			{
-				throw new UserExistsException();
-			}
-
 			if (!student.AutogeneratePassword && string.IsNullOrEmpty(student.Password))
 			{
 				throw new InvalidCredentialsException();
