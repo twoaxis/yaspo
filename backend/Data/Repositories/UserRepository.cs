@@ -63,6 +63,13 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 					.Include(u => u.Tenant)
 					.Where(u => ids.Contains(u.Id)).ToListAsync();
 	}
+	public async Task<List<User>> GetUsersByEmails(IEnumerable<string> emails)
+	{
+		return await _context.Users
+					.Include(u => u.Permissions)
+					.Include(u => u.Tenant)
+					.Where(u => emails.Contains(u.Email)).ToListAsync();
+	}
 	public async Task SetUserTenant(string userId, string? tenantId)
 	{
 		await _context.Users
