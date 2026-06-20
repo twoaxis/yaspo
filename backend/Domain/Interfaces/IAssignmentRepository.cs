@@ -14,6 +14,7 @@ namespace Domain.Interfaces
 		Task CreateSubmission(string submissionId, string assignmentId, string studentId, string fileHash, DateTime submittedAt, AssignmentSubmissionFileStatus fileStatus, int? grade);
 
 		Task<AssignmentSubmission?> GetSubmissionByUserId(string assignmentId, string userId);
+		Task<List<AssignmentSubmission>> GetSubmissionsForAssignmentsByUser(List<string> assignmentIds, string userId);
 		Task<AssignmentSubmission?> GetSubmissionById(string assignmentId, string submissionId);
         Task<List<AssignmentSubmission>> GetSubmissionsByAssignmentId(string assignmentId);
 		Task UpdateSubmissionFileStatus(string submissionId, AssignmentSubmissionFileStatus fileStatus);

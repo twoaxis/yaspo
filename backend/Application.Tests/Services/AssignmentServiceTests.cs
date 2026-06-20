@@ -77,6 +77,7 @@ public class AssignmentServiceTests
         _mockClassRepository.Setup(r => r.GetAllClassesByTenantId(tenantId)).ReturnsAsync([new Class(classId, "Class Name", tenantId)]);
         _mockClassRepository.Setup(r => r.GetClassById(classId, tenantId)).ReturnsAsync(new Class(classId, "Class Name", tenantId));
         _mockAssignmentRepository.Setup(r => r.GetAssignmentsByClassId(classId)).ReturnsAsync(assignments);
+        _mockAssignmentRepository.Setup(r => r.GetSubmissionsForAssignmentsByUser(It.IsAny<List<string>>(), userId)).ReturnsAsync(new List<AssignmentSubmission>());
         _mockAssignmentRepository.Setup(r => r.GetSubmissionByUserId(It.IsAny<string>(), userId)).ReturnsAsync((AssignmentSubmission?)null);
 
         var result = await _assignmentService.GetAssignments(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", UserType.STUDENT, userId);

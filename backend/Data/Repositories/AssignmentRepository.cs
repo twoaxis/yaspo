@@ -57,6 +57,13 @@ public class AssignmentRepository(AppDbContext context) : IAssignmentRepository
 			.FirstOrDefaultAsync();
 	}
 
+	public async Task<List<AssignmentSubmission>> GetSubmissionsForAssignmentsByUser(List<string> assignmentIds, string userId)
+	{
+		return await _context.AssignmentSubmissions
+			.Where(s => assignmentIds.Contains(s.AssignmentId) && s.UserId == userId)
+			.ToListAsync();
+	}
+
 	public async Task<AssignmentSubmission?> GetSubmissionById(string assignmentId, string submissionId)
 	{
 		return await _context.AssignmentSubmissions.Where(s => s.AssignmentId == assignmentId && s.Id == submissionId).FirstOrDefaultAsync();

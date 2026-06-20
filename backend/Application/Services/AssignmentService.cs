@@ -1,5 +1,6 @@
 using Application.DTOs.Announcements;
 using Application.DTOs.Assignment;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
@@ -26,11 +27,21 @@ public class AssignmentService(IAssignmentRepository assignmentRepository, IClas
 
 		List<AssignmentDTO> list = [];
 
+		Dictionary<string, AssignmentSubmission> submissionsDict = [];
+		if (type == UserType.STUDENT && assignments.Count > 0)
+		{
+			var assignmentIds = assignments.Select(a => a.Id).ToList();
+			var submissions = await _assignmentRepository.GetSubmissionsForAssignmentsByUser(assignmentIds, userId);
+			submissionsDict = submissions.ToDictionary(s => s.AssignmentId);
+		}
+
 		foreach (var assignment in assignments)
 		{
-			var submission = type == UserType.STUDENT
-				? await _assignmentRepository.GetSubmissionByUserId(assignment.Id, userId)
-				: null;
+			AssignmentSubmission? submission = null;
+			if (type == UserType.STUDENT)
+			{
+				submissionsDict.TryGetValue(assignment.Id, out submission);
+			}
 
 			list.Add(new AssignmentDTO()
 			{
