@@ -1,0 +1,27 @@
+.layout {
+	display: flex;
+	gap: 32px;
+	padding: 0 0 80px;
+	align-items: flex-start;
+}
+
+.mainContent {
+	flex: 1;
+	min-width: 0;
+}
+
+.sidebar {
+	width: 280px;
+	flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+	.layout {
+		flex-direction: column;
+	}
+
+	.sidebar {
+		width: 100%;
+		order: -1;
+	}
+}

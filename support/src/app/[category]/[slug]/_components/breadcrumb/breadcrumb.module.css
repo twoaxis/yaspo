@@ -1,0 +1,35 @@
+.breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 20px 0;
+	flex-wrap: wrap;
+}
+
+.link {
+	color: var(--color-text-muted);
+	font-size: 0.88rem;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	transition: color var(--transition-fast);
+}
+
+.link:hover {
+	color: var(--color-primary);
+}
+
+.homeIcon {
+	font-size: 0.8rem;
+}
+
+.separator {
+	font-size: 0.55rem;
+	color: var(--color-border);
+}
+
+.current {
+	color: var(--color-text-primary);
+	font-size: 0.88rem;
+	font-weight: 600;
+}

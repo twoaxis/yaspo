@@ -1,0 +1,87 @@
+.header {
+	background: #ffffff;
+	border-bottom: 1px solid var(--color-border-light);
+	height: 100px;
+	display: flex;
+	align-items: center;
+	position: sticky;
+	top: 0;
+	z-index: 100;
+}
+
+.headerContainer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+}
+
+.logoLink {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	text-decoration: none;
+}
+
+.title {
+	font-size: 36px;
+	font-style: italic;
+	font-family: 'Knewave', cursive;
+	color: var(--color-primary);
+	letter-spacing: 1px;
+}
+
+.badge {
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--color-primary);
+	background: rgba(167, 34, 34, 0.08);
+	padding: 4px 10px;
+	border-radius: 20px;
+	margin-top: 10px;
+}
+
+.nav {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.navLink {
+	color: var(--color-text-secondary);
+	font-weight: 500;
+	font-size: 0.95rem;
+	padding: 8px 16px;
+	border-radius: var(--radius-sm);
+	transition: all var(--transition-fast);
+}
+
+.navLink:hover {
+	color: var(--color-primary);
+	background: rgba(167, 34, 34, 0.05);
+}
+
+@media (max-width: 600px) {
+	.badge {
+		display: none;
+	}
+
+	.divider {
+		display: none;
+	}
+
+	.nav {
+		gap: 4px;
+	}
+
+	.navLink {
+		font-size: 0.85rem;
+		padding: 6px 10px;
+	}
+
+	.title {
+		font-size: 1rem;
+	}
+}
