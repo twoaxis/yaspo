@@ -1,0 +1,116 @@
+@import url(master.css);
+#contact{
+    text-align: center;
+    margin-top: 50px;
+}
+#name{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 50px;
+    gap: 20px;
+}
+#name input{
+    border: 2px solid #838383;
+    width: 230px;
+    height: 42px;
+    border-radius: 10px;
+    padding: 10px;
+    color: #000;
+    outline: none;
+    box-sizing: border-box;
+}
+#name input::placeholder{
+    color: #838383;
+}
+#mail{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    gap: 20px;
+}
+#mail input{
+    border: 2px solid #838383;
+    width: 480px;
+    height: 42px;
+    border-radius: 10px;
+    padding: 10px;
+    color: #000;
+    outline: none;
+    box-sizing: border-box;
+}
+#mail input::placeholder{
+    color: #838383;
+}
+#mail textarea{
+    border: 2px solid #838383;
+    width: 480px;
+    height: 260px;
+    border-radius: 10px;
+    padding: 10px;
+    color: #000;
+    outline: none;
+    resize: none;
+    box-sizing: border-box;
+}
+#mail textarea::placeholder{
+    color: #838383;
+}
+#mail .styled-button{
+    margin-top: 30px;
+}
+@media (max-width:768px){
+
+    #name{
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    #name input,
+    #mail input,
+    #mail textarea{
+        width: 90%;
+        max-width: 480px;
+    }
+
+    #mail .styled-button{
+        width: 90%;
+        max-width: 480px;
+    }
+}
+@media (max-width:480px){
+
+    #contact{
+        padding: 0 15px;
+    }
+
+    #contact h1{
+        font-size: 32px;
+    }
+
+    #contact p{
+        font-size: 15px;
+    }
+
+    #name{
+        margin-top: 35px;
+        gap: 15px;
+    }
+
+    #name input,
+    #mail input,
+    #mail textarea,
+    #mail .styled-button{
+        width: 300px;
+    } 
+
+    #mail{
+        padding: 0 15px;
+    }
+
+    #mail textarea{
+        height: 180px;
+    }
+}

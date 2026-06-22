@@ -4,97 +4,102 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>For small-class</title>
-    <link rel="stylesheet" href="../static/css/For small-class.css">
+    <link rel="stylesheet" href="static/css/for-small-class.css">
 	<link href="https://fonts.googleapis.com/css2?family=Knewave&family=Sen:wght@400..800&display=swap" rel="stylesheet">
 </head>
 <body>
     <header>
     <nav>
-			<div class="list">
-				 <div  class="header">
-					<a href="/">YASPO</a>
-				</div>
-				<div id="links">
-					<a href="./for-small-class.html">For Small-classes</a>
-					<a href="./for-organization.html">For Organizations</a>
-					<a href="./blog.html">Blog</a>
-					<a href="./pricing/single-class.html">Pricing</a>
+			<section class="list">
+				 <section  class="header">
+					<a href="index.html">YASPO</a>
+				</section>
+				<section id="links">
+					<a href="for-small-class.html">For Small-classes</a>
+					<a href="for-organization.html">For Organizations</a>
+					<a href="blog.html">Blog</a>
+					<a href="pricing/single-class.html">Pricing</a>
 					<a href="#">Support</a>
 					<a href="#">Contact Us</a>
-				</div>
-			</div>
-			<div class="nav-button">
+				</section>
+			</section>
+			<section class="nav-button">
+				<section class="menu-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</section>
 				<button class="styled-button">Get Started</button>
 				<a href="">Login</a>
-			</div>
+			</section>
 	</nav>
-    <div id="start">
-        <div id="text">
+    <section id="start">
+        <section id="text">
             <h1>The best education tool for small classes.</h1>
             <p>Reach your students with ease with YASPO Single Classes. Starting $9.99/month.</p>
-            <div class="nav-button">
+            <section class="nav-button">
 				<button class="styled-button">Get Started</button>
-		    </div>
-        </div>
-        <div id="screenshot">
+		    </section>
+        </section>
+        <section id="screenshot">
 			<img src="static/img/screenshot.png" alt="YASPO Screen">
-	    </div>
-    </div>
+	    </section>
+    </section>
     </header>
-    <div id="small-tool">
+    <section id="small-tool">
         <img src="static/img/in-transition.png" alt="Transition Image" class="in-transition">
-        <div>
+        <section>
 			<h1>A small tool for your smaller work.</h1>
 			<p>Don’t pay per student. YASPO Single Classes helps you do your private tutoring with ease. Starting only $9.99/month.</p>
-	    </div>
+	    </section>
     <img src="static/img/out-transition.png" alt="Transition Image" class="out-transition">
-    </div>
-    <div id="class">
-        <div>
+    </section>
+    <section id="class">
+        <section>
             <h1>If you’re an private tutor.</h1>
             <p>Running a small, independent class is easy with YASPO Single Classes. Get all the benefits of an education platform, for a small scale.</p>
-        </div>
-        <div>
+        </section>
+        <section>
             <img src="static/img/class.png" alt="class image">
-        </div>
-    </div>
-    <div id="organization">
-        <div>
+        </section>
+    </section>
+    <section id="organization">
+        <section>
             <h1>If you’re an online teacher.</h1>
             <p>Gather all your students in one place. Give assignments, quizzes, and grades with ease. </p>
-        </div>
-        <div>
+        </section>
+        <section>
             <img src="static/img/organization.png" alt="organization image">
-        </div>
-    </div>
-    <div id="latest-news">
+        </section>
+    </section>
+    <section id="latest-news">
 		<h1>Latest News</h1>
-		<div id="news">
-			<div>
+		<section id="news">
+			<section>
 				<img src="static/img/student1.png" alt="helps kids">
 				<h1>How YASPO helps kids learn.</h1>
 				<a href="#">Learn more
 					<span>→</span>
 				</a>
-			</div>
-			<div>
+			</section>
+			<section>
 				<img src="static/img/teacher.png" alt="mental health">
 				<h1>Managing your mental health.</h1>
 				<a href="#">Learn more
 					<span>→</span>
 				</a>
-			</div>
-			<div class="student2">
+			</section>
+			<section class="student2">
 				<img src="static/img/student2.png" alt="helps kids">
 				<h1>How YASPO helps kids learn.</h1>
 				<a href="#">Learn more
 					<span>→</span>
 				</a>
-			</div>
+			</section>
 			
-		</div>
-	</div>
-	<div id="table">
+		</section>
+	</section>
+	<section id="table">
 		<h1>We’re different, see how.</h1>
 		<table>
 			<tr>
@@ -135,23 +140,27 @@
 			</tr>
 
 		</table>
-	</div>
+	</section>
 	<img src="static/img/in-transition.png" alt="Transition Image" class="in-transition">
-	<div id="teach">
+	<section id="teach">
 		<h1>Ready to elevate your teaching experience?</h1>
 		<button>Get started</button>
-	</div>
+	</section>
 	<img src="static/img/out-transition.png" alt="Transition Image" class="out-transition">
-	<div id="footer">
+	<section id="footer">
 		<h1>YASPO</h1>
-		<div>
+		<section>
 			<p>A</p>
 			<img src="static/img/twoaxis.png" alt="twoaxis">
 			<p>Project</p>
-		</div>
+		</section>
 		<p>(c) TwoAxis 2025. All Rights Reserved.</p>
-	</div>	
+	</section>	
 	
-    
+	<script>
+		document.querySelector('.menu-icon').addEventListener('click', function() {
+			document.querySelector('header nav').classList.toggle('active');
+		});
+	</script>
 </body>
 </html>

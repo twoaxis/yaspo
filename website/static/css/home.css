@@ -1,101 +1,157 @@
 @import url("master.css");
 
-header div#intro {
+header section#intro {
 	text-align: center;
-	margin-top: 120px;
+	margin-top: 80px;
+    padding: 0 20px;
 }
 
-header div#intro h1 {
-	font-size: 40px;
-	width: 400px;
+header section#intro h1 {
+	font-size: clamp(32px, 8vw, 40px);
+	width: 100%;
+    max-width: 600px;
 	margin: 0 auto;
 }
 
-header div#intro p {
-	font-size: 22px;
-	width: 500px;
-	margin: 0 auto;
+header section#intro p {
+	font-size: clamp(18px, 4vw, 22px);
+	width: 100%;
+    max-width: 600px;
+	margin: 20px auto;
 }
-header div#screenshot {
+header section#screenshot {
 	text-align: center;
+    padding: 0 20px;
 }
-header div#screenshot img {
-	width: 900px;
+header section#screenshot img {
+	width: 100%;
+    max-width: 900px;
+    height: auto;
 }
-div#connect {
+section#connect {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	background: linear-gradient(to bottom, #a72222, rgb(94, 25, 25));
 	color: white;
-
+    padding: 100px 20px;
+    flex-wrap: wrap;
+    gap: 40px;
 }
 
-div#connect div:nth-of-type(1) {
-	width: 600px;
+section#connect section:nth-of-type(1) {
+	width: 100%;
+    max-width: 600px;
 }
-div#connect div:nth-of-type(1) h1{
-	font-size: 64px;
+section#connect section:nth-of-type(1) h1{
+	font-size: clamp(40px, 8vw, 64px);
 }
-div#connect div:nth-of-type(1) p{
-	font-size: 24px;
+section#connect section:nth-of-type(1) p{
+	font-size: clamp(18px, 4vw, 24px);
+    margin-top: 20px;
 }
-div#connect div:nth-of-type(2) {
-	width: 800px;
+section#connect section:nth-of-type(2) {
+	width: 100%;
+    max-width: 600px;
 	display: flex;
-	justify-content: flex-end;
+	justify-content: center;
 }
-div#connect div:nth-of-type(2) img {
-	width: 600px;
+section#connect section:nth-of-type(2) img {
+	width: 100%;
+    max-width: 600px;
+    height: auto;
 }
-div#school{
+section#school{
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	width: 1200px;
+	justify-content: center;
+	width: 100%;
+    max-width: 1200px;
 	margin: 100px auto;
+    padding: 0 20px;
+    flex-wrap: wrap;
+    gap: 50px;
 }
-div#school div:nth-of-type(1) h1 {
-	width: 600px;
-	font-size: 35px;
+section#school section:nth-of-type(1) {
+    width: 100%;
+    max-width: 600px;
 }
-div#school div:nth-of-type(1) p{
-	width: 500px;
+section#school section:nth-of-type(1) h1 {
+	width: 100%;
+	font-size: clamp(28px, 5vw, 35px);
+}
+section#school section:nth-of-type(1) p{
+	width: 100%;
 	font-size: 16px;
 	margin-top: 30px;
 }
-div#school div:nth-of-type(1) button{
+section#school section:nth-of-type(1) button{
 	margin-top: 40px;
 }
-div#school div:nth-of-type(2) {
-	width: 500px;
-}
-div#school div:nth-of-type(2) img{
+section#school section:nth-of-type(2) {
 	width: 100%;
+    max-width: 500px;
+}
+section#school section:nth-of-type(2) img{
+	width: 100%;
+    height: auto;
 } 
-div#home{
+section#home{
 	display: flex;
 	flex-direction: row-reverse;
-	justify-content: space-between;
-	width: 1200px;
+	justify-content: center;
+    align-items: center;
+	width: 100%;
+    max-width: 1200px;
 	margin: 100px auto;
+    padding: 0 20px;
+    flex-wrap: wrap;
+    gap: 50px;
 }
-div#home div:nth-of-type(1) h1 {
-	width: 600px;
-	font-size: 35px;
-	margin-top: 50px;
+section#home section:nth-of-type(1) {
+    width: 100%;
+    max-width: 600px;
 }
-div#home div:nth-of-type(1) p{
-	width: 500px;
+section#home section:nth-of-type(1) h1 {
+	width: 100%;
+	font-size: clamp(28px, 5vw, 35px);
+}
+section#home section:nth-of-type(1) p{
+	width: 100%;
 	font-size: 16px;
 	margin-top: 20px;
 }
-div#home div:nth-of-type(2) {
-	width: 500px;
-}
-div#home div:nth-of-type(2) img {
+section#home section:nth-of-type(2) {
 	width: 100%;
+    max-width: 500px;
+}
+section#home section:nth-of-type(2) img {
+	width: 100%;
+    height: auto;
 } 
-div#home div:nth-of-type(1) button{
+section#home section:nth-of-type(1) button{
 	margin-top: 40px;
+}
+
+@media (max-width: 1100px) {
+    header section#screenshot {
+        margin-bottom: 40px;
+    }
+
+    section#connect {
+        text-align: center;
+        margin: 0 auto;
+        padding: 80px 20px;
+    }
+
+    section#school, section#home {
+        text-align: center;
+        margin: 80px auto;
+    }
+
+    section#connect section:nth-of-type(1), 
+    section#school section:nth-of-type(1), 
+    section#home section:nth-of-type(1) {
+        text-align: center;
+    }
 }
