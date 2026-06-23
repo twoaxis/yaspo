@@ -93,12 +93,18 @@ builder.Services.AddScoped<INotificationProvider, NotificationProvider>(sp =>
 	return new NotificationProvider(secret!);
 });
 
-// TODO: Update in production to E-mail
-builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
+builder.Services.AddScoped<IEmailProvider, CompositeEmailProvider>(sp =>
 {
 	var config = sp.GetRequiredService<IConfiguration>();
-	var url = config["DiscordWebhook"];
-	return new DiscordWebhookProvider(url!);
+	var discordUrl = config["DiscordWebhook"];
+	var discordProvider = new DiscordWebhookProvider(discordUrl!);
+
+	var gmailFrom = config["GmailSmtp:FromAddress"] ?? "";
+	var gmailUsername = config["GmailSmtp:Username"] ?? "";
+	var gmailPassword = config["GmailSmtp:Password"] ?? "";
+	var gmailProvider = new GmailSmtpProvider(gmailFrom, gmailUsername, gmailPassword);
+
+	return new CompositeEmailProvider([discordProvider, gmailProvider]);
 });
 
 builder.Services.AddScoped<IAIProvider, OllamaProvider>(sp =>
