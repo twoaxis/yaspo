@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
@@ -284,6 +285,17 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
                   child: TextFormField(
                     initialValue: (answer.pointsAwarded ?? 0).toString(),
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      TextInputFormatter.withFunction((oldValue, newValue) {
+                        if (newValue.text.isEmpty) return newValue;
+                        final pts = int.tryParse(newValue.text);
+                        if (pts == null || pts < 0 || pts > question.points) {
+                          return oldValue;
+                        }
+                        return newValue;
+                      }),
+                    ],
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),

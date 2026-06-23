@@ -328,8 +328,19 @@ export default function QuizSubmissionsPage() {
 													type="number" 
 													value={manualGrades[q.id] ?? studentAnswer?.pointsAwarded ?? 0}
 													onChange={(e) => {
-														const val = parseInt(e.target.value, 10);
+														const valStr = e.target.value;
+														if (valStr === "") {
+															setManualGrades(prev => {
+																const newGrades = {...prev};
+																delete newGrades[q.id];
+																return newGrades;
+															});
+															return;
+														}
+														let val = parseInt(valStr, 10);
 														if (!isNaN(val)) {
+															if (val > q.points) val = q.points;
+															if (val < 0) val = 0;
 															setManualGrades(prev => ({...prev, [q.id]: val}));
 														}
 													}}

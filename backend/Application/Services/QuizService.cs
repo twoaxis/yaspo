@@ -530,6 +530,11 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 		{
 			if (request.Grades.TryGetValue(answer.QuestionId, out var newPoints))
 			{
+				var question = quiz.Questions.FirstOrDefault(q => q.Id == answer.QuestionId);
+				if (question != null && (newPoints < 0 || newPoints > question.Points))
+				{
+					throw new OutOfRangeException();
+				}
 				answer.PointsAwarded = newPoints;
 			}
 		}
