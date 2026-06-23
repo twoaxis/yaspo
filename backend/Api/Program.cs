@@ -101,11 +101,13 @@ builder.Services.AddScoped<IEmailProvider, DiscordWebhookProvider>(sp =>
 	return new DiscordWebhookProvider(url!);
 });
 
-builder.Services.AddScoped<IAIProvider, GeminiProvider>(sp =>
+builder.Services.AddScoped<IAIProvider, OllamaProvider>(sp =>
 {
 	var config = sp.GetRequiredService<IConfiguration>();
-	var apiKey = config["Gemini:ApiKey"];
-	return new GeminiProvider(apiKey ?? "");
+	var apiUrl = config["Ollama:Url"] ?? throw new InvalidOperationException("Ollama:Url is not configured.");
+	var apiKey = config["Ollama:ApiKey"] ?? "";
+	var modelName = config["Ollama:Model"] ?? "gemma4";
+	return new OllamaProvider(apiUrl, apiKey, modelName);
 });
 
 builder.Services.AddScoped<TenantFilter>();
