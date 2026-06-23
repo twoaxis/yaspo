@@ -1,0 +1,133 @@
+.article {
+	background: white;
+	padding: 48px;
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--color-border-light);
+}
+
+.header {
+	margin-bottom: 36px;
+	padding-bottom: 24px;
+	border-bottom: 1px solid var(--color-border-light);
+}
+
+.title {
+	font-size: 2.2rem;
+	font-weight: 800;
+	color: var(--color-text-primary);
+	margin-bottom: 12px;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+}
+
+.description {
+	font-size: 1.1rem;
+	color: var(--color-text-muted);
+	line-height: 1.6;
+}
+
+.content {
+	font-size: 1.05rem;
+	line-height: 1.8;
+	color: var(--color-text-secondary);
+}
+
+.content h1 {
+	font-size: 1.8rem;
+	font-weight: 800;
+	color: var(--color-text-primary);
+	margin-top: 40px;
+	margin-bottom: 16px;
+	letter-spacing: -0.02em;
+}
+
+.content h2 {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: var(--color-text-primary);
+	margin-top: 36px;
+	margin-bottom: 14px;
+	letter-spacing: -0.01em;
+}
+
+.content h3 {
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: var(--color-text-primary);
+	margin-top: 28px;
+	margin-bottom: 12px;
+}
+
+.content p {
+	margin-bottom: 16px;
+}
+
+.content ul, .content ol {
+	margin-bottom: 16px;
+	padding-left: 24px;
+}
+
+.content li {
+	margin-bottom: 8px;
+}
+
+.content strong {
+	color: var(--color-text-primary);
+	font-weight: 700;
+}
+
+.content a {
+	color: var(--color-primary);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.content code {
+	background: var(--color-background-secondary);
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: 0.9em;
+	color: var(--color-primary);
+}
+
+.content img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+	margin: 24px 0;
+	border: 1px solid var(--color-border-light);
+	box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.content table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 20px 0;
+	font-size: 0.95rem;
+}
+
+.content th, .content td {
+	padding: 12px 16px;
+	text-align: left;
+	border-bottom: 1px solid var(--color-border-light);
+}
+
+.content th {
+	font-weight: 700;
+	color: var(--color-text-primary);
+	background: var(--color-background-secondary);
+}
+
+@media (max-width: 768px) {
+	.article {
+		padding: 28px 20px;
+	}
+
+	.title {
+		font-size: 1.7rem;
+	}
+
+	.content {
+		font-size: 1rem;
+	}
+}

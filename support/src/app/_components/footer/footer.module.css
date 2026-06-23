@@ -1,0 +1,33 @@
+.footer {
+	background: #ffffff;
+	color: #000000;
+	padding: 60px 0;
+	text-align: center;
+	border-top: 1px solid var(--color-border-light);
+}
+
+.title {
+	font-size: 36px;
+	font-style: italic;
+	font-family: 'Knewave', cursive;
+	color: var(--color-primary);
+	letter-spacing: 1px;
+	margin-bottom: 20px;
+}
+
+.byline {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 5px;
+	margin-bottom: 10px;
+}
+
+.byline p {
+	font-size: 16px;
+}
+
+.copyright {
+	font-size: 14px;
+	color: var(--color-text-secondary);
+}
