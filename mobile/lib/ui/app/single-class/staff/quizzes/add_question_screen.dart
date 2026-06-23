@@ -205,31 +205,26 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: RadioListTile<int>(
-                              title: const Text('Multiple Choice'),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: SegmentedButton<int>(
+                          segments: const [
+                            ButtonSegment<int>(
                               value: 0,
-                              groupValue: questionType,
-                              onChanged: (val) {
-                                setState(() => questionType = val!);
-                              },
-                              contentPadding: EdgeInsets.zero,
+                              label: Text('Multiple Choice'),
                             ),
-                          ),
-                          Expanded(
-                            child: RadioListTile<int>(
-                              title: const Text('Written'),
+                            ButtonSegment<int>(
                               value: 1,
-                              groupValue: questionType,
-                              onChanged: (val) {
-                                setState(() => questionType = val!);
-                              },
-                              contentPadding: EdgeInsets.zero,
+                              label: Text('Written'),
                             ),
-                          ),
-                        ],
+                          ],
+                          selected: {questionType},
+                          onSelectionChanged: (Set<int> newSelection) {
+                            setState(() {
+                              questionType = newSelection.first;
+                            });
+                          },
+                        ),
                       ),
                       const SizedBox(height: 24),
                       if (questionType == 0) ...[

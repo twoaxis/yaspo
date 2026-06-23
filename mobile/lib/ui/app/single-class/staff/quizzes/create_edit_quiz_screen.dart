@@ -265,7 +265,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
           questions,
-          (PlanUtil.isAIQuizAllowed(context.read<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1)) ? autoGrade : false,
+          (PlanUtil.isAIQuizAllowed(context.read<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1)) && autoGrade,
           showMarksAtEnd,
           widget.classId,
         );
@@ -278,7 +278,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
           questions,
-          (PlanUtil.isAIQuizAllowed(context.read<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1)) ? autoGrade : false,
+          (PlanUtil.isAIQuizAllowed(context.read<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1)) && autoGrade,
           showMarksAtEnd,
           widget.classId,
         );
@@ -329,7 +329,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final canAutoGrade = PlanUtil.isAIQuizAllowed(context.watch<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1);
+    var canAutoGrade = PlanUtil.isAIQuizAllowed(context.watch<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1);
 
     return Scaffold(
       body: SafeArea(
@@ -459,7 +459,7 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                             fontSize: 16,
                           ),
                         ),
-                        value: canAutoGrade ? autoGrade : false,
+                        value: canAutoGrade && autoGrade,
                         onChanged: canAutoGrade ? (value) {
                           setState(() {
                             autoGrade = value!;
