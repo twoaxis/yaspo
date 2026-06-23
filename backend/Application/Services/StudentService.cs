@@ -84,6 +84,7 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
 		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
+		await _userRepository.SetEmailVerified(uuid, true);
 
 		if(tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
 		{
@@ -138,6 +139,7 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 			var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
 			await _userRepository.CreateUser(uuid, student.Name, student.Email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
+			await _userRepository.SetEmailVerified(uuid, true);
 
 			if(tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
 			{

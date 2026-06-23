@@ -77,6 +77,10 @@ public class AuthController(AuthService authService) : ControllerBase
 		{
 			return Unauthorized();
 		}
+		catch (EmailNotVerifiedException)
+		{
+			return Unauthorized();
+		}
 
 	}
 	[HttpPost("refresh")]

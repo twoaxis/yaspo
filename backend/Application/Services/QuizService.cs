@@ -133,13 +133,19 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 		var title = request.Title;
 		var isPublished = request.IsPublished;
 		var TimeLimitInMinutes = request.TimeLimitInMinutes;
-		var startsAt = request.StartsAt ?? DateTime.UtcNow;
-		var endsAt = request.EndsAt ?? startsAt.AddMinutes(TimeLimitInMinutes);
+
+		if (request.StartsAt.HasValue && request.StartsAt.Value < DateTime.UtcNow.AddMinutes(-5))
+		{
+			throw new InvalidOperationException("Quiz start time cannot be in the past.");
+		}
 
 		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.EndsAt <= request.StartsAt)
 		{
-			throw new InvalidOperationException();
+			throw new InvalidOperationException("Quiz end time must be after start time.");
 		}
+
+		var startsAt = request.StartsAt ?? DateTime.UtcNow;
+		var endsAt = request.EndsAt ?? startsAt.AddMinutes(TimeLimitInMinutes);
 
 		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, resolvedClassId, questions, request.AutoGrade, request.ShowMarksAtEnd);
 
@@ -170,6 +176,11 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
         var newTimeLimit = request.TimeLimitInMinutes;
 		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt;
 		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt;
+
+        if (newEndsAt <= newStartsAt)
+        {
+            throw new InvalidOperationException("Quiz end time must be after start time.");
+        }
 
 
 		var newQuestions = new List<Question>();

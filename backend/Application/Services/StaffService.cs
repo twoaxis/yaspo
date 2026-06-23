@@ -109,6 +109,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		}
 		
         await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow,Permissions);
+		await _userRepository.SetEmailVerified(uuid, true);
 
 		if (tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
 		{
