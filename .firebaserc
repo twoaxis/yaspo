@@ -1,5 +1,21 @@
 {
   "projects": {
     "default": "twoaxis-yaspo"
-  }
+  },
+  "targets": {
+    "twoaxis-yaspo": {
+      "hosting": {
+        "main-site": [
+         	"yaspo-website-1351"
+        ],
+        "app": [
+          	"twoaxis-yaspo"
+        ],
+		"support": [
+			"yaspo-support-13513"
+		]
+      }
+    }
+  },
+  "etags": {}
 }

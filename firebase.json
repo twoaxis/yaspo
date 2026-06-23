@@ -1,16 +1,29 @@
 {
-  "hosting": {
-    "public": "web/dist",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
-    ]
-  }
+	"hosting": [
+		{
+			"public": "web/dist",
+			"target": "app",
+			"ignore": [
+				"firebase.json",
+				"**/.*",
+				"**/node_modules/**"
+			],
+			"rewrites": [
+				{
+					"source": "**",
+					"destination": "/index.html"
+				}
+			]
+		},
+		{
+			"public": "website/",
+			"target": "main-site",
+			"cleanUrls": true
+		},
+		{
+			"public": "support/out",
+			"target": "support",
+			"cleanUrls": true
+		}
+	]
 }
