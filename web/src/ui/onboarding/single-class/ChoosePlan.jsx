@@ -36,21 +36,19 @@ const CardContainer = styled.div`
 	display: flex;
 	gap: 49px;
 	justify-content: center;
+	align-items: stretch;
 	flex-wrap: wrap;
 	margin-top: 10px;
 `;
 
 const Card = styled.div`
 	width: 400px;
-	height: 360px;
 	border: 1px solid rgba(196, 196, 196, 1);
 	border-radius: 10px;
 	box-shadow: 0px 0 15px rgba(0, 0, 0, 0.25);
-	padding: 24px;
-	display: flex;
+	padding: 30px;
 	display: flex;
 	flex-direction: column;
-	justify-content: space-between;
 	background: #fff;
 
 	@media (max-width: 768px) {
@@ -99,8 +97,7 @@ const ChooseButton = styled(Button)`
 	height: 52px;
 	font-weight: 400;
 	cursor: pointer;
-	top: -8px;
-	position: relative;
+	margin-top: auto;
 	transition: 0.2s;
 	&:hover {
 		background-color: #8b1c1c;
@@ -123,7 +120,7 @@ export default function ChoosePlan({ type, setPlan, onBack }) {
 				{isOrg ? (
 					<>
 						<Card>
-							<div style={{ padding: "15px" }}>
+							<div style={{ display: "flex", flexDirection: "column", flex: 1, paddingBottom: "24px" }}>
 								<PlanName>Starter</PlanName>
 								<PriceWrapper>
 									<Price>$99.99</Price>
@@ -139,7 +136,7 @@ export default function ChoosePlan({ type, setPlan, onBack }) {
 						</Card>
 
 						<Card>
-							<div style={{ padding: "15px" }}>
+							<div style={{ display: "flex", flexDirection: "column", flex: 1, paddingBottom: "24px" }}>
 								<PlanName>Growth</PlanName>
 								<PriceWrapper>
 									<Price>$199.99</Price>
@@ -156,7 +153,7 @@ export default function ChoosePlan({ type, setPlan, onBack }) {
 						</Card>
 
 						<Card>
-							<div style={{ padding: "15px" }}>
+							<div style={{ display: "flex", flexDirection: "column", flex: 1, paddingBottom: "24px" }}>
 								<PlanName>Enterprise</PlanName>
 								<PriceWrapper>
 									<Price>$499.99</Price>
@@ -174,7 +171,7 @@ export default function ChoosePlan({ type, setPlan, onBack }) {
 				) : (
 					<>
 						<Card>
-							<div style={{ padding: "15px" }}>
+							<div style={{ display: "flex", flexDirection: "column", flex: 1, paddingBottom: "24px" }}>
 								<PlanName>Basic</PlanName>
 								<PriceWrapper>
 									<Price>$9.99</Price>
@@ -189,7 +186,7 @@ export default function ChoosePlan({ type, setPlan, onBack }) {
 						</Card>
 
 						<Card>
-							<div style={{ padding: "15px" }}>
+							<div style={{ display: "flex", flexDirection: "column", flex: 1, paddingBottom: "24px" }}>
 								<PlanName>Pro</PlanName>
 								<PriceWrapper>
 									<Price>$19.99</Price>
@@ -204,7 +201,7 @@ export default function ChoosePlan({ type, setPlan, onBack }) {
 						</Card>
 
 						<Card>
-							<div style={{ padding: "15px" }}>
+							<div style={{ display: "flex", flexDirection: "column", flex: 1, paddingBottom: "24px" }}>
 								<PlanName>Premium</PlanName>
 								<PriceWrapper>
 									<Price>$49.99</Price>
