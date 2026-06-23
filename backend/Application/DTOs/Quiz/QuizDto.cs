@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -33,6 +33,12 @@ public class QuizDto
 
 	[JsonPropertyName("time_limit_in_minutes")]
     public int TimeLimitInMinutes { get; set; } = 0;
+
+    [JsonPropertyName("auto_grade")]
+    public bool AutoGrade { get; set; }
+
+    [JsonPropertyName("show_marks_at_end")]
+    public bool ShowMarksAtEnd { get; set; }
 
     [Required]
     [MinLength(1)]

@@ -1,4 +1,4 @@
-﻿namespace Domain.Entities;
+namespace Domain.Entities;
 
 public class QuizSubmissionAnswer
 {
@@ -8,7 +8,9 @@ public class QuizSubmissionAnswer
 	public string QuestionId { get; set; } = string.Empty;
 	public Question Question { get; set; } = null!;
 	public int SelectedAnswerIndex { get; set; }
-	public bool IsCorrect => SelectedAnswerIndex == Question.CorrectAnswerIndex;
+	public string? WrittenAnswer { get; set; }
+	public int? PointsAwarded { get; set; }
+	public bool IsCorrect => PointsAwarded == Question?.Points || (PointsAwarded == null && SelectedAnswerIndex == Question?.CorrectAnswerIndex);
 	public QuizSubmissionAnswer() {}
 	public QuizSubmissionAnswer(string id, string quizSubmissionId, string questionId, int selectedAnswerIndex)
 	{

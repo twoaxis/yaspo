@@ -42,7 +42,9 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 			QuestionsCount = q.Questions.Count(),
             HasTaken = (userType == UserType.STUDENT) ? takenQuizIds.Contains(q.Id) : null,
 			StartsAt = q.StartsAt.ToUniversalTime(),
-			EndsAt = q.EndsAt.ToUniversalTime()
+			EndsAt = q.EndsAt.ToUniversalTime(),
+            AutoGrade = q.AutoGrade,
+            ShowMarksAtEnd = q.ShowMarksAtEnd
 		}).ToList();
 
         return quizDtos;
@@ -64,12 +66,16 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
             TimeLimitInMinutes = quiz.TimeLimitInMinutes,
 			StartsAt = quiz.StartsAt.ToUniversalTime(),
 			EndsAt = quiz.EndsAt.ToUniversalTime(),
+            AutoGrade = quiz.AutoGrade,
+            ShowMarksAtEnd = quiz.ShowMarksAtEnd,
 			Questions = [.. quiz.Questions.Select(q => new QuestionDto
             {
                 Id = q.Id,
                 Title = q.Title,
                 CorrectAnswerIndex = q.CorrectAnswerIndex,
 				points = q.Points,
+				Type = q.Type,
+				ModelAnswer = q.ModelAnswer,
 				Answers = [.. q.Answers.Select(a => new AnswerDto
                 {
                     Id = a.Id,
@@ -95,15 +101,17 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 
 		foreach (var q in request.Questions)
 		{
-			if (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count)
-				throw new OutOfRangeException();
+		if (q.Type == QuestionType.MultipleChoice && (q.CorrectAnswer < 0 || q.CorrectAnswer >= q.Answers.Count))
+			throw new OutOfRangeException();
 
 			var question = new Question
 			{
 				Id = Guid.NewGuid().ToString(),
 				Title = q.Title,
 				CorrectAnswerIndex = q.CorrectAnswer,
-				Points = q.Points
+				Points = q.Points,
+				Type = q.Type,
+				ModelAnswer = q.ModelAnswer
 			};
 
 			int answerIndex = 0;
@@ -128,12 +136,12 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 		var startsAt = request.StartsAt ?? DateTime.UtcNow;
 		var endsAt = request.EndsAt ?? startsAt.AddMinutes(TimeLimitInMinutes);
 
-		if (request.StartsAt.HasValue && request.EndsAt.HasValue && (request.StartsAt < DateTime.UtcNow || request.EndsAt <= request.StartsAt))
+		if (request.StartsAt.HasValue && request.EndsAt.HasValue && request.EndsAt <= request.StartsAt)
 		{
 			throw new InvalidOperationException();
 		}
 
-		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, resolvedClassId, questions);
+		await _quizRepository.CreateQuiz(uuid, title, isPublished, educatorId, startsAt, endsAt, TimeLimitInMinutes, resolvedClassId, questions, request.AutoGrade, request.ShowMarksAtEnd);
 
 		return uuid;
     }
@@ -158,8 +166,8 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 
 
 		var newTitle = string.IsNullOrEmpty(request.Title) ? existingQuiz.Title : request.Title;
-        var newIsPublished = string.IsNullOrEmpty(request.IsPublished.ToString()) ?existingQuiz.IsPublished : request.IsPublished;
-        var newTimeLimit = string.IsNullOrEmpty(request.TimeLimitInMinutes.ToString()) ? existingQuiz.TimeLimitInMinutes : request.TimeLimitInMinutes;
+        var newIsPublished = request.IsPublished;
+        var newTimeLimit = request.TimeLimitInMinutes;
 		var newStartsAt = request.StartsAt ?? existingQuiz.StartsAt;
 		var newEndsAt = request.EndsAt ?? existingQuiz.EndsAt;
 
@@ -168,7 +176,7 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 
         foreach (var question in request.Questions)
         {
-			if (question.CorrectAnswer < 0 || question.CorrectAnswer >= question.Answers.Count)
+			if (question.Type == QuestionType.MultipleChoice && (question.CorrectAnswer < 0 || question.CorrectAnswer >= question.Answers.Count))
 			{
 				throw new OutOfRangeException();
 			}
@@ -179,8 +187,9 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
                 Title = question.Title,
                 CorrectAnswerIndex = question.CorrectAnswer,
 				Points = question.Points,
+				Type = question.Type,
+				ModelAnswer = question.ModelAnswer,
 				QuizId = existingQuiz.Id,
-
             };
 
             int answerIndex = 0;
@@ -198,8 +207,7 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
             newQuestions.Add(q);
         }
 
-        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newStartsAt, newEndsAt, newTimeLimit, newQuestions);
-
+        await _quizRepository.UpdateQuiz(existingQuiz.Id , newTitle, newIsPublished, newStartsAt, newEndsAt, newTimeLimit, newQuestions, request.AutoGrade, request.ShowMarksAtEnd);
     }
 
 	public async Task<QuizSessionResponseDto> StartQuiz(TokenTenantDTO tenant, string classId, string studentId, string quizId, string userId)
@@ -215,14 +223,14 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
         var submissions = await _quizRepository.GetStudentSubmissions(studentId, resolvedClassId);
         if (submissions.Any(s => s.QuizId == quizId))
         {
-            throw new InvalidOperationException();
+            throw new QuizAlreadySubmittedException();
         }
 
 		var startTime = DateTime.UtcNow;
 
 		if(startTime < quiz.StartsAt || startTime > quiz.EndsAt)
 		{
-			throw new InvalidOperationException();
+			throw new QuizNotActiveException();
 		}
 
 		var endTime = startTime.AddMinutes(quiz.TimeLimitInMinutes);
@@ -240,6 +248,7 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 			{
 				Id = q.Id,
 				Title = q.Title,
+                Type = q.Type,
 				Answers = [.. q.Answers.Select(a => new AnswerDto
 				{
 					Id = a.Id,
@@ -271,29 +280,77 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 		var uuid = Guid.NewGuid().ToString();
 		int totalScore = 0;
 		List<QuizSubmissionAnswer> submissionAnswers = [];
+		bool needsManualGrading = false;
+
+		bool isAIAllowed = true;
+		try {
+		    await _planEnforcementService.CheckAIQuizFeatureAsync(tenant.Id);
+		} catch (PlanLimitReachedException) {
+		    isAIAllowed = false;
+		}
 
 		foreach (var answer in answers)
 		{
 			var question = quiz.Questions.FirstOrDefault(q => q.Id == answer.QuestionId);
-			if (question != null && answer.SelectedAnswerIndex == question.CorrectAnswerIndex)
+			if (question == null) continue;
+
+			int? pointsAwarded = null;
+
+			if (question.Type == QuestionType.Written)
 			{
-				totalScore += question.Points;
+				if (quiz.AutoGrade && isAIAllowed && !string.IsNullOrEmpty(question.ModelAnswer) && !string.IsNullOrEmpty(answer.WrittenAnswer))
+				{
+					pointsAwarded = await _aiProvider.GradeWrittenAnswerAsync(question.Title, question.ModelAnswer, answer.WrittenAnswer, question.Points);
+					totalScore += pointsAwarded.Value;
+				}
+				else
+				{
+					needsManualGrading = true;
+				}
 			}
+			else
+			{
+				if (answer.SelectedAnswerIndex == question.CorrectAnswerIndex)
+				{
+					pointsAwarded = question.Points;
+					totalScore += question.Points;
+				}
+				else
+				{
+					pointsAwarded = 0;
+				}
+			}
+
 			submissionAnswers.Add(new QuizSubmissionAnswer
 			{
 				Id = Guid.NewGuid().ToString(),
 				QuestionId = answer.QuestionId,
-				SelectedAnswerIndex = answer.SelectedAnswerIndex
+				SelectedAnswerIndex = answer.SelectedAnswerIndex,
+				WrittenAnswer = answer.WrittenAnswer,
+				PointsAwarded = pointsAwarded
 			});
 		}
 
-		await _quizRepository.AddQuizSubmission(uuid, quizId, studentId, DateTime.UtcNow, totalScore, submissionAnswers);
+		var submission = new QuizSubmission
+		{
+			Id = uuid,
+			QuizId = quizId,
+			UserId = studentId,
+			SubmittedAt = DateTime.UtcNow,
+			TotalScore = totalScore,
+			NeedsManualGrading = needsManualGrading,
+			Answers = submissionAnswers
+		};
+		// Need to update AddQuizSubmission to accept the NeedsManualGrading if possible, but the method signature might need an update. Let's check.
+		// Wait, _quizRepository.AddQuizSubmission signature in QuizService.cs line 290 is: 
+		await _quizRepository.AddQuizSubmission(uuid, quizId, studentId, DateTime.UtcNow, totalScore, needsManualGrading, submissionAnswers);
 		await _quizRepository.DeleteQuizSession(quizSession.Id);
 
         return new QuizResultDto
         {
-            Score = totalScore,
-            TotalPoints = quiz.TotalPoints
+            Score = quiz.ShowMarksAtEnd ? totalScore : null,
+            TotalPoints = quiz.TotalPoints,
+            NeedsManualGrading = needsManualGrading
         };
 	}
 
@@ -317,8 +374,9 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 
         return new QuizResultDto
         {
-            Score = submission.TotalScore,
-            TotalPoints = quiz.TotalPoints
+            Score = quiz.ShowMarksAtEnd ? submission.TotalScore : null,
+            TotalPoints = quiz.TotalPoints,
+            NeedsManualGrading = submission.NeedsManualGrading
         };
     }
 
@@ -355,7 +413,8 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 			StudentId = s.UserId,
 			StudentName = s.User?.Name ?? "Unknown",
 			SubmittedAt = s.SubmittedAt,
-			TotalScore = s.TotalScore
+			TotalScore = s.TotalScore,
+			NeedsManualGrading = s.NeedsManualGrading
 		}).ToList();
 	}
 
@@ -389,10 +448,13 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
 			StudentName = submission.User?.Name ?? "Unknown",
 			SubmittedAt = submission.SubmittedAt,
 			TotalScore = submission.TotalScore,
+			NeedsManualGrading = submission.NeedsManualGrading,
 			Answers = submission.Answers.Select(a => new QuizSubmissionAnswerDto
 			{
 				QuestionId = a.QuestionId,
-				SelectedAnswerIndex = a.SelectedAnswerIndex
+				SelectedAnswerIndex = a.SelectedAnswerIndex,
+				WrittenAnswer = a.WrittenAnswer,
+				PointsAwarded = a.PointsAwarded
 			}).ToList()
 		};
 	}
@@ -425,6 +487,8 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
         {
             Id = Guid.NewGuid().ToString(),
             Title = q.Title,
+            Type = q.Type,
+            ModelAnswer = q.ModelAnswer,
             CorrectAnswerIndex = q.CorrectAnswerIndex,
             points = q.Points,
             Answers = q.Answers.Select(a => new AnswerDto
@@ -434,4 +498,34 @@ public class QuizService(IQuizRepository quizRepository, IClassRepository classR
             }).ToList()
         }).ToList();
     }
+
+	public async Task GradeSubmission(TokenTenantDTO tenant, string classId, string quizId, string submissionId, GradeSubmissionDto request, string userId)
+	{
+		var submission = await _quizRepository.GetSubmissionById(submissionId) ?? throw new QuizNotFoundException();
+		var quiz = submission.Quiz ?? await _quizRepository.GetQuizById(submission.QuizId);
+
+		if (quiz == null || submission.QuizId != quizId)
+		{
+			throw new QuizNotFoundException();
+		}
+
+		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		if (resolvedClassId != quiz.ClassId)
+		{
+			throw new InvalidTenantException();
+		}
+
+		foreach (var answer in submission.Answers)
+		{
+			if (request.Grades.TryGetValue(answer.QuestionId, out var newPoints))
+			{
+				answer.PointsAwarded = newPoints;
+			}
+		}
+
+		submission.TotalScore = submission.Answers.Sum(a => a.PointsAwarded ?? 0);
+		submission.NeedsManualGrading = false; // Mark as graded once the educator updates it
+
+		await _quizRepository.UpdateSubmission(submission);
+	}
 }

@@ -168,8 +168,24 @@ public class QuizController(QuizService quizService) : ControllerBase
 			return BadRequest(ModelState);
 		}
 
-		var tenantId = User.FindFirstValue("tenant");
-		var questions = await _quizService.GenerateQuestionsAsync(request, tenantId!);
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var questions = await _quizService.GenerateQuestionsAsync(request, tenant!.Id);
 		return Ok(questions);
+	}
+
+	[HttpPost("{id}/submissions/{submissionId}/grade")]
+	[Authorize(Policy = "RequireEducator")]
+	public async Task<IActionResult> GradeSubmission([FromRoute] string classId, [FromRoute] string id, [FromRoute] string submissionId, [FromBody] GradeSubmissionDto request)
+	{
+		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
+		var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
+
+		if (!ModelState.IsValid)
+		{
+			return BadRequest(ModelState);
+		}
+
+		await _quizService.GradeSubmission(tenant!, classId, id, submissionId, request, userId);
+		return Ok();
 	}
 }

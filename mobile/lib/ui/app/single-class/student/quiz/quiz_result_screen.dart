@@ -57,7 +57,8 @@ ${snapshot.error}''',
           }
 
           var result = snapshot.data!;
-          var percentage = (result.score / result.totalPoints * 100).round();
+          var hasScore = result.score != null;
+          var percentage = hasScore ? ((result.score! / result.totalPoints) * 100).round() : 0;
 
           return Center(
             child: Padding(
@@ -74,43 +75,91 @@ ${snapshot.error}''',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 40),
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox(
-                        width: 200,
-                        height: 200,
-                        child: CircularProgressIndicator(
-                          value: result.score / result.totalPoints,
-                          strokeWidth: 12,
-                          color: _getScoreColor(percentage),
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.outline.withValues(alpha: 0.2),
+                  if (hasScore) ...[
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 200,
+                          height: 200,
+                          child: CircularProgressIndicator(
+                            value: result.totalPoints > 0 ? result.score! / result.totalPoints : 0,
+                            strokeWidth: 12,
+                            color: _getScoreColor(percentage),
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.outline.withValues(alpha: 0.2),
+                          ),
                         ),
+                        Column(
+                          children: [
+                            Text(
+                              '$percentage%',
+                              style: const TextStyle(
+                                fontSize: 48,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              'Score: ${result.score} / ${result.totalPoints}',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.6),
+                              ),
+                            ),
+                            if (result.needsManualGrading)
+                              const Padding(
+                                padding: EdgeInsets.only(top: 8.0),
+                                child: Text(
+                                  'Pending Manual Grading',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.orange,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ] else ...[
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      Column(
+                      child: Column(
                         children: [
+                          Icon(
+                            Icons.visibility_off,
+                            size: 64,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(height: 16),
                           Text(
-                            '$percentage%',
-                            style: const TextStyle(
-                              fontSize: 48,
+                            'Grades Hidden',
+                            style: TextStyle(
+                              fontSize: 24,
                               fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
+                          const SizedBox(height: 8),
                           Text(
-                            'Score: ${result.score} / ${result.totalPoints}',
+                            'Your educator has chosen to hide the results for this quiz. Your score will be released later.',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 16,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.6),
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                   const SizedBox(height: 60),
                   PrimaryButton(
                     onPressed: () => Navigator.pop(context),

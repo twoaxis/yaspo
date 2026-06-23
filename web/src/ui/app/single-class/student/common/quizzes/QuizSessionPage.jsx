@@ -282,10 +282,10 @@ export default function QuizSessionPage() {
 		return () => window.removeEventListener('beforeunload', handleBeforeUnload);
 	}, []);
 
-	const handleAnswerSelect = (questionId, answerIndex) => {
+	const handleAnswerSelect = (questionId, answerValue) => {
 		setAnswers(prev => ({
 			...prev,
-			[questionId]: answerIndex
+			[questionId]: answerValue
 		}));
 	};
 
@@ -294,10 +294,20 @@ export default function QuizSessionPage() {
 		setSubmitting(true);
 
 		try {
-			const formattedAnswers = Object.entries(answers).map(([qId, aIndex]) => ({
-				questionId: qId,
-				selectedAnswerIndex: aIndex
-			}));
+			const formattedAnswers = Object.entries(answers).map(([qId, aValue]) => {
+				const q = session.questions.find(q => q.id === qId);
+				if (q?.type === 1) {
+					return {
+						questionId: qId,
+						selectedAnswerIndex: 0,
+						writtenAnswer: aValue
+					};
+				}
+				return {
+					questionId: qId,
+					selectedAnswerIndex: aValue
+				};
+			});
 
 			const result = await quizService.submitQuiz(quizId, formattedAnswers);
 
@@ -347,15 +357,34 @@ export default function QuizSessionPage() {
 					<QuestionText>{currentQuestion.title}</QuestionText>
 
 					<OptionsContainer>
-						{currentQuestion.answers.map((answer, idx) => (
-							<OptionButton
-								key={answer.id}
-								selected={answers[currentQuestion.id] === idx}
-								onClick={() => handleAnswerSelect(currentQuestion.id, idx)}
-							>
-								{String.fromCharCode(65 + idx)}. {answer.text}
-							</OptionButton>
-						))}
+						{currentQuestion.type === 1 ? (
+							<textarea
+								placeholder="Type your answer here..."
+								value={answers[currentQuestion.id] || ""}
+								onChange={(e) => handleAnswerSelect(currentQuestion.id, e.target.value)}
+								rows={8}
+								style={{
+									width: '100%',
+									padding: '16px',
+									borderRadius: '8px',
+									border: '2px solid #e0e0e0',
+									fontSize: '16px',
+									resize: 'vertical',
+									fontFamily: 'inherit',
+									outline: 'none'
+								}}
+							/>
+						) : (
+							currentQuestion.answers.map((answer, idx) => (
+								<OptionButton
+									key={answer.id}
+									selected={answers[currentQuestion.id] === idx}
+									onClick={() => handleAnswerSelect(currentQuestion.id, idx)}
+								>
+									{String.fromCharCode(65 + idx)}. {answer.text}
+								</OptionButton>
+							))
+						)}
 					</OptionsContainer>
 
 					<NavigationBar>
@@ -386,7 +415,7 @@ export default function QuizSessionPage() {
 							<QuestionNumber
 								key={q.id}
 								active={currentQuestionIndex === idx}
-								answered={answers[q.id] !== undefined}
+								answered={answers[q.id] !== undefined && answers[q.id] !== ""}
 								onClick={() => setCurrentQuestionIndex(idx)}
 							>
 								{idx + 1}

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
+import 'package:yaspo_mobile/util/plan_util.dart';
 import 'package:yaspo_mobile/model/quiz/question.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
@@ -16,8 +19,10 @@ class AddQuestionScreen extends StatefulWidget {
 class _AddQuestionScreenState extends State<AddQuestionScreen> {
   final titleController = TextEditingController();
   final pointsController = TextEditingController();
+  final modelAnswerController = TextEditingController();
   List<TextEditingController> answerControllers = [];
   int selectedAnswerIndex = 0;
+  int questionType = 0; // 0 = MCQ, 1 = Written
   final formKey = GlobalKey<FormState>();
 
   @override
@@ -26,7 +31,9 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     if (widget.question != null) {
       titleController.text = widget.question!.title;
       pointsController.text = widget.question!.points.toString();
+      modelAnswerController.text = widget.question!.modelAnswer ?? '';
       selectedAnswerIndex = widget.question!.correctAnswerIndex;
+      questionType = widget.question!.type;
       for (var answer in widget.question!.answers) {
         answerControllers.add(TextEditingController(text: answer.text));
       }
@@ -41,6 +48,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
   void dispose() {
     titleController.dispose();
     pointsController.dispose();
+    modelAnswerController.dispose();
     for (var c in answerControllers) {
       c.dispose();
     }
@@ -70,16 +78,14 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
   void _save() {
     if (!formKey.currentState!.validate()) return;
 
-    // Validate options
-    for (var controller in answerControllers) {
-      if (controller.text.trim().isEmpty) {
-        // Show error or just rely on form validation if field is wrapped
-        // But since list is dynamic, standard form validation might be tricky unless each field is validatable.
-        // I'll add manual check here or rely on ThemedInputField validation if used inside loop.
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('All options must be filled')),
-        );
-        return;
+    if (questionType == 0) {
+      for (var controller in answerControllers) {
+        if (controller.text.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('All options must be filled')),
+          );
+          return;
+        }
       }
     }
 
@@ -108,18 +114,17 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     // So IDs for answers are likely ignored or not sent in update.
 
     for (int i = 0; i < answerControllers.length; i++) {
-      // We can reuse ID if we are editing and index < original length?
-      // That assumes no insertion/deletion in middle.
-      // Let's just send text.
       newAnswers.add(Answer(text: answerControllers[i].text.trim()));
     }
 
     var question = Question(
       id: widget.question?.id,
       title: titleController.text.trim(),
-      correctAnswerIndex: selectedAnswerIndex,
+      correctAnswerIndex: questionType == 0 ? selectedAnswerIndex : 0,
       points: int.tryParse(pointsController.text.trim()) ?? 1,
-      answers: newAnswers,
+      type: questionType,
+      modelAnswer: modelAnswerController.text.trim(),
+      answers: questionType == 0 ? newAnswers : [],
     );
 
     Navigator.pop(context, question);
@@ -191,16 +196,52 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       Text(
-                        'Options',
+                        'Question Type',
                         style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: RadioListTile<int>(
+                              title: const Text('Multiple Choice'),
+                              value: 0,
+                              groupValue: questionType,
+                              onChanged: (val) {
+                                setState(() => questionType = val!);
+                              },
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                          Expanded(
+                            child: RadioListTile<int>(
+                              title: const Text('Written'),
+                              value: 1,
+                              groupValue: questionType,
+                              onChanged: (val) {
+                                setState(() => questionType = val!);
+                              },
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      if (questionType == 0) ...[
+                        Text(
+                          'Options',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                       ListView.separated(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -247,6 +288,25 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                         icon: const Icon(Icons.add),
                         label: const Text('Add Option'),
                       ),
+                      ] else ...[
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8.0),
+                          child: Text(
+                            'Students will provide a written answer for this question.',
+                            style: TextStyle(fontStyle: FontStyle.italic, color: Colors.grey),
+                          ),
+                        ),
+                        if (PlanUtil.isAIQuizAllowed(context.watch<UserCubit>().state?.tenant?.plan)) ...[
+                          const SizedBox(height: 16),
+                          ThemedInputField(
+                            labelText: 'Model Answer (Optional - used for AI grading)',
+                            hintText: 'Enter an ideal answer...',
+                            controller: modelAnswerController,
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.done,
+                          ),
+                        ],
+                      ],
                       const SizedBox(height: 24),
                     ],
                   ),

@@ -4,7 +4,7 @@ import 'package:yaspo_mobile/model/quiz/quiz.dart';
 class QuizSessionState {
   final Quiz quiz;
   final int currentQuestionIndex;
-  final Map<String, int> answers;
+  final Map<String, dynamic> answers;
   final bool submitting;
   final String? error;
 
@@ -18,7 +18,7 @@ class QuizSessionState {
 
   QuizSessionState copyWith({
     int? currentQuestionIndex,
-    Map<String, int>? answers,
+    Map<String, dynamic>? answers,
     bool? submitting,
     String? error,
   }) {
@@ -57,9 +57,9 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
     }
   }
 
-  void answerQuestion(String questionId, int answerIndex) {
-    var newAnswers = Map<String, int>.from(state.answers);
-    newAnswers[questionId] = answerIndex;
+  void answerQuestion(String questionId, dynamic answer) {
+    var newAnswers = Map<String, dynamic>.from(state.answers);
+    newAnswers[questionId] = answer;
     emit(state.copyWith(answers: newAnswers));
   }
 

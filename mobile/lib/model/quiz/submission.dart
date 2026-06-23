@@ -5,6 +5,7 @@ class Submission {
   final String studentName;
   final DateTime submittedAt;
   final int totalScore;
+  final bool needsManualGrading;
 
   Submission({
     required this.id,
@@ -13,6 +14,7 @@ class Submission {
     required this.studentName,
     required this.submittedAt,
     required this.totalScore,
+    this.needsManualGrading = false,
   });
 
   factory Submission.fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class Submission {
       studentName: json['studentName'],
       submittedAt: DateTime.parse(json['submittedAt']),
       totalScore: json['totalScore'],
+      needsManualGrading: json['needsManualGrading'] ?? false,
     );
   }
 }
@@ -30,16 +33,22 @@ class Submission {
 class SubmissionAnswer {
   final String questionId;
   final int selectedAnswerIndex;
+  final String? writtenAnswer;
+  final int? pointsAwarded;
 
   SubmissionAnswer({
     required this.questionId,
     required this.selectedAnswerIndex,
+    this.writtenAnswer,
+    this.pointsAwarded,
   });
 
   factory SubmissionAnswer.fromJson(Map<String, dynamic> json) {
     return SubmissionAnswer(
       questionId: json['questionId'],
       selectedAnswerIndex: json['selectedAnswerIndex'],
+      writtenAnswer: json['writtenAnswer'],
+      pointsAwarded: json['pointsAwarded'],
     );
   }
 }
@@ -51,6 +60,7 @@ class SubmissionDetail {
   final String studentName;
   final DateTime submittedAt;
   final int totalScore;
+  final bool needsManualGrading;
   final List<SubmissionAnswer> answers;
 
   SubmissionDetail({
@@ -60,6 +70,7 @@ class SubmissionDetail {
     required this.studentName,
     required this.submittedAt,
     required this.totalScore,
+    this.needsManualGrading = false,
     required this.answers,
   });
 
@@ -71,6 +82,7 @@ class SubmissionDetail {
       studentName: json['studentName'],
       submittedAt: DateTime.parse(json['submittedAt']),
       totalScore: json['totalScore'],
+      needsManualGrading: json['needsManualGrading'] ?? false,
       answers: (json['answers'] as List<dynamic>)
           .map((e) => SubmissionAnswer.fromJson(e))
           .toList(),

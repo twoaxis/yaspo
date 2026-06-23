@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -19,5 +19,8 @@ public class QuizSessionQuestionDto
     [MinLength(2)]
     [JsonPropertyName("answers")]
     public List<AnswerDto> Answers { get; set; } = [];
+
+    [JsonPropertyName("type")]
+    public Domain.Enums.QuestionType Type { get; set; } = Domain.Enums.QuestionType.MultipleChoice;
 
 }

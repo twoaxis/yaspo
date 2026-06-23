@@ -85,6 +85,8 @@ class RemoteQuizService implements QuizService {
     DateTime endsAt,
     int timeLimitInMinutes,
     List<Question> questions, [
+    bool autoGrade = false,
+    bool showMarksAtEnd = true,
     String classId = 'single',
   ]) async {
     var data = {
@@ -93,6 +95,8 @@ class RemoteQuizService implements QuizService {
       'starts_at': startsAt.toUtc().toIso8601String(),
       'ends_at': endsAt.toUtc().toIso8601String(),
       'time_limit_in_minutes': timeLimitInMinutes,
+      'auto_grade': autoGrade,
+      'show_marks_at_end': showMarksAtEnd,
       'questions': questions.map((e) => e.toJson()).toList(),
     };
 
@@ -119,6 +123,8 @@ class RemoteQuizService implements QuizService {
     DateTime endsAt,
     int timeLimitInMinutes,
     List<Question> questions, [
+    bool autoGrade = false,
+    bool showMarksAtEnd = true,
     String classId = 'single',
   ]) async {
     var data = {
@@ -127,6 +133,8 @@ class RemoteQuizService implements QuizService {
       'starts_at': startsAt.toUtc().toIso8601String(),
       'ends_at': endsAt.toUtc().toIso8601String(),
       'time_limit_in_minutes': timeLimitInMinutes,
+      'auto_grade': autoGrade,
+      'show_marks_at_end': showMarksAtEnd,
       'questions': questions.map((e) => e.toJson()).toList(),
     };
 
@@ -167,6 +175,23 @@ class RemoteQuizService implements QuizService {
   }
 
   @override
+  Future<void> gradeSubmission(
+    String quizId,
+    String submissionId,
+    Map<String, int> grades, [
+    String classId = 'single',
+  ]) async {
+    try {
+      await authenticatedDio.post(
+        '/classes/$classId/quizzes/$quizId/submissions/$submissionId/grade',
+        data: {'grades': grades},
+      );
+    } catch (e) {
+      throw Exception('Failed to save grades');
+    }
+  }
+
+  @override
   Future<Quiz> startQuiz(String quizId, [String classId = 'single']) async {
     try {
       var response = await authenticatedDio.post(
@@ -182,6 +207,9 @@ class RemoteQuizService implements QuizService {
       }
       if (e.response?.statusCode == 404) {
         throw QuizNotFound();
+      }
+      if (e.response?.statusCode == 400 && e.response?.data?['error'] != null) {
+        throw Exception(e.response!.data['error']);
       }
       rethrow;
     }

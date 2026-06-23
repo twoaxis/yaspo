@@ -10,4 +10,5 @@ public class QuizSubmissionListItemDto
     public string StudentName { get; set; } = string.Empty;
     public DateTime SubmittedAt { get; set; }
     public int TotalScore { get; set; }
+    public bool NeedsManualGrading { get; set; }
 }

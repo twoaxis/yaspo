@@ -14,6 +14,7 @@ import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
+import 'package:dio/dio.dart';
 
 class CreateEditQuizScreen extends StatefulWidget {
   const CreateEditQuizScreen({super.key, this.quiz, this.classId = 'single'});
@@ -37,6 +38,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
   bool isGenerating = false;
   DateTime? endsAt;
   bool isPublished = false;
+  bool autoGrade = false;
+  bool showMarksAtEnd = true;
 
   List<Question> questions = [];
   bool isLoading = false;
@@ -70,6 +73,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           timeLimitController.text =
               fullQuiz.timeLimitInMinutes?.toString() ?? '';
           isPublished = fullQuiz.isPublished;
+          autoGrade = fullQuiz.autoGrade ?? false;
+          showMarksAtEnd = fullQuiz.showMarksAtEnd ?? true;
           startsAt = fullQuiz.startsAt;
           endsAt = fullQuiz.endsAt;
           questions = fullQuiz.questions ?? [];
@@ -203,6 +208,13 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
       if (mounted) {
         setState(() => isGenerating = false);
         String msg = 'Failed to generate questions. Make sure the Gemini API key is configured.';
+        if (e is DioException) {
+          if (e.response?.statusCode == 429 || e.response?.statusCode == 503) {
+            msg = 'The AI model is currently experiencing high traffic. Please try again later.';
+          } else if (e.response?.data is Map && e.response?.data['error'] != null) {
+            msg = e.response!.data['error'].toString();
+          }
+        }
         showTimedModalNotice(
           context: context,
           duration: const Duration(seconds: 3),
@@ -253,6 +265,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
           questions,
+          (PlanUtil.isAIQuizAllowed(context.read<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1)) ? autoGrade : false,
+          showMarksAtEnd,
           widget.classId,
         );
       } else {
@@ -264,6 +278,8 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
           endsAt!,
           int.tryParse(timeLimitController.text.trim()) ?? 0,
           questions,
+          (PlanUtil.isAIQuizAllowed(context.read<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1)) ? autoGrade : false,
+          showMarksAtEnd,
           widget.classId,
         );
       }
@@ -312,6 +328,9 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
     if (isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+
+    final canAutoGrade = PlanUtil.isAIQuizAllowed(context.watch<UserCubit>().state?.tenant?.plan) && questions.any((q) => q.type == 1);
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -423,6 +442,48 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
                         onChanged: (value) {
                           setState(() {
                             isPublished = value!;
+                          });
+                        },
+                      ),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: Theme.of(
+                          context,
+                        ).colorScheme.primary.withAlpha(204),
+                        checkColor: Theme.of(context).colorScheme.surface,
+                        title: Text(
+                          "Auto Grade Written Answers (Requires AI & Written Questions)",
+                          style: TextStyle(
+                            color: canAutoGrade ? Theme.of(context).colorScheme.onSurface : Colors.grey,
+                            fontSize: 16,
+                          ),
+                        ),
+                        value: canAutoGrade ? autoGrade : false,
+                        onChanged: canAutoGrade ? (value) {
+                          setState(() {
+                            autoGrade = value!;
+                          });
+                        } : null,
+                      ),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: Theme.of(
+                          context,
+                        ).colorScheme.primary.withAlpha(204),
+                        checkColor: Theme.of(context).colorScheme.surface,
+                        title: Text(
+                          "Show Score to Students Immediately",
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontSize: 16,
+                          ),
+                        ),
+                        value: showMarksAtEnd,
+                        onChanged: (value) {
+                          setState(() {
+                            showMarksAtEnd = value!;
                           });
                         },
                       ),

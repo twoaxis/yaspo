@@ -1,4 +1,4 @@
-﻿namespace Domain.Entities;
+namespace Domain.Entities;
 
 public class QuizSubmission
 {
@@ -11,6 +11,7 @@ public class QuizSubmission
 	public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
 
 	public int TotalScore { get; set; } = 0;
+	public bool NeedsManualGrading { get; set; } = false;
 	public ICollection<QuizSubmissionAnswer> Answers { get; set; } = [];
 
 	public QuizSubmission() {}

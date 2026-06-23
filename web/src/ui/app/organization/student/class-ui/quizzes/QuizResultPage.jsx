@@ -204,6 +204,11 @@ export default function QuizResultPage() {
 					<ScoreTitle>
 						Final Score: {result.score} / {result.total_points}
 					</ScoreTitle>
+					{result.needsManualGrading && (
+						<p style={{ color: "orange", fontWeight: "bold", marginTop: "-5px", marginBottom: "15px" }}>
+							Pending Manual Grading
+						</p>
+					)}
 					<ScoreMessage>
 						{isPassed
 							? "You have demonstrated a good understanding of the material."

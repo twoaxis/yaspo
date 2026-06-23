@@ -27,6 +27,12 @@ public class QuizRequestDto
     [Range(1, int.MaxValue)]
     public int TimeLimitInMinutes { get; set; } 
 
+    [JsonPropertyName("auto_grade")]
+    public bool AutoGrade { get; set; } = false;
+
+    [JsonPropertyName("show_marks_at_end")]
+    public bool ShowMarksAtEnd { get; set; } = true;
+
     [Required]
     [MinLength(1)]
     [JsonPropertyName("questions")]

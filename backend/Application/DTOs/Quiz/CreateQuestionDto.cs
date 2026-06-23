@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using Domain.Enums;
 
 namespace Application.DTOs.Quiz;
 
@@ -23,8 +24,12 @@ public class CreateQuestionDto
     [JsonPropertyName("points")]
     public int Points { get; set; } = 1;
 
-	[Required]
-	[Length(2, 4)]
+    [JsonPropertyName("type")]
+    public QuestionType Type { get; set; } = QuestionType.MultipleChoice;
+
+    [JsonPropertyName("model_answer")]
+    public string? ModelAnswer { get; set; }
+
 	[JsonPropertyName("answers")]
 	public List<string> Answers { get; set; } = [];
 }
