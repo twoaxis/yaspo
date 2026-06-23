@@ -1,0 +1,186 @@
+@import url("master.css");
+header section#intro {
+	text-align: center;
+	margin-top: 60px;
+    padding: 0 20px;
+}
+header section#start{
+    display: flex;
+    margin: 80px auto;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 80px;
+    padding: 0 40px;
+    max-width: 1400px;
+}
+header section#start section#text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    flex: 1;
+    max-width: 600px;
+}
+header section#start section#text h1 {
+    font-size: clamp(32px, 4vw, 35px);
+    width: auto;
+    margin: 0;
+    line-height: 1.2;
+}
+header section#start section#text p {
+    font-size: 20px;
+    width: auto;
+    max-width: 500px;
+    line-height: 1.5;
+}
+header section#start section#text .nav-button{
+    margin-top: 20px;
+}
+header section#start section#screenshot {
+    flex: 1;
+    max-width: 800px;
+}
+header section#start section#screenshot img{
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 10px;
+}
+section#small-tool{
+    margin-top: -100px;
+}
+section#small-tool section:nth-of-type(1){
+	background: linear-gradient(to bottom, #a72222, rgb(94, 25, 25));
+	color: white;
+    min-height: 400px;
+    height: auto;
+    padding: 100px 20px;
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+section#small-tool h1{
+    font-size: clamp(40px, 10vw, 64px);
+}
+section#small-tool p{
+    font-size: clamp(18px, 4vw, 24px);
+    width: 100%;
+    max-width: 1000px;
+    margin-top: 20px;
+}
+section#class{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 50px;
+    margin: 100px auto;
+    padding: 0 20px;
+    max-width: 1200px;
+}
+section#class section:nth-of-type(1){
+    margin-top: 0;
+    width: 100%;
+    max-width: 600px;
+}
+section#class section:nth-of-type(1) h1{
+    font-size: clamp(28px, 5vw, 40px);
+}
+section#class section:nth-of-type(1) p{
+    font-size: 20px;
+    width: 100%;
+    margin-top: 20px;
+}
+section#class section:nth-of-type(2){
+    margin-top: 0;
+    margin-left: 0;
+    width: 100%;
+    max-width: 500px;
+}
+section#class section:nth-of-type(2) img {
+    width: 100%;
+    height: auto;
+}
+section#organization{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap-reverse;
+    gap: 50px;
+    margin: 150px auto;
+    padding: 0 20px;
+    max-width: 1200px;
+}
+section#organization section:nth-of-type(1){
+    margin-top: 0;
+    width: 100%;
+    max-width: 600px;
+}
+section#organization section:nth-of-type(1) h1{
+    font-size: clamp(28px, 5vw, 40px);
+}
+section#organization section:nth-of-type(1) p{
+    font-size: 20px;
+    width: 100%;
+    margin-top: 20px;
+}
+section#organization section:nth-of-type(2){
+    margin-top: 0;
+    margin-left: 0;
+    width: 100%;
+    max-width: 500px;
+}
+section#organization section:nth-of-type(2) img {
+    width: 100%;
+    height: auto;
+}
+img.in-transition:nth-of-type(1) {
+	margin-top: 50px;
+}
+
+@media (max-width: 1100px) {
+    header section#start {
+        flex-direction: column;
+        text-align: center;
+        gap: 30px;
+        margin: 50px auto 20px auto;
+    }
+    header section#start section#text {
+        flex-direction: column;
+        width: 100%;
+        align-items: center;
+    }
+    header section#start section#text p {
+        max-width: 500px;
+    }
+    header section#start section#screenshot {
+        margin-top: 30px;
+    }
+
+    header section#start, section#class, section#organization {
+        text-align: center;
+    }
+    
+    section#class, section#organization {
+        margin: 80px auto;
+    }
+    
+    section#small-tool {
+        margin-top: 50px; /* Give space between screenshot and transition */
+    }
+    
+    section#small-tool img.in-transition {
+        margin-bottom: -10px; 
+    }
+    
+    section#small-tool section:nth-of-type(1) {
+        padding: 80px 20px; 
+    }
+
+    section#small-tool p {
+        margin-top: 30px;
+    }
+}

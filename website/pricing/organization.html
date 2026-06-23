@@ -10,49 +10,56 @@
 <body>
     <header>
 		<nav>
-			<div class="list">
-				<h1>YASPO</h1>
-				<div id="links">
-					<a href="#">For Small-classes</a>
-					<a href="#">For Organizations</a>
-					<a href="#">Blog</a>
-					<a href="#">Pricing</a>
+			<section class="list">
+				 <section  class="header">
+					<a href="/">YASPO</a>
+				</section>
+				<section id="links">
+					<a href="../for-small-class.html">For Small-classes</a>
+					<a href="../for-organization.html">For Organizations</a>
+					<a href="../blog.html">Blog</a>
+					<a href="single-class.html">Pricing</a>
 					<a href="#">Support</a>
 					<a href="#">Contact Us</a>
-				</div>
-			</div>
-			<div class="nav-button">
+				</section>
+			</section>
+			<section class="nav-button">
+				<section class="menu-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</section>
 				<button class="styled-button">Get Started</button>
 				<a href="">Login</a>
-			</div>
+			</section>
 		</nav>
-		<div id="intro">
+		<section id="intro">
 			<h1>Teach like never before.</h1>
 			<p>Pick one of the affordable plans that fit your needs. </p>
-		</div>
+		</section>
 	</header>
-	<div id="choose-class">
-		<a href="./single-class.html"> For Single-class</a>
+	<section id="choose-class">
+		<a href="single-class.html"> For Single-class</a>
 		<button class="styled-button">For Organizations</button>
-	</div>
-	<div id="prices">
-		<div class="price">
+	</section>
+	<section id="prices">
+		<section class="price">
 			<p>Starter</p>
-			 <div id="month"><h2>$99.99</h2> 
+			 <section id="month"><h2>$79.99</h2> 
 			 <h4>/month</h4>
-			</div>
+			</section>
 			<ul>
 				<li>150 Staff Members</li>
 				<li>1000 students.</li>
 				<li>Unlimited Classes</li>
 			</ul>
 			<button class="styled-button">Choose</button>
-		</div>
-		<div class="price" >
-			<p>Growth</p>
-			<div id="month"><h2>$199.99</h2> 
+		</section>
+		<section class="price" >
+			<p>Premium</p>
+			<section id="month"><h2>$159.99</h2> 
 			 <h4>/month</h4>
-			</div>
+			</section>
 			<ul>
 				<li>300 staff members.</li>
 				<li>3000 students.</li>
@@ -60,32 +67,32 @@
 				<li>AI assistant teacher</li>
 			</ul>
 			<button class="styled-button">Choose</button>
-		</div>
-		<div class="price" id="contact">
-			<p>Enterprise</p>
-			<div id="month"><h2>$499.99</h2> 
-			 <h4>/month</h4>
-			</div>
-			<ul>
-				<li>More than 3000 students.</li>
-				<li>Custom plans and pricing.</li>
-				<li>Special support.</li>
-			</ul>
+		</section>
+		<section class="price" id="contact">
+			<p>Custom</p>
+			<h2>Contact Us</h2>
+			<p>If you need more than 3000 students, contact us for custom plans, pricing, and special support.</p>
 			<button class="styled-button">Choose</button>
-		</div>
-	</div>
-	<div id="end">
+		</section>
+	</section>
+	<section id="end">
 		<p>By proceeding, you agree to our </p>
 		<a href="">Terms of Service &</a>
 		<a href=""> Privacy Policy.</a>
-	</div>
-	<div id="footer">
-		<div>
+	</section>
+	<section id="footer">
+		<section>
 			<p>A</p>
 			<img src="../static/img/twoaxis.png" alt="twoaxis">
 			<p>Project</p>
-		</div>
+		</section>
 		<p>(c) TwoAxis 2025. All Rights Reserved.</p>
-	</div>	
+	</section>	
+	
+	<script>
+		document.querySelector('.menu-icon').addEventListener('click', function() {
+			document.querySelector('header nav').classList.toggle('active');
+		});
+	</script>
 </body>
 </html>

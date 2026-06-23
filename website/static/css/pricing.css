@@ -1,23 +1,26 @@
 @import url("master.css");
 
-header div#intro {
+header section#intro {
 	text-align: center;
-	margin-top: 100px;
+	margin-top: 60px;
+    padding: 0 20px;
 }
 
-header div#intro h1 {
-	font-size: 30px;
-	width: 400px;
+header section#intro h1 {
+	font-size: clamp(24px, 5vw, 30px);
+	width: 100%;
+    max-width: 600px;
 	margin: 0 auto;
 }
 
-header div#intro p {
-	font-size: 20px;
-	width: 500px;
-	margin: 0 auto;
+header section#intro p {
+	font-size: clamp(16px, 4vw, 20px);
+	width: 100%;
+    max-width: 600px;
+	margin: 15px auto;
 }
-div#choose-class{
-    margin: 50px auto;
+section#choose-class{
+    margin: 40px auto;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -25,67 +28,97 @@ div#choose-class{
     border-radius: 10px;
     width: fit-content;
     padding: 10px 20px;
-    gap: 10px;
+    gap: 15px;
+    flex-wrap: wrap;
 }
-div#choose-class .styled-button{
-    width:150px;
-	font-size: 15px;
+section#choose-class .styled-button{
+    width: 160px;
+	font-size: 14px;
 }
-div#choose-class a {  
+section#choose-class a {  
     color: #000000;
-	font-size: 15px;
+	font-size: 14px;
     text-decoration: none;
 } 
-div#prices {
+section#prices {
     display: flex;
     justify-content: center;
     margin: 50px auto;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding: 0 20px;
+    width: 100%;
+    max-width: 1300px;
 }
-div#prices div.price {
-    width: 400px;
-    margin-left: 30px;
+section#prices section.price {
+    width: 100%;
+    max-width: 380px;
+    margin-left: 0;
     border: 1px solid #D0D0D0;
     border-radius: 10px;
     padding: 40px;
     position: relative;
-    height: 350px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
 }
-div#prices div.price p{
+section#prices section.price p{
     font-size: 25px;
 }
-div#prices div.price div#month{
+section#prices section.price section#month{
     display: flex;
-    margin: 15px auto;
+    align-items: baseline;
+    margin: 15px 0;
 }
-div#prices div.price div#month h2{
-    font-size: 64px;
+section#prices section.price section#month h2{
+    font-size: clamp(48px, 10vw, 64px);
 }
-div#prices div.price div#month h4{
+section#prices section.price section#month h4{
     font-size: 15px;
-    margin-top: 40px;
+    margin-left: 5px;
 }
-div#prices div.price ul{
-    margin: 20px auto;
-    margin-left: 40px;
+section#prices section.price ul{
+    margin: 20px 0 60px 20px;
+    flex-grow: 1;
 }
-div#prices div.price .styled-button{
-    width: calc(100% - 40px);
-    height: 35px;
+section#prices section.price .styled-button{
+    width: calc(100% - 80px);
+    height: 45px;
     position: absolute;
-    left: 20px;
-    bottom: 20px;
+    left: 40px;
+    bottom: 40px;
 }
-div#prices div.price#contact h2 {
-    font-size: 48px;
+section#prices section.price#contact h2 {
+    font-size: clamp(32px, 6vw, 48px);
 }
-div#prices div.price#contact p {
+section#prices section.price#contact p {
     font-size: 18px;
+    margin-top: 10px;
 }
-div#end{
+section#end{
     display: flex;
     justify-content: center;
+    padding: 20px;
+    text-align: center;
+    flex-wrap: wrap;
 }
-div#end a{
+section#end a{
     color: #000000;
     margin-left: 5px;
+}
+
+@media (max-width: 1100px) {
+    section#prices {
+        margin: 30px auto;
+    }
+    section#prices section.price {
+        padding: 30px;
+        min-height: auto;
+        padding-bottom: 90px;
+    }
+    section#prices section.price .styled-button {
+        width: calc(100% - 60px);
+        left: 30px;
+        bottom: 30px;
+    }
 }
