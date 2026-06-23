@@ -734,7 +734,12 @@ export default function MeetingRoom({ token, meeting, isEducator, onLeave, onEnd
 			.on(RoomEvent.LocalTrackUnpublished, handleLocalTrackUnpublished)
 			.on(RoomEvent.TrackMuted, handleMuted)
 			.on(RoomEvent.TrackUnmuted, handleMuted)
-			.on(RoomEvent.DataReceived, handleDataReceived);
+			.on(RoomEvent.DataReceived, handleDataReceived)
+			.on(RoomEvent.Disconnected, () => {
+				if (mounted) {
+					onLeave();
+				}
+			});
 
 		connect();
 
@@ -795,6 +800,7 @@ export default function MeetingRoom({ token, meeting, isEducator, onLeave, onEnd
 			setCamOn(enabled);
 		} catch (err) {
 			console.error("Error toggling camera:", err);
+			alert("Failed to access camera. Please check your browser permissions.");
 		}
 	};
 
@@ -806,6 +812,7 @@ export default function MeetingRoom({ token, meeting, isEducator, onLeave, onEnd
 			setMicOn(enabled);
 		} catch (err) {
 			console.error("Error toggling mic:", err);
+			alert("Failed to access microphone. Please check your browser permissions.");
 		}
 	};
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import MeetingRoom from "./MeetingRoom";
+import MeetingService from "../../../../../services/meeting.service";
 
 export default function PopoutMeetingRoom() {
 	const [params, setParams] = useState(null);
@@ -48,16 +49,8 @@ export default function PopoutMeetingRoom() {
 				onLeave={async () => {
 					try {
 						const classId = new URLSearchParams(window.location.search).get("classId");
-						const url = classId 
-							? `https://localhost:7215/api/classes/${classId}/meetings/${params.meeting.id}/leave`
-							: `https://localhost:7215/api/meetings/${params.meeting.id}/leave`;
-						
-						await fetch(url, {
-							method: "POST",
-							headers: {
-								"Authorization": `Bearer ${localStorage.getItem("token") || ""}`
-							}
-						});
+						const meetingService = new MeetingService();
+						await meetingService.leaveMeeting(params.meeting.id, classId);
 					} catch (err) {
 						console.error("Error leaving meeting from popout:", err);
 					}
@@ -70,16 +63,8 @@ export default function PopoutMeetingRoom() {
 				onEnd={async () => {
 					try {
 						const classId = new URLSearchParams(window.location.search).get("classId");
-						const url = classId 
-							? `https://localhost:7215/api/classes/${classId}/meetings/${params.meeting.id}/end`
-							: `https://localhost:7215/api/meetings/${params.meeting.id}/end`;
-						
-						await fetch(url, {
-							method: "POST",
-							headers: {
-								"Authorization": `Bearer ${localStorage.getItem("token") || ""}`
-							}
-						});
+						const meetingService = new MeetingService();
+						await meetingService.endMeeting(params.meeting.id, classId);
 					} catch (err) {
 						console.error("Error ending meeting from popout:", err);
 					}

@@ -100,7 +100,8 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
       ..on<TrackUnmutedEvent>((e) => _onTrackMuted(e, false))
       ..on<LocalTrackPublishedEvent>((e) => _onLocalTrackPublished(e))
       ..on<LocalTrackUnpublishedEvent>((e) => _onLocalTrackUnpublished(e))
-      ..on<DataReceivedEvent>((e) => _onDataReceived(e));
+      ..on<DataReceivedEvent>((e) => _onDataReceived(e))
+      ..on<RoomDisconnectedEvent>((_) => _handleLeave());
 
     try {
       await room.connect(_livekitUrl, widget.token);
@@ -209,23 +210,43 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   Future<void> _toggleMic() async {
     if (_room?.localParticipant == null) return;
     var enabled = !_micOn;
-    await _room!.localParticipant!.setMicrophoneEnabled(enabled);
-    if (!mounted) return;
-    setState(() => _micOn = enabled);
-    context.read<MeetingCubit>().setMicOn(enabled);
-    await MeetingForegroundServiceBridge.updateMicState(enabled);
+    try {
+      await _room!.localParticipant!.setMicrophoneEnabled(enabled);
+      if (!mounted) return;
+      setState(() => _micOn = enabled);
+      context.read<MeetingCubit>().setMicOn(enabled);
+      await MeetingForegroundServiceBridge.updateMicState(enabled);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to access microphone. Please check permissions.')),
+        );
+      }
+    }
   }
 
   Future<void> _toggleCam() async {
     if (_room?.localParticipant == null) return;
     var enabled = !_camOn;
-    await _room!.localParticipant!.setCameraEnabled(enabled);
-    if (!mounted) return;
-    setState(() => _camOn = enabled);
-    context.read<MeetingCubit>().setCamOn(enabled);
+    try {
+      await _room!.localParticipant!.setCameraEnabled(enabled);
+      if (!mounted) return;
+      setState(() => _camOn = enabled);
+      context.read<MeetingCubit>().setCamOn(enabled);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to access camera. Please check permissions.')),
+        );
+      }
+    }
   }
 
+  bool _isLeaving = false;
+
   Future<void> _handleLeave() async {
+    if (_isLeaving) return;
+    _isLeaving = true;
     await _room?.disconnect();
     MeetingForegroundServiceBridge.stop();
     if (!mounted) return;
@@ -237,6 +258,8 @@ class _MeetingRoomScreenState extends State<MeetingRoomScreen> {
   }
 
   Future<void> _handleEnd() async {
+    if (_isLeaving) return;
+    _isLeaving = true;
     await _room?.disconnect();
     MeetingForegroundServiceBridge.stop();
     if (!mounted) return;

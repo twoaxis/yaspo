@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -172,6 +172,10 @@ const JoinBannerButton = styled.button`
 	cursor: pointer;
 	transition: opacity 0.15s;
 	&:hover { opacity: 0.85; }
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
 `;
 
 
@@ -325,7 +329,7 @@ export default function MeetingsPage({ isEducator = false }) {
 	const [creating, setCreating] = useState(false);
 
 	// use global meeting context
-	const { startOrJoin } = useMeeting();
+	const { startOrJoin, activeMeetingId } = useMeeting();
 
 	const activeMeetings = meetings.filter((m) => m.status === "ACTIVE");
 	const pastMeetings = meetings.filter((m) => m.status !== "ACTIVE");
@@ -350,6 +354,14 @@ export default function MeetingsPage({ isEducator = false }) {
 	useEffect(() => {
 		loadMeetings();
 	}, []);
+
+	const prevActiveMeetingIdRef = useRef(activeMeetingId);
+	useEffect(() => {
+		if (prevActiveMeetingIdRef.current !== null && activeMeetingId === null) {
+			loadMeetings();
+		}
+		prevActiveMeetingIdRef.current = activeMeetingId;
+	}, [activeMeetingId]);
 
 	const handleCreate = async () => {
 		if (!meetingName.trim()) return;
@@ -482,9 +494,13 @@ export default function MeetingsPage({ isEducator = false }) {
 												<FontAwesomeIcon icon={faLink} />
 												Share Link
 											</ShareButton>
-											<JoinBannerButton id={`join-meeting-${m.id}`} onClick={() => handleJoin(m)}>
+											<JoinBannerButton 
+												id={`join-meeting-${m.id}`} 
+												onClick={() => handleJoin(m)}
+												disabled={activeMeetingId === m.id.toString()}
+											>
 												<FontAwesomeIcon icon={faVideo} style={{ marginRight: 8 }} />
-												Join
+												{activeMeetingId === m.id.toString() ? "Joined" : "Join"}
 											</JoinBannerButton>
 										</div>
 									</ActiveBanner>

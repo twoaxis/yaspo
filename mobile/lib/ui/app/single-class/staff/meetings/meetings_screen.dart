@@ -131,18 +131,18 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
     }
   }
 
-  void _enterRoom({
+  Future<void> _enterRoom({
     required String token,
     required Meeting meeting,
     required bool isEducator,
-  }) {
+  }) async {
     context.read<MeetingCubit>().startOrJoin(
       token: token,
       meeting: meeting,
       isEducator: isEducator,
       classId: widget.classId,
     );
-    Navigator.push(
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => MeetingRoomScreen(
@@ -161,6 +161,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
         fullscreenDialog: true,
       ),
     );
+    _fetchMeetings();
   }
 
   @override
@@ -425,17 +426,24 @@ class _ActiveMeetingBannerState extends State<_ActiveMeetingBanner>
               ],
             ),
           ),
-          ElevatedButton.icon(
-            onPressed: widget.onJoin,
-            icon: const Icon(Icons.videocam, size: 16),
-            label: const Text('Join'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFA72222),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+          BlocBuilder<MeetingCubit, MeetingState>(
+            builder: (context, state) {
+              var isJoined = state.isActive && state.meeting?.id == widget.meeting.id;
+              return ElevatedButton.icon(
+                onPressed: isJoined ? null : widget.onJoin,
+                icon: const Icon(Icons.videocam, size: 16),
+                label: Text(isJoined ? 'Joined' : 'Join'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFA72222),
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.grey.shade400,
+                  disabledForegroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              );
+            },
           ),
         ],
       ),

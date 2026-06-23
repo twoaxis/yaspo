@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import MeetingService from "../services/meeting.service";
 import { getDefaultClassId } from "../util/class.util";
 
@@ -8,9 +8,21 @@ const MeetingContext = createContext();
 let meetingWindowRef = null;
 
 export function MeetingProvider({ children }) {
+	const [activeMeetingId, setActiveMeetingId] = useState(localStorage.getItem("activeMeetingId"));
+
+	useEffect(() => {
+		const handleStorageChange = (e) => {
+			if (e.key === "activeMeetingId") {
+				setActiveMeetingId(e.newValue);
+			}
+		};
+		window.addEventListener("storage", handleStorageChange);
+		return () => window.removeEventListener("storage", handleStorageChange);
+	}, []);
+
 	const startOrJoin = (token, meeting, isEducator, onEndCallback) => {
-		const activeMeetingId = localStorage.getItem("activeMeetingId");
-		if (activeMeetingId) {
+		const currentActiveId = localStorage.getItem("activeMeetingId");
+		if (currentActiveId) {
 			alert("You are already in an active meeting session. Please leave or close your current meeting before starting or joining a new one.");
 			if (meetingWindowRef && !meetingWindowRef.closed) {
 				meetingWindowRef.focus();
@@ -18,7 +30,8 @@ export function MeetingProvider({ children }) {
 			return;
 		}
 
-		localStorage.setItem("activeMeetingId", meeting.id);
+		localStorage.setItem("activeMeetingId", meeting.id.toString());
+		setActiveMeetingId(meeting.id.toString());
 		localStorage.setItem("activeMeetingName", meeting.name);
 		localStorage.setItem("activeMeetingToken", token);
 		localStorage.setItem("activeMeetingIsEducator", isEducator ? "true" : "false");
@@ -30,23 +43,24 @@ export function MeetingProvider({ children }) {
 	};
 
 	const leaveMeeting = async () => {
-		const activeMeetingId = localStorage.getItem("activeMeetingId");
-		if (activeMeetingId) {
+		const currentActiveId = localStorage.getItem("activeMeetingId");
+		if (currentActiveId) {
 			try {
 				const classId = getDefaultClassId();
-				await meetingService.leaveMeeting(activeMeetingId, classId);
+				await meetingService.leaveMeeting(currentActiveId, classId);
 			} catch (err) {
 				console.error("Error calling leaveMeeting endpoint:", err);
 			}
 		}
 		localStorage.removeItem("activeMeetingId");
+		setActiveMeetingId(null);
 		localStorage.removeItem("activeMeetingName");
 		localStorage.removeItem("activeMeetingToken");
 		localStorage.removeItem("activeMeetingIsEducator");
 	};
 
 	return (
-		<MeetingContext.Provider value={{ startOrJoin, leaveMeeting }}>
+		<MeetingContext.Provider value={{ startOrJoin, leaveMeeting, activeMeetingId }}>
 			{children}
 		</MeetingContext.Provider>
 	);
