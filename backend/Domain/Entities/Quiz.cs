@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -20,11 +20,13 @@ public class Quiz
     public string ClassId { get; set; } = null!;
     public Class Class { get; set; } = null!;
     public ICollection<Question> Questions { get; set; } = [];
+    public bool AutoGrade { get; set; } = false;
+    public bool ShowMarksAtEnd { get; set; } = true;
 	[NotMapped]
 	public int TotalPoints => Questions.Sum(q => q.Points);
 	public Quiz() { }
 
-    public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, DateTime startsAt, DateTime endsAt, int timeLimitInMinutes, string classId,ICollection<Question> questions)
+    public Quiz(string id, string title, bool isPublished, string educatorId, DateTime createdAt, DateTime startsAt, DateTime endsAt, int timeLimitInMinutes, string classId, ICollection<Question> questions, bool autoGrade = false, bool showMarksAtEnd = true)
     {
         Id = id;
         Title = title;
@@ -36,6 +38,8 @@ public class Quiz
 		TimeLimitInMinutes = timeLimitInMinutes;
         ClassId = classId;
         Questions = questions;
+        AutoGrade = autoGrade;
+        ShowMarksAtEnd = showMarksAtEnd;
     }
 
 

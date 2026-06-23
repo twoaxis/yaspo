@@ -51,14 +51,14 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
           var sessionEndTime = quizData.endsAt!;
 
           if (sessionStartTime != null) {
-            var localNow = DateTime.now().toUtc();
+            var localNow = DateTime.now();
             var clockSkew = sessionStartTime.difference(localNow);
             _endTime = sessionEndTime.subtract(clockSkew);
           } else {
             _endTime = sessionEndTime;
           }
 
-          _timeLeft = _endTime.difference(DateTime.now().toUtc());
+          _timeLeft = _endTime.difference(DateTime.now());
           _initialized = true;
           _loading = false;
         });
@@ -76,7 +76,7 @@ $e''', forceExit: true);
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
-      var diff = _endTime.difference(DateTime.now().toUtc());
+      var diff = _endTime.difference(DateTime.now());
       if (diff.isNegative) {
         _timer?.cancel();
         _submitQuiz();
@@ -100,9 +100,13 @@ $e''', forceExit: true);
 
     _sessionCubit.setSubmitting(true);
     try {
-      var answers = _sessionCubit.state.answers.entries
-          .map((e) => {'questionId': e.key, 'selectedAnswerIndex': e.value})
-          .toList();
+      var answers = _sessionCubit.state.answers.entries.map((e) {
+        if (e.value is String) {
+          return {'questionId': e.key, 'selectedAnswerIndex': 0, 'writtenAnswer': e.value};
+        } else {
+          return {'questionId': e.key, 'selectedAnswerIndex': e.value, 'writtenAnswer': null};
+        }
+      }).toList();
 
       var result = await GetIt.I<QuizService>().submitQuiz(
         widget.quiz.id,
@@ -270,54 +274,71 @@ $e''', forceExit: true);
                     ),
                     const SizedBox(height: 32),
                     Expanded(
-                      child: ListView.separated(
-                        itemCount: question.answers.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 16),
-                        itemBuilder: (context, index) {
-                          var answer = question.answers[index];
-                          var isSelected = state.answers[question.id] == index;
-                          return InkWell(
-                            onTap: () => _sessionCubit.answerQuestion(
-                              question.id!,
-                              index,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context).colorScheme.outline,
-                                  width: isSelected ? 2 : 1,
-                                ),
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.primary
-                                          .withValues(alpha: 0.1)
-                                    : null,
-                              ),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    String.fromCharCode(65 + index),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
+                      child: question.type == 0 
+                          ? ListView.separated(
+                              itemCount: question.answers.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 16),
+                              itemBuilder: (context, index) {
+                                var answer = question.answers[index];
+                                var isSelected = state.answers[question.id] == index;
+                                return InkWell(
+                                  onTap: () => _sessionCubit.answerQuestion(
+                                    question.id!,
+                                    index,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Theme.of(context).colorScheme.primary
+                                            : Theme.of(context).colorScheme.outline,
+                                        width: isSelected ? 2 : 1,
+                                      ),
                                       color: isSelected
-                                          ? Theme.of(
-                                              context,
-                                            ).colorScheme.primary
+                                          ? Theme.of(context).colorScheme.primary
+                                                .withValues(alpha: 0.1)
                                           : null,
                                     ),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          String.fromCharCode(65 + index),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: isSelected
+                                                ? Theme.of(
+                                                    context,
+                                                  ).colorScheme.primary
+                                                : null,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(child: Text(answer.text)),
+                                      ],
+                                    ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: Text(answer.text)),
-                                ],
+                                );
+                              },
+                            )
+                          : TextField(
+                              maxLines: null,
+                              minLines: 5,
+                              decoration: const InputDecoration(
+                                hintText: 'Type your answer here...',
+                                border: OutlineInputBorder(),
                               ),
+                              controller: TextEditingController(
+                                text: state.answers[question.id] as String? ?? '',
+                              )..selection = TextSelection.collapsed(
+                                  offset: (state.answers[question.id] as String? ?? '').length,
+                                ),
+                              onChanged: (val) {
+                                _sessionCubit.answerQuestion(question.id!, val);
+                              },
                             ),
-                          );
-                        },
-                      ),
                     ),
                     const SizedBox(height: 24),
                     _buildNavigationButtons(state),

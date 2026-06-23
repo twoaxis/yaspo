@@ -126,6 +126,8 @@ export default function QuizSubmissionsPage() {
 	const [submissionDetails, setSubmissionDetails] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [detailsLoading, setDetailsLoading] = useState(false);
+	const [manualGrades, setManualGrades] = useState({});
+	const [savingGrades, setSavingGrades] = useState(false);
 
 	useEffect(() => {
 		(async () => {
@@ -161,6 +163,7 @@ export default function QuizSubmissionsPage() {
 
 	const handleSelectSubmission = (sub) => {
 		setSelectedSubmission(sub);
+		setManualGrades({});
 		fetchSubmissionDetails(sub.id);
 	};
 
@@ -185,6 +188,7 @@ export default function QuizSubmissionsPage() {
 						<StudentName>{sub.studentName}</StudentName>
 						<SubmissionMeta>
 							Score: {sub.totalScore}/{quiz?.total_points}
+							{sub.needsManualGrading && <span style={{color: "orange", marginLeft: "5px"}}>(Needs Grading)</span>}
 						</SubmissionMeta>
 						<SubmissionMeta>
 							{new Date(sub.submittedAt).toLocaleDateString()}
@@ -209,8 +213,43 @@ export default function QuizSubmissionsPage() {
 						<SkeletonTable rows={4} />
 					</LoadingContainer>
 				) : (
-					<>
-						<h2>{selectedSubmission.studentName}'s Answers</h2>
+					<div style={{ paddingBottom: "50px" }}>
+						<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+							<h2>{selectedSubmission.studentName}'s Answers</h2>
+							{selectedSubmission.needsManualGrading && (
+								<button 
+									style={{ backgroundColor: "var(--color-primary)", color: "white", padding: "8px 16px", borderRadius: "5px", border: "none", cursor: "pointer", opacity: savingGrades ? 0.7 : 1 }}
+									disabled={savingGrades}
+									onClick={async () => {
+										if (Object.keys(manualGrades).length === 0) return;
+										
+										for (const [qid, pts] of Object.entries(manualGrades)) {
+											const q = quiz.questions.find((q) => q.id === qid);
+											if (q && (pts < 0 || pts > q.points)) {
+												alert(`Points for question "${q.title}" must be between 0 and ${q.points}.`);
+												return;
+											}
+										}
+
+										setSavingGrades(true);
+										try {
+											await quizService.api.post(`/classes/${quiz.classId}/quizzes/${quiz.id}/submissions/${selectedSubmission.id}/grade`, { grades: manualGrades });
+											const subsData = await quizService.getSubmissions(id);
+											setSubmissions(subsData);
+											await fetchSubmissionDetails(selectedSubmission.id);
+											alert('Grades updated successfully!');
+										} catch (err) {
+											console.error(err);
+											alert('Failed to save grades.');
+										} finally {
+											setSavingGrades(false);
+										}
+									}}
+								>
+									{savingGrades ? "Saving..." : "Save Grades"}
+								</button>
+							)}
+						</div>
 						{quiz?.questions.map((q, qIdx) => {
 							const studentAnswer =
 								submissionDetails?.answers.find(
@@ -227,65 +266,93 @@ export default function QuizSubmissionsPage() {
 											Question {qIdx + 1}: {q.title}
 										</strong>
 										<ScoreBadge>
-											{isCorrect ? q.points : 0} /{" "}
-											{q.points} Points
+											{q.type === 1 
+												? `${manualGrades[q.id] ?? studentAnswer?.pointsAwarded ?? 0} / ${q.points} Points`
+												: `${isCorrect ? q.points : 0} / ${q.points} Points`
+											}
 										</ScoreBadge>
 									</QuestionHeader>
 
-									{q.answers.map((ans, aIdx) => {
-										let statusColor = null;
-										let statusBg = null;
-										let icon = null;
+									{q.type === 0 ? (
+										q.answers.map((ans, aIdx) => {
+											let statusColor = null;
+											let statusBg = null;
+											let icon = null;
 
-										const isSelected =
-											studentAnswer?.selectedAnswerIndex ===
-											aIdx;
-										const isCorrectAns =
-											q.correct_answer_index === aIdx;
+											const isSelected =
+												studentAnswer?.selectedAnswerIndex ===
+												aIdx;
+											const isCorrectAns =
+												q.correct_answer_index === aIdx;
 
-										if (isCorrectAns) {
-											statusColor = "#4caf50";
-											statusBg = "#e8f5e9";
-											icon = faCheckCircle;
-										} else if (
-											isSelected &&
-											!isCorrectAns
-										) {
-											statusColor = "#f44336";
-											statusBg = "#ffebee";
-											icon = faTimesCircle;
-										}
+											if (isCorrectAns) {
+												statusColor = "#4caf50";
+												statusBg = "#e8f5e9";
+												icon = faCheckCircle;
+											} else if (
+												isSelected &&
+												!isCorrectAns
+											) {
+												statusColor = "#f44336";
+												statusBg = "#ffebee";
+												icon = faTimesCircle;
+											}
 
-										return (
-											<AnswerOption
-												key={ans.id}
-												statusColor={statusColor}
-												statusBg={statusBg}
-											>
-												<div style={{ width: "20px" }}>
-													{isSelected && (
-														<StatusIcon
-															icon={
-																icon ||
-																(isCorrectAns
-																	? faCheckCircle
-																	: null)
-															}
-															color={
-																statusColor ||
-																"#333"
-															}
-														/>
-													)}
-												</div>
-												<span>{ans.text}</span>
-											</AnswerOption>
-										);
-									})}
+											return (
+												<AnswerOption
+													key={ans.id}
+													statusColor={statusColor}
+													statusBg={statusBg}
+												>
+													<div style={{ width: "20px" }}>
+														{isSelected && (
+															<StatusIcon
+																icon={
+																	icon ||
+																	(isCorrectAns
+																		? faCheckCircle
+																		: null)
+																}
+																color={
+																	statusColor ||
+																	"#333"
+																}
+															/>
+														)}
+													</div>
+													<span>{ans.text}</span>
+												</AnswerOption>
+											);
+										})
+									) : (
+										<div>
+											<p><strong>Written Answer:</strong></p>
+											<p style={{ padding: "10px", backgroundColor: "#f9f9f9", borderRadius: "5px", border: "1px solid #ddd" }}>
+												{studentAnswer?.writtenAnswer || <em>No answer provided</em>}
+											</p>
+											<div style={{ marginTop: "10px", display: "flex", alignItems: "center", gap: "10px" }}>
+												<label>Award Points:</label>
+												<input 
+													type="number" 
+													value={manualGrades[q.id] ?? studentAnswer?.pointsAwarded ?? 0}
+													onChange={(e) => {
+														const val = parseInt(e.target.value, 10);
+														if (!isNaN(val)) {
+															setManualGrades(prev => ({...prev, [q.id]: val}));
+														}
+													}}
+													min={0}
+													max={q.points}
+													style={{ padding: "5px", width: "60px", borderRadius: "4px", border: "1px solid #ccc" }}
+												/>
+												<span style={{ fontSize: "12px", color: "#666" }}>/ {q.points}</span>
+											</div>
+										</div>
+									)}
 								</QuestionCard>
 							);
 						})}
-					</>
+					</div>
 				)}
 			</Content>
 		</Container>

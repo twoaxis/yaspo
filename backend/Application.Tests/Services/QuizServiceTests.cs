@@ -172,7 +172,9 @@ public class QuizServiceTests
             It.IsAny<DateTime>(),
             60,
             classId,
-            It.IsAny<ICollection<Question>>()),
+            It.IsAny<ICollection<Question>>(),
+            It.IsAny<bool>(),
+            It.IsAny<bool>()),
             Times.Once);
         Assert.NotNull(uuid);
     }
@@ -239,7 +241,9 @@ public class QuizServiceTests
             It.IsAny<DateTime>(),
             It.IsAny<DateTime>(),
             60,
-            It.IsAny<ICollection<Question>>()),
+            It.IsAny<ICollection<Question>>(),
+            It.IsAny<bool>(),
+            It.IsAny<bool>()),
             Times.Once);
     }
 
@@ -353,7 +357,7 @@ public class QuizServiceTests
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId, studentId));
+        await Assert.ThrowsAsync<QuizNotActiveException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId, studentId));
     }
 
     [Fact]
@@ -383,7 +387,7 @@ public class QuizServiceTests
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync([]);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId, studentId));
+        await Assert.ThrowsAsync<QuizNotActiveException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId, studentId));
     }
 
     [Fact]
@@ -411,7 +415,7 @@ public class QuizServiceTests
         _mockQuizRepository.Setup(r => r.GetQuizById(quizId)).ReturnsAsync(quiz);
         _mockQuizRepository.Setup(r => r.GetStudentSubmissions(studentId, classId)).ReturnsAsync(submissions);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId, studentId));
+        var exception = await Assert.ThrowsAsync<QuizAlreadySubmittedException>(() => _quizService.StartQuiz(new TokenTenantDTO { Id = tenantId, Type = TenantType.SINGLE_CLASS }, "single", studentId, quizId, studentId));
         // Expecting default message or empty because we removed the specific message in service
     }
 
@@ -455,7 +459,7 @@ public class QuizServiceTests
             new QuizSubmissionAnswerDto { QuestionId = "q1", SelectedAnswerIndex = 0 }
         ], studentId);
 
-        _mockQuizRepository.Verify(r => r.AddQuizSubmission(It.IsAny<string>(), quizId, studentId, It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<List<QuizSubmissionAnswer>>()), Times.Once);
+        _mockQuizRepository.Verify(r => r.AddQuizSubmission(It.IsAny<string>(), quizId, studentId, It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<List<QuizSubmissionAnswer>>()), Times.Once);
         _mockQuizRepository.Verify(r => r.DeleteQuizSession(session.Id), Times.Once);
 
         Assert.Equal(10, result.Score);

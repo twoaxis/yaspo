@@ -29,6 +29,8 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
   Quiz? quiz;
   bool loading = true;
   bool error = false;
+  bool saving = false;
+  Map<String, int> editedGrades = {};
 
   @override
   void initState() {
@@ -145,13 +147,34 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            'Score: ${submission!.totalScore} / ${quiz!.totalPoints}',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Score: ${submission!.totalScore} / ${quiz!.totalPoints}',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              if (submission!.needsManualGrading || editedGrades.isNotEmpty)
+                ElevatedButton(
+                  onPressed: saving ? null : _saveGrades,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  ),
+                  child: saving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Text('Save Grades'),
+                ),
+            ],
           ),
           const SizedBox(height: 24),
           Text(
@@ -192,18 +215,34 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
     SubmissionAnswer answer,
     int number,
   ) {
-    bool isCorrect = answer.selectedAnswerIndex == question.correctAnswerIndex;
-    bool isUnanswered = answer.selectedAnswerIndex == -1;
+    bool isWritten = question.type == 1;
+    bool isCorrect = false;
+    bool isUnanswered = false;
+
+    if (isWritten) {
+      isUnanswered = answer.writtenAnswer == null || answer.writtenAnswer!.trim().isEmpty;
+      isCorrect = (answer.pointsAwarded ?? 0) > 0;
+    } else {
+      isCorrect = answer.selectedAnswerIndex == question.correctAnswerIndex;
+      isUnanswered = answer.selectedAnswerIndex == -1;
+    }
+
+    Color borderColor;
+    if (isUnanswered) {
+      borderColor = Theme.of(context).colorScheme.outline;
+    } else if (isWritten && answer.pointsAwarded == null) {
+      borderColor = Colors.orange; // Needs manual grading
+    } else if (isCorrect) {
+      borderColor = Colors.green;
+    } else {
+      borderColor = Colors.red;
+    }
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border.all(
-          color: isUnanswered
-              ? Theme.of(context).colorScheme.outline
-              : isCorrect
-              ? Colors.green
-              : Colors.red,
+          color: borderColor,
           width: 2,
         ),
         borderRadius: BorderRadius.circular(8),
@@ -211,16 +250,103 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$number. ${question.title} (${question.points} pts)',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  '$number. ${question.title}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              Text(
+                '${isWritten ? ((editedGrades[question.id!] ?? answer.pointsAwarded)?.toString() ?? '?') : (isCorrect ? question.points : 0)} / ${question.points} pts',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          ...List.generate(question.answers.length, (i) {
+          if (isWritten) ...[
+            Row(
+              children: [
+                const Text('Award Points: '),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 80,
+                  child: TextFormField(
+                    initialValue: (answer.pointsAwarded ?? 0).toString(),
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    ),
+                    onChanged: (val) {
+                      var pts = int.tryParse(val);
+                      if (pts != null) {
+                        setState(() {
+                          editedGrades[question.id!] = pts;
+                        });
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('/ ${question.points}'),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Theme.of(context).colorScheme.outline),
+              ),
+              child: Text(
+                isUnanswered ? 'No answer provided.' : answer.writtenAnswer!,
+                style: TextStyle(
+                  color: isUnanswered ? Colors.grey : Theme.of(context).colorScheme.onSurface,
+                  fontStyle: isUnanswered ? FontStyle.italic : FontStyle.normal,
+                ),
+              ),
+            ),
+            if (question.modelAnswer != null && question.modelAnswer!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Model Answer:',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.all(12),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.green.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  question.modelAnswer!,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ] else ...List.generate(question.answers.length, (i) {
             bool isSelected = i == answer.selectedAnswerIndex;
             bool isCorrectOption = i == question.correctAnswerIndex;
 
@@ -274,5 +400,48 @@ class _SubmissionDetailsScreenState extends State<SubmissionDetailsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _saveGrades() async {
+    if (editedGrades.isEmpty) return;
+
+    for (var entry in editedGrades.entries) {
+      var q = quiz!.questions!.firstWhere((q) => q.id == entry.key);
+      if (entry.value < 0 || entry.value > q.points) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Points for "${q.title}" must be between 0 and ${q.points}'),
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+          );
+        }
+        return;
+      }
+    }
+
+    setState(() => saving = true);
+    try {
+      await GetIt.I<QuizService>().gradeSubmission(
+        widget.quizId,
+        widget.submissionId,
+        editedGrades,
+        widget.classId,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Grades saved successfully')),
+        );
+      }
+      await _loadData();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save grades: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
   }
 }

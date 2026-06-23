@@ -164,6 +164,16 @@ export default function CreateQuizPage() {
 	const [showAIPrompt, setShowAIPrompt] = useState(false);
 	const [aiPrompt, setAiPrompt] = useState("");
 	const [isGenerating, setIsGenerating] = useState(false);
+	const [autoGrade, setAutoGrade] = useState(false);
+	const [showMarksAtEnd, setShowMarksAtEnd] = useState(true);
+
+	const canAutoGrade = isAIQuizAllowed(user?.tenant?.plan) && questions.some(q => q.type === 1);
+
+	useEffect(() => {
+		if (!canAutoGrade && autoGrade) {
+			setAutoGrade(false);
+		}
+	}, [canAutoGrade, autoGrade]);
 
 	const isDirty =
 		quizName || startsAt || endsAt || Duration || questions.length > 0;
@@ -186,6 +196,9 @@ export default function CreateQuizPage() {
 			text: "",
 			options: [],
 			correctOptionId: null,
+			type: 0,
+			modelAnswer: "",
+			points: 1,
 		};
 		setQuestions((prev) => [...prev, newQuestion]);
 	};
@@ -201,7 +214,10 @@ export default function CreateQuizPage() {
 					id: Date.now() + Math.random(),
 					text: q.title,
 					options: mappedOptions,
-					correctOptionId: mappedOptions[q.correct_answer_index]?.id || null
+					correctOptionId: mappedOptions[q.correct_answer_index]?.id || null,
+					type: q.type || 0,
+					modelAnswer: q.model_answer || "",
+					points: q.points || 1,
 				};
 			});
 
@@ -210,7 +226,10 @@ export default function CreateQuizPage() {
 			setShowAIPrompt(false);
 		} catch (error) {
 			console.error(error);
-			const errorMsg = error.response?.data?.error || "Failed to generate questions. Please make sure the Gemini API key is configured.";
+			let errorMsg = error.response?.data?.error || "Failed to generate questions. Please make sure the Gemini API key is configured.";
+			if (error.response?.status === 429 || error.response?.status === 503) {
+				errorMsg = "The AI model is currently experiencing high traffic. Please try again later.";
+			}
 			alert(errorMsg);
 		} finally {
 			setIsGenerating(false);
@@ -282,6 +301,30 @@ export default function CreateQuizPage() {
 		);
 	};
 
+	const handleTypeChange = (questionId, newType) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId ? { ...q, type: newType } : q,
+			),
+		);
+	};
+
+	const handleModelAnswerChange = (questionId, newModelAnswer) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId ? { ...q, modelAnswer: newModelAnswer } : q,
+			),
+		);
+	};
+
+	const handlePointsChange = (questionId, newPoints) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId ? { ...q, points: newPoints } : q,
+			),
+		);
+	};
+
 	const validateForm = () => {
 		if (!quizName.trim()) return "Quiz Name is required";
 		if (!startsAt) return "Start date is required";
@@ -296,14 +339,19 @@ export default function CreateQuizPage() {
 			const q = questions[i];
 			const qNum = i + 1;
 			if (!q.text.trim()) return `Question ${qNum} text is required`;
-			if (q.options.length < 2)
-				return `Question ${qNum} must have at least 2 options`;
-			if (q.correctOptionId === null)
-				return `Question ${qNum} must have a correct answer selected`;
+			
+			if (q.type === 0) {
+				if (q.options.length < 2)
+					return `Question ${qNum} must have at least 2 options`;
+				if (q.correctOptionId === null)
+					return `Question ${qNum} must have a correct answer selected`;
 
-			for (let j = 0; j < q.options.length; j++) {
-				if (!q.options[j].value.trim())
-					return `Option ${j + 1} in Question ${qNum} is missing text`;
+				for (let j = 0; j < q.options.length; j++) {
+					if (!q.options[j].value.trim())
+						return `Option ${j + 1} in Question ${qNum} is missing text`;
+				}
+			} else {
+				// Written type: no options required. Model answer optional, but requires AI plan to use.
 			}
 		}
 		return null;
@@ -337,10 +385,14 @@ export default function CreateQuizPage() {
 						? q.options.findIndex(
 								(opt) => opt.id === q.correctOptionId,
 							)
-						: null,
-					points: 1,
-					answers: q.options.map((opt) => opt.value),
+						: 0, // 0 for written where it doesn't matter
+					points: Number(q.points) || 1,
+					type: q.type,
+					model_answer: q.modelAnswer || null,
+					answers: q.type === 0 ? q.options.map((opt) => opt.value) : [],
 				})),
+				auto_grade: autoGrade,
+				show_marks_at_end: showMarksAtEnd,
 			};
 			await quizService.createQuiz(payload);
 			trackEvent("create_quiz", {
@@ -371,63 +423,124 @@ export default function CreateQuizPage() {
 									onClick={() => handleDeleteQuestion(q.id)}
 								/>
 							</Div>
-							<InputField
-								type="text"
-								placeholder="Enter your question"
-								value={q.text}
-								onChange={(e) =>
-									handleQuestionChange(q.id, e.target.value)
-								}
-							/>
-
-							{q.options.length === 0 && (
-								<Title>No options yet</Title>
-							)}
-
-							{q.options.map((opt, indx) => (
-								<OptionRow key={opt.id}>
-									<CheckBoxInput
-										type="radio"
-										name={`correct-${q.id}`}
-										checked={q.correctOptionId === opt.id}
-										onChange={() =>
-											handleCorrectAnswer(q.id, opt.id)
-										}
-									/>
-
-									<InputOption
+							<div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+								<div style={{ flex: 1 }}>
+									<InputField
 										type="text"
-										placeholder={`Option ${indx + 1}`}
-										value={opt.value}
+										placeholder="Enter your question"
+										value={q.text}
 										onChange={(e) =>
-											handleOptionChange(
-												q.id,
-												opt.id,
-												e.target.value,
-											)
+											handleQuestionChange(q.id, e.target.value)
 										}
 									/>
+								</div>
+								<div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+									<Label style={{ margin: 0 }}>Points:</Label>
+									<InputField
+										type="number"
+										value={q.points || 1}
+										onChange={(e) => handlePointsChange(q.id, e.target.value)}
+										style={{ width: '80px', padding: '10px' }}
+										min="1"
+									/>
+								</div>
+							</div>
 
-									<CancellationButton
-										type="button"
-										onClick={() =>
-											handleDeleteOption(q.id, opt.id)
-										}
-									>
-										x
-									</CancellationButton>
-								</OptionRow>
-							))}
-
-							<OptionDiv>
-								<OptionButton
-									type="button"
-									onClick={() => handleAddOption(q.id)}
+							<div style={{ display: 'flex', gap: '20px', marginTop: '10px' }}>
+								<label style={{ marginRight: "10px" }}>Question Type:</label>
+								<select 
+									value={q.type} 
+									onChange={(e) => handleTypeChange(q.id, Number(e.target.value))}
+									style={{ padding: "5px", borderRadius: "5px" }}
 								>
-									<FontAwesomeIcon icon={faPlus} />
-								</OptionButton>
-								<p>Add option</p>
-							</OptionDiv>
+									<option value={0}>Multiple Choice</option>
+									<option value={1}>Written</option>
+								</select>
+							</div>
+
+							{q.type === 0 ? (
+								<>
+									{q.options.length === 0 && (
+										<Title>No options yet</Title>
+									)}
+
+									{q.options.map((opt, indx) => (
+										<OptionRow key={opt.id}>
+											<CheckBoxInput
+												type="radio"
+												name={`correct-${q.id}`}
+												checked={q.correctOptionId === opt.id}
+												onChange={() =>
+													handleCorrectAnswer(q.id, opt.id)
+												}
+											/>
+
+											<InputOption
+												type="text"
+												placeholder={`Option ${indx + 1}`}
+												value={opt.value}
+												onChange={(e) =>
+													handleOptionChange(
+														q.id,
+														opt.id,
+														e.target.value,
+													)
+												}
+											/>
+
+											<CancellationButton
+												type="button"
+												onClick={() =>
+													handleDeleteOption(q.id, opt.id)
+												}
+											>
+												x
+											</CancellationButton>
+										</OptionRow>
+									))}
+
+									<OptionDiv>
+										<OptionButton
+											type="button"
+											onClick={() => handleAddOption(q.id)}
+										>
+											<FontAwesomeIcon icon={faPlus} />
+										</OptionButton>
+										<p>Add option</p>
+									</OptionDiv>
+								</>
+							) : (
+								<>
+									<div style={{ 
+										padding: "12px 16px", 
+										background: isAIQuizAllowed(user?.tenant?.plan) ? "#e8f5e9" : "#fff3e0", 
+										borderRadius: "8px", 
+										border: `1px solid ${isAIQuizAllowed(user?.tenant?.plan) ? "#a5d6a7" : "#ffe0b2"}`,
+										marginBottom: "10px" 
+									}}>
+										{isAIQuizAllowed(user?.tenant?.plan) ? (
+											<p style={{ margin: 0, fontSize: "14px", color: "#2e7d32" }}>
+												✨ <strong>AI Grading Enabled</strong> — Provide a model answer below and the AI will automatically grade student responses.
+											</p>
+										) : (
+											<p style={{ margin: 0, fontSize: "14px", color: "#e65100" }}>
+												📝 <strong>Manual Grading Required</strong> — Written answers will need to be graded manually. Upgrade your plan to enable AI auto-grading.
+											</p>
+										)}
+									</div>
+									{isAIQuizAllowed(user?.tenant?.plan) && (
+										<div style={{ marginTop: "10px" }}>
+											<label>Model Answer (for AI Grading):</label>
+											<textarea
+												style={{ width: "100%", padding: "10px", borderRadius: "5px", border: "1px solid #838383", minHeight: "80px", marginTop: "5px" }}
+												placeholder="Enter an ideal answer for the AI to compare against..."
+												value={q.modelAnswer}
+												onChange={(e) => handleModelAnswerChange(q.id, e.target.value)}
+											/>
+										</div>
+									)}
+								</>
+							)}
 						</QuestionDiv>
 					))}
 
@@ -511,6 +624,27 @@ export default function CreateQuizPage() {
 							onChange={(e) => setpublish(e.target.checked)}
 						/>
 						<label htmlFor="publish">Publish Now</label>
+					</CheckDiv>
+
+					<CheckDiv>
+						<Checkbox
+							checked={autoGrade}
+							type="checkbox"
+							id="autoGrade"
+							onChange={(e) => setAutoGrade(e.target.checked)}
+							disabled={!canAutoGrade}
+						/>
+						<label htmlFor="autoGrade" style={{ color: canAutoGrade ? 'inherit' : '#999' }}>Auto Grade Written Answers (Requires AI & Written Questions)</label>
+					</CheckDiv>
+
+					<CheckDiv>
+						<Checkbox
+							checked={showMarksAtEnd}
+							type="checkbox"
+							id="showMarksAtEnd"
+							onChange={(e) => setShowMarksAtEnd(e.target.checked)}
+						/>
+						<label htmlFor="showMarksAtEnd">Show Score to Students Immediately</label>
 					</CheckDiv>
 
 					<CreationDiv>

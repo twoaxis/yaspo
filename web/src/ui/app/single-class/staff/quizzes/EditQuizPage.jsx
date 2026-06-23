@@ -282,6 +282,8 @@ export default function EditQuizPage() {
 					text: q.title,
 					options: mappedOptions,
 					correctOptionId: mappedOptions[q.correct_answer_index]?.id || null,
+					type: q.type || 0,
+					modelAnswer: q.model_answer || "",
 					points: q.points || 1
 				};
 			});
@@ -291,7 +293,10 @@ export default function EditQuizPage() {
 			setShowAIPrompt(false);
 		} catch (error) {
 			console.error(error);
-			const errorMsg = error.response?.data?.error || "Failed to generate questions. Please make sure the Gemini API key is configured.";
+			let errorMsg = error.response?.data?.error || "Failed to generate questions. Please make sure the Gemini API key is configured.";
+			if (error.response?.status === 429 || error.response?.status === 503) {
+				errorMsg = "The AI model is currently experiencing high traffic. Please try again later.";
+			}
 			alert(errorMsg);
 		} finally {
 			setIsGenerating(false);

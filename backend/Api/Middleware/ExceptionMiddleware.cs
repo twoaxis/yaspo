@@ -39,6 +39,14 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
                 code = HttpStatusCode.NotFound;
 				message = exception.Message;
                 break;
+            case QuizNotActiveException:
+                code = HttpStatusCode.BadRequest;
+                message = exception.Message;
+                break;
+            case QuizAlreadySubmittedException:
+                code = HttpStatusCode.Conflict;
+                message = exception.Message;
+                break;
             case AIServiceUnavailableException:
                 code = HttpStatusCode.ServiceUnavailable;
                 message = exception.Message;
