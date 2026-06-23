@@ -149,6 +149,10 @@ export default function Login() {
 					)}
 				</SubmitBtn>
 				<Para style={{ marginTop: "15px" }}>
+					Forgot your password?{" "}
+					<Span to="/auth/forgot-password">Reset it here</Span>
+				</Para>
+				<Para style={{ marginTop: "15px" }}>
 					Don't have an account?{" "}
 					<Span to="/auth/signup">Sign up</Span>
 				</Para>

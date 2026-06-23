@@ -45,6 +45,39 @@ class AuthService {
 
 	}
 
+	async resetPassword(email) {
+		const response = await axios(`${import.meta.env.VITE_API}/auth/reset-password`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			data: { email }
+		});
+		return response.data;
+	}
+
+	async resetPasswordVerify(email, otp) {
+		const response = await axios(`${import.meta.env.VITE_API}/auth/reset-password/verify`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			data: { email, otp }
+		});
+		return response.data;
+	}
+
+	async resetPasswordSubmit(email, otp, new_password) {
+		const response = await axios(`${import.meta.env.VITE_API}/auth/reset-password/submit`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			data: { email, otp, new_password }
+		});
+		return response.data;
+	}
+
 	async logout() {
 		try {
 			await authenticatedAxios.post("/auth/logout", {

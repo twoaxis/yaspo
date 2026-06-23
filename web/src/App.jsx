@@ -41,6 +41,7 @@ import StaffLayout from "./ui/app/single-class/staff/common/layout/StaffLayout";
 import Signup from "./ui/onboarding/auth/Signup";
 import OnboardingFlow from "./ui/onboarding/flow/OnboardingFlow";
 import Login from "./ui/onboarding/auth/Login";
+import ForgotPassword from "./ui/onboarding/auth/ForgotPassword";
 import StudentContext from "./context/StudentContext";
 import { onLogout } from "./util/auth.util";
 import AuthService from "./services/auth.service";
@@ -504,6 +505,10 @@ export default function App() {
 						{
 							path: "/auth/signup",
 							element: user ? <Navigate to="/" /> : <Signup />,
+						},
+						{
+							path: "/auth/forgot-password",
+							element: user ? <Navigate to="/" /> : <ForgotPassword />,
 						},
 					],
 				},
