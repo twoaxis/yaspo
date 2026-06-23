@@ -3,8 +3,8 @@ import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
-import Button from "../../../../../../common/input/Button";
-import { trackEvent } from "../../../../../../../lib/analytics";
+import Button from "../../../../../common/input/Button";
+import { trackEvent } from "../../../../../../lib/analytics";
 
 const DisabledButton = styled(Button)`
     background-color: #ccc;

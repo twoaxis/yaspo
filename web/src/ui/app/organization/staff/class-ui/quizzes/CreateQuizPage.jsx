@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -6,6 +6,8 @@ import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import QuizzesService from "../../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../../lib/analytics";
+import UserContext from "../../../../../../context/UserContext";
+import { isAIQuizAllowed } from "../../../../../../util/plan.util";
 
 const Form = styled.form`
 	width: 100%;
@@ -139,8 +141,19 @@ const Checkbox = styled.input`
 	margin-inline: 5px;
 	accent-color: var(--color-primary);
 `;
+const AIGenerationDiv = styled.div`
+	width: 90%;
+	background-color: #e0f7fa;
+	margin: 10px;
+	padding: 20px;
+	border-radius: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+`;
 export default function CreateQuizPage() {
 	const navigate = useNavigate();
+	const { user } = useContext(UserContext);
 	const quizService = new QuizzesService();
 	const [quizName, setQuizName] = useState("");
 	const [startsAt, setStartsAt] = useState("");
@@ -148,8 +161,22 @@ export default function CreateQuizPage() {
 	const [Duration, setDuration] = useState("");
 	const [publish, setpublish] = useState(false);
 	const [questions, setQuestions] = useState([]);
+	const [showAIPrompt, setShowAIPrompt] = useState(false);
+	const [aiPrompt, setAiPrompt] = useState("");
+	const [isGenerating, setIsGenerating] = useState(false);
+	const [autoGrade, setAutoGrade] = useState(false);
+	const [showMarksAtEnd, setShowMarksAtEnd] = useState(true);
 
-	const isDirty = quizName || startsAt || endsAt || Duration || questions.length > 0;
+	const canAutoGrade = isAIQuizAllowed(user?.tenant?.plan) && questions.some(q => q.type === 1);
+
+	useEffect(() => {
+		if (!canAutoGrade && autoGrade) {
+			setAutoGrade(false);
+		}
+	}, [canAutoGrade, autoGrade]);
+
+	const isDirty =
+		quizName || startsAt || endsAt || Duration || questions.length > 0;
 
 	useEffect(() => {
 		const handleBeforeUnload = (e) => {
@@ -159,7 +186,8 @@ export default function CreateQuizPage() {
 			}
 		};
 		window.addEventListener("beforeunload", handleBeforeUnload);
-		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+		return () =>
+			window.removeEventListener("beforeunload", handleBeforeUnload);
 	}, [isDirty]);
 
 	const handleAddQuestion = () => {
@@ -168,9 +196,46 @@ export default function CreateQuizPage() {
 			text: "",
 			options: [],
 			correctOptionId: null,
+			type: 0,
+			modelAnswer: "",
+			points: 1,
 		};
 		setQuestions((prev) => [...prev, newQuestion]);
 	};
+
+	const handleAIGenerate = async () => {
+		if (!aiPrompt.trim()) return;
+		setIsGenerating(true);
+		try {
+			const generatedQuestions = await quizService.generateQuestions(aiPrompt);
+			const formattedQuestions = generatedQuestions.map(q => {
+				const mappedOptions = q.answers.map(a => ({ id: Date.now() + Math.random(), value: a.text }));
+				return {
+					id: Date.now() + Math.random(),
+					text: q.title,
+					options: mappedOptions,
+					correctOptionId: mappedOptions[q.correct_answer_index]?.id || null,
+					type: q.type || 0,
+					modelAnswer: q.model_answer || "",
+					points: q.points || 1,
+				};
+			});
+
+			setQuestions(prev => [...prev, ...formattedQuestions]);
+			setAiPrompt("");
+			setShowAIPrompt(false);
+		} catch (error) {
+			console.error(error);
+			let errorMsg = error.response?.data?.error || "Failed to generate questions. Please make sure the Gemini API key is configured.";
+			if (error.response?.status === 429 || error.response?.status === 503) {
+				errorMsg = "The AI model is currently experiencing high traffic. Please try again later.";
+			}
+			alert(errorMsg);
+		} finally {
+			setIsGenerating(false);
+		}
+	};
+
 	const handleQuestionChange = (id, value) => {
 		setQuestions((prev) =>
 			prev.map((q) => (q.id === id ? { ...q, text: value } : q)),
@@ -181,11 +246,11 @@ export default function CreateQuizPage() {
 			prev.map((q) =>
 				q.id === questionId
 					? {
-						...q,
-						options: q.options.map((opt) =>
-							opt.id === optionId ? { ...opt, value } : opt,
-						),
-					}
+							...q,
+							options: q.options.map((opt) =>
+								opt.id === optionId ? { ...opt, value } : opt,
+							),
+						}
 					: q,
 			),
 		);
@@ -210,15 +275,15 @@ export default function CreateQuizPage() {
 			prev.map((question) =>
 				question.id === questionId
 					? {
-						...question,
-						options: question.options.filter(
-							(opt) => opt.id !== optionId,
-						),
-						correctOptionId:
-							question.correctOptionId === optionId
-								? null
-								: question.correctOptionId,
-					}
+							...question,
+							options: question.options.filter(
+								(opt) => opt.id !== optionId,
+							),
+							correctOptionId:
+								question.correctOptionId === optionId
+									? null
+									: question.correctOptionId,
+						}
 					: question,
 			),
 		);
@@ -232,6 +297,30 @@ export default function CreateQuizPage() {
 		setQuestions((prev) =>
 			prev.map((q) =>
 				q.id === questionId ? { ...q, correctOptionId: optionId } : q,
+			),
+		);
+	};
+
+	const handleTypeChange = (questionId, newType) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId ? { ...q, type: newType } : q,
+			),
+		);
+	};
+
+	const handleModelAnswerChange = (questionId, newModelAnswer) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId ? { ...q, modelAnswer: newModelAnswer } : q,
+			),
+		);
+	};
+
+	const handlePointsChange = (questionId, newPoints) => {
+		setQuestions((prev) =>
+			prev.map((q) =>
+				q.id === questionId ? { ...q, points: newPoints } : q,
 			),
 		);
 	};
@@ -250,14 +339,19 @@ export default function CreateQuizPage() {
 			const q = questions[i];
 			const qNum = i + 1;
 			if (!q.text.trim()) return `Question ${qNum} text is required`;
-			if (q.options.length < 2)
-				return `Question ${qNum} must have at least 2 options`;
-			if (q.correctOptionId === null)
-				return `Question ${qNum} must have a correct answer selected`;
+			
+			if (q.type === 0) {
+				if (q.options.length < 2)
+					return `Question ${qNum} must have at least 2 options`;
+				if (q.correctOptionId === null)
+					return `Question ${qNum} must have a correct answer selected`;
 
-			for (let j = 0; j < q.options.length; j++) {
-				if (!q.options[j].value.trim())
-					return `Option ${j + 1} in Question ${qNum} is missing text`;
+				for (let j = 0; j < q.options.length; j++) {
+					if (!q.options[j].value.trim())
+						return `Option ${j + 1} in Question ${qNum} is missing text`;
+				}
+			} else {
+				// Written type: no options required. Model answer optional, but requires AI plan to use.
 			}
 		}
 		return null;
@@ -289,21 +383,28 @@ export default function CreateQuizPage() {
 					title: q.text,
 					correct_answer: q.correctOptionId
 						? q.options.findIndex(
-							(opt) => opt.id === q.correctOptionId,
-						)
-						: null,
-					points: 1,
-					answers: q.options.map((opt) => opt.value),
+								(opt) => opt.id === q.correctOptionId,
+							)
+						: 0, // 0 for written where it doesn't matter
+					points: Number(q.points) || 1,
+					type: q.type,
+					model_answer: q.modelAnswer || null,
+					answers: q.type === 0 ? q.options.map((opt) => opt.value) : [],
 				})),
+				auto_grade: autoGrade,
+				show_marks_at_end: showMarksAtEnd,
 			};
 			await quizService.createQuiz(payload);
-			trackEvent("create_quiz", { title: quizName, question_count: questions.length });
+			trackEvent("create_quiz", {
+				title: quizName,
+				question_count: questions.length,
+			});
 			setQuestions([]);
 			setDuration("");
 			setQuizName("");
 			setEndsAt("");
 			setStartsAt("");
-			navigate("/staff/quizzes");
+			navigate("../", { relative: "path" });
 		} catch (error) {
 			console.error(error.response?.data);
 		}
@@ -322,63 +423,124 @@ export default function CreateQuizPage() {
 									onClick={() => handleDeleteQuestion(q.id)}
 								/>
 							</Div>
-							<InputField
-								type="text"
-								placeholder="Enter your question"
-								value={q.text}
-								onChange={(e) =>
-									handleQuestionChange(q.id, e.target.value)
-								}
-							/>
-
-							{q.options.length === 0 && (
-								<Title>No options yet</Title>
-							)}
-
-							{q.options.map((opt, indx) => (
-								<OptionRow key={opt.id}>
-									<CheckBoxInput
-										type="radio"
-										name={`correct-${q.id}`}
-										checked={q.correctOptionId === opt.id}
-										onChange={() =>
-											handleCorrectAnswer(q.id, opt.id)
-										}
-									/>
-
-									<InputOption
+							<div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+								<div style={{ flex: 1 }}>
+									<InputField
 										type="text"
-										placeholder={`Option ${indx + 1}`}
-										value={opt.value}
+										placeholder="Enter your question"
+										value={q.text}
 										onChange={(e) =>
-											handleOptionChange(
-												q.id,
-												opt.id,
-												e.target.value,
-											)
+											handleQuestionChange(q.id, e.target.value)
 										}
 									/>
+								</div>
+								<div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+									<Label style={{ margin: 0 }}>Points:</Label>
+									<InputField
+										type="number"
+										value={q.points || 1}
+										onChange={(e) => handlePointsChange(q.id, e.target.value)}
+										style={{ width: '80px', padding: '10px' }}
+										min="1"
+									/>
+								</div>
+							</div>
 
-									<CancellationButton
-										type="button"
-										onClick={() =>
-											handleDeleteOption(q.id, opt.id)
-										}
-									>
-										x
-									</CancellationButton>
-								</OptionRow>
-							))}
-
-							<OptionDiv>
-								<OptionButton
-									type="button"
-									onClick={() => handleAddOption(q.id)}
+							<div style={{ display: 'flex', gap: '20px', marginTop: '10px' }}>
+								<label style={{ marginRight: "10px" }}>Question Type:</label>
+								<select 
+									value={q.type} 
+									onChange={(e) => handleTypeChange(q.id, Number(e.target.value))}
+									style={{ padding: "5px", borderRadius: "5px" }}
 								>
-									<FontAwesomeIcon icon={faPlus} />
-								</OptionButton>
-								<p>Add option</p>
-							</OptionDiv>
+									<option value={0}>Multiple Choice</option>
+									<option value={1}>Written</option>
+								</select>
+							</div>
+
+							{q.type === 0 ? (
+								<>
+									{q.options.length === 0 && (
+										<Title>No options yet</Title>
+									)}
+
+									{q.options.map((opt, indx) => (
+										<OptionRow key={opt.id}>
+											<CheckBoxInput
+												type="radio"
+												name={`correct-${q.id}`}
+												checked={q.correctOptionId === opt.id}
+												onChange={() =>
+													handleCorrectAnswer(q.id, opt.id)
+												}
+											/>
+
+											<InputOption
+												type="text"
+												placeholder={`Option ${indx + 1}`}
+												value={opt.value}
+												onChange={(e) =>
+													handleOptionChange(
+														q.id,
+														opt.id,
+														e.target.value,
+													)
+												}
+											/>
+
+											<CancellationButton
+												type="button"
+												onClick={() =>
+													handleDeleteOption(q.id, opt.id)
+												}
+											>
+												x
+											</CancellationButton>
+										</OptionRow>
+									))}
+
+									<OptionDiv>
+										<OptionButton
+											type="button"
+											onClick={() => handleAddOption(q.id)}
+										>
+											<FontAwesomeIcon icon={faPlus} />
+										</OptionButton>
+										<p>Add option</p>
+									</OptionDiv>
+								</>
+							) : (
+								<>
+									<div style={{ 
+										padding: "12px 16px", 
+										background: isAIQuizAllowed(user?.tenant?.plan) ? "#e8f5e9" : "#fff3e0", 
+										borderRadius: "8px", 
+										border: `1px solid ${isAIQuizAllowed(user?.tenant?.plan) ? "#a5d6a7" : "#ffe0b2"}`,
+										marginBottom: "10px" 
+									}}>
+										{isAIQuizAllowed(user?.tenant?.plan) ? (
+											<p style={{ margin: 0, fontSize: "14px", color: "#2e7d32" }}>
+												✨ <strong>AI Grading Enabled</strong> — Provide a model answer below and the AI will automatically grade student responses.
+											</p>
+										) : (
+											<p style={{ margin: 0, fontSize: "14px", color: "#e65100" }}>
+												📝 <strong>Manual Grading Required</strong> — Written answers will need to be graded manually. Upgrade your plan to enable AI auto-grading.
+											</p>
+										)}
+									</div>
+									{isAIQuizAllowed(user?.tenant?.plan) && (
+										<div style={{ marginTop: "10px" }}>
+											<label>Model Answer (for AI Grading):</label>
+											<textarea
+												style={{ width: "100%", padding: "10px", borderRadius: "5px", border: "1px solid #838383", minHeight: "80px", marginTop: "5px" }}
+												placeholder="Enter an ideal answer for the AI to compare against..."
+												value={q.modelAnswer}
+												onChange={(e) => handleModelAnswerChange(q.id, e.target.value)}
+											/>
+										</div>
+									)}
+								</>
+							)}
 						</QuestionDiv>
 					))}
 
@@ -386,6 +548,33 @@ export default function CreateQuizPage() {
 						<FaPlus icon={faPlus} />
 						<p>Add Question</p>
 					</QuestionButton>
+
+					{isAIQuizAllowed(user?.tenant?.plan) && !showAIPrompt && (
+						<QuestionButton type="button" onClick={() => setShowAIPrompt(true)} style={{ marginTop: '10px', height: '100px', padding: '20px', borderColor: '#00796b', color: '#00796b' }}>
+							<p>✨ Auto-Generate with AI</p>
+						</QuestionButton>
+					)}
+
+					{isAIQuizAllowed(user?.tenant?.plan) && showAIPrompt && (
+						<AIGenerationDiv>
+							<Title>Generate Questions with AI</Title>
+							<InputField
+								type="text"
+								placeholder="E.g., Create 3 multiple choice questions about the solar system"
+								value={aiPrompt}
+								onChange={(e) => setAiPrompt(e.target.value)}
+								disabled={isGenerating}
+							/>
+							<div style={{ display: 'flex', gap: '10px' }}>
+								<Button type="button" onClick={handleAIGenerate} disabled={isGenerating || !aiPrompt.trim()}>
+									{isGenerating ? "Generating..." : "Generate"}
+								</Button>
+								<Button type="button" onClick={() => setShowAIPrompt(false)} disabled={isGenerating} style={{ backgroundColor: '#ccc', color: 'black' }}>
+									Cancel
+								</Button>
+							</div>
+						</AIGenerationDiv>
+					)}
 				</QuestionContent>
 
 				<Dates>
@@ -435,6 +624,27 @@ export default function CreateQuizPage() {
 							onChange={(e) => setpublish(e.target.checked)}
 						/>
 						<label htmlFor="publish">Publish Now</label>
+					</CheckDiv>
+
+					<CheckDiv>
+						<Checkbox
+							checked={autoGrade}
+							type="checkbox"
+							id="autoGrade"
+							onChange={(e) => setAutoGrade(e.target.checked)}
+							disabled={!canAutoGrade}
+						/>
+						<label htmlFor="autoGrade" style={{ color: canAutoGrade ? 'inherit' : '#999' }}>Auto Grade Written Answers (Requires AI & Written Questions)</label>
+					</CheckDiv>
+
+					<CheckDiv>
+						<Checkbox
+							checked={showMarksAtEnd}
+							type="checkbox"
+							id="showMarksAtEnd"
+							onChange={(e) => setShowMarksAtEnd(e.target.checked)}
+						/>
+						<label htmlFor="showMarksAtEnd">Show Score to Students Immediately</label>
 					</CheckDiv>
 
 					<CreationDiv>

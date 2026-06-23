@@ -24,6 +24,16 @@ class AuthService {
 		}
 
 	}
+	async signUpVerify(email, otp) {
+		const response = await axios(`${import.meta.env.VITE_API}/auth/signup/verify`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			data: { email, otp }
+		});
+		return response.data;
+	}
 	async login(email, password) {
 		try {
 			const response = await axios(`${import.meta.env.VITE_API}/auth/login`, {

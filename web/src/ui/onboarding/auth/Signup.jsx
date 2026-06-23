@@ -78,12 +78,14 @@ export default function Signup() {
 
 	const userContext = useContext(UserContext);
 
+	const [step, setStep] = useState(1);
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState();
 	const [input, setInput] = useState({
 		name: "",
 		email: "",
 		password: "",
+		otp: "",
 	});
 
 	const navigate = useNavigate();
@@ -94,10 +96,32 @@ export default function Signup() {
 		setError(null);
 
 		try {
-			const data = await authService.signUp(
+			await authService.signUp(
 				input.name,
 				input.email,
 				input.password,
+			);
+			setStep(2);
+		} catch (error) {
+			if (error instanceof UserExistsError) {
+				setError("E-mail is already in use.");
+			} else {
+				setError("An unknown error has occured.");
+			}
+		} finally {
+			setPending(false);
+		}
+	};
+
+	const handleVerify = async (e) => {
+		e.preventDefault();
+		setPending(true);
+		setError(null);
+
+		try {
+			const data = await authService.signUpVerify(
+				input.email,
+				input.otp
 			);
 
 			localStorage.setItem("access_token", data["access_token"]);
@@ -109,11 +133,7 @@ export default function Signup() {
 
 			navigate("/onboarding");
 		} catch (error) {
-			if (error instanceof UserExistsError) {
-				setError("E-mail is already in use.");
-			} else {
-				setError("An unknown error has occured.");
-			}
+			setError("Invalid OTP. Please try again.");
 		} finally {
 			setPending(false);
 		}
@@ -132,57 +152,81 @@ export default function Signup() {
 				{error && <ErrorNotice>{error}</ErrorNotice>}
 				<Logo src="/logo-word.svg" />
 
-				<Form onSubmit={handleSubmit}>
-					<Title>Create an account</Title>
-					<InputField
-						label="Full Name"
-						type="text"
-						placeholder="John Smith"
-						required
-						width="100%"
-						name="name"
-						onChange={handleInput}
-					/>
-					<InputField
-						label="E-mail"
-						type="email"
-						placeholder="john.smith@school.edu.eg"
-						required
-						width="100%"
-						name="email"
-						onChange={handleInput}
-					/>
-					<InputField
-						label="Password"
-						type="password"
-						placeholder="••••••••••••"
-						required
-						width="100%"
-						name="password"
-						onChange={handleInput}
-					/>
-					<CreateButton type="submit" disabled={pending}>
-						{pending ? (
-							<FontAwesomeIcon icon={faSpinner} spin />
-						) : (
-							"Create your account"
-						)}
-					</CreateButton>
-					<Terms>
-						By creating an account, you are agreeing to our <br />
-						<a href="https://yaspo.twoaxis.org/terms">
-							Terms of Service
-						</a>{" "}
-						and{" "}
-						<a href="https://yaspo.twoaxis.org/privacy">
-							Privacy Policy
-						</a>
-						.
-					</Terms>
-					<Terms style={{ marginTop: "15px" }}>
-						Already have an account?{" "}
-						<Span to="/auth/login">Log in</Span>
-					</Terms>
+				<Form onSubmit={step === 1 ? handleSubmit : handleVerify}>
+					<Title>{step === 1 ? "Create an account" : "Verify Email"}</Title>
+					{step === 1 ? (
+						<>
+							<InputField
+								label="Full Name"
+								type="text"
+								placeholder="John Smith"
+								required
+								width="100%"
+								name="name"
+								onChange={handleInput}
+							/>
+							<InputField
+								label="E-mail"
+								type="email"
+								placeholder="john.smith@school.edu.eg"
+								required
+								width="100%"
+								name="email"
+								onChange={handleInput}
+							/>
+							<InputField
+								label="Password"
+								type="password"
+								placeholder="••••••••••••"
+								required
+								width="100%"
+								name="password"
+								onChange={handleInput}
+							/>
+							<CreateButton type="submit" disabled={pending}>
+								{pending ? (
+									<FontAwesomeIcon icon={faSpinner} spin />
+								) : (
+									"Create your account"
+								)}
+							</CreateButton>
+							<Terms>
+								By creating an account, you are agreeing to our <br />
+								<a href="https://yaspo.twoaxis.org/terms">
+									Terms of Service
+								</a>{" "}
+								and{" "}
+								<a href="https://yaspo.twoaxis.org/privacy">
+									Privacy Policy
+								</a>
+								.
+							</Terms>
+							<Terms style={{ marginTop: "15px" }}>
+								Already have an account?{" "}
+								<Span to="/auth/login">Log in</Span>
+							</Terms>
+						</>
+					) : (
+						<>
+							<InputField
+								label="OTP Code"
+								type="text"
+								placeholder="Enter OTP from your email"
+								required
+								width="100%"
+								name="otp"
+								value={input.otp}
+								onChange={handleInput}
+							/>
+							<CreateButton type="submit" disabled={pending}>
+								{pending ? (
+									<FontAwesomeIcon icon={faSpinner} spin />
+								) : (
+									"Verify"
+								)}
+							</CreateButton>
+						</>
+					)}
 				</Form>
 			</LeftSection>
 			<Cover src="/header.png" alt="backgorund" />

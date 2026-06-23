@@ -224,7 +224,7 @@ export default function QuizSessionPage() {
 			} catch (err) {
 				console.error("Failed to start quiz", err);
 				alert("Failed to start quiz. You may have already taken it or it is unavailable.");
-				navigate("/student/quizzes");
+				navigate("../", { relative: "path" });
 			} finally {
 				setLoading(false);
 			}

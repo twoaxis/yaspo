@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from "react";
+import styled, { keyframes } from "styled-components";
 import {
 	createBrowserRouter,
 	Navigate,
@@ -86,6 +87,33 @@ import StudentMeetingsPage from "./ui/app/single-class/student/common/meetings/M
 import OrgStudentMeetingsPage from "./ui/app/organization/student/class-ui/common/meetings/MeetingsPage";
 import { MeetingProvider } from "./context/MeetingContext";
 import PopoutMeetingRoom from "./ui/app/single-class/staff/meetings/PopoutMeetingRoom";
+
+const spin = keyframes`
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
+`;
+
+const LoadingContainer = styled.div`
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
+	width: 100vw;
+	position: fixed;
+	top: 0;
+	left: 0;
+	background-color: var(--color-background, #ffffff);
+	z-index: 9999;
+`;
+
+const Spinner = styled.div`
+	width: 60px;
+	height: 60px;
+	border: 6px solid rgba(167, 34, 34, 0.2);
+	border-top: 6px solid var(--color-primary, #a72222);
+	border-radius: 50%;
+	animation: ${spin} 1s linear infinite;
+`;
 
 export default function App() {
 
@@ -526,7 +554,9 @@ export default function App() {
 
 	if (loading || !router) {
 		return (
-			<h1>Loading.</h1>
+			<LoadingContainer>
+				<Spinner />
+			</LoadingContainer>
 		)
 	}
 

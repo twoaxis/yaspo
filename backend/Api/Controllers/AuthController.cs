@@ -33,6 +33,33 @@ public class AuthController(AuthService authService) : ControllerBase
 
     }
 
+    [HttpPost("signup/verify")]
+    public async Task<IActionResult> VerifySignup([FromBody] SignupVerifyDTO request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        try
+        {
+            var response = await _authService.VerifySignup(request.Email, request.Otp, request.FcmToken);
+            return Ok(response);
+        }
+        catch (UserNotFoundException)
+        {
+            return Unauthorized();
+        }
+        catch (InvalidTokenException)
+        {
+            return Unauthorized();
+        }
+        catch (InvalidCredentialsException)
+        {
+            return Unauthorized();
+        }
+    }
+
 	[HttpPost("login")]
 	public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
 	{

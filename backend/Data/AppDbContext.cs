@@ -23,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Question> Questions => Set<Question>();
     public DbSet<Answer> Answers => Set<Answer>();
 	public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+	public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
 	public DbSet<Meeting> Meetings => Set<Meeting>();
 	public DbSet<MeetingChatMessage> MeetingChatMessages => Set<MeetingChatMessage>();
 
@@ -40,6 +41,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Password).HasColumnName("password").IsRequired();
 			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
 			action.Property(u => u.TenantId).HasColumnName("tenant");
+			action.Property(u => u.IsEmailVerified).HasColumnName("is_email_verified").HasDefaultValue(false);
 			action.Property(u => u.CreatedAt).HasColumnName("created_at").HasDefaultValue(new DateTime(2026, 1, 1));
 			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(u => u.TenantId).OnDelete(DeleteBehavior.Cascade);
 			action.HasMany(u => u.Classes).WithMany(c => c.Users).UsingEntity<Dictionary<string, object>>(
@@ -261,6 +263,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 		modelBuilder.Entity<PasswordResetToken>(action =>
 		{
 			action.ToTable("password_reset_tokens");
+			action.HasKey(t => t.Id);
+			action.Property(t => t.Id).HasColumnName("id").IsRequired();
+			action.Property(t => t.Code).HasColumnName("code").IsRequired();
+			action.Property(t => t.ExpiredAt).HasColumnName("expired_at").IsRequired();
+			action.Property(t => t.UserId).HasColumnName("user_id").IsRequired();
+			action.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+		});
+
+		modelBuilder.Entity<EmailVerificationToken>(action =>
+		{
+			action.ToTable("email_verification_tokens");
 			action.HasKey(t => t.Id);
 			action.Property(t => t.Id).HasColumnName("id").IsRequired();
 			action.Property(t => t.Code).HasColumnName("code").IsRequired();

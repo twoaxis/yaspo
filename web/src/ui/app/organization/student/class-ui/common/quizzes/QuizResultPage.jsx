@@ -140,7 +140,7 @@ export default function QuizResultPage() {
 			<Page>
 				<EmptyState message="Could not load quiz results." />
 				<BackButton
-					onClick={() => navigate("/student/quizzes")}
+					onClick={() => navigate("../", { relative: "path" })}
 					style={{ marginTop: "20px" }}
 				>
 					<FontAwesomeIcon icon={faArrowLeft} /> Back To Quizzes
@@ -149,8 +149,9 @@ export default function QuizResultPage() {
 		);
 	}
 
+	const hasScore = result.score !== null && result.score !== undefined;
 	const percentage =
-		result.total_points > 0
+		hasScore && result.total_points > 0
 			? Math.round((result.score / result.total_points) * 100)
 			: 0;
 	const isPassed = percentage >= 50;
@@ -163,61 +164,75 @@ export default function QuizResultPage() {
 		<Page>
 			<Title>Quiz Result</Title>
 			<Subtitle>
-				{isPassed
+				{!hasScore 
+					? "Your answers have been submitted."
+					: isPassed
 					? "Great Job! You've successfully completed this quiz"
 					: "Keep practicing! You can do better next time."}
 			</Subtitle>
 
 			<ResultCard>
-				<div
-					style={{
-						position: "relative",
-						width: "150px",
-						height: "150px",
-						borderRadius: "50%",
-						background: circleStyle,
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "center",
-					}}
-				>
-					<div
-						style={{
-							width: "130px",
-							height: "130px",
-							borderRadius: "50%",
-							background: "white",
-							display: "flex",
-							flexDirection: "column",
-							alignItems: "center",
-							justifyContent: "center",
-						}}
-					>
-						<PercentageText>{percentage}%</PercentageText>
-						<StatusText>
-							{isPassed ? "Passed" : "Failed"}
-						</StatusText>
-					</div>
-				</div>
+				{hasScore ? (
+					<>
+						<div
+							style={{
+								position: "relative",
+								width: "150px",
+								height: "150px",
+								borderRadius: "50%",
+								background: circleStyle,
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center",
+							}}
+						>
+							<div
+								style={{
+									width: "130px",
+									height: "130px",
+									borderRadius: "50%",
+									background: "white",
+									display: "flex",
+									flexDirection: "column",
+									alignItems: "center",
+									justifyContent: "center",
+								}}
+							>
+								<PercentageText>{percentage}%</PercentageText>
+								<StatusText>
+									{isPassed ? "Passed" : "Failed"}
+								</StatusText>
+							</div>
+						</div>
 
-				<ScoreDetails>
-					<ScoreTitle>
-						Final Score: {result.score} / {result.total_points}
-					</ScoreTitle>
-					{result.needsManualGrading && (
-						<p style={{ color: "orange", fontWeight: "bold", marginTop: "-5px", marginBottom: "15px" }}>
-							Pending Manual Grading
-						</p>
-					)}
-					<ScoreMessage>
-						{isPassed
-							? "You have demonstrated a good understanding of the material."
-							: "Review the material and try again to improve your score."}
-					</ScoreMessage>
-				</ScoreDetails>
+						<ScoreDetails>
+							<ScoreTitle>
+								Final Score: {result.score} / {result.total_points}
+							</ScoreTitle>
+							{result.needsManualGrading && (
+								<p style={{ color: "orange", fontWeight: "bold", marginTop: "-5px", marginBottom: "15px" }}>
+									Pending Manual Grading
+								</p>
+							)}
+							<ScoreMessage>
+								{isPassed
+									? "You have demonstrated a good understanding of the material."
+									: "Review the material and try again to improve your score."}
+							</ScoreMessage>
+						</ScoreDetails>
+					</>
+				) : (
+					<ScoreDetails>
+						<ScoreTitle>Grades Hidden</ScoreTitle>
+						<ScoreMessage>
+							Your educator has chosen to hide the results for this quiz.
+							Your score will be released later.
+						</ScoreMessage>
+					</ScoreDetails>
+				)}
 			</ResultCard>
 
-			<BackButton onClick={() => navigate("/student/quizzes")}>
+			<BackButton onClick={() => navigate("../", { relative: "path" })}>
 				<FontAwesomeIcon icon={faArrowLeft} /> Back To Quizzes
 			</BackButton>
 		</Page>

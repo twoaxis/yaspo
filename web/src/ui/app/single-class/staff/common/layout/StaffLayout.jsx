@@ -74,9 +74,6 @@ function filterNav(items, permissions) {
 }
 
 export default function StaffLayout() {
-	useEffect(() => {
-		localStorage.setItem('selectedClass', 'single');
-	}, []);
 
 	return (
 		<>

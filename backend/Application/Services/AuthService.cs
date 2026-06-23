@@ -14,6 +14,7 @@ public class AuthService(
 	IFcmTokenRepository fcmTokenRepository,
 	IUserJwtProvider userJwtProvider,
 	IPasswordResetTokenRepository passwordResetTokenRepository,
+	IEmailVerificationTokenRepository emailVerificationTokenRepository,
 	IEmailProvider emailProvider)
 {
 	private readonly IUserRepository _userRepository = userRepository;
@@ -21,17 +22,21 @@ public class AuthService(
 	private readonly IFcmTokenRepository _fcmTokenRepository = fcmTokenRepository;
 	private readonly IUserJwtProvider _userJwtProvider = userJwtProvider;
 	private readonly IPasswordResetTokenRepository _passwordResetTokenRepository = passwordResetTokenRepository;
+	private readonly IEmailVerificationTokenRepository _emailVerificationTokenRepository = emailVerificationTokenRepository;
 	private readonly IEmailProvider _emailProvider = emailProvider;
 
 	public async Task<AuthResponseDTO> Signup(string name, string email, string password, string? fcmToken)
 	{
 		var existing = await _userRepository.GetUserByEmail(email);
 		if (existing != null)
-			throw new UserExistsException();
-
+		{
+			if (existing.IsEmailVerified)
+				throw new UserExistsException();
+			else
+				await _userRepository.DeleteUser(existing.Id);
+		}
 
 		var uuid = Guid.NewGuid().ToString();
-		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password, 10);
 
 		List<Permission> permissions =
@@ -45,17 +50,47 @@ public class AuthService(
 			new() { Type = PermissionType.EDUCATOR, UserId = uuid },
 		];
 
-
 		await _userRepository.CreateUser(uuid, name,email, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, permissions);
-		await _refreshTokenRepository.AddToken(refreshToken, uuid, DateTime.UtcNow.AddMonths(1));
 
-		if (fcmToken != null) await _fcmTokenRepository.AddToken(uuid, fcmToken);
-
-		var token = _userJwtProvider.CreateToken(uuid, name, email, null, UserType.STAFF, permissions);
+		var otp = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+		await _emailVerificationTokenRepository.CreateToken(Guid.NewGuid().ToString(), uuid, otp, DateTime.UtcNow.AddMinutes(10));
+		_emailProvider.SendEmail(email, "Verify your email", $"Your OTP is {otp}");
 
 		return new AuthResponseDTO
 		{
-			AccessToken = token,
+			AccessToken = "",
+			RefreshToken = "",
+		};
+	}
+
+	public async Task<AuthResponseDTO> VerifySignup(string email, string otp, string? fcmToken)
+	{
+		var user = await _userRepository.GetUserByEmail(email) ?? throw new UserNotFoundException();
+
+		if (user.IsEmailVerified)
+			throw new InvalidTokenException();
+
+		var token = await _emailVerificationTokenRepository.GetLatestByUserId(user.Id) ?? throw new InvalidTokenException();
+
+		if (token.ExpiredAt <= DateTime.UtcNow)
+			throw new InvalidCredentialsException();
+
+		if (token.Code != otp)
+			throw new InvalidTokenException();
+
+		await _userRepository.SetEmailVerified(user.Id, true);
+		await _emailVerificationTokenRepository.DeleteByUserId(user.Id);
+
+		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
+
+		if (fcmToken != null) await _fcmTokenRepository.AddToken(user.Id, fcmToken);
+
+		var jwt = _userJwtProvider.CreateToken(user.Id, user.Name, email, null, UserType.STAFF, user.Permissions);
+
+		return new AuthResponseDTO
+		{
+			AccessToken = jwt,
 			RefreshToken = refreshToken,
 		};
 	}
@@ -66,6 +101,9 @@ public class AuthService(
 
 		if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
 			throw new InvalidCredentialsException();
+
+		if (!user.IsEmailVerified)
+			throw new EmailNotVerifiedException();
 
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));

@@ -43,9 +43,6 @@ const navItems = [
 ];
 
 export default function StudentLayout() {
-	useEffect(() => {
-		localStorage.setItem('selectedClass', 'single');
-	}, []);
 
 	return (
 		<>

@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/analytics_service.dart';
 import 'package:yaspo_mobile/abstract/auth_service.dart';
-import 'package:yaspo_mobile/abstract/credential_manager_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
-import 'package:yaspo_mobile/abstract/token_storage_service.dart';
-import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
-import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_screen.dart';
-import 'package:yaspo_mobile/util/token_util.dart';
+import 'package:yaspo_mobile/ui/onboarding/signup/verify_signup_otp_screen.dart';
 import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -53,37 +48,23 @@ class _SignupScreenState extends State<SignupScreen>
 
     try {
       String? fcmToken = await GetIt.I<NotificationService>().getFcmToken();
-      var response = await GetIt.I<AuthService>().signup(
+      await GetIt.I<AuthService>().signup(
         nameController.text.trim(),
         emailController.text.trim(),
         passwordController.text.trim(),
         fcmToken!,
       );
 
-      var userData = TokenUtil.decodeToken(response.accessToken);
-
-      await GetIt.I<TokenStorageService>().setTokens(
-        response.accessToken,
-        response.refreshToken,
-      );
-
-      await GetIt.I<CredentialManagerService>().saveCredentials(
-        emailController.text.trim(),
-        passwordController.text.trim(),
-      );
-
-      await GetIt.I<AnalyticsService>().identifyUser(userData.id, 'staff');
-      await GetIt.I<AnalyticsService>().trackEvent(
-        'user_signup',
-        parameters: {'status': 'success', 'type': 'staff'},
-      );
-      if (mounted) {
-        context.read<UserCubit>().setUserModel(userData);
-      }
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => TenantScreen()),
+          MaterialPageRoute(
+            builder:
+                (context) => VerifySignupOtpScreen(
+                  email: emailController.text.trim(),
+                  password: passwordController.text.trim(),
+                ),
+          ),
         );
       }
     } on UserExistException {

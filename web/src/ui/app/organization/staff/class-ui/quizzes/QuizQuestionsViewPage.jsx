@@ -175,7 +175,7 @@ export default function QuizQuestionsViewPage() {
 				<Value>{formatDate(quiz.ends_at)}</Value>
 
 				<div style={{ marginTop: "auto" }}>
-					<Button onClick={() => navigate(`/staff/quizzes/${id}`)} style={{ width: "100%" }}>
+					<Button onClick={() => navigate(`../${id}`, { relative: "path" })} style={{ width: "100%" }}>
 						Back to Details
 					</Button>
 				</div>

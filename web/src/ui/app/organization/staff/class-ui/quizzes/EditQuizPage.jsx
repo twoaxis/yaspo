@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -7,6 +7,8 @@ import QuizzesService from "../../../../../../services/quizzes.service";
 import { trackEvent } from "../../../../../../lib/analytics";
 import { useParams, useNavigate } from "react-router-dom";
 import { SkeletonCard, SkeletonTable, SkeletonPage, SkeletonOverlay } from "../../../../../common/skeleton/Skeleton.jsx";
+import UserContext from "../../../../../../context/UserContext";
+import { isAIQuizAllowed } from "../../../../../../util/plan.util";
 
 const Form = styled.form`
 	width: 100%;
@@ -141,6 +143,17 @@ const Checkbox = styled.input`
 	accent-color: var(--color-primary);
 `;
 
+const AIGenerationDiv = styled.div`
+	width: 90%;
+	background-color: #e0f7fa;
+	margin: 10px;
+	padding: 20px;
+	border-radius: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+`;
+
 const LoadingOverlay = styled.div`
 	width: 100%;
 	height: 100%;
@@ -152,6 +165,7 @@ const LoadingOverlay = styled.div`
 export default function EditQuizPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
+	const { user } = useContext(UserContext);
 	const quizService = new QuizzesService();
 
 	const [loading, setLoading] = useState(true);
@@ -162,15 +176,18 @@ export default function EditQuizPage() {
 	const [publish, setpublish] = useState(false);
 	const [questions, setQuestions] = useState([]);
 	const [originalData, setOriginalData] = useState(null);
+	const [showAIPrompt, setShowAIPrompt] = useState(false);
+	const [aiPrompt, setAiPrompt] = useState("");
+	const [isGenerating, setIsGenerating] = useState(false);
 
-	const isDirty = originalData && (
-		quizName !== originalData.quizName ||
-		startsAt !== originalData.startsAt ||
-		endsAt !== originalData.endsAt ||
-		Duration !== originalData.Duration ||
-		publish !== originalData.publish ||
-		JSON.stringify(questions) !== originalData.questions
-	);
+	const isDirty =
+		originalData &&
+		(quizName !== originalData.quizName ||
+			startsAt !== originalData.startsAt ||
+			endsAt !== originalData.endsAt ||
+			Duration !== originalData.Duration ||
+			publish !== originalData.publish ||
+			JSON.stringify(questions) !== originalData.questions);
 
 	useEffect(() => {
 		const handleBeforeUnload = (e) => {
@@ -180,7 +197,8 @@ export default function EditQuizPage() {
 			}
 		};
 		window.addEventListener("beforeunload", handleBeforeUnload);
-		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+		return () =>
+			window.removeEventListener("beforeunload", handleBeforeUnload);
 	}, [isDirty]);
 
 	useEffect(() => {
@@ -189,7 +207,7 @@ export default function EditQuizPage() {
 				const data = await quizService.getQuiz(id);
 
 				if (data.is_published) {
-					navigate(`/staff/quizzes/${id}/questions`, { replace: true });
+					navigate(`../${id}/questions`, { relative: "path", replace: true });
 					return;
 				}
 
@@ -201,24 +219,25 @@ export default function EditQuizPage() {
 					if (!dateStr) return "";
 					const date = new Date(dateStr);
 					// Format to YYYY-MM-DDThh:mm
-					const tzoffset = (new Date()).getTimezoneOffset() * 60000;
-					const localISOTime = (new Date(date - tzoffset)).toISOString().slice(0, 16);
+					const tzoffset = new Date().getTimezoneOffset() * 60000;
+					const localISOTime = new Date(date - tzoffset)
+						.toISOString()
+						.slice(0, 16);
 					return localISOTime;
 				};
 
 				const formattedStartsAt = formatDate(data.starts_at);
 				const formattedEndsAt = formatDate(data.ends_at);
-				const formattedQuestions = data.questions.map(q => ({
+				const formattedQuestions = data.questions.map((q) => ({
 					id: q.id,
 					text: q.title,
 					options: q.answers.map((ans, idx) => ({
 						id: ans.id,
 						value: ans.text,
-						index: idx
-					})),
-					correctOptionId: q.answers[q.correct_answer_index]?.id || null,
-					points: q.points
-				}));
+						index: idx })),
+					correctOptionId:
+						q.answers[q.correct_answer_index]?.id || null,
+					points: q.points }));
 
 				setStartsAt(formattedStartsAt);
 				setEndsAt(formattedEndsAt);
@@ -230,8 +249,7 @@ export default function EditQuizPage() {
 					endsAt: formattedEndsAt,
 					Duration: data.time_limit_in_minutes?.toString() || "",
 					publish: data.is_published,
-					questions: JSON.stringify(formattedQuestions)
-				});
+					questions: JSON.stringify(formattedQuestions) });
 
 				setLoading(false);
 			} catch (error) {
@@ -247,10 +265,43 @@ export default function EditQuizPage() {
 			text: "",
 			options: [],
 			correctOptionId: null,
-			points: 1
-		};
+			points: 1 };
 		setQuestions((prev) => [...prev, newQuestion]);
 	};
+
+	const handleAIGenerate = async () => {
+		if (!aiPrompt.trim()) return;
+		setIsGenerating(true);
+		try {
+			const generatedQuestions = await quizService.generateQuestions(aiPrompt);
+			const formattedQuestions = generatedQuestions.map(q => {
+				const mappedOptions = q.answers.map(a => ({ id: Date.now() + Math.random(), value: a.text }));
+				return {
+					id: Date.now() + Math.random(),
+					text: q.title,
+					options: mappedOptions,
+					correctOptionId: mappedOptions[q.correct_answer_index]?.id || null,
+					type: q.type || 0,
+					modelAnswer: q.model_answer || "",
+					points: q.points || 1
+				};
+			});
+
+			setQuestions(prev => [...prev, ...formattedQuestions]);
+			setAiPrompt("");
+			setShowAIPrompt(false);
+		} catch (error) {
+			console.error(error);
+			let errorMsg = error.response?.data?.error || "Failed to generate questions. Please make sure the Gemini API key is configured.";
+			if (error.response?.status === 429 || error.response?.status === 503) {
+				errorMsg = "The AI model is currently experiencing high traffic. Please try again later.";
+			}
+			alert(errorMsg);
+		} finally {
+			setIsGenerating(false);
+		}
+	};
+
 	const handleQuestionChange = (id, value) => {
 		setQuestions((prev) =>
 			prev.map((q) => (q.id === id ? { ...q, text: value } : q)),
@@ -261,10 +312,10 @@ export default function EditQuizPage() {
 			prev.map((q) =>
 				q.id === questionId
 					? {
-						...q,
-						options: q.options.map((opt) =>
-							opt.id === optionId ? { ...opt, value } : opt,
-						) }
+							...q,
+							options: q.options.map((opt) =>
+								opt.id === optionId ? { ...opt, value } : opt,
+							) }
 					: q,
 			),
 		);
@@ -288,14 +339,14 @@ export default function EditQuizPage() {
 			prev.map((question) =>
 				question.id === questionId
 					? {
-						...question,
-						options: question.options.filter(
-							(opt) => opt.id !== optionId,
-						),
-						correctOptionId:
-							question.correctOptionId === optionId
-								? null
-								: question.correctOptionId }
+							...question,
+							options: question.options.filter(
+								(opt) => opt.id !== optionId,
+							),
+							correctOptionId:
+								question.correctOptionId === optionId
+									? null
+									: question.correctOptionId }
 					: question,
 			),
 		);
@@ -366,14 +417,14 @@ export default function EditQuizPage() {
 					title: q.text,
 					correct_answer: q.correctOptionId
 						? q.options.findIndex(
-							(opt) => opt.id === q.correctOptionId,
-						)
+								(opt) => opt.id === q.correctOptionId,
+							)
 						: null,
 					points: q.points || 1,
 					answers: q.options.map((opt) => opt.value) })) };
 			await quizService.updateQuiz(id, payload);
 			trackEvent("update_quiz", { quiz_id: id, title: quizName });
-			navigate(`/staff/quizzes/${id}`);
+			navigate(`../${id}`, { relative: "path" });
 		} catch (error) {
 			console.error(error.response?.data);
 		}
@@ -464,6 +515,33 @@ export default function EditQuizPage() {
 						<FaPlus icon={faPlus} />
 						<p>Add Question</p>
 					</QuestionButton>
+
+					{isAIQuizAllowed(user?.tenant?.plan) && !showAIPrompt && (
+						<QuestionButton type="button" onClick={() => setShowAIPrompt(true)} style={{ marginTop: '10px', height: '100px', padding: '20px', borderColor: '#00796b', color: '#00796b' }}>
+							<p>✨ Auto-Generate with AI</p>
+						</QuestionButton>
+					)}
+
+					{isAIQuizAllowed(user?.tenant?.plan) && showAIPrompt && (
+						<AIGenerationDiv>
+							<Title>Generate Questions with AI</Title>
+							<InputField
+								type="text"
+								placeholder="E.g., Create 3 multiple choice questions about the solar system"
+								value={aiPrompt}
+								onChange={(e) => setAiPrompt(e.target.value)}
+								disabled={isGenerating}
+							/>
+							<div style={{ display: 'flex', gap: '10px' }}>
+								<Button type="button" onClick={handleAIGenerate} disabled={isGenerating || !aiPrompt.trim()}>
+									{isGenerating ? "Generating..." : "Generate"}
+								</Button>
+								<Button type="button" onClick={() => setShowAIPrompt(false)} disabled={isGenerating} style={{ backgroundColor: '#ccc', color: 'black' }}>
+									Cancel
+								</Button>
+							</div>
+						</AIGenerationDiv>
+					)}
 				</QuestionContent>
 
 				<Dates>

@@ -3,16 +3,14 @@ import styled from "styled-components";
 import { useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+	faSpinner,
 	faCheckCircle,
 	faTimesCircle,
 } from "@fortawesome/free-solid-svg-icons";
+import { isAIQuizAllowed } from "../../../../../../util/plan.util";
+import authenticatedAxios from "../../../../../../lib/authenticated-client";
 import QuizzesService from "../../../../../../services/quizzes.service";
-import {
-	SkeletonCard,
-	SkeletonTable,
-	SkeletonPage,
-	SkeletonOverlay,
-} from "../../../../../common/skeleton/Skeleton.jsx";
+import { SkeletonQuizSubmissionDetails, SkeletonQuizSubmissions } from "../../../../../common/skeleton/Skeleton";
 
 const Container = styled.div`
 	display: flex;
@@ -168,11 +166,7 @@ export default function QuizSubmissionsPage() {
 	};
 
 	if (loading) {
-		return (
-			<LoadingContainer>
-				<SkeletonPage lines={5} />
-			</LoadingContainer>
-		);
+		return <SkeletonQuizSubmissions />;
 	}
 
 	return (
@@ -209,9 +203,7 @@ export default function QuizSubmissionsPage() {
 						Select a student to view their answers
 					</div>
 				) : detailsLoading ? (
-					<LoadingContainer>
-						<SkeletonTable rows={4} />
-					</LoadingContainer>
+					<SkeletonQuizSubmissionDetails />
 				) : (
 					<div style={{ paddingBottom: "50px" }}>
 						<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

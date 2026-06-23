@@ -190,7 +190,7 @@ export default function QuizDetailsPage() {
 		try {
 			await quizService.deleteQuiz(id);
 			trackEvent("delete_quiz", { quiz_id: id });
-			navigate("/staff/quizzes");
+			navigate("../", { relative: "path" });
 		} catch (error) {
 			console.error("Failed to delete quiz:", error);
 		}

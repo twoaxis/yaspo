@@ -17,12 +17,6 @@ const StudentPages = styled("div")`
 export default function ClassStudentLayout() {
 	const { classId } = useParams();
 
-	useEffect(() => {
-		if (classId) {
-			localStorage.setItem('selectedClass', classId);
-		}
-	}, [classId]);
-
 	const navItems = [
 		{
 			route: `/student/classes/${classId}/announcements`,

@@ -3,10 +3,10 @@ import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock, faArrowLeft, faArrowRight, faThLarge } from "@fortawesome/free-solid-svg-icons";
-import QuizzesService from "../../../../../../../services/quizzes.service";
-import { trackEvent } from "../../../../../../../lib/analytics";
-import { SkeletonQuizSession } from "../../../../../../common/skeleton/Skeleton";
-import Button from "../../../../../../common/input/Button";
+import QuizzesService from "../../../../../../services/quizzes.service";
+import { trackEvent } from "../../../../../../lib/analytics";
+import { SkeletonQuizSession } from "../../../../../common/skeleton/Skeleton";
+import Button from "../../../../../common/input/Button";
 
 const Page = styled("div")`
 	width: 100vw;
@@ -224,7 +224,7 @@ export default function QuizSessionPage() {
 			} catch (err) {
 				console.error("Failed to start quiz", err);
 				alert("Failed to start quiz. You may have already taken it or it is unavailable.");
-				navigate("/student/quizzes");
+				navigate("../", { relative: "path" });
 			} finally {
 				setLoading(false);
 			}

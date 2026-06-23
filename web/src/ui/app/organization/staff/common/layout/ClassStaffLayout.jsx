@@ -27,12 +27,6 @@ function filterNav(items, permissions) {
 export default function ClassStaffLayout() {
 	const { classId } = useParams();
 
-	useEffect(() => {
-		if (classId) {
-			localStorage.setItem('selectedClass', classId);
-		}
-	}, [classId]);
-
 	const navItems = [
 		{
 			route: `/staff/classes/${classId}/announcements`,

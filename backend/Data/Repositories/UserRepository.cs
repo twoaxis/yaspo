@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
@@ -39,6 +39,13 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
         await _context.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(u => u.SetProperty(u => u.Password, hashedPassword));
+    }
+
+    public async Task SetEmailVerified(string userId, bool verified)
+    {
+        await _context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(u => u.SetProperty(u => u.IsEmailVerified, verified));
     }
 
 	public async Task<User?> GetUserByEmail(string email)

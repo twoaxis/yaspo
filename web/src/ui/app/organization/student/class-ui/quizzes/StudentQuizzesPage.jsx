@@ -7,10 +7,10 @@ import {
 	faClock,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
-import QuizzesService from "../../../../../../../services/quizzes.service";
-import EmptyState from "../../../../../../common/notice/EmptyState";
-import { SkeletonGrid } from "../../../../../../common/skeleton/Skeleton";
-import Button from "../../../../../../common/input/Button";
+import QuizzesService from "../../../../../../services/quizzes.service";
+import EmptyState from "../../../../../common/notice/EmptyState";
+import { SkeletonGrid } from "../../../../../common/skeleton/Skeleton";
+import Button from "../../../../../common/input/Button";
 import StartQuizButton from "./StartQuizButton";
 
 const Page = styled("section")`

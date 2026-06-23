@@ -10,7 +10,7 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 		var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
 		optionsBuilder.UseMySql(
-			"server=localhost;user=root;password=;database=yaspo",
+			"server=localhost;user=root;password=root;database=yaspo",
 			new MySqlServerVersion(new Version(8, 0, 36))
 		);
 

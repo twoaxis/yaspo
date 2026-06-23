@@ -1,4 +1,4 @@
-﻿namespace Domain.Entities;
+namespace Domain.Entities;
 
 using Domain.Enums;
 
@@ -13,6 +13,7 @@ public class User
 
     public UserType Type { get;  set; }
 	public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+	public bool IsEmailVerified { get; set; } = false;
 
 	public ICollection<Permission> Permissions { get; set; } = [];
 

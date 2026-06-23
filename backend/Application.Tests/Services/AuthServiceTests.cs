@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -14,6 +14,7 @@ public class AuthServiceTests
 	private readonly Mock<IUserJwtProvider> _mockJwtProvider = new();
 	private readonly Mock<IFcmTokenRepository> _mockFcmTokenRepo = new();
 	private readonly Mock<IPasswordResetTokenRepository> _mockPasswordResetTokenRepo = new();
+	private readonly Mock<IEmailVerificationTokenRepository> _mockEmailVerificationTokenRepo = new();
 	private readonly Mock<IEmailProvider> _mockEmailProvider = new();
 
 	private readonly AuthService _authService;
@@ -26,12 +27,13 @@ public class AuthServiceTests
 			_mockFcmTokenRepo.Object,
 			_mockJwtProvider.Object,
 			_mockPasswordResetTokenRepo.Object,
+			_mockEmailVerificationTokenRepo.Object,
 			_mockEmailProvider.Object
 		);
 	}
 
 	[Fact]
-	public async Task Signup_ShouldReturnTokensOnSuccess()
+	public async Task Signup_ShouldReturnEmptyTokensAndSendEmail()
 	{
 
 		string testEmail = "test@twoaxis.org";
@@ -51,15 +53,11 @@ public class AuthServiceTests
 
 		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail)).ReturnsAsync((User?) null);
 
-		_mockJwtProvider
-			.Setup(p => p.CreateToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null, UserType.STAFF, It.IsAny<IEnumerable<Permission>>()))
-			.Returns("dummy.jwt.token");
-
 		var result = await _authService.Signup(testName, testEmail, testPassword, null);
 
 		Assert.NotNull(result);
-		Assert.Equal("dummy.jwt.token", result.AccessToken);
-		Assert.NotNull(result.RefreshToken);
+		Assert.Equal("", result.AccessToken);
+		Assert.Equal("", result.RefreshToken);
 
 		_mockUserRepo.Verify(r => r.CreateUser(
 			It.IsAny<string>(),
@@ -75,11 +73,14 @@ public class AuthServiceTests
 			)),
 			Times.Once);
 
-		_mockRefreshRepo.Verify(r => r.AddToken(
+		_mockEmailVerificationTokenRepo.Verify(r => r.CreateToken(
+			It.IsAny<string>(),
 			It.IsAny<string>(),
 			It.IsAny<string>(),
 			It.IsAny<DateTime>()),
 			Times.Once);
+
+		_mockEmailProvider.Verify(e => e.SendEmail(testEmail, "Verify your email", It.IsAny<string>()), Times.Once);
 	}
 
 	[Fact]
@@ -88,7 +89,7 @@ public class AuthServiceTests
 		string testEmail = "existing@twoaxis.org";
 
 		_mockUserRepo.Setup(r => r.GetUserByEmail(testEmail))
-			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []));
+			.ReturnsAsync(new User("id", "Existing User", testEmail, "hashedpassword", UserType.STAFF, null, DateTime.UtcNow, []) { IsEmailVerified = true });
 
 		await Assert.ThrowsAsync<UserExistsException>(() => _authService.Signup("Test", testEmail, "password123", null));
 
@@ -112,7 +113,7 @@ public class AuthServiceTests
 			tenantId: null,
 			createdAt: DateTime.UtcNow,
 			permissions: []
-		);
+		) { IsEmailVerified = true };
 
 		_mockUserRepo.Setup(r => r.GetUserByEmail(email))
 					 .ReturnsAsync(user);
@@ -155,7 +156,7 @@ public class AuthServiceTests
 			tenantId: null,
 			createdAt: DateTime.UtcNow,
 			permissions: []
-		);
+		) { IsEmailVerified = true };
 
 		_mockUserRepo.Setup(r => r.GetUserByEmail(email))
 					 .ReturnsAsync(user);
