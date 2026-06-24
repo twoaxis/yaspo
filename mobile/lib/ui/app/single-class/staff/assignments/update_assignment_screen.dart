@@ -43,6 +43,7 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
     _initialTitle = assignment.title;
     _initialDescription = assignment.description;
     _initialMaxGrade = assignment.maxGrade.toString();
+    visible = assignment.isVisible;
 
     DateTime due;
     try {
@@ -70,7 +71,8 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
         assignmentController.text.trim() != _initialTitle ||
         descriptionController.text.trim() != _initialDescription ||
         totalMarksController.text.trim() != _initialMaxGrade ||
-        dueDateController.text.trim() != _initialDueDate;
+        dueDateController.text.trim() != _initialDueDate ||
+        visible != widget.assignments.isVisible;
     bool allFilled =
         assignmentController.text.trim().isNotEmpty &&
         descriptionController.text.trim().isNotEmpty &&
@@ -146,6 +148,7 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
         descriptionController.text.trim(),
         int.parse(totalMarksController.text.trim()),
         _selectedDueDate!.toIso8601String(),
+        visible,
         widget.classId,
       );
       await GetIt.I<AnalyticsService>().trackEvent(
@@ -169,6 +172,7 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
               maxGrade: int.parse(totalMarksController.text.trim()),
               dueDate: dueDateController.text.trim(),
               author: widget.assignments.author,
+              isVisible: visible,
             ),
           );
           Navigator.pop(context);
@@ -314,6 +318,7 @@ class _UpdateAssignmentScreenState extends State<UpdateAssignmentScreen> {
                           onChanged: (value) {
                             setState(() {
                               visible = value!;
+                              checkInput();
                             });
                           },
                         ),

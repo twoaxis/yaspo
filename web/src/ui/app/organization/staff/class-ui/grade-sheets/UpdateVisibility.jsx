@@ -4,6 +4,7 @@ import styled from "styled-components";
 import Button from "../../../../../common/input/Button";
 import GradesService from "../../../../../../services/grades.service";
 import { trackEvent } from "../../../../../../lib/analytics";
+import { useParams } from "react-router-dom";
 
 const CheckDiv = styled.div`
 	display: flex;
@@ -28,11 +29,12 @@ const Checkbox = styled.input`
 export default function UpdateVisibility({ onDismiss, sheetId }) {
 	const gradeService = new GradesService();
 	const [visible, setvisible] = useState(false);
+	const { classId } = useParams();
 
 	useEffect(() => {
 		const fetchVisibility = async () => {
 			try {
-				const result = await gradeService.GetGradeSheets(sheetId);
+				const result = await gradeService.GetGradeSheets(classId);
 				const sheet = result.find(item => item.id === sheetId);
 				setvisible(sheet.visible);
 			} catch (err) {
@@ -44,7 +46,7 @@ export default function UpdateVisibility({ onDismiss, sheetId }) {
 		const handleSubmit = async (e) => {
 		e.preventDefault();
 		try {
-			await gradeService.updateGradeVisibility(sheetId, visible);
+			await gradeService.updateGradeVisibility(sheetId, visible, classId);
 			trackEvent("update_grade_visibility", { sheet_id: sheetId, visible });
 			onDismiss();
 		} catch (error) {

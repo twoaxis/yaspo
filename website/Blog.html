@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog Page</title>
+    <title>YASPO Blog - Insights & News</title>
     <link rel="stylesheet" href="static/css/blog.css">
 	<link href="https://fonts.googleapis.com/css2?family=Knewave&family=Sen:wght@400..800&display=swap" rel="stylesheet">
 </head>
@@ -19,7 +19,7 @@
 					<a href="for-organization.html">For Organizations</a>
 					<a href="blog.html">Blog</a>
 					<a href="pricing/single-class.html">Pricing</a>
-					<a href="#">Support</a>
+					<a href="https://support.yaspo.twoaxis.org">Support</a>
 					<a href="#">Contact Us</a>
 				</section>
 			</section>
@@ -29,93 +29,20 @@
 					<span></span>
 					<span></span>
 				</section>
-				<button class="styled-button">Get Started</button>
-				<a href="">Login</a>
+				<button class="styled-button" onclick="window.location.href='https://app.yaspo.twoaxis.org/auth/signup'">Get Started</button>
+				<a href="https://app.yaspo.twoaxis.org/auth/login">Login</a>
 			</section>
 	</nav>
 
 	<section id="Blog-Page">
 		<h1>Latest News</h1>
-		<img src="static/img/student2.png" alt="How YASPO helps kids with Autism learn">
-		<section>
-			<h6>5 days ago</h6>
-		    <h2>How YASPO helps Kids with Autism learn.</h2>
-		</section>
+		<div id="featured-post-container">
+			<p>Loading featured post...</p>
+		</div>
 	</section>
 </header>
 <section id="grid">
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>
-	<section>
-		<img src="static/img/student1.png" alt="helps kids">
-		<h6>5 days ago</h6>
-		<h1>How YASPO helps kids learn.</h1>
-		<a href="#">Learn more
-			<span>→</span>
-		</a>
-	</section>	
+	<!-- Dynamic grid items will be injected here -->
 </section>
 <section id="footer">
 		<section>
@@ -130,6 +57,49 @@
 		document.querySelector('.menu-icon').addEventListener('click', function() {
 			document.querySelector('header nav').classList.toggle('active');
 		});
+
+		// Fetch the blog manifest and populate the page
+		fetch('blogs/manifest.json')
+			.then(res => res.json())
+			.then(manifest => {
+				const featuredContainer = document.getElementById('featured-post-container');
+				const gridContainer = document.getElementById('grid');
+
+				// Find the featured post or use the first one
+				const featuredPost = manifest.find(p => p.featured) || manifest[0];
+				
+				// Render featured post
+				if (featuredPost) {
+					featuredContainer.innerHTML = `
+						<a href="post.html#id=${featuredPost.id}" style="text-decoration: none; color: inherit; display: block;">
+							<img src="${featuredPost.image}" alt="${featuredPost.title}">
+							<section>
+								<h6>${new Date(featuredPost.date).toLocaleDateString()}</h6>
+								<h2>${featuredPost.title}</h2>
+							</section>
+						</a>
+					`;
+				} else {
+					featuredContainer.innerHTML = '';
+				}
+
+				// Render other posts in the grid
+				const otherPosts = manifest.filter(p => p.id !== featuredPost.id);
+				gridContainer.innerHTML = otherPosts.map(post => `
+					<section>
+						<img src="${post.image}" alt="${post.title}">
+						<h6>${new Date(post.date).toLocaleDateString()}</h6>
+						<h1>${post.title}</h1>
+						<a href="post.html#id=${post.id}">Learn more
+							<span>→</span>
+						</a>
+					</section>
+				`).join('');
+			})
+			.catch(err => {
+				console.error("Failed to load blog posts:", err);
+				document.getElementById('featured-post-container').innerHTML = '<p>Error loading posts.</p>';
+			});
 	</script>
 </body>
 

@@ -235,15 +235,15 @@ class _CreateEditQuizScreenState extends State<CreateEditQuizScreen> {
       ).showSnackBar(const SnackBar(content: Text('Dates are required')));
       return;
     }
-    if (endsAt!.isBefore(startsAt!)) {
+    if (!endsAt!.isAfter(startsAt!)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('End date must be after start date')),
       );
       return;
     }
-    if (widget.quiz == null && startsAt!.isBefore(DateTime.now())) {
+    if (widget.quiz == null && startsAt!.isBefore(DateTime.now().subtract(const Duration(minutes: 5)))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Start date must be in the future')),
+        const SnackBar(content: Text('Start date cannot be in the past')),
       );
       return;
     }

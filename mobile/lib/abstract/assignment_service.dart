@@ -7,7 +7,8 @@ abstract class AssignmentService {
     String description,
     int maxGrade,
     String dueDate,
-    String author, [
+    String author,
+    bool isVisible, [
     String classId = 'single',
   ]);
   Future deleteAssignment(String assignmentId, [String classId = 'single']);
@@ -16,7 +17,8 @@ abstract class AssignmentService {
     String title,
     String description,
     int maxGrade,
-    String dueDate, [
+    String dueDate,
+    bool isVisible, [
     String classId = 'single',
   ]);
   Future<void> submitAssignment(

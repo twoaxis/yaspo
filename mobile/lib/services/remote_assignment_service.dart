@@ -22,7 +22,8 @@ class RemoteAssignmentService extends AssignmentService {
     String description,
     int maxGrade,
     String dueDate,
-    String author, [
+    String author,
+    bool isVisible, [
     String classId = 'single',
   ]) async {
     var response = await authenticatedDio.put(
@@ -32,6 +33,7 @@ class RemoteAssignmentService extends AssignmentService {
         "description": description,
         "max_grade": maxGrade,
         "due_date": dueDate,
+        "visible": isVisible,
       },
     );
 
@@ -45,6 +47,7 @@ class RemoteAssignmentService extends AssignmentService {
         maxGrade: maxGrade,
         dueDate: dueDate,
         author: author,
+        isVisible: isVisible,
       );
     } else {
       throw Exception('Failed to add assignment');
@@ -69,7 +72,8 @@ class RemoteAssignmentService extends AssignmentService {
     String title,
     String description,
     int maxGrade,
-    String dueDate, [
+    String dueDate,
+    bool isVisible, [
     String classId = 'single',
   ]) async {
     var data = {
@@ -77,6 +81,7 @@ class RemoteAssignmentService extends AssignmentService {
       "description": description,
       "max_grade": maxGrade,
       "due_date": dueDate,
+      "visible": isVisible,
     };
 
     try {

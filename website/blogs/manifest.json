@@ -1,0 +1,38 @@
+[
+  {
+    "id": "autism-learning",
+    "title": "How YASPO helps Kids with Autism learn.",
+    "date": "2026-06-18",
+    "image": "static/img/cover-autism-learning.png",
+    "file": "blogs/autism-learning.mdx",
+    "featured": true,
+    "author": "Dr. Sarah Jenkins"
+  },
+  {
+    "id": "kids-learning",
+    "title": "How YASPO helps kids learn.",
+    "date": "2026-06-18",
+    "image": "static/img/cover-kids-learning.png",
+    "file": "blogs/kids-learning.mdx",
+    "featured": false,
+    "author": "Mark Twain"
+  },
+  {
+    "id": "interactive-learning",
+    "title": "Interactive learning with YASPO.",
+    "date": "2026-06-19",
+    "image": "static/img/cover-interactive-learning.png",
+    "file": "blogs/interactive-learning.mdx",
+    "featured": false,
+    "author": "Elena Rossi"
+  },
+  {
+    "id": "accessible-education",
+    "title": "Making education accessible to all.",
+    "date": "2026-06-20",
+    "image": "static/img/cover-accessible-education.png",
+    "file": "blogs/accessible-education.mdx",
+    "featured": false,
+    "author": "Dr. Sarah Jenkins"
+  }
+]

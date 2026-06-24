@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YASPO Blog</title>
+    <link rel="stylesheet" href="static/css/blog.css">
+    <link href="https://fonts.googleapis.com/css2?family=Knewave&family=Sen:wght@400..800&display=swap" rel="stylesheet">
+    <style>
+        /* Premium Typography & Spacing */
+        :root {
+            --primary-text: #1a202c; /* Darker primary text */
+            --secondary-text: #4a5568; /* Darker secondary text */
+            --accent-color: #d97706; /* Darker, high-contrast orange */
+            --bg-color: #f7fafc;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+        }
+
+        #post-header {
+            max-width: 1000px;
+            margin: 40px auto 0;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        #post-title {
+            font-family: 'Knewave', cursive;
+            font-size: 3.5rem;
+            line-height: 1.2;
+            color: #1a202c;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        #post-meta {
+            font-family: 'Sen', sans-serif;
+            font-size: 1.1rem;
+            color: var(--secondary-text);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        #post-cover-image {
+            width: 100%;
+            max-width: 1000px;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin: 0 auto 40px;
+            display: block;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        #post-content {
+            max-width: 800px;
+            margin: 0 auto 80px;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            font-family: 'Sen', sans-serif;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--primary-text); /* Higher contrast body text */
+        }
+
+        #post-content h1, #post-content h2, #post-content h3 {
+            font-family: 'Knewave', cursive;
+            color: #000000; /* Black for max contrast on headers */
+            margin-top: 40px;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        #post-content h2 { font-size: 2.5rem; }
+        #post-content h3 { font-size: 2rem; }
+
+        #post-content p {
+            margin-bottom: 24px;
+        }
+
+        #post-content ul, #post-content ol {
+            margin-bottom: 24px;
+            padding-left: 24px;
+        }
+
+        #post-content li {
+            margin-bottom: 12px;
+        }
+
+        /* Custom MDX Components styling */
+        .mdx-callout {
+            padding: 24px;
+            border-radius: 12px;
+            margin: 32px 0;
+            border-left: 6px solid var(--accent-color);
+            background-color: #fffaf0; /* light orange/yellow */
+            color: #1a202c; /* Ensure callout text is dark */
+        }
+        
+        .mdx-callout.info { border-left-color: #2b6cb0; background-color: #ebf8ff; }
+        .mdx-callout.success { border-left-color: #276749; background-color: #f0fff4; }
+        .mdx-callout.warning { border-left-color: #c05621; background-color: #fffff0; }
+
+        .mdx-callout-title {
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mdx-hero-text {
+            font-family: 'Knewave', cursive;
+            font-size: 2.8rem;
+            text-align: center;
+            color: var(--accent-color);
+            margin: 60px 0;
+            line-height: 1.3;
+        }
+
+        header {
+            margin-bottom: 0;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <nav>
+			<section class="list">
+				 <section  class="header">
+					<a href="index.html">YASPO</a>
+				</section>
+				<section id="links">
+					<a href="for-small-class.html">For Small-classes</a>
+					<a href="for-organization.html">For Organizations</a>
+					<a href="Blog.html">Blog</a>
+					<a href="pricing/single-class.html">Pricing</a>
+					<a href="https://support.yaspo.twoaxis.org">Support</a>
+					<a href="#">Contact Us</a>
+				</section>
+			</section>
+			<section class="nav-button">
+				<section class="menu-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</section>
+				<button class="styled-button" onclick="window.location.href='https://app.yaspo.twoaxis.org/auth/signup'">Get Started</button>
+				<a href="https://app.yaspo.twoaxis.org/auth/login">Login</a>
+			</section>
+	</nav>
+</header>
+
+<div id="post-header">
+    <h1 id="post-title">Loading...</h1>
+    <div id="post-meta">
+        <span id="post-author"></span>
+        <span id="post-date"></span>
+    </div>
+</div>
+<img id="post-cover-image" src="" style="display: none;" alt="Cover image">
+
+<section id="post-content">
+    <p style="text-align: center;">Initializing reading experience...</p>
+</section>
+
+<section id="footer">
+		<section>
+			<p>A</p>
+			<img src="static/img/twoaxis.png" alt="twoaxis">
+			<p>Project</p>
+		</section>
+		<p>(c) TwoAxis 2025. All Rights Reserved.</p>
+</section>	
+
+<script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.2.0",
+      "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+      "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+      "@mdx-js/mdx": "https://esm.sh/@mdx-js/mdx@3.0.0?deps=react@18.2.0"
+    }
+  }
+</script>
+
+<script type="module">
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { evaluate } from '@mdx-js/mdx';
+    import * as runtime from 'react/jsx-runtime';
+
+    document.querySelector('.menu-icon').addEventListener('click', function() {
+        document.querySelector('header nav').classList.toggle('active');
+    });
+
+    // Custom MDX Components
+    const Callout = ({ title, type = 'info', children }) => {
+        const icon = type === 'info' ? '💡' : type === 'success' ? '✅' : '⚠️';
+        return React.createElement('div', { className: `mdx-callout ${type}` },
+            title && React.createElement('div', { className: 'mdx-callout-title' }, icon, title),
+            React.createElement('div', null, children)
+        );
+    };
+
+    const HeroText = ({ children }) => {
+        return React.createElement('div', { className: 'mdx-hero-text' }, children);
+    };
+
+    const components = {
+        Callout,
+        HeroText
+    };
+
+    async function loadPost() {
+        const urlParams = new URLSearchParams(window.location.hash.substring(1));
+        const postId = urlParams.get('id');
+
+        if (!postId) {
+            document.getElementById('post-title').textContent = "No post specified";
+            document.getElementById('post-content').innerHTML = '<p style="text-align: center;">Please select a valid blog post from the <a href="Blog.html">Blog page</a>.</p>';
+            return;
+        }
+
+        try {
+            const res = await fetch('blogs/manifest.json');
+            const manifest = await res.json();
+            const post = manifest.find(p => p.id === postId);
+
+            if (!post) {
+                document.getElementById('post-title').textContent = "Post not found";
+                document.getElementById('post-content').innerHTML = '<p style="text-align: center;">The post you are looking for does not exist.</p>';
+                return;
+            }
+
+            // Set Meta
+            document.title = post.title + " - YASPO Blog";
+            document.getElementById('post-title').textContent = post.title;
+            document.getElementById('post-author').textContent = post.author ? `By ${post.author}` : '';
+            document.getElementById('post-date').textContent = new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            
+            if (post.image) {
+                const imgEl = document.getElementById('post-cover-image');
+                imgEl.src = post.image;
+                imgEl.alt = post.title;
+                imgEl.style.display = 'block';
+            }
+
+            // Fetch and evaluate MDX
+            const mdxRes = await fetch(post.file);
+            const mdxContent = await mdxRes.text();
+
+            const { default: MDXContent } = await evaluate(mdxContent, {
+                ...runtime,
+                useDynamicImport: true
+            });
+
+            // Render
+            const root = createRoot(document.getElementById('post-content'));
+            root.render(React.createElement(MDXContent, { components }));
+
+        } catch (err) {
+            console.error("Error loading blog post:", err);
+            document.getElementById('post-title').textContent = "Error";
+            document.getElementById('post-content').innerHTML = '<p style="text-align: center;">Could not load the blog post. Please try again later.</p>';
+        }
+    }
+
+    loadPost();
+</script>
+</body>
+</html>

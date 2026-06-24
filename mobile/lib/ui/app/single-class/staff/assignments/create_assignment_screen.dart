@@ -143,6 +143,7 @@ class _CreateAssignmentScreenState extends State<CreateAssignmentScreen> {
         int.parse(totalMarksController.text.trim()),
         dueDate,
         user.name,
+        visible,
         widget.classId,
       );
 

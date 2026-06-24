@@ -71,8 +71,6 @@ public class GradeSheetRepository(AppDbContext appDbContext) : IGradeSheetReposi
 		var rows = await _context.GradeSheets
 			.Where(s => s.Id == id)
 			.ExecuteUpdateAsync(s => s.SetProperty(s => s.IsVisible, visible));
-
-		if (rows == 0) throw new GradeSheetNotFoundException();
 	}
 
 	public async Task UpdateStudentRecord(string id, string grade)
