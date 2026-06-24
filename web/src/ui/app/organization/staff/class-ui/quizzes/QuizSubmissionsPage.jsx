@@ -208,24 +208,26 @@ export default function QuizSubmissionsPage() {
 					<div style={{ paddingBottom: "50px" }}>
 						<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
 							<h2>{selectedSubmission.studentName}'s Answers</h2>
-							{selectedSubmission.needsManualGrading && (
+							{(selectedSubmission.needsManualGrading || Object.keys(manualGrades).length > 0) && (
 								<button 
 									style={{ backgroundColor: "var(--color-primary)", color: "white", padding: "8px 16px", borderRadius: "5px", border: "none", cursor: "pointer", opacity: savingGrades ? 0.7 : 1 }}
 									disabled={savingGrades}
 									onClick={async () => {
-										if (Object.keys(manualGrades).length === 0) return;
-										
+										const payloadGrades = {};
 										for (const [qid, pts] of Object.entries(manualGrades)) {
+											if (pts === "") continue;
 											const q = quiz.questions.find((q) => q.id === qid);
 											if (q && (pts < 0 || pts > q.points)) {
 												alert(`Points for question "${q.title}" must be between 0 and ${q.points}.`);
 												return;
 											}
+											payloadGrades[qid] = pts;
 										}
+										if (Object.keys(payloadGrades).length === 0) return;
 
 										setSavingGrades(true);
 										try {
-											await quizService.api.post(`/classes/${quiz.classId}/quizzes/${quiz.id}/submissions/${selectedSubmission.id}/grade`, { grades: manualGrades });
+											await quizService.api.post(`/classes/${quiz.classId}/quizzes/${quiz.id}/submissions/${selectedSubmission.id}/grade`, { grades: payloadGrades });
 											const subsData = await quizService.getSubmissions(id);
 											setSubmissions(subsData);
 											await fetchSubmissionDetails(selectedSubmission.id);
@@ -326,15 +328,11 @@ export default function QuizSubmissionsPage() {
 												<label>Award Points:</label>
 												<input 
 													type="number" 
-													value={manualGrades[q.id] ?? studentAnswer?.pointsAwarded ?? 0}
+													value={manualGrades[q.id] !== undefined ? manualGrades[q.id] : (studentAnswer?.pointsAwarded ?? 0)}
 													onChange={(e) => {
 														const valStr = e.target.value;
 														if (valStr === "") {
-															setManualGrades(prev => {
-																const newGrades = {...prev};
-																delete newGrades[q.id];
-																return newGrades;
-															});
+															setManualGrades(prev => ({...prev, [q.id]: ""}));
 															return;
 														}
 														let val = parseInt(valStr, 10);

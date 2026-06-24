@@ -328,6 +328,8 @@ export default function CreateQuizPage() {
 	const validateForm = () => {
 		if (!quizName.trim()) return "Quiz Name is required";
 		if (!startsAt) return "Start date is required";
+		if (new Date(startsAt) < new Date(Date.now() - 5 * 60000))
+			return "Start date cannot be in the past";
 		if (!endsAt) return "End date is required";
 		if (new Date(endsAt) <= new Date(startsAt))
 			return "End date must be after start date";

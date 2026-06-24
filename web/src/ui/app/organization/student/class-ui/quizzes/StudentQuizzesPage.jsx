@@ -201,11 +201,10 @@ export default function StudentQuizzesPage() {
 										</CardInfo>
 									</div>
 									<Button
-										onClick={() =>
-											navigate(
-												`/student/quizzes/${quiz.id}/result`,
-											)
-										}
+										onClick={() => {
+											const classId = quiz.classId || quiz.class_id;
+											navigate(`/student/classes/${classId}/quizzes/${quiz.id}/result`)
+										}}
 										style={{ backgroundColor: "#555" }}
 									>
 										View Results

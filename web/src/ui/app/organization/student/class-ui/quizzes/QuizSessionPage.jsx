@@ -316,7 +316,8 @@ export default function QuizSessionPage() {
 
 			trackEvent("submit_quiz", { quiz_id: quizId, answers_count: formattedAnswers.length });
 
-			navigate(`/student/quizzes/${quizId}/result`, { state: { result } });
+			const routeClassId = classId || window.location.pathname.split("/")[3];
+			navigate(`/student/classes/${routeClassId}/quizzes/${quizId}/result`, { state: { result } });
 		} catch (err) {
 			console.error("Submission failed", err);
 			alert("Failed to submit quiz. Please try again.");

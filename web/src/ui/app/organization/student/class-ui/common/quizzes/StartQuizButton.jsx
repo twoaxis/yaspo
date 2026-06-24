@@ -74,7 +74,8 @@ export default function StartQuizButton({ quiz }) {
         return (
             <Button onClick={() => {
                 trackEvent("start_quiz", { quiz_id: quiz.id });
-                navigate(`/student/quizzes/${quiz.id}/take`);
+                const classId = quiz.classId || quiz.class_id;
+                navigate(`/student/classes/${classId}/quizzes/${quiz.id}/take`);
             }}>
                 Start Quiz
             </Button>
