@@ -50,10 +50,11 @@ class RemoteStudentService extends StudentService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
-    return Student.empty();
+    throw Exception('Failed to add student');
   }
 
   @override
@@ -87,10 +88,11 @@ class RemoteStudentService extends StudentService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
-    return [];
+    throw Exception('Failed to bulk import students');
   }
 
   @override
@@ -115,6 +117,7 @@ class RemoteStudentService extends StudentService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
@@ -144,6 +147,7 @@ class RemoteStudentService extends StudentService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
@@ -160,10 +164,11 @@ class RemoteStudentService extends StudentService {
       if (e.response?.statusCode == 404) {
         throw UserNotFoundException();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
-    return Student.empty();
+    throw Exception('Failed to get student');
   }
 
   @override

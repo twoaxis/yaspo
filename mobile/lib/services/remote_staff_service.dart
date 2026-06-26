@@ -56,10 +56,11 @@ class RemoteStaffService extends StaffService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
-    return Staff.empty();
+    throw Exception('Failed to add staff');
   }
 
   @override
@@ -95,6 +96,7 @@ class RemoteStaffService extends StaffService {
       if (e.response?.statusCode == 409) {
         throw EmailAlreadyExist();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
@@ -134,10 +136,11 @@ class RemoteStaffService extends StaffService {
       if (e.response?.statusCode == 404) {
         throw UserNotFoundException();
       }
+      rethrow;
     } catch (e) {
       rethrow;
     }
-    return Staff.empty();
+    throw Exception('Failed to get staff');
   }
 
   @override
