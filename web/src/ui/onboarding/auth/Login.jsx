@@ -94,7 +94,7 @@ export default function Login() {
 
 			trackEvent("user_login");
 
-			navigate("/onboarding");
+			navigate("/");
 		} catch (err) {
 			if (err instanceof UserExistsError) {
 				setError("Invalid E-mail or password.");
@@ -152,10 +152,7 @@ export default function Login() {
 					Forgot your password?{" "}
 					<Span to="/auth/forgot-password">Reset it here</Span>
 				</Para>
-				<Para style={{ marginTop: "15px" }}>
-					Don't have an account?{" "}
-					<Span to="/auth/signup">Sign up</Span>
-				</Para>
+
 				<Para>
 					By logging, you are agreeing to our{" "}
 					<Span to="https://yaspo.twoaxis.org/terms">

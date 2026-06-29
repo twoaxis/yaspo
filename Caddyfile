@@ -1,0 +1,16 @@
+{
+    # Global options
+}
+
+# Domain will be replaced by the setup script
+{$SITE_ADDRESS:http://localhost} {
+    # Route API requests to the backend container
+    handle_path /api/* {
+        reverse_proxy backend:8080
+    }
+
+    # Everything else goes to the web container (Vite SPA)
+    handle {
+        reverse_proxy web:80
+    }
+}

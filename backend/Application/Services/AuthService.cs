@@ -50,7 +50,7 @@ public class AuthService(
 			new() { Type = PermissionType.EDUCATOR, UserId = uuid },
 		];
 
-		await _userRepository.CreateUser(uuid, name,email, hashedPassword, UserType.STAFF, null, DateTime.UtcNow, permissions);
+		await _userRepository.CreateUser(uuid, name,email, hashedPassword, UserType.STAFF, DateTime.UtcNow, permissions);
 
 		var otp = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
 		await _emailVerificationTokenRepository.CreateToken(Guid.NewGuid().ToString(), uuid, otp, DateTime.UtcNow.AddMinutes(10));
@@ -86,7 +86,7 @@ public class AuthService(
 
 		if (fcmToken != null) await _fcmTokenRepository.AddToken(user.Id, fcmToken);
 
-		var jwt = _userJwtProvider.CreateToken(user.Id, user.Name, email, null, UserType.STAFF, user.Permissions);
+		var jwt = _userJwtProvider.CreateToken(user.Id, user.Name, email, UserType.STAFF, user.Permissions);
 
 		return new AuthResponseDTO
 		{
@@ -108,7 +108,7 @@ public class AuthService(
 		var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 		await _refreshTokenRepository.AddToken(refreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
-		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Tenant, user.Type, user.Permissions);
+		var token = _userJwtProvider.CreateToken(user.Id, user.Name, email, user.Type, user.Permissions);
 		if(fcmToken != null) await _fcmTokenRepository.AddToken(user.Id, fcmToken);   
 
 		return new AuthResponseDTO
@@ -139,7 +139,7 @@ public class AuthService(
 		await _refreshTokenRepository.DeleteToken(refreshToken);
 		await _refreshTokenRepository.AddToken(newRefreshToken, user.Id, DateTime.UtcNow.AddMonths(1));
 
-		var acccessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Tenant, user.Type, user.Permissions);
+		var acccessToken = _userJwtProvider.CreateToken(user.Id, user.Name, user.Email, user.Type, user.Permissions);
 
 		return new AuthResponseDTO
 		{

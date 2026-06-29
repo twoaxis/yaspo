@@ -1,10 +1,8 @@
 import 'dart:convert';
 import 'package:yaspo_mobile/enums/permission.dart';
 import 'package:yaspo_mobile/enums/user_type.dart';
-import 'package:yaspo_mobile/model/tenant/tenant.dart';
 
 class User {
-  final Tenant? tenant;
   final String name;
   final String email;
   final UserType type;
@@ -12,7 +10,6 @@ class User {
   final List<Permission> permissions;
 
   User({
-    required this.tenant,
     required this.name,
     required this.email,
     required this.type,
@@ -50,7 +47,6 @@ class User {
     }
 
     return User(
-      tenant: tenantMap == null ? null : Tenant.fromJson(tenantMap),
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       id: json['sub'] ?? '',
@@ -69,7 +65,6 @@ class User {
 
   Map<String, dynamic> toJson() {
     return {
-      'tenant': tenant?.toJson(),
       'name': name,
       'email': email,
       'sub': id,

@@ -3,7 +3,6 @@ using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
-using Application.DTOs.Tenant;
 using Domain.Interfaces;
 using Moq;
 using Xunit.Sdk;

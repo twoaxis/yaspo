@@ -50,19 +50,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCQ4fQG_3Z-6rgPcQOZi41QKMoE8zkGsP0',
-    appId: '1:296905451129:android:5af4f6545aa4ed16b4d6a8',
-    messagingSenderId: '296905451129',
-    projectId: 'twoaxis-yaspo',
-    storageBucket: 'twoaxis-yaspo.firebasestorage.app',
+    apiKey: 'YOUR_API_KEY',
+    appId: 'YOUR_APP_ID',
+    messagingSenderId: 'YOUR_SENDER_ID',
+    projectId: 'YOUR_PROJECT_ID',
+    storageBucket: 'YOUR_STORAGE_BUCKET',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBlXohAdyKIVBFWBpd77zEyCQPqBs-Tzv0',
-    appId: '1:296905451129:ios:16fd61cc72e43987b4d6a8',
-    messagingSenderId: '296905451129',
-    projectId: 'twoaxis-yaspo',
-    storageBucket: 'twoaxis-yaspo.firebasestorage.app',
+    apiKey: 'YOUR_API_KEY',
+    appId: 'YOUR_APP_ID',
+    messagingSenderId: 'YOUR_SENDER_ID',
+    projectId: 'YOUR_PROJECT_ID',
+    storageBucket: 'YOUR_STORAGE_BUCKET',
     iosBundleId: 'org.twoaxis.yaspo',
   );
 }

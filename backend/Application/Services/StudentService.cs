@@ -8,17 +8,16 @@ using System.Security.Cryptography;
 
 namespace Application.Services;
 
-public class StudentService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IEmailProvider emailProvider, IPlanEnforcementService planEnforcementService)
+public class StudentService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IEmailProvider emailProvider)
 {
 	private readonly IUserRepository _userRepository = userRepository;
 	private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 	private readonly IClassRepository _classRepository = classRepository;
 	private readonly IEmailProvider _emailProvider = emailProvider;
-	private readonly IPlanEnforcementService _planEnforcementService = planEnforcementService;
 
-	public async Task<List<StudentDTO>> GetStudents(string tenantId)
+	public async Task<List<StudentDTO>> GetStudents()
 	{
-		var students = await _userRepository.GetAllStudentsByTenantId(tenantId);
+		var students = await _userRepository.GetAllStudents();
 
 		List<StudentDTO> list = [];
 
@@ -34,12 +33,9 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 
 		return list;
 	}
-	public async Task<StudentDTO> GetStudent(string tenantId, string studentId)
+	public async Task<StudentDTO> GetStudent(string studentId)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
-
-		if(student.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if(student.Type != UserType.STUDENT) 
 			throw new InvalidUserTypeException();
@@ -52,12 +48,9 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 			CreatedAt = student.CreatedAt
 		};
 	}
-	public async Task<string> AddStudent(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions)
+	public async Task<string> AddStudent(string name, string email, bool autogeneratePassword, string password, bool sendInstructions)
 	{
 		var existingStudent = await _userRepository.GetUserByEmail(email);
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-
-		await _planEnforcementService.CheckStudentLimitAsync(tenantId);
 
 		if (existingStudent != null)
 		{
@@ -83,27 +76,19 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		var uuid = Guid.NewGuid().ToString();
 		var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
-		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
+		await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STUDENT, DateTime.UtcNow, []);
 		await _userRepository.SetEmailVerified(uuid, true);
-
-		if(tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
-		{
-			await _userRepository.AddUserToClass(uuid, classes[0].Id);
-		}
 
 		if (autogeneratePassword || sendInstructions)
 		{
-			_emailProvider.SendEmail(email, "Access", $"You've been added to {tenantName} as a student. Here's your password: {userPassword}");
+			_emailProvider.SendEmail(email, "Access", $"You've been added as a student. Here's your password: {userPassword}");
 		}
 
 		return uuid;
 	}
 
-	public async Task<List<string>> AddStudents(string tenantName, string tenantId, TenantType tenantType, List<AddStudentRequestDTO> students)
+	public async Task<List<string>> AddStudents(List<AddStudentRequestDTO> students)
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-		await _planEnforcementService.CheckStudentLimitAsync(tenantId, students.Count);
-
 		var studentEmails = students.Select(s => s.Email).ToList();
 		var existingStudents = await _userRepository.GetUsersByEmails(studentEmails);
 
@@ -138,17 +123,12 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 			var uuid = Guid.NewGuid().ToString();
 			var hashedPassword = BCrypt.Net.BCrypt.HashPassword(userPassword, 10);
 
-			await _userRepository.CreateUser(uuid, student.Name, student.Email, hashedPassword, UserType.STUDENT, tenantId.ToString(), DateTime.UtcNow, []);
+			await _userRepository.CreateUser(uuid, student.Name, student.Email, hashedPassword, UserType.STUDENT, DateTime.UtcNow, []);
 			await _userRepository.SetEmailVerified(uuid, true);
-
-			if(tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
-			{
-				await _userRepository.AddUserToClass(uuid, classes[0].Id);
-			}
 
 			if (student.AutogeneratePassword || student.SendInstructions)
 			{
-				_emailProvider.SendEmail(student.Email, "Access", $"You've been added to {tenantName} as a student. Here's your password: {userPassword}");
+				_emailProvider.SendEmail(student.Email, "Access", $"You've been added as a student. Here's your password: {userPassword}");
 			}
 
 			uuids.Add(uuid);
@@ -157,20 +137,17 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		return uuids;
 	}
 
-	public async Task AssignClasses(string tenantId, string studentId, IEnumerable<string> classIds)
+	public async Task AssignClasses(string studentId, IEnumerable<string> classIds)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
-
-		if (student.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (student.Type != UserType.STUDENT)
 			throw new InvalidUserTypeException();
 
-		var tenantClasses = await _classRepository.GetAllClassesByTenantId(tenantId);
-		var tenantClassIds = tenantClasses.Select(c => c.Id).ToList();
+		var allClasses = await _classRepository.GetAllClasses();
+		var allClassIds = allClasses.Select(c => c.Id).ToList();
 
-		if (classIds.Any(id => !tenantClassIds.Contains(id)))
+		if (classIds.Any(id => !allClassIds.Contains(id)))
 		{
 			throw new InvalidClassException();
 		}
@@ -178,12 +155,9 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		await _userRepository.SetUserClasses(studentId, classIds);
 	}
 
-	public async Task UpdateInfo(string tenantId, string studentId, string name, string email)
+	public async Task UpdateInfo(string studentId, string name, string email)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
-
-		if (student.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (student.Type != UserType.STUDENT)
 			throw new InvalidUserTypeException();
@@ -196,12 +170,9 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		await _userRepository.UpdateUser(studentId, name, email, student.Password, student.Permissions);
 	}
 
-	public async Task ResetPassword(string tenantId, string studentId, bool autoGenerate, string password, bool sendInstructions)
+	public async Task ResetPassword(string studentId, bool autoGenerate, string password, bool sendInstructions)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
-
-		if (student.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (student.Type != UserType.STUDENT)
 			throw new InvalidUserTypeException();
@@ -223,20 +194,15 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 
 		if (autoGenerate || sendInstructions)
 		{
-			_emailProvider.SendEmail(student.Email, "Password Changed", $"Your password for has changed. Here's your new password: {userPassword}");
+			_emailProvider.SendEmail(student.Email, "Password Changed", $"Your password has changed. Here's your new password: {userPassword}");
 		}
 
 		await _userRepository.SetUserPassword(studentId, hashedPassword);
-
 	}
 
-	public async Task DeleteStudent(string tenantId, string studentId)
+	public async Task DeleteStudent(string studentId)
 	{	
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-
-		if (student.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (student.Type != UserType.STUDENT)
 		{
@@ -244,28 +210,13 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 		}
 
 		await _refreshTokenRepository.DeleteTokensByUserId(studentId);
-		
-		if (student.Tenant!.Type == TenantType.SINGLE_CLASS)
-		{
-			if (classes.Count > 0)
-			{
-				await _userRepository.RemoveUserFromClass(studentId, classes[0].Id);
-			}
-		}
-		else if (student.Tenant!.Type == TenantType.ORGANIZATION)
-		{
-			await _userRepository.SetUserClasses(studentId, []);
-		}
-
+		await _userRepository.SetUserClasses(studentId, []);
 		await _userRepository.DeleteUser(studentId);
 	}
 
-	public async Task<List<UserClassDTO>> GetStudentClasses(string tenantId, string studentId)
+	public async Task<List<UserClassDTO>> GetStudentClasses(string studentId)
 	{
 		var student = await _userRepository.GetUserById(studentId) ?? throw new UserNotFoundException();
-
-		if (student.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (student.Type != UserType.STUDENT)
 			throw new InvalidUserTypeException();
@@ -298,6 +249,4 @@ public class StudentService(IUserRepository userRepository, IRefreshTokenReposit
 
 		return new string(password);
 	}
-
 }
-

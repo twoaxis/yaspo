@@ -16,22 +16,14 @@ public class UserJwtProvider(string secret) : IUserJwtProvider
 {
 	private readonly string _secret = secret;
 
-	public string CreateToken(string id, string name, string email, Tenant? tenant, UserType type, IEnumerable<Permission> permissions)
+	public string CreateToken(string id, string name, string email, UserType type, IEnumerable<Permission> permissions)
 	{
-		var tenantJson = tenant != null ? JsonSerializer.Serialize(new
-		{
-			id = tenant.Id,
-			name = tenant.Name,
-			type = tenant.Type.ToString(),
-			plan = tenant.Plan?.ToString()
-		}) : JsonSerializer.Serialize(new { });
 
 		var claims = new List<Claim>
 		{
 			new(JwtRegisteredClaimNames.Sub, id),
 			new(JwtRegisteredClaimNames.Email, email),
 			new(JwtRegisteredClaimNames.Name, name),
-			new("tenant", tenantJson, JsonClaimValueTypes.Json),
 			new("type", type.ToString())
 		};
 

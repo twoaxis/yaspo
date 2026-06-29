@@ -27,14 +27,7 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
 
         switch (exception)
         {
-            case InvalidTenantException:
-				code = HttpStatusCode.Forbidden;
-				message = exception.Message;
-				break;
-			case PlanLimitReachedException:
-				code = HttpStatusCode.Forbidden;
-				message = exception.Message;
-				break;
+
 			case InvalidClassException:
                 code = HttpStatusCode.NotFound;
 				message = exception.Message;

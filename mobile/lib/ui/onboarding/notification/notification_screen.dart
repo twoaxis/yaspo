@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
-import 'package:yaspo_mobile/enums/tenant_type.dart';
+
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
 import 'package:yaspo_mobile/ui/app/organization/student/student_organization_host.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
-import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
+
+
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
@@ -19,20 +19,11 @@ class NotificationScreen extends StatelessWidget {
     var user = context.read<UserCubit>().state;
     if (user == null) return;
 
-    var tenantType = user.tenant?.type ?? TenantType.ORGANIZATION;
     var userType = user.type;
 
-    Widget target;
-
-    if (tenantType == TenantType.ORGANIZATION) {
-      target = userType == UserType.STAFF
-          ? const StaffOrganizationHost()
-          : const StudentOrganizationHost();
-    } else {
-      target = userType == UserType.STAFF
-          ? const StaffAppHost()
-          : const StudentAppHost();
-    }
+    Widget target = userType == UserType.STAFF
+        ? const StaffOrganizationHost()
+        : const StudentOrganizationHost();
 
     Navigator.pushAndRemoveUntil(
       context,

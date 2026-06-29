@@ -7,7 +7,7 @@ import 'package:yaspo_mobile/abstract/credential_manager_service.dart';
 import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/cubit/user/user_cubit.dart';
-import 'package:yaspo_mobile/enums/tenant_type.dart';
+
 import 'package:yaspo_mobile/enums/user_type.dart';
 import 'package:yaspo_mobile/exceptions/auth_exception.dart';
 import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
@@ -19,7 +19,7 @@ import 'package:yaspo_mobile/ui/common/input/themed_input_field.dart';
 import 'package:yaspo_mobile/ui/common/notice/timed_modal_notice.dart';
 import 'package:yaspo_mobile/ui/onboarding/forget_password/forget_password_screen.dart';
 import 'package:yaspo_mobile/ui/onboarding/notification/notification_screen.dart';
-import 'package:yaspo_mobile/ui/onboarding/tenant/tenant_screen.dart';
+
 import 'package:yaspo_mobile/util/token_util.dart';
 import 'package:yaspo_mobile/util/validators.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
@@ -115,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen>
         if (mounted) {
           if (hasPermission) {
             Widget target;
-            if (tenant.type == TenantType.ORGANIZATION) {
+            if (true) {
               target = userType == UserType.STAFF
                   ? const StaffOrganizationHost()
                   : const StudentOrganizationHost();

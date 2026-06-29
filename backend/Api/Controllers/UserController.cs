@@ -1,5 +1,3 @@
-using Api.Filters;
-using Application.DTOs.Tenant;
 using Application.DTOs.User;
 using Application.Services;
 using Domain.Enums;
@@ -12,7 +10,6 @@ namespace Api.Controllers;
 
 [Route("users")]
 [ApiController]
-[ServiceFilter(typeof(TenantFilter))]
 public class UserController(UserService userService) : ControllerBase
 {
     public readonly UserService _userService = userService;
@@ -21,12 +18,9 @@ public class UserController(UserService userService) : ControllerBase
     [Authorize]
     public async Task<ActionResult> GetUserProfile([FromRoute] string id)
     {
-        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
         try
         {
-            var user = await _userService.GetUserProfile(tenant!.Id, id);
-
+            var user = await _userService.GetUserProfile(id);
             return Ok(user);
         }
         catch (UserNotFoundException)
@@ -56,7 +50,6 @@ public class UserController(UserService userService) : ControllerBase
 	[Authorize]
 	public async Task<ActionResult> GetMyClasses()
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
 		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
 		if (string.IsNullOrEmpty(userId))
@@ -66,13 +59,7 @@ public class UserController(UserService userService) : ControllerBase
 
 		try
 		{
-			var classes = await _userService.GetUserClasses(userId, tenant!.Id);
-
-			if (tenant.Type == TenantType.SINGLE_CLASS)
-			{
-				return Ok(classes.FirstOrDefault()?.Id ?? string.Empty);
-			}
-
+			var classes = await _userService.GetUserClasses(userId);
 			return Ok(classes);
 		}
 		catch (UserNotFoundException)

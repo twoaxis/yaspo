@@ -7,24 +7,21 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository, IPlanEnforcementService planEnforcementService)
+public class StaffService(IUserRepository userRepository, IEmailProvider emailProvider, IRefreshTokenRepository refreshTokenRepository, IClassRepository classRepository)
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IEmailProvider _emailProvider = emailProvider;
     private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
 	private readonly IClassRepository _classRepository = classRepository;
-	private readonly IPlanEnforcementService _planEnforcementService = planEnforcementService;
 
-	public async Task<List<StaffDTO>> GetStaff(string tenantId)
+	public async Task<List<StaffDTO>> GetStaff()
 	{
-		var staffMembers = await _userRepository.GetAllStaffByTenantId(tenantId);
+		var staffMembers = await _userRepository.GetAllStaff();
 
 		List<StaffDTO> list = [];
    
-
 		foreach (var user in staffMembers)
 		{
-
             var permissions = user.Permissions.Select(p => p.Type.ToString()).ToList();
 
             list.Add(new StaffDTO()
@@ -40,12 +37,9 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		return list;
 	}
 
-	public async Task<StaffDTO> GetStaff(string tenantId, string staffId)
+	public async Task<StaffDTO> GetStaff(string staffId)
 	{
 		var staff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
-
-		if (staff.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (staff.Type != UserType.STAFF)
 			throw new InvalidUserTypeException();
@@ -60,16 +54,13 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		};
 	}
 
-	public async Task<string> AddStaff(string tenantName, string tenantId, TenantType tenantType, string name, string email, bool autogeneratePassword, string password, bool sendInstructions, ICollection<string> permissions)
+	public async Task<string> AddStaff(string name, string email, bool autogeneratePassword, string password, bool sendInstructions, ICollection<string> permissions)
     {
 
 		var existingStaff = await _userRepository.GetUserByEmail(email);
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
-
-		await _planEnforcementService.CheckStaffLimitAsync(tenantId);
 
 		if(existingStaff != null)
-			 throw new UserExistsException(); // my fault 
+			 throw new UserExistsException(); 
 
         string userPassword;
         if (autogeneratePassword)
@@ -97,9 +88,6 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 				if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
 					throw new InvalidPermissionException();
 
-				if (tenantType == TenantType.SINGLE_CLASS && parsed == PermissionType.MANAGE_CLASSES)
-					throw new InvalidPermissionException();
-
 				Permissions.Add(new Permission
 				{
 					Type = parsed,
@@ -108,29 +96,21 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 			}
 		}
 		
-        await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, tenantId.ToString(), DateTime.UtcNow,Permissions);
+        await _userRepository.CreateUser(uuid, name, email, hashedPassword, UserType.STAFF, DateTime.UtcNow,Permissions);
 		await _userRepository.SetEmailVerified(uuid, true);
-
-		if (tenantType == TenantType.SINGLE_CLASS && classes.Count > 0)
-		{
-			await _userRepository.AddUserToClass(uuid, classes[0].Id);
-		}
 
 		if (autogeneratePassword || sendInstructions)
         {
-            _emailProvider.SendEmail(email, "Access", $"You've been added to {tenantName} as a staff. Here's your password: {userPassword}");
+            _emailProvider.SendEmail(email, "Access", $"You've been added as a staff. Here's your password: {userPassword}");
         }
 
         return uuid;
 
     }
 
-	public async Task AssignClasses(string tenantId, string staffId, IEnumerable<string> classIds)
+	public async Task AssignClasses(string staffId, IEnumerable<string> classIds)
 	{
 		var staff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
-
-		if (staff.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (staff.Type != UserType.STAFF)
 			throw new InvalidUserTypeException();
@@ -140,10 +120,10 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 			throw new InvalidPermissionException();
 		}
 
-		var tenantClasses = await _classRepository.GetAllClassesByTenantId(tenantId);
-		var tenantClassIds = tenantClasses.Select(c => c.Id).ToList();
+		var allClasses = await _classRepository.GetAllClasses();
+		var allClassIds = allClasses.Select(c => c.Id).ToList();
 
-		if (classIds.Any(id => !tenantClassIds.Contains(id)))
+		if (classIds.Any(id => !allClassIds.Contains(id)))
 		{
 			throw new InvalidClassException();
 		}
@@ -151,14 +131,10 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 		await _userRepository.SetUserClasses(staffId, classIds);
 	}
 
-    public async Task UpdateStaffInfo(string staffId, string tenantId, string? name, string? email, ICollection<string>? permissions)
+    public async Task UpdateStaffInfo(string staffId, string? name, string? email, ICollection<string>? permissions)
     {
         var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
 
-        if (existingStaff.TenantId != tenantId)
-        {
-            throw new InvalidTenantException();
-        }
         if (existingStaff.Type != UserType.STAFF)
         {
             throw new InvalidUserTypeException();
@@ -190,9 +166,6 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
                 if (!Enum.TryParse<PermissionType>(p, true, out var parsed))
                     throw new InvalidPermissionException();
 
-                if (existingStaff.Tenant!.Type == TenantType.SINGLE_CLASS && parsed == PermissionType.MANAGE_CLASSES)
-                    throw new InvalidPermissionException();
-
                 Permissions.Add(new Permission
                 {
                     Type = parsed,
@@ -203,14 +176,10 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         await _userRepository.UpdateUser(staffId, updatedName, updatedEmail, existingStaff.Password, Permissions);
     }
 
-    public async Task ResetStaffPassword(string staffId, string tenantId, string tenantName, bool autogeneratePassword, string? password, bool sendInstructions)
+    public async Task ResetStaffPassword(string staffId, bool autogeneratePassword, string? password, bool sendInstructions)
     {
         var existingStaff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
 
-        if (existingStaff.TenantId != tenantId)
-        {
-            throw new InvalidTenantException();
-        }
         if (existingStaff.Type != UserType.STAFF)
         {
             throw new InvalidUserTypeException();
@@ -233,7 +202,7 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
         if (autogeneratePassword || sendInstructions)
         {
-            _emailProvider.SendEmail(existingStaff.Email, "Password Changed", $"Your password for {tenantName} has been changed. Your new password is: {newPassword}");
+            _emailProvider.SendEmail(existingStaff.Email, "Password Changed", $"Your password has been changed. Your new password is: {newPassword}");
         }
 
         await _userRepository.SetUserPassword(staffId, hashedPassword);
@@ -241,18 +210,13 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
 
 
 
-    public async Task DeleteStaff(string staffId, string tenantId)
+    public async Task DeleteStaff(string staffId)
     {
 		var existingStaff = await _userRepository.GetUserById(staffId);
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
 		
 		if (existingStaff == null)
         {
             throw new UserNotFoundException();
-        }
-        if (existingStaff.TenantId != tenantId)
-        {
-            throw new InvalidTenantException();
         }
         if(existingStaff.Type != UserType.STAFF)
         {
@@ -260,29 +224,13 @@ public class StaffService(IUserRepository userRepository, IEmailProvider emailPr
         }
 
         await _refreshTokenRepository.DeleteTokensByUserId(staffId);
-		
-		if (existingStaff.Tenant!.Type == TenantType.SINGLE_CLASS)
-		{
-			if (classes.Count > 0)
-			{
-				await _userRepository.RemoveUserFromClass(staffId, classes[0].Id);
-			}
-		}
-		else if (existingStaff.Tenant!.Type == TenantType.ORGANIZATION)
-		{
-			await _userRepository.SetUserClasses(staffId, []);
-		}
-
+		await _userRepository.SetUserClasses(staffId, []);
 		await _userRepository.DeleteUser(staffId);
-
     }
 
-	public async Task<List<UserClassDTO>> GetStaffClasses(string tenantId, string staffId)
+	public async Task<List<UserClassDTO>> GetStaffClasses(string staffId)
 	{
 		var staff = await _userRepository.GetUserById(staffId) ?? throw new UserNotFoundException();
-
-		if (staff.TenantId != tenantId)
-			throw new InvalidTenantException();
 
 		if (staff.Type != UserType.STAFF)
 			throw new InvalidUserTypeException();

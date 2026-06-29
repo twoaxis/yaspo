@@ -14,7 +14,7 @@ import {
 import MeetingService from "../../../../../../services/meeting.service";
 import EmptyState from "../../../../../common/notice/EmptyState";
 import Modal from "../../../../../common/prompts/Modal";
-import MeetingRoom from "../../../../single-class/staff/meetings/MeetingRoom";
+import MeetingRoom from "./MeetingRoom";
 import { ProfileListBody, SkeletonTable } from "../../../../../common/skeleton/Skeleton";
 import { useMeeting } from "../../../../../../context/MeetingContext";
 

@@ -1,7 +1,5 @@
 using Application.DTOs.Class;
-using Application.DTOs.Tenant;
 using Application.Services;
-using Api.Filters;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +8,6 @@ namespace Api.Controllers;
 
 [Route("classes")]
 [ApiController]
-[ServiceFilter(typeof(TenantFilter))]
 public class ClassController(ClassService classService) : ControllerBase
 {
 	private readonly ClassService _classService = classService;
@@ -19,9 +16,7 @@ public class ClassController(ClassService classService) : ControllerBase
 	[Authorize(Policy = "RequireViewAllClasses")]
 	public async Task<IActionResult> GetClasses()
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-		var classes = await _classService.GetClasses(tenant!.Id);
+		var classes = await _classService.GetClasses();
 		return Ok(classes);
 	}
 
@@ -29,9 +24,7 @@ public class ClassController(ClassService classService) : ControllerBase
 	[Authorize(Policy = "RequireViewAllClasses")]
 	public async Task<IActionResult> GetClassById([FromRoute] string id)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-		var c = await _classService.GetClassById(id, tenant!.Id);
+		var c = await _classService.GetClassById(id);
 		return Ok(c);
 	}
 
@@ -39,14 +32,12 @@ public class ClassController(ClassService classService) : ControllerBase
 	[Authorize(Policy = "RequireManageClasses")]
 	public async Task<IActionResult> CreateClass([FromBody] CreateClassDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
 		}
 
-		var id = await _classService.CreateClass(tenant!.Id, request.Name);
+		var id = await _classService.CreateClass(request.Name);
 		return Ok(new { id });
 	}
 
@@ -54,14 +45,12 @@ public class ClassController(ClassService classService) : ControllerBase
 	[Authorize(Policy = "RequireManageClasses")]
 	public async Task<IActionResult> UpdateClass([FromRoute] string id, [FromBody] UpdateClassDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
 		}
 
-		await _classService.UpdateClass(id, tenant!.Id, request.Name);
+		await _classService.UpdateClass(id, request.Name);
 		return Ok();
 	}
 
@@ -69,9 +58,7 @@ public class ClassController(ClassService classService) : ControllerBase
 	[Authorize(Policy = "RequireManageClasses")]
 	public async Task<IActionResult> DeleteClass([FromRoute] string id)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-		await _classService.DeleteClass(id, tenant!.Id);
+		await _classService.DeleteClass(id);
 		return Ok();
 	}
 }

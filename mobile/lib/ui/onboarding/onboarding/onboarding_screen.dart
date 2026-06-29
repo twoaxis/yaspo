@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:yaspo_mobile/ui/common/input/primary_button.dart';
 import 'package:yaspo_mobile/ui/onboarding/login/login_screen.dart';
-import 'package:yaspo_mobile/ui/onboarding/signup/signup_screen.dart';
 import 'package:yaspo_mobile/values/spaces.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -111,18 +110,7 @@ class OnboardingScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                PrimaryButton(
-                  text: "Create a new account",
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => SignupScreen()),
-                    );
-                  },
-                  testKey: "signup_button",
-                ),
-                const SizedBox(height: 26),
+
                 RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(

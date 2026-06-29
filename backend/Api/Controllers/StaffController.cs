@@ -1,7 +1,5 @@
 using Application.DTOs.Class;
-﻿using Application.DTOs.Staff;
-using Application.DTOs.Tenant;
-using Api.Filters;
+using Application.DTOs.Staff;
 using Application.Services;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -12,7 +10,6 @@ namespace Api.Controllers;
 
 [Route("staff")]
 [ApiController]
-[ServiceFilter(typeof(TenantFilter))]
 public class StaffController(StaffService staffService) : ControllerBase
 {
     private readonly StaffService _staffService = staffService;
@@ -21,14 +18,12 @@ public class StaffController(StaffService staffService) : ControllerBase
 	[Authorize(Policy = "RequireStaff")]
 	public async Task<IActionResult> GetStaff()
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
 		}
 
-		var staff = await _staffService.GetStaff(tenant!.Id);
+		var staff = await _staffService.GetStaff();
 
 		return Ok(staff);
 	}
@@ -37,8 +32,6 @@ public class StaffController(StaffService staffService) : ControllerBase
 	[Authorize(Policy = "RequireStaff")]
 	public async Task<IActionResult> GetStaff([FromRoute] string id)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
@@ -46,7 +39,7 @@ public class StaffController(StaffService staffService) : ControllerBase
 
 		try
 		{
-			var staff = await _staffService.GetStaff(tenant!.Id, id);
+			var staff = await _staffService.GetStaff(id);
 			return Ok(staff);
 		}
 		catch (UserNotFoundException)
@@ -64,14 +57,13 @@ public class StaffController(StaffService staffService) : ControllerBase
 	[Authorize(Policy = "RequireManageStaff")]
 	public async Task<IActionResult> AddStaff([FromBody] AddStaffRequestDTO request)
     {
-        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-        if (!ModelState.IsValid)
+		if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
         try
         {
-            var id = await _staffService.AddStaff(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions, request.Permissions);
+            var id = await _staffService.AddStaff(request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions, request.Permissions);
 			return Ok(new
 			{
 				id,
@@ -95,11 +87,9 @@ public class StaffController(StaffService staffService) : ControllerBase
 	[Authorize(Policy = "RequireManageStaff")]
 	public async Task<IActionResult> AssignClasses([FromRoute] string id, [FromBody] AssignClassesDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		try
 		{
-			await _staffService.AssignClasses(tenant!.Id, id, request.ClassIds);
+			await _staffService.AssignClasses(id, request.ClassIds);
 			return Ok();
 		}
 		catch (UserNotFoundException)
@@ -120,16 +110,14 @@ public class StaffController(StaffService staffService) : ControllerBase
     [Authorize(Policy = "RequireManageStaff")]
     public async Task<IActionResult> UpdateStaffInfo([FromRoute] string id, [FromBody] UpdateStaffInfoRequestDTO request)
     {
-        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-        if (!ModelState.IsValid)
+		if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
         try
         {
-            await _staffService.UpdateStaffInfo(id, tenant!.Id, request.Name, request.Email, request.Permissions);
+            await _staffService.UpdateStaffInfo(id, request.Name, request.Email, request.Permissions);
             return Ok();
         }
         catch (UserNotFoundException)
@@ -150,16 +138,14 @@ public class StaffController(StaffService staffService) : ControllerBase
     [Authorize(Policy = "RequireManageStaff")]
     public async Task<IActionResult> ResetStaffPassword([FromRoute] string id, [FromBody] ResetStaffPasswordRequestDTO request)
     {
-        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-        if (!ModelState.IsValid)
+		if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
         try
         {
-            await _staffService.ResetStaffPassword(id, tenant!.Id, tenant.Name, request.AutogeneratePassword, request.Password, request.SendInstructions);
+            await _staffService.ResetStaffPassword(id, request.AutogeneratePassword, request.Password, request.SendInstructions);
             return Ok();
         }
         catch (UserNotFoundException)
@@ -176,14 +162,13 @@ public class StaffController(StaffService staffService) : ControllerBase
     [Authorize(Policy = "RequireManageStaff")]
     public async Task<IActionResult> DeleteStaff([FromRoute] string id)
     {
-        var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-        if (!ModelState.IsValid)
+		if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
         try
         {
-            await _staffService.DeleteStaff(id, tenant!.Id);
+            await _staffService.DeleteStaff(id);
             return Ok();
         }
         catch (UserNotFoundException)
@@ -200,16 +185,9 @@ public class StaffController(StaffService staffService) : ControllerBase
 	[Authorize(Policy = "RequireManageStaff")]
 	public async Task<IActionResult> GetStaffClasses([FromRoute] string id)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		try
 		{
-			var classes = await _staffService.GetStaffClasses(tenant!.Id, id);
-
-			if (tenant.Type == TenantType.SINGLE_CLASS)
-			{
-				return Ok(classes.FirstOrDefault()?.Id ?? string.Empty);
-			}
+			var classes = await _staffService.GetStaffClasses(id);
 
 			return Ok(classes);
 		}
