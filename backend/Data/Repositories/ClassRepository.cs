@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -9,47 +9,46 @@ public class ClassRepository(AppDbContext appDbContext) : IClassRepository
 {
 	private readonly AppDbContext _context = appDbContext;
 
-	public async Task CreateClass(string id, string name, string tenantId)
+	public async Task CreateClass(string id, string name)
 	{
-		_context.Classes.Add(new Class(id, name, tenantId));
+		_context.Classes.Add(new Class(id, name));
 		await _context.SaveChangesAsync();
 	}
 
-	public async Task DeleteClassesByTenantId(string tenantId)
+	public async Task DeleteAllClasses()
 	{
 		await _context.Classes
-			.Where(u => u.TenantId == tenantId)
 			.ExecuteDeleteAsync();
 	}
 
-	public async Task<List<Class>> GetAllClassesByTenantId(string tenantId)
+	public async Task<List<Class>> GetAllClasses()
 	{
-		return await _context.Classes.Where(c => c.TenantId == tenantId).ToListAsync();
+		return await _context.Classes.ToListAsync();
 	}
 
-	public async Task UpdateClassNameByTenantId(string tenantId, string name)
+	public async Task UpdateClassName(string id, string name)
 	{
 		await _context.Classes
-			.Where(u => u.TenantId == tenantId)
+			.Where(u => u.Id == id)
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
 	}
 
-	public async Task<Class?> GetClassById(string id, string tenantId)
+	public async Task<Class?> GetClassById(string id)
 	{
-		return await _context.Classes.FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId);
+		return await _context.Classes.FirstOrDefaultAsync(c => c.Id == id);
 	}
 
-	public async Task DeleteClass(string id, string tenantId)
+	public async Task DeleteClass(string id)
 	{
 		await _context.Classes
-			.Where(c => c.Id == id && c.TenantId == tenantId)
+			.Where(c => c.Id == id)
 			.ExecuteDeleteAsync();
 	}
 
-	public async Task UpdateClass(string id, string tenantId, string name)
+	public async Task UpdateClass(string id, string name)
 	{
 		await _context.Classes
-			.Where(c => c.Id == id && c.TenantId == tenantId)
+			.Where(c => c.Id == id)
 			.ExecuteUpdateAsync(c => c.SetProperty(c => c.Name, name));
 	}
 }

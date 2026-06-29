@@ -1,5 +1,4 @@
 using Application.DTOs.Meetings;
-using Application.DTOs.Tenant;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.Interfaces;
@@ -42,9 +41,9 @@ public class MeetingService(
 		return token.ToJwt();
 	}
 
-	public async Task<List<MeetingDTO>> GetMeetings(TokenTenantDTO tenant, string classId, string userId)
+	public async Task<List<MeetingDTO>> GetMeetings(string classId, string userId)
 	{
-		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		var resolvedClassId = await ResolveClassIdForUser(classId, userId);
 
 		var meetings = await _meetingRepository.GetMeetingsForClass(resolvedClassId);
 
@@ -80,9 +79,9 @@ public class MeetingService(
 	}
 
 	public async Task<(MeetingDTO meeting, string token)> StartMeeting(
-		TokenTenantDTO tenant, string name, string classId, string userId, string userName)
+		string name, string classId, string userId, string userName)
 	{
-		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		var resolvedClassId = await ResolveClassIdForUser(classId, userId);
 
 		var meeting = await _meetingRepository.CreateMeeting(name, resolvedClassId, DateTime.UtcNow, MeetingStatus.ACTIVE);
 
@@ -98,9 +97,9 @@ public class MeetingService(
 	}
 
 	public async Task<string> JoinMeeting(
-		TokenTenantDTO tenant, int meetingId, string classId, string userId, string userName)
+		int meetingId, string classId, string userId, string userName)
 	{
-		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		var resolvedClassId = await ResolveClassIdForUser(classId, userId);
 
 		var meeting = await _meetingRepository.GetMeetingById(meetingId)
 			?? throw new Exception("Meeting not found");
@@ -114,9 +113,9 @@ public class MeetingService(
 		return GenerateToken(meeting.RoomId, userId, userName);
 	}
 
-	public async Task EndMeeting(TokenTenantDTO tenant, int meetingId, string classId, string userId)
+	public async Task EndMeeting(int meetingId, string classId, string userId)
 	{
-		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		var resolvedClassId = await ResolveClassIdForUser(classId, userId);
 
 		var meeting = await _meetingRepository.GetMeetingById(meetingId)
 			?? throw new Exception("Meeting not found");
@@ -138,9 +137,9 @@ public class MeetingService(
 		}
 	}
 
-	public async Task LeaveMeeting(TokenTenantDTO tenant, int meetingId, string classId, string userId)
+	public async Task LeaveMeeting(int meetingId, string classId, string userId)
 	{
-		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		var resolvedClassId = await ResolveClassIdForUser(classId, userId);
 
 		var meeting = await _meetingRepository.GetMeetingById(meetingId)
 			?? throw new Exception("Meeting not found");
@@ -176,9 +175,9 @@ public class MeetingService(
 	}
 
 	public async Task<List<MeetingChatMessageDTO>> GetChatMessages(
-		TokenTenantDTO tenant, int meetingId, string classId, string userId)
+		int meetingId, string classId, string userId)
 	{
-		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		var resolvedClassId = await ResolveClassIdForUser(classId, userId);
 
 		var meeting = await _meetingRepository.GetMeetingById(meetingId)
 			?? throw new Exception("Meeting not found");
@@ -200,9 +199,9 @@ public class MeetingService(
 	}
 
 	public async Task<MeetingChatMessageDTO> SendChatMessage(
-		TokenTenantDTO tenant, int meetingId, string classId, string userId, string userName, string message)
+		int meetingId, string classId, string userId, string userName, string message)
 	{
-		var resolvedClassId = await ResolveClassIdForUser(tenant, classId, userId);
+		var resolvedClassId = await ResolveClassIdForUser(classId, userId);
 
 		var meeting = await _meetingRepository.GetMeetingById(meetingId)
 			?? throw new Exception("Meeting not found");

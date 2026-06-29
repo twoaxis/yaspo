@@ -1,17 +1,14 @@
 using Application.DTOs.Announcements;
-using Application.DTOs.Tenant;
 using Application.Services;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using Api.Filters;
 
 namespace Api.Controllers;
 
 [Route("classes/{classId}/announcements")]
 [ApiController]
-[ServiceFilter(typeof(TenantFilter))]
 public class AnnouncementController(AnnouncementService announcementService) : ControllerBase
 {
 	public readonly AnnouncementService _announcementService = announcementService;
@@ -20,15 +17,12 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")] 
 	public async Task<IActionResult> CreateAnnouncement([FromRoute] string classId, [FromBody] CreateAnnouncementDTO request)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-		if (!ModelState.IsValid)
+	{if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
 		}
 
-		var id = await _announcementService.CreateAnnouncement(tenant!, classId, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
+		var id = await _announcementService.CreateAnnouncement(classId, request.Content, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, User.FindFirst("name")?.Value!);
 
 		return StatusCode(StatusCodes.Status201Created, new {
 			id
@@ -38,10 +32,7 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	[HttpGet]
 	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> GetAnnouncements([FromRoute] string classId)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-		var announcements = await _announcementService.GetAnnouncements(tenant!, classId, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+	{var announcements = await _announcementService.GetAnnouncements(classId, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 		return Ok(announcements);
 	}
@@ -50,12 +41,9 @@ public class AnnouncementController(AnnouncementService announcementService) : C
 	[Authorize(Policy = "RequireStaff")]
 	[Authorize(Policy = "RequireEducator")]
 	public async Task<IActionResult> DeleteAnnouncement([FromRoute] string classId, [FromRoute] string id)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
-		try
+	{try
 		{
-			await _announcementService.DeleteAnnouncement(tenant!, classId, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+			await _announcementService.DeleteAnnouncement(classId, id, User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
 
 			return NoContent();
 		}

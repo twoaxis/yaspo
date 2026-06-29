@@ -15,7 +15,7 @@ import 'package:yaspo_mobile/abstract/notification_service.dart';
 import 'package:yaspo_mobile/abstract/quiz_service.dart';
 import 'package:yaspo_mobile/abstract/staff_service.dart';
 import 'package:yaspo_mobile/abstract/student_service.dart';
-import 'package:yaspo_mobile/abstract/tenant_service.dart';
+
 import 'package:yaspo_mobile/abstract/token_storage_service.dart';
 import 'package:yaspo_mobile/abstract/user_service.dart';
 import 'package:yaspo_mobile/abstract/class_service.dart';
@@ -42,16 +42,16 @@ import 'package:yaspo_mobile/services/remote_notification_service.dart';
 import 'package:yaspo_mobile/services/remote_quiz_service.dart';
 import 'package:yaspo_mobile/services/remote_staff_service.dart';
 import 'package:yaspo_mobile/services/remote_student_service.dart';
-import 'package:yaspo_mobile/services/remote_tenant_service.dart';
+
 import 'package:yaspo_mobile/services/remote_class_service.dart';
 import 'package:yaspo_mobile/services/local_credential_manager_service.dart';
 import 'package:yaspo_mobile/services/remote_user_service.dart';
 import 'package:yaspo_mobile/theme/color_scheme.dart';
 import 'package:yaspo_mobile/ui/app/organization/student/student_organization_host.dart';
-import 'package:yaspo_mobile/ui/app/single-class/staff/staff_app_host.dart';
-import 'package:yaspo_mobile/ui/app/single-class/student/student_app_host.dart';
+
+
 import 'package:yaspo_mobile/ui/app/organization/staff/staff_organization_host.dart';
-import 'package:yaspo_mobile/enums/tenant_type.dart';
+
 import 'package:yaspo_mobile/ui/onboarding/onboarding/onboarding_screen.dart';
 import 'package:yaspo_mobile/cubit/class/assigned_class_cubit.dart';
 import 'package:yaspo_mobile/util/token_util.dart';
@@ -69,7 +69,7 @@ void main() async {
   GetIt.I.registerSingleton<TokenStorageService>(HiveTokenStorageService());
   GetIt.I.registerSingleton<StudentService>(RemoteStudentService());
   GetIt.I.registerSingleton<AuthService>(RemoteAuthService());
-  GetIt.I.registerSingleton<TenantService>(RemoteTenantService());
+  
   GetIt.I.registerSingleton<GradeSheetService>(RemoteGradeSheetService());
   GetIt.I.registerSingleton<DownloadCsvService>(RemoteCsvDownloadService());
   GetIt.I.registerSingleton<AnnouncementService>(RemoteAnnouncementService());

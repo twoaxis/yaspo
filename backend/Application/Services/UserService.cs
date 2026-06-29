@@ -8,11 +8,9 @@ public class UserService (IUserRepository userRepository)
 {
 	private readonly IUserRepository _userRepository = userRepository;
 
-    public async Task<UserProfileDTO> GetUserProfile(string tenantId, string userId)
+    public async Task<UserProfileDTO> GetUserProfile(string userId)
     {
         var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();
-
-        if (user.TenantId != tenantId) throw new InvalidTenantException();
 
         return new UserProfileDTO
         {
@@ -27,11 +25,9 @@ public class UserService (IUserRepository userRepository)
 		await _userRepository.SetUserName(userId, name);
 	}
 
-	public async Task<List<UserClassDTO>> GetUserClasses(string userId, string tenantId)
+	public async Task<List<UserClassDTO>> GetUserClasses(string userId)
 	{
 		var user = await _userRepository.GetUserById(userId) ?? throw new UserNotFoundException();
-
-		if (user.TenantId != tenantId) throw new InvalidTenantException();
 
 		return user.Classes.Select(c => new UserClassDTO
 		{

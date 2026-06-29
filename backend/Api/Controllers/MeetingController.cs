@@ -1,6 +1,4 @@
-using Api.Filters;
 using Application.DTOs.Meetings;
-using Application.DTOs.Tenant;
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +8,6 @@ namespace Api.Controllers;
 
 [Route("classes/{classId}/meetings")]
 [ApiController]
-[ServiceFilter(typeof(TenantFilter))]
 public class MeetingController(MeetingService meetingService) : ControllerBase
 {
 	private readonly MeetingService _meetingService = meetingService;
@@ -18,11 +15,9 @@ public class MeetingController(MeetingService meetingService) : ControllerBase
 	[HttpGet]
 	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> GetMeetings([FromRoute] string classId)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+	{var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
-		var meetings = await _meetingService.GetMeetings(tenant!, classId, userId);
+		var meetings = await _meetingService.GetMeetings(classId, userId);
 
 		return Ok(meetings);
 	}
@@ -32,13 +27,10 @@ public class MeetingController(MeetingService meetingService) : ControllerBase
 	public async Task<IActionResult> StartMeeting([FromRoute] string classId, [FromBody] CreateMeetingDTO dto)
 	{
 		if (!ModelState.IsValid)
-			return BadRequest(ModelState);
-
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			return BadRequest(ModelState);var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 		var userName = User.FindFirst("name")?.Value ?? userId;
 
-		var (meeting, token) = await _meetingService.StartMeeting(tenant!, dto.Name, classId, userId, userName);
+		var (meeting, token) = await _meetingService.StartMeeting(dto.Name, classId, userId, userName);
 
 		return StatusCode(StatusCodes.Status201Created, new
 		{
@@ -50,12 +42,10 @@ public class MeetingController(MeetingService meetingService) : ControllerBase
 	[HttpPost("{meetingId:int}/join")]
 	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> JoinMeeting([FromRoute] string classId, [FromRoute] int meetingId)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+	{var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 		var userName = User.FindFirst("name")?.Value ?? userId;
 
-		var token = await _meetingService.JoinMeeting(tenant!, meetingId, classId, userId, userName);
+		var token = await _meetingService.JoinMeeting(meetingId, classId, userId, userName);
 
 		return Ok(new { token });
 	}
@@ -63,11 +53,9 @@ public class MeetingController(MeetingService meetingService) : ControllerBase
 	[HttpPost("{meetingId:int}/end")]
 	[Authorize(Policy = "RequireEducator")]
 	public async Task<IActionResult> EndMeeting([FromRoute] string classId, [FromRoute] int meetingId)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+	{var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
-		await _meetingService.EndMeeting(tenant!, meetingId, classId, userId);
+		await _meetingService.EndMeeting(meetingId, classId, userId);
 
 		return NoContent();
 	}
@@ -75,11 +63,9 @@ public class MeetingController(MeetingService meetingService) : ControllerBase
 	[HttpPost("{meetingId:int}/leave")]
 	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> LeaveMeeting([FromRoute] string classId, [FromRoute] int meetingId)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+	{var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
-		await _meetingService.LeaveMeeting(tenant!, meetingId, classId, userId);
+		await _meetingService.LeaveMeeting(meetingId, classId, userId);
 
 		return NoContent();
 	}
@@ -87,11 +73,9 @@ public class MeetingController(MeetingService meetingService) : ControllerBase
 	[HttpGet("{meetingId:int}/chat")]
 	[Authorize(Policy = "RequireStudentOrEducator")]
 	public async Task<IActionResult> GetChatMessages([FromRoute] string classId, [FromRoute] int meetingId)
-	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+	{var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 
-		var messages = await _meetingService.GetChatMessages(tenant!, meetingId, classId, userId);
+		var messages = await _meetingService.GetChatMessages(meetingId, classId, userId);
 
 		return Ok(messages);
 	}
@@ -102,13 +86,10 @@ public class MeetingController(MeetingService meetingService) : ControllerBase
 		[FromRoute] string classId, [FromRoute] int meetingId, [FromBody] SendChatMessageDTO dto)
 	{
 		if (!ModelState.IsValid)
-			return BadRequest(ModelState);
-
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+			return BadRequest(ModelState);var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
 		var userName = User.FindFirst("name")?.Value ?? userId;
 
-		var message = await _meetingService.SendChatMessage(tenant!, meetingId, classId, userId, userName, dto.Message);
+		var message = await _meetingService.SendChatMessage(meetingId, classId, userId, userName, dto.Message);
 
 		return StatusCode(StatusCodes.Status201Created, message);
 	}

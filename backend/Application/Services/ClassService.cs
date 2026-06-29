@@ -7,15 +7,13 @@ using Domain.Interfaces;
 namespace Application.Services;
 
 public class ClassService(
-	IClassRepository classRepository,
-	ITenantRepository tenantRepository)
+	IClassRepository classRepository)
 {
 	private readonly IClassRepository _classRepository = classRepository;
-	private readonly ITenantRepository _tenantRepository = tenantRepository;
 
-	public async Task<List<ClassDTO>> GetClasses(string tenantId)
+	public async Task<List<ClassDTO>> GetClasses()
 	{
-		var classes = await _classRepository.GetAllClassesByTenantId(tenantId);
+		var classes = await _classRepository.GetAllClasses();
 		return [.. classes.Select(c => new ClassDTO
 		{
 			Id = c.Id,
@@ -23,9 +21,9 @@ public class ClassService(
 		})];
 	}
 
-	public async Task<ClassDTO> GetClassById(string id, string tenantId)
+	public async Task<ClassDTO> GetClassById(string id)
 	{
-		var c = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
+		var c = await _classRepository.GetClassById(id) ?? throw new InvalidClassException();
 		return new ClassDTO
 		{
 			Id = c.Id,
@@ -33,45 +31,22 @@ public class ClassService(
 		};
 	}
 
-	public async Task<string> CreateClass(string tenantId, string name)
+	public async Task<string> CreateClass(string name)
 	{
-		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
-
-		if (tenant.Type != TenantType.ORGANIZATION)
-		{
-			throw new InvalidTenantException();
-		}
-
 		var id = Guid.NewGuid().ToString();
-		await _classRepository.CreateClass(id, name, tenantId);
+		await _classRepository.CreateClass(id, name);
 		return id;
 	}
 
-	public async Task UpdateClass(string id, string tenantId, string name)
+	public async Task UpdateClass(string id, string name)
 	{
-		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
-
-		if (tenant.Type != TenantType.ORGANIZATION)
-		{
-			throw new InvalidTenantException();
-		}
-
-		var _classEntity = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
-
-		await _classRepository.UpdateClass(id, tenantId, name);
+		var _classEntity = await _classRepository.GetClassById(id) ?? throw new InvalidClassException();
+		await _classRepository.UpdateClass(id, name);
 	}
 
-	public async Task DeleteClass(string id, string tenantId)
+	public async Task DeleteClass(string id)
 	{
-		var tenant = await _tenantRepository.GetTenantById(tenantId) ?? throw new TenantNotFoundException();
-
-		if (tenant.Type != TenantType.ORGANIZATION)
-		{
-			throw new InvalidTenantException();
-		}
-
-		var _classEntity = await _classRepository.GetClassById(id, tenantId) ?? throw new InvalidClassException();
-
-		await _classRepository.DeleteClass(id, tenantId);
+		var _classEntity = await _classRepository.GetClassById(id) ?? throw new InvalidClassException();
+		await _classRepository.DeleteClass(id);
 	}
 }

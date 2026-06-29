@@ -9,9 +9,9 @@ namespace Data.Repositories;
 public class UserRepository(AppDbContext appDbContext) : IUserRepository
 {
     private readonly AppDbContext _context = appDbContext;
-    public async Task CreateUser(string id, string name,string email, string password, UserType type, string? tenantId, DateTime createdAt, ICollection<Permission> permissions)
+    public async Task CreateUser(string id, string name,string email, string password, UserType type, DateTime createdAt, ICollection<Permission> permissions)
     {
-        _context.Users.Add(new User(id, name, email, password, type, tenantId, createdAt, permissions));
+        _context.Users.Add(new User(id, name, email, password, type, createdAt, permissions));
         await _context.SaveChangesAsync();
     }
     public async Task UpdateUser(string id, string name,string email, string password, ICollection<Permission> permissions) 
@@ -52,14 +52,12 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 	{
 		return await _context.Users
 					.Include(u => u.Permissions)
-					.Include(u => u.Tenant)
 					.FirstOrDefaultAsync(u => u.Email == email);
 	}
 	public async Task<User?> GetUserById(string id)
 	{
 		return await _context.Users
 					.Include(u => u.Permissions)
-					.Include(u => u.Tenant)
 					.Include(u => u.Classes)
 					.FirstOrDefaultAsync(u => u.Id == id);
 	}
@@ -67,22 +65,13 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 	{
 		return await _context.Users
 					.Include(u => u.Permissions)
-					.Include(u => u.Tenant)
 					.Where(u => ids.Contains(u.Id)).ToListAsync();
 	}
 	public async Task<List<User>> GetUsersByEmails(IEnumerable<string> emails)
 	{
 		return await _context.Users
 					.Include(u => u.Permissions)
-					.Include(u => u.Tenant)
 					.Where(u => emails.Contains(u.Email)).ToListAsync();
-	}
-	public async Task SetUserTenant(string userId, string? tenantId)
-	{
-		await _context.Users
-			.Where(u => u.Id == userId)
-			.ExecuteUpdateAsync(u => u.SetProperty(u => u.TenantId, tenantId));
-
 	}
 	public async Task SetUserName(string userId, string name)
 	{
@@ -91,10 +80,9 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.ExecuteUpdateAsync(u => u.SetProperty(u => u.Name, name));
 	}
 
-	public async Task DeleteUsersByTenantId(string tenantId)
+	public async Task DeleteAllUsers()
 	{
 		await _context.Users
-			.Where(u => u.TenantId == tenantId)
 			.ExecuteDeleteAsync();
 	}
 
@@ -119,18 +107,16 @@ public class UserRepository(AppDbContext appDbContext) : IUserRepository
 			.ExecuteDeleteAsync();
 	}
 
-	public async Task<List<User>> GetAllStudentsByTenantId(string tenantId)
+	public async Task<List<User>> GetAllStudents()
 	{
 		return await _context.Users
-			.Where(u => u.TenantId == tenantId)
 			.Where(u => u.Type == UserType.STUDENT)
 			.Include(p =>p.Permissions)
 			.ToListAsync();
 	}
-	public async Task<List<User>> GetAllStaffByTenantId(string tenantId)
+	public async Task<List<User>> GetAllStaff()
 	{
 		return await _context.Users
-			.Where(u => u.TenantId == tenantId)
 			.Where(u => u.Type == UserType.STAFF)
 			.Include(p =>p.Permissions)
 			.ToListAsync();

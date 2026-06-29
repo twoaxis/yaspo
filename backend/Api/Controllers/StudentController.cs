@@ -1,7 +1,5 @@
-using Api.Filters;
 using Application.DTOs.Class;
 using Application.DTOs.Student;
-using Application.DTOs.Tenant;
 using Application.Services;
 using Domain.Enums;
 using Domain.Exceptions;
@@ -12,7 +10,6 @@ namespace Api.Controllers;
 
 [Route("students")]
 [ApiController]
-[ServiceFilter(typeof(TenantFilter))]
 public class StudentController(StudentService studentService) : ControllerBase
 {
     private readonly StudentService _studentService = studentService;
@@ -21,14 +18,12 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireStaff")]
 	public async Task<IActionResult> GetStudents()
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
 		}
 
-		var students = await _studentService.GetStudents(tenant!.Id);
+		var students = await _studentService.GetStudents();
 
 		return Ok(students);
 	}
@@ -36,8 +31,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireStaff")]
 	public async Task<IActionResult> GetStudent([FromRoute] string id)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
@@ -45,7 +38,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 
 		try
 		{
-			var students = await _studentService.GetStudent(tenant!.Id, id);
+			var students = await _studentService.GetStudent(id);
 
 			return Ok(students);
 		}
@@ -63,8 +56,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> AddStudent([FromBody] AddStudentRequestDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
@@ -72,7 +63,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 
 		try
 		{
-			var studentId = await _studentService.AddStudent(tenant!.Name, tenant!.Id, tenant!.Type, request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
+			var studentId = await _studentService.AddStudent(request.Name, request.Email, request.AutogeneratePassword, request.Password, request.SendInstructions);
 
 			return Ok(new
 			{
@@ -94,8 +85,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> AddStudents([FromBody] List<AddStudentRequestDTO> request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
@@ -103,7 +92,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 
 		try
 		{
-			var studentIds = await _studentService.AddStudents(tenant!.Name, tenant!.Id, tenant!.Type, request);
+			var studentIds = await _studentService.AddStudents(request);
 
 			return Ok(new
 			{
@@ -124,11 +113,9 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> AssignClasses([FromRoute] string id, [FromBody] AssignClassesDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		try
 		{
-			await _studentService.AssignClasses(tenant!.Id, id, request.ClassIds);
+			await _studentService.AssignClasses(id, request.ClassIds);
 			return Ok();
 		}
 		catch (UserNotFoundException)
@@ -146,8 +133,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> UpdateStudentInfo([FromRoute] string id, [FromBody] UpdateStudentRequestDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
@@ -155,7 +140,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 
 		try
 		{
-			await _studentService.UpdateInfo(tenant!.Id, id, request.Name, request.Email);
+			await _studentService.UpdateInfo(id, request.Name, request.Email);
 
 			return Ok();
 		}
@@ -177,8 +162,6 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> ResetStudentPassword([FromRoute] string id, [FromBody] ResetStudentPasswordRequestDTO request)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
@@ -186,7 +169,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 
 		try
 		{
-			await _studentService.ResetPassword(tenant!.Id, id, request.AutogeneratePassword, request.Password, request.SendInstructions);
+			await _studentService.ResetPassword(id, request.AutogeneratePassword, request.Password, request.SendInstructions);
 
 			return Ok();
 		}
@@ -208,8 +191,6 @@ public class StudentController(StudentService studentService) : ControllerBase
     [Authorize(Policy = "RequireManageStudents")]
     public async Task<IActionResult> DeleteStudent([FromRoute] string id)
     {
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		if (!ModelState.IsValid)
 		{
 			return BadRequest(ModelState);
@@ -217,7 +198,7 @@ public class StudentController(StudentService studentService) : ControllerBase
 
 		try
 		{
-			await _studentService.DeleteStudent(tenant!.Id, id);
+			await _studentService.DeleteStudent(id);
 
 			return Ok();
 		}
@@ -235,16 +216,9 @@ public class StudentController(StudentService studentService) : ControllerBase
 	[Authorize(Policy = "RequireManageStudents")]
 	public async Task<IActionResult> GetStudentClasses([FromRoute] string id)
 	{
-		var tenant = HttpContext.Items["Tenant"] as TokenTenantDTO;
-
 		try
 		{
-			var classes = await _studentService.GetStudentClasses(tenant!.Id, id);
-
-			if (tenant.Type == TenantType.SINGLE_CLASS)
-			{
-				return Ok(classes.FirstOrDefault()?.Id ?? string.Empty);
-			}
+			var classes = await _studentService.GetStudentClasses(id);
 
 			return Ok(classes);
 		}

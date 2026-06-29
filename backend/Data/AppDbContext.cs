@@ -6,7 +6,7 @@ namespace Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
 	public DbSet<User> Users => Set<User>();
-	public DbSet<Tenant> Tenants => Set<Tenant>();
+
 	public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 	public DbSet<Class> Classes => Set<Class>();
 	public DbSet<Permission> Permissions => Set<Permission>();
@@ -40,10 +40,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.Property(u => u.Email).HasColumnName("email").IsRequired();
 			action.Property(u => u.Password).HasColumnName("password").IsRequired();
 			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
-			action.Property(u => u.TenantId).HasColumnName("tenant");
 			action.Property(u => u.IsEmailVerified).HasColumnName("is_email_verified").HasDefaultValue(false);
 			action.Property(u => u.CreatedAt).HasColumnName("created_at").HasDefaultValue(new DateTime(2026, 1, 1));
-			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(u => u.TenantId).OnDelete(DeleteBehavior.Cascade);
 			action.HasMany(u => u.Classes).WithMany(c => c.Users).UsingEntity<Dictionary<string, object>>(
 				"user_classes", j => j
 				  .HasOne<Class>()
@@ -62,14 +60,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			  });
 		});
 
-		modelBuilder.Entity<Tenant>(action =>
-		{
-			action.ToTable("tenants");
-			action.HasKey(u => u.Id);
-			action.Property(u => u.Id).HasColumnName("id");
-			action.Property(u => u.Name).HasColumnName("name").IsRequired();
-			action.Property(u => u.Type).HasColumnName("type").HasConversion<string>();
-		});
+
 
 		modelBuilder.Entity<RefreshToken>(action =>
 		{
@@ -87,8 +78,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			action.HasKey(r => r.Id);
 			action.Property(u => u.Id).HasColumnName("id");
 			action.Property(u => u.Name).HasColumnName("name");
-			action.Property(u => u.TenantId).HasColumnName("tenant");
-			action.HasOne(u => u.Tenant).WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		modelBuilder.Entity<Permission>(action =>

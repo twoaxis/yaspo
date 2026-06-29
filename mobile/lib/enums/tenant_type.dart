@@ -1,1 +1,0 @@
-enum TenantType { SINGLE_CLASS, ORGANIZATION }
